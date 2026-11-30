@@ -15,4 +15,4 @@ backend
 
 ```
 
-![API Docs](image.png)
+![API Docs](assets/image.png)

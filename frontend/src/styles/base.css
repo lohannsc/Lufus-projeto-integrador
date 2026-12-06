@@ -1,0 +1,62 @@
+/*
+ * Estilos de base.
+ *
+ * 1. Compatibilidade v3 → v4: os protótipos foram gerados com Tailwind v3.
+ *    As regras abaixo restauram padrões do v3 que mudaram no v4 e afetam
+ *    a aparência (cor de placeholder e cursor de botões).
+ * 2. Padrões globais definidos nos protótipos (pesos de fonte, ícones).
+ */
+@layer base {
+  /* v3: placeholder cinza (gray-400); no v4 seria currentColor a 50%. */
+  input::placeholder,
+  textarea::placeholder {
+    color: #9ca3af;
+  }
+
+  /* v3: botões com cursor de ponteiro. */
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-body);
+    font-weight: 400;
+    color: var(--color-light-on-surface);
+    background-color: var(--color-light-surface);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Protótipos: títulos sem classe tipográfica usam peso 500. */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: 500;
+  }
+}
+
+/* Ícones Material Symbols Outlined (mesma regra dos protótipos). */
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
+}

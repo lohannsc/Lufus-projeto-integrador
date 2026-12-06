@@ -1,0 +1,338 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import ToastProvider from '@/components/ui/ToastProvider'
+import { createQueryClient } from '@/app/queryClient'
+import { routes } from '@/app/router'
+import SessionProvider from '@/app/session/SessionProvider'
+import { getDb } from '@/mocks/db'
+import { AGORA, U } from '@/test/fixtures'
+
+/*
+ * Triagem (Etapa 7): consulta de Tickets, Minha Fila, Detalhes do Ticket,
+ * criação/encaminhamento de Demandas, encerramento, cancelamento e validação.
+ * Os dados vêm da carga simulada (src/mocks/seed.js) e as operações passam
+ * pela API simulada, que aplica as regras de negócio.
+ */
+
+function abrirComo(userId, path = '/triagem') {
+  sessionStorage.setItem('lufus.demo.session', JSON.stringify({ status: 'active', userId }))
+  const router = createMemoryRouter(routes, { initialEntries: [path] })
+  render(
+    <QueryClientProvider client={createQueryClient()}>
+      <SessionProvider>
+        <ToastProvider>
+          <RouterProvider router={router} />
+        </ToastProvider>
+      </SessionProvider>
+    </QueryClientProvider>,
+  )
+  return router
+}
+
+const idTicket = (numero) => getDb().tickets.find((t) => t.numero_ticket === numero).id_ticket
+const ticketPath = (numero) => `/triagem/tickets/${idTicket(numero)}`
+const heading = (name) => screen.findByRole('heading', { level: 1, name })
+const linhas = (tabela) => within(tabela).getAllByRole('row').slice(1)
+const codigos = (tabela) =>
+  linhas(tabela).map((tr) => within(tr).getAllByRole('cell')[0].textContent)
+
+beforeEach(() => {
+  window.scrollTo = () => {}
+  sessionStorage.clear()
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(AGORA)
+})
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
+
+describe('Triagem e Monitoramento', () => {
+  it('lista os tickets com status, responsável e filtros por status e busca', async () => {
+    abrirComo(U.lucas)
+    await heading('Triagem e Monitoramento')
+    const tabela = await screen.findByRole('table')
+
+    expect(linhas(tabela)).toHaveLength(13)
+    expect(screen.getByRole('link', { name: 'Triagem e Monitoramento (13)' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Validação de Demandas (2)' })).toBeTruthy()
+
+    const primeira = linhas(tabela)[0]
+    expect(primeira.textContent).toContain('TK-2495')
+    expect(primeira.textContent).toContain('Não atribuído')
+    expect(primeira.textContent).toContain('Em análise')
+    expect(within(primeira).getByRole('link', { name: 'Analisar TK-2495' })).toBeTruthy()
+
+    const filtros = screen.getByRole('group', { name: 'Status do ticket' })
+    fireEvent.click(within(filtros).getByRole('button', { name: 'Cancelado (1)' }))
+    expect(codigos(screen.getByRole('table'))).toEqual(['TK-2459'])
+
+    fireEvent.click(within(filtros).getByRole('button', { name: 'Todos (13)' }))
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar tickets' }), {
+      target: { value: 'módulo fiscal' },
+    })
+    expect(codigos(screen.getByRole('table'))).toEqual(['TK-2494'])
+    expect(within(filtros).getByRole('button', { name: 'Analisado (1)' })).toBeTruthy()
+
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar tickets' }), {
+      target: { value: 'inexistente' },
+    })
+    expect(screen.getByText('Nenhum ticket encontrado')).toBeTruthy()
+  })
+
+  it('a ação da linha abre os Detalhes do Ticket', async () => {
+    abrirComo(U.lucas)
+    fireEvent.click(await screen.findByRole('link', { name: 'Analisar TK-2495' }))
+    expect(await heading('TK-2495 — Impressora do financeiro sem conexão')).toBeTruthy()
+    const trilha = screen.getByRole('navigation', { name: 'Breadcrumb' })
+    expect(within(trilha).getByRole('link', { name: 'Triagem' })).toBeTruthy()
+  })
+})
+
+describe('Minha Fila de Tickets', () => {
+  it('mostra os tickets do usuário em acompanhamento, sem encerrados ou cancelados', async () => {
+    abrirComo(U.lucas, '/triagem/minha-fila')
+    await heading('Minha Fila de Tickets')
+    const cards = await screen.findByRole('region', { name: 'Cards da minha fila de tickets' })
+    const artigos = within(cards).getAllByRole('article')
+    const nomes = artigos.map((a) => a.getAttribute('aria-label'))
+
+    expect(nomes).not.toContain('TK-2461') // encerrado
+    expect(nomes).not.toContain('TK-2459') // cancelado
+    expect(nomes).not.toContain('TK-2495') // sem responsável na Central
+
+    const pronto = within(cards).getByRole('article', { name: 'TK-2472' })
+    expect(pronto.textContent).toContain('Pronto para encerrar')
+    expect(pronto.textContent).toContain('Todas validadas')
+    expect(within(pronto).getByRole('link', { name: 'Encerrar TK-2472' })).toBeTruthy()
+
+    const semDemandas = within(cards).getByRole('article', { name: 'TK-2494' })
+    expect(semDemandas.textContent).toContain('Aguardando encaminhamento')
+  })
+})
+
+describe('Detalhes do Ticket', () => {
+  it('exibe e-mail, demandas derivadas, assentamentos, resumo e regras', async () => {
+    abrirComo(U.lucas, ticketPath(2483))
+    await heading('TK-2483 — Falha de autenticação na VPN corporativa')
+
+    const email = await screen.findByRole('region', {
+      name: 'Mensagem original recebida por e-mail',
+    })
+    expect(email.textContent).toContain('marcos.silva@empresa.com.br')
+
+    const demandas = screen.getByRole('region', { name: 'Demandas vinculadas ao ticket' })
+    expect(within(demandas).getByText('Demandas derivadas (2)')).toBeTruthy()
+    expect(within(demandas).getByRole('link', { name: 'Validar demanda DM-7804' })).toBeTruthy()
+
+    const regras = screen.getByRole('region', { name: 'Regras deste ticket' })
+    expect(regras.textContent).toContain('O cancelamento está bloqueado')
+    expect(regras.textContent).toContain('todas as 2 demandas estiverem concluídas e validadas')
+
+    expect(screen.getByRole('button', { name: 'Cancelar ticket' }).disabled).toBe(true)
+    expect(screen.getByRole('button', { name: 'Encerrar ticket' }).disabled).toBe(true)
+  })
+
+  it('acompanha uma demanda vinculada (somente consulta)', async () => {
+    abrirComo(U.lucas, ticketPath(2483))
+    fireEvent.click(await screen.findByRole('button', { name: 'Acompanhar DM-7811' }))
+    const dialogo = await screen.findByRole('dialog')
+    expect(await within(dialogo).findByRole('region', { name: 'Histórico do fluxo' })).toBeTruthy()
+    expect(dialogo.textContent).toContain('Infraestrutura & Redes')
+    expect(within(dialogo).queryByRole('textbox')).toBeNull()
+  })
+
+  it('classifica e encaminha uma nova demanda pela hierarquia do catálogo', async () => {
+    abrirComo(U.lucas, ticketPath(2494))
+    await heading('TK-2494 — Erro de permissão no módulo fiscal do ERP')
+    fireEvent.click(await screen.findByRole('button', { name: 'Nova demanda' }))
+    const dialogo = await screen.findByRole('dialog', { name: 'Nova demanda' })
+    const campo = (nome) => within(dialogo).getByLabelText(new RegExp(`^${nome}`))
+
+    // Validação: campos obrigatórios.
+    fireEvent.click(await within(dialogo).findByRole('button', { name: 'Criar e encaminhar' }))
+    expect(within(dialogo).getByText('Informe o título da demanda.')).toBeTruthy()
+    expect(campo('Subcategoria').disabled).toBe(true)
+
+    fireEvent.change(campo('Título da demanda'), {
+      target: { value: 'Liberar permissão do módulo fiscal' },
+    })
+    fireEvent.change(campo('Categoria'), { target: { value: '3' } }) // Sistemas Corporativos
+    expect(
+      within(campo('Subcategoria'))
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual([
+      'Selecione a subcategoria',
+      'Permissões ERP',
+      'Emissão Fiscal',
+      'Pastas Compartilhadas',
+    ])
+    fireEvent.change(campo('Subcategoria'), { target: { value: '9' } }) // Permissões ERP
+    const destino = within(dialogo).getByRole('region', { name: 'Destino da demanda' })
+    expect(destino.textContent).toContain('ERP & Fiscal')
+    fireEvent.change(campo('Tipo de serviço'), { target: { value: '18' } }) // Requisição
+    fireEvent.change(campo('Prioridade'), { target: { value: '3' } }) // Alta
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Criar e encaminhar' }))
+
+    expect(await screen.findByText(/criada e encaminhada para ERP & Fiscal/)).toBeTruthy()
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    const demandas = screen.getByRole('region', { name: 'Demandas vinculadas ao ticket' })
+    expect(await within(demandas).findByText('Liberar permissão do módulo fiscal')).toBeTruthy()
+    expect(within(demandas).getByText('Pendente')).toBeTruthy()
+    // Encaminhada: o cancelamento passa a ser bloqueado.
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Cancelar ticket' }).disabled).toBe(true),
+    )
+
+    const criada = getDb().demandas.find((d) => d.titulo === 'Liberar permissão do módulo fiscal')
+    expect(criada).toMatchObject({ id_equipe: 6, id_usuario_responsavel: null })
+  })
+
+  it('cancela um ticket sem demandas mediante justificativa, sem reabertura', async () => {
+    abrirComo(U.lucas, ticketPath(2495))
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancelar ticket' }))
+    const dialogo = await screen.findByRole('dialog', { name: 'Cancelar TK-2495' })
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar ticket' }))
+    expect(within(dialogo).getByText('Informe a justificativa do cancelamento.')).toBeTruthy()
+
+    fireEvent.change(within(dialogo).getByLabelText('Justificativa', { exact: false }), {
+      target: { value: 'Mensagem enviada por engano.' },
+    })
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar ticket' }))
+
+    expect(await screen.findByText('TK-2495 cancelado.')).toBeTruthy()
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Encerrar ticket' })).toBeNull(),
+    )
+    expect(await screen.findByText('O ticket foi cancelado e não pode ser reaberto.')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Nova demanda' })).toBeNull()
+  })
+
+  it('encerra um ticket sem demandas somente com motivo', async () => {
+    abrirComo(U.lucas, ticketPath(2494))
+    fireEvent.click(await screen.findByRole('button', { name: 'Encerrar ticket' }))
+    const dialogo = await screen.findByRole('dialog', { name: 'Encerrar TK-2494' })
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Encerrar ticket' }))
+    expect(
+      within(dialogo).getByText('Informe o motivo do encerramento de um ticket sem demandas.'),
+    ).toBeTruthy()
+
+    fireEvent.change(within(dialogo).getByLabelText('Motivo do encerramento', { exact: false }), {
+      target: { value: 'Orientação enviada por e-mail; não houve necessidade técnica.' },
+    })
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Encerrar ticket' }))
+    expect(await screen.findByText('TK-2494 encerrado.')).toBeTruthy()
+    expect(await screen.findByText('O ticket foi encerrado e não pode ser reaberto.')).toBeTruthy()
+  })
+
+  it('encerra o ticket com todas as demandas validadas e registra a comunicação final', async () => {
+    abrirComo(U.lucas, ticketPath(2472))
+    const encerrar = await screen.findByRole('button', { name: 'Encerrar ticket' })
+    expect(encerrar.disabled).toBe(false)
+    fireEvent.click(encerrar)
+    const dialogo = await screen.findByRole('dialog', { name: 'Encerrar TK-2472' })
+    fireEvent.change(within(dialogo).getByLabelText('Comunicação final ao solicitante'), {
+      target: { value: 'O teclado foi substituído. Obrigado pelo contato.' },
+    })
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Encerrar ticket' }))
+
+    expect(await screen.findByText('TK-2472 encerrado.')).toBeTruthy()
+    expect(
+      await screen.findByText('O teclado foi substituído. Obrigado pelo contato.'),
+    ).toBeTruthy()
+  })
+
+  it('registra assentamento imutável no ticket', async () => {
+    abrirComo(U.lucas, ticketPath(2483))
+    const campo = await screen.findByRole('textbox', { name: 'Novo assentamento do ticket' })
+    fireEvent.change(campo, { target: { value: 'Solicitante informado sobre o andamento.' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Registrar' }))
+
+    expect(await screen.findByText('Assentamento registrado no ticket.')).toBeTruthy()
+    const lista = screen.getByRole('region', { name: 'Assentamentos do ticket' })
+    expect(await within(lista).findByText('Solicitante informado sobre o andamento.')).toBeTruthy()
+    expect(campo.value).toBe('')
+  })
+})
+
+describe('Validação de Demandas', () => {
+  it('devolve com parecer obrigatório e aprova a demanda seguinte', async () => {
+    abrirComo(U.lucas, '/triagem/validacao')
+    await heading('Validação de Demandas')
+    const fila = await screen.findByRole('region', { name: 'Demandas aguardando validação' })
+    expect(within(fila).getByText('Aguardando validação (2)')).toBeTruthy()
+
+    const decisao = screen.getByRole('region', { name: 'Conferência e decisão de validação' })
+    const primeira = within(fila).getAllByRole('button')[0]
+    const codigo = primeira.textContent.match(/DM-\d+/)[0]
+    expect(primeira.getAttribute('aria-pressed')).toBe('true')
+    expect(await within(decisao).findByText('Serviços executados pela equipe')).toBeTruthy()
+
+    fireEvent.click(within(decisao).getByRole('button', { name: 'Devolver para revisão' }))
+    expect(
+      within(decisao).getByText('Informe a justificativa para devolver a demanda para revisão.'),
+    ).toBeTruthy()
+
+    fireEvent.change(within(decisao).getByRole('textbox'), {
+      target: { value: 'Faltou confirmar o acesso com o solicitante.' },
+    })
+    fireEvent.click(within(decisao).getByRole('button', { name: 'Devolver para revisão' }))
+    expect(await screen.findByText(`${codigo} devolvida para revisão da equipe.`)).toBeTruthy()
+    expect(await within(fila).findByText('Aguardando validação (1)')).toBeTruthy()
+
+    const devolvida = getDb().demandas.find((d) => `DM-${d.numero_demanda}` === codigo)
+    expect(
+      getDb().statusDemanda.find((s) => s.id_status_demanda === devolvida.id_status_demanda).codigo,
+    ).toBe('em-revisao')
+
+    const restante = screen.getByRole('region', { name: 'Conferência e decisão de validação' })
+    fireEvent.click(await within(restante).findByRole('button', { name: 'Aprovar validação' }))
+    expect(await screen.findByText(/aprovada e encerrada\./)).toBeTruthy()
+    expect(await screen.findByText('Nenhuma demanda aguardando validação')).toBeTruthy()
+  })
+
+  it('abre com a demanda indicada na URL', async () => {
+    const dm7804 = getDb().demandas.find((d) => d.numero_demanda === 7804).id_demanda
+    abrirComo(U.lucas, `/triagem/validacao?demanda=${dm7804}`)
+    const fila = await screen.findByRole('region', { name: 'Demandas aguardando validação' })
+    const botao = within(fila)
+      .getAllByRole('button')
+      .find((b) => b.textContent.includes('DM-7804'))
+    expect(botao.getAttribute('aria-pressed')).toBe('true')
+  })
+})
+
+describe('Acesso à Triagem', () => {
+  it('Atendente Técnico consulta, sem operar e sem Minha Fila', async () => {
+    abrirComo(U.camila)
+    await heading('Triagem e Monitoramento')
+    await screen.findByRole('table')
+    expect(screen.queryByRole('link', { name: /Minha Fila de Tickets/ })).toBeNull()
+    expect(screen.queryByRole('link', { name: /^Analisar/ })).toBeNull()
+    fireEvent.click(screen.getByRole('link', { name: 'Consultar TK-2495' }))
+
+    await heading('TK-2495 — Impressora do financeiro sem conexão')
+    await screen.findByRole('region', { name: 'Demandas vinculadas ao ticket' })
+    expect(screen.queryByRole('button', { name: 'Nova demanda' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Cancelar ticket' })).toBeNull()
+    expect(screen.queryByRole('textbox', { name: 'Novo assentamento do ticket' })).toBeNull()
+  })
+
+  it('Validação sem decisão para quem não é da Triagem', async () => {
+    abrirComo(U.helena, '/triagem/validacao')
+    await screen.findByRole('region', { name: 'Demandas aguardando validação' })
+    expect(
+      await screen.findByText('A validação das demandas é realizada pelo Atendente de Triagem.'),
+    ).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Aprovar validação' })).toBeNull()
+  })
+
+  it('usuário sem função operacional não acessa a Triagem', async () => {
+    abrirComo(U.beatriz, '/triagem/validacao')
+    expect(await screen.findByRole('heading', { name: /Acesso negado/i })).toBeTruthy()
+  })
+})

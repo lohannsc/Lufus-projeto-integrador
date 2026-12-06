@@ -1,0 +1,179 @@
+import { useState } from 'react'
+import Badge from '@/components/ui/Badge'
+import Card from '@/components/ui/Card'
+import EmptyState from '@/components/ui/EmptyState'
+import Select from '@/components/ui/Select'
+import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/Table'
+import { useSession } from '@/app/session/session-context'
+import { useDepartamentos, useReferencias, useUsuarios } from '@/services/queries'
+import { AguardarConsultas } from '@/features/triagem/componentes'
+import {
+  AcaoIndisponivel,
+  BarraLista,
+  Busca,
+  Nota,
+  PaginaGerenciamento,
+  Restrito,
+} from './componentes'
+import { contem, descreverAlocacao, ehGerente, fazGestao } from './regras'
+
+/*
+ * Gerenciamento — Alocação de Usuários (gerenciamento_aloca_o_de_usu_rios).
+ * Perfil de acesso, função operacional e alocação (Departamento / Equipe) de
+ * cada conta (GET /usuarios). Perfil e função são conceitos distintos; sem
+ * função o usuário é Não Atribuído (RN §8.1). Pendências de obrigatoriedade
+ * (técnico sem Equipe, Triagem fora da Central) ficam destacadas (RN §8.2 e §9).
+ *
+ * Definir função e alocar (RN §8.6 e §9.1) ainda não tem operação na camada de
+ * dados: as ações do protótipo aparecem desabilitadas para o Gerente.
+ */
+
+const TODAS = ''
+const NAO_ALOCADO = 'nao-alocado'
+
+export default function AlocacaoUsuariosPage() {
+  const { user } = useSession()
+  return (
+    <PaginaGerenciamento>
+      {fazGestao(user) ? (
+        <Alocacao gerente={ehGerente(user)} />
+      ) : (
+        <Restrito
+          titulo="Alocação disponível para a gestão"
+          descricao="A alocação de usuários é consultada pelo Gerente, Supervisor e Administrador."
+        />
+      )}
+    </PaginaGerenciamento>
+  )
+}
+
+function Alocacao({ gerente }) {
+  const usuarios = useUsuarios()
+  const departamentos = useDepartamentos()
+  const referencias = useReferencias()
+  return (
+    <AguardarConsultas
+      queries={[usuarios, departamentos, referencias]}
+      titulo="Não foi possível carregar os usuários"
+      carregando="Carregando os usuários"
+    >
+      {() => (
+        <Lista
+          gerente={gerente}
+          usuarios={usuarios.data}
+          departamentos={departamentos.data}
+          funcoes={referencias.data.funcoes_operacionais}
+        />
+      )}
+    </AguardarConsultas>
+  )
+}
+
+function Lista({ gerente, usuarios, departamentos, funcoes }) {
+  const [busca, setBusca] = useState('')
+  const [funcao, setFuncao] = useState(TODAS)
+  const visiveis = usuarios
+    .filter((u) =>
+      funcao === TODAS
+        ? true
+        : funcao === NAO_ALOCADO
+          ? u.funcao == null
+          : u.funcao?.codigo === funcao,
+    )
+    .filter((u) => contem(busca, u.nome_completo, u.email, u.funcao?.nome ?? 'Não atribuído'))
+
+  return (
+    <Card as="section" aria-label="Usuários e alocações" padding="none" className="flex flex-col">
+      <div className="p-gutter-xl">
+        <BarraLista>
+          <Busca
+            label="Buscar usuários"
+            placeholder="Buscar por nome, e-mail ou função..."
+            value={busca}
+            onChange={setBusca}
+          />
+          <div className="w-full sm:w-60">
+            <Select
+              size="sm"
+              aria-label="Filtrar por função"
+              value={funcao}
+              onChange={(event) => setFuncao(event.target.value)}
+            >
+              <option value={TODAS}>Todas as funções</option>
+              <option value={NAO_ALOCADO}>Não atribuído</option>
+              {funcoes.map((f) => (
+                <option key={f.codigo} value={f.codigo}>
+                  {f.nome}
+                </option>
+              ))}
+            </Select>
+          </div>
+        </BarraLista>
+      </div>
+      {visiveis.length ? (
+        <Table>
+          <THead>
+            <tr>
+              <TH>Usuário</TH>
+              <TH>Perfil de acesso</TH>
+              <TH>Função operacional</TH>
+              <TH>Departamento / Equipe</TH>
+              {gerente && <TH align="right">Ações</TH>}
+            </tr>
+          </THead>
+          <TBody>
+            {visiveis.map((usuario) => {
+              const alocacao = descreverAlocacao(usuario, departamentos)
+              return (
+                <TR key={usuario.id_usuario}>
+                  <TD>
+                    <span className="block font-title text-title-md text-light-on-surface">
+                      {usuario.nome_completo}
+                    </span>
+                    <span className="block font-mono text-mono-sm text-light-on-surface-variant">
+                      {usuario.email}
+                    </span>
+                  </TD>
+                  <TD>{usuario.perfis.map((p) => p.nome).join(', ')}</TD>
+                  <TD>
+                    <span className="inline-flex flex-wrap gap-1.5">
+                      {usuario.funcao ? (
+                        <Badge tone="success">{usuario.funcao.nome}</Badge>
+                      ) : (
+                        <Badge tone="warning">Não atribuído</Badge>
+                      )}
+                      {!usuario.ativo && <Badge tone="neutral">Conta inativa</Badge>}
+                    </span>
+                  </TD>
+                  <TD className={alocacao.pendente ? 'text-light-warning' : undefined}>
+                    {alocacao.texto}
+                  </TD>
+                  {gerente && (
+                    <TD align="right">
+                      <AcaoIndisponivel variant={usuario.funcao ? 'secondary' : 'primary'}>
+                        {usuario.funcao ? 'Editar alocação' : 'Alocar função'}
+                      </AcaoIndisponivel>
+                    </TD>
+                  )}
+                </TR>
+              )
+            })}
+          </TBody>
+        </Table>
+      ) : (
+        <EmptyState
+          title="Nenhum usuário encontrado"
+          description="Ajuste a busca ou o filtro de função."
+        />
+      )}
+      <div className="px-gutter-xl pt-gutter-md pb-gutter-xl">
+        <Nota titulo="Regras de alocação:">
+          cada usuário tem no máximo uma função operacional; o Atendente Técnico precisa de uma
+          Equipe e o Atendente de Triagem pertence ao Departamento Triagem Central. A definição de
+          função e a alocação ainda não estão disponíveis nesta versão; a criação de contas fica na
+          Administração.
+        </Nota>
+      </div>
+    </Card>
+  )
+}

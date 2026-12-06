@@ -1,0 +1,262 @@
+import { useState } from 'react'
+import Button from '@/components/ui/Button'
+import Card, { CardHeader } from '@/components/ui/Card'
+import EmptyState from '@/components/ui/EmptyState'
+import Select from '@/components/ui/Select'
+import StatCard from '@/components/ui/StatCard'
+import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/Table'
+import { useSession } from '@/app/session/session-context'
+import { useDemandas, useDepartamentos, useEquipes, useTickets } from '@/services/queries'
+import {
+  SEM_DADOS,
+  duracao,
+  emAtraso,
+  nosUltimosDias,
+  percentualNoPrazo,
+  plural,
+  textoPercentual,
+} from '@/features/visao-geral/indicadores'
+import { SlaBadge } from '@/features/visao-geral/componentes'
+import { AguardarConsultas } from '@/features/triagem/componentes'
+import { AcaoIndisponivel, Nota, PaginaGerenciamento, Restrito } from './componentes'
+import { PERIODOS, equipesComIndicadores, tempoMedioUtil, veRelatorios } from './regras'
+
+/*
+ * Gerenciamento — Relatórios Operacionais (gerenciamento_relat_rios_operacionais).
+ *
+ * Indicadores calculados no cliente a partir de GET /tickets e GET /demandas,
+ * sem valores estimados (RN §11):
+ * - Tickets recebidos: abertos no período. Com filtro de Departamento ou para
+ *   o Supervisor, apenas os Tickets que geraram Demandas no escopo;
+ * - Demandas geradas: criadas no período, no escopo;
+ * - Cumprimento de SLA: Demandas geradas no período que não venceram;
+ * - Tempo médio útil: das Demandas encerradas no período, o tempo em horas
+ *   úteis consumido até o encerramento, segundo o SLA calculado pela API.
+ *
+ * Escopo: o Gerente vê toda a organização; o Supervisor, as Equipes do seu
+ * escopo (RN §9.2 e §11). Atendentes não têm acesso aos relatórios.
+ * A exportação em PDF e Excel ainda não tem operação na camada de dados.
+ */
+
+const TODOS = ''
+
+export default function RelatoriosPage() {
+  const { user } = useSession()
+  return (
+    <PaginaGerenciamento>
+      {veRelatorios(user) ? (
+        <Relatorios user={user} />
+      ) : (
+        <Restrito
+          titulo="Relatórios indisponíveis para a sua função"
+          descricao="Os relatórios operacionais são exclusivos do Gerente e do Supervisor, no escopo de cada um."
+        />
+      )}
+    </PaginaGerenciamento>
+  )
+}
+
+function Relatorios({ user }) {
+  const tickets = useTickets()
+  const demandas = useDemandas()
+  const equipes = useEquipes()
+  const departamentos = useDepartamentos()
+  const consultas = [tickets, demandas, equipes, departamentos]
+
+  return (
+    <AguardarConsultas
+      queries={consultas}
+      titulo="Não foi possível carregar os relatórios"
+      carregando="Carregando os indicadores"
+    >
+      {() => (
+        <Indicadores
+          user={user}
+          tickets={tickets.data}
+          demandas={demandas.data}
+          equipes={equipes.data}
+          departamentos={departamentos.data}
+          atualizando={consultas.some((q) => q.isFetching)}
+          onAtualizar={() => consultas.forEach((q) => q.refetch())}
+        />
+      )}
+    </AguardarConsultas>
+  )
+}
+
+function Indicadores({
+  user,
+  tickets,
+  demandas,
+  equipes,
+  departamentos,
+  atualizando,
+  onAtualizar,
+}) {
+  const [periodo, setPeriodo] = useState(PERIODOS[1].value)
+  const [departamento, setDepartamento] = useState(TODOS)
+
+  const escopo = equipesComIndicadores(user, equipes)
+  const doEscopo = demandas.filter((d) => escopo == null || escopo.has(d.equipe.id_equipe))
+  const opcoes = departamentos.filter(
+    (dep) =>
+      !dep.padrao && doEscopo.some((d) => d.departamento.id_departamento === dep.id_departamento),
+  )
+  const filtradas = doEscopo.filter(
+    (d) => departamento === TODOS || String(d.departamento.id_departamento) === departamento,
+  )
+
+  const dias = Number(periodo)
+  const ticketsBase =
+    escopo == null && departamento === TODOS
+      ? tickets
+      : tickets.filter((t) => filtradas.some((d) => d.ticket.id_ticket === t.id_ticket))
+  const recebidos = nosUltimosDias(ticketsBase, 'data_abertura', dias)
+  const geradas = nosUltimosDias(filtradas, 'data_criacao', dias)
+  const encerradas = nosUltimosDias(filtradas, 'data_encerramento', dias)
+  const sla = percentualNoPrazo(geradas)
+  const tempo = tempoMedioUtil(encerradas)
+
+  return (
+    <>
+      <Card
+        as="section"
+        aria-label="Filtros dos relatórios"
+        padding="md"
+        className="flex flex-wrap items-center gap-gutter-sm"
+      >
+        <div className="w-full sm:w-48">
+          <Select
+            size="sm"
+            aria-label="Período"
+            value={periodo}
+            onChange={(event) => setPeriodo(event.target.value)}
+            options={PERIODOS}
+          />
+        </div>
+        <div className="w-full sm:w-64">
+          <Select
+            size="sm"
+            aria-label="Departamento"
+            value={departamento}
+            onChange={(event) => setDepartamento(event.target.value)}
+          >
+            <option value={TODOS}>
+              {escopo == null ? 'Todos os departamentos' : 'Todo o meu escopo'}
+            </option>
+            {opcoes.map((d) => (
+              <option key={d.id_departamento} value={String(d.id_departamento)}>
+                {d.nome}
+              </option>
+            ))}
+          </Select>
+        </div>
+        <div className="flex flex-wrap gap-2 sm:ml-auto">
+          <AcaoIndisponivel icon="picture_as_pdf">Exportar PDF</AcaoIndisponivel>
+          <AcaoIndisponivel icon="table_view">Exportar Excel</AcaoIndisponivel>
+          <Button size="sm" icon="refresh" loading={atualizando} onClick={onAtualizar}>
+            Atualizar indicadores
+          </Button>
+        </div>
+      </Card>
+
+      <section
+        aria-label="Indicadores do período"
+        className="grid grid-cols-1 gap-gutter-lg sm:grid-cols-2 xl:grid-cols-4"
+      >
+        <StatCard label="Tickets recebidos" value={recebidos.length} />
+        <StatCard label="Demandas geradas" value={geradas.length} />
+        <StatCard
+          label="Cumprimento de SLA"
+          value={textoPercentual(sla)}
+          valueTone={sla ? (sla.percentual >= 90 ? 'success' : 'warning') : 'default'}
+          helper={
+            sla
+              ? `${sla.noPrazo} de ${plural(sla.total, 'demanda')} no prazo`
+              : 'Sem demandas no período'
+          }
+        />
+        <StatCard
+          label="Tempo médio útil"
+          value={tempo == null ? SEM_DADOS : duracao(tempo)}
+          helper={
+            tempo == null
+              ? 'Sem demandas encerradas no período'
+              : `${plural(encerradas.length, 'demanda encerrada', 'demandas encerradas')}`
+          }
+        />
+      </section>
+
+      <Card
+        as="section"
+        aria-label="Desempenho por categoria de serviço"
+        className="flex flex-col gap-gutter-lg"
+      >
+        <CardHeader
+          icon="category"
+          title="Desempenho por categoria de serviço"
+          subtitle="Demandas geradas no período, agrupadas pela categoria da classificação."
+        />
+        <TabelaCategorias geradas={geradas} encerradas={encerradas} />
+        {escopo != null && (
+          <Nota>Indicadores restritos às equipes do seu escopo de supervisão.</Nota>
+        )}
+      </Card>
+    </>
+  )
+}
+
+function TabelaCategorias({ geradas, encerradas }) {
+  const categorias = [
+    ...new Map(geradas.map((d) => [d.categoria.id_categoria, d.categoria])).values(),
+  ]
+  if (!categorias.length) {
+    return (
+      <EmptyState
+        icon="insights"
+        title="Sem demandas no período"
+        description="Altere o período ou o departamento para consultar outros indicadores."
+      />
+    )
+  }
+  const daCategoria = (lista, id) => lista.filter((d) => d.categoria.id_categoria === id)
+
+  return (
+    <div className="overflow-hidden rounded-sm border border-light-outline-variant">
+      <Table>
+        <THead>
+          <tr>
+            <TH>Categoria</TH>
+            <TH>Volume</TH>
+            <TH>Encerradas</TH>
+            <TH>Tempo médio útil</TH>
+            <TH>SLA</TH>
+          </tr>
+        </THead>
+        <TBody>
+          {categorias.map((categoria) => {
+            const volume = daCategoria(geradas, categoria.id_categoria)
+            const fechadas = daCategoria(encerradas, categoria.id_categoria)
+            const tempo = tempoMedioUtil(fechadas)
+            const abertas = volume.filter((d) => !d.data_encerramento)
+            return (
+              <TR key={categoria.id_categoria}>
+                <TD className="text-body-md">{categoria.nome}</TD>
+                <TD variant="mono">{volume.length}</TD>
+                <TD variant="mono">{fechadas.length}</TD>
+                <TD variant="mono">{tempo == null ? SEM_DADOS : duracao(tempo)}</TD>
+                <TD>
+                  <SlaBadge
+                    resumo={percentualNoPrazo(volume)}
+                    emAtraso={emAtraso(abertas).length}
+                    emAlerta={abertas.filter((d) => d.sla.situacao === 'proximo').length}
+                  />
+                </TD>
+              </TR>
+            )
+          })}
+        </TBody>
+      </Table>
+    </div>
+  )
+}

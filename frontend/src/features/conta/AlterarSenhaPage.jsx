@@ -1,0 +1,113 @@
+import { Link } from 'react-router'
+import Button from '@/components/ui/Button'
+import Card from '@/components/ui/Card'
+import Field from '@/components/ui/Field'
+import Icon from '@/components/ui/Icon'
+import PasswordInput from '@/components/ui/PasswordInput'
+import { PATHS } from '@/app/paths'
+import { RequirementsList } from '@/features/auth/PasswordRequirements'
+
+// Painel "Política de senhas" do protótipo (texto informativo).
+const POLITICA = [
+  'Mínimo de 8 caracteres alfanuméricos.',
+  'Pelo menos 1 letra maiúscula, 1 número e 1 símbolo.',
+  'Não reutilize suas últimas 3 senhas corporativas.',
+]
+
+const CAMPOS = [
+  {
+    name: 'senha_atual',
+    label: 'Senha atual',
+    autoComplete: 'current-password',
+    toggleLabel: 'Mostrar ou ocultar senha atual',
+  },
+  {
+    name: 'nova_senha',
+    label: 'Nova senha',
+    autoComplete: 'new-password',
+    toggleLabel: 'Mostrar ou ocultar nova senha',
+  },
+  {
+    name: 'confirmacao',
+    label: 'Confirmar nova senha',
+    autoComplete: 'new-password',
+    toggleLabel: 'Mostrar ou ocultar confirmação de senha',
+  },
+]
+
+/**
+ * Tela 9 — Alteração de senha (pasta conta_altera_o_de_senha; RN §8.4).
+ * Acessada a partir de Meu Perfil: senha atual, nova senha e confirmação.
+ * Somente interface: a validação e a alteração da senha não estão
+ * implementadas. Ponto de integração: `submit`.
+ */
+export default function AlterarSenhaPage() {
+  function submit(event) {
+    event.preventDefault()
+    // Validação e alteração da senha: a serem desenvolvidas.
+  }
+
+  return (
+    <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
+      <Card className="flex flex-col gap-6 xl:col-span-7">
+        <div className="flex items-center gap-3.5 border-b border-light-outline-variant pb-4">
+          <span
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-light-outline-variant bg-light-surface-container-low text-light-on-surface"
+            aria-hidden="true"
+          >
+            <Icon name="lock" size={18} />
+          </span>
+          <div>
+            <h2 className="font-title text-title-lg text-light-on-surface">Atualizar senha</h2>
+            <p className="font-body text-body-sm text-light-on-surface-variant">
+              Atualize sua senha para reforçar a segurança da conta.
+            </p>
+          </div>
+        </div>
+
+        <form className="flex flex-col gap-4" noValidate onSubmit={submit}>
+          {CAMPOS.map((campo) => (
+            <Field key={campo.name} label={campo.label} required>
+              {({ id }) => (
+                <PasswordInput
+                  id={id}
+                  name={campo.name}
+                  placeholder={campo.label}
+                  autoComplete={campo.autoComplete}
+                  toggleLabel={campo.toggleLabel}
+                />
+              )}
+            </Field>
+          ))}
+          <RequirementsList />
+          <div className="grid grid-cols-2 gap-gutter-md pt-2">
+            <Button as={Link} to={PATHS.meuPerfil} variant="secondary" className="py-2.5">
+              Cancelar
+            </Button>
+            <Button type="submit" className="py-2.5">
+              Aplicar alterações
+            </Button>
+          </div>
+        </form>
+      </Card>
+
+      <Card
+        as="aside"
+        aria-label="Requisitos de segurança"
+        className="flex flex-col gap-gutter-md xl:col-span-5"
+      >
+        <h2 className="font-title text-title-lg text-light-on-surface">Política de senhas</h2>
+        <ul className="flex flex-col gap-gutter-sm">
+          {POLITICA.map((texto) => (
+            <li
+              key={texto}
+              className="rounded bg-light-surface-container-low p-3 font-body text-body-sm text-light-on-surface"
+            >
+              {texto}
+            </li>
+          ))}
+        </ul>
+      </Card>
+    </div>
+  )
+}

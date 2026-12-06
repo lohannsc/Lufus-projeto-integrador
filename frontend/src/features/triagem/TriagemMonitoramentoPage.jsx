@@ -1,0 +1,175 @@
+import { useState } from 'react'
+import { Link } from 'react-router'
+import Button from '@/components/ui/Button'
+import Card from '@/components/ui/Card'
+import EmptyState from '@/components/ui/EmptyState'
+import FilterChips from '@/components/ui/FilterChips'
+import Input from '@/components/ui/Input'
+import StatusBadge from '@/components/ui/StatusBadge'
+import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/Table'
+import { caminhoTicket } from '@/app/paths'
+import { useSession } from '@/app/session/session-context'
+import { useReferencias, useTickets } from '@/services/queries'
+import { dataRelativa } from '@/features/visao-geral/indicadores'
+import { cn } from '@/lib/cn'
+import { AguardarConsultas, PaginaTriagem } from './componentes'
+import { podeOperarTriagem, resumoDemandas } from './regras'
+
+/*
+ * Triagem e Monitoramento (triagem_e_monitoramento_de_tickets_lufus_helpdesk).
+ * Consulta de todos os Tickets da Central com busca por código, assunto,
+ * solicitante ou e-mail e filtro por status (nomes da Especificação §6.2).
+ *
+ * A ação de cada linha leva aos Detalhes do Ticket, onde ocorrem a análise,
+ * a criação/encaminhamento de Demandas e o encerramento. O rótulo acompanha
+ * a etapa do Ticket, como no protótipo; para quem só consulta, "Consultar".
+ */
+
+const TODOS = 'todos'
+
+/** Mesmos campos da busca da API (GET /tickets?busca). */
+function correspondeBusca(ticket, termo) {
+  if (!termo) return true
+  const alvo = [ticket.codigo, ticket.assunto, ticket.nome_solicitante, ticket.email_solicitante]
+    .join(' ')
+    .toLocaleLowerCase('pt-BR')
+  return alvo.includes(termo.toLocaleLowerCase('pt-BR'))
+}
+
+const ACAO_POR_STATUS = {
+  'em-analise': { label: 'Analisar', variant: 'primary' },
+  analisado: { label: 'Encaminhar', variant: 'secondary' },
+  'em-acompanhamento': { label: 'Ver detalhes', variant: 'secondary' },
+}
+const CONSULTAR = { label: 'Consultar', variant: 'secondary' }
+
+export default function TriagemMonitoramentoPage() {
+  const tickets = useTickets()
+  const referencias = useReferencias()
+
+  return (
+    <PaginaTriagem>
+      <AguardarConsultas
+        queries={[tickets, referencias]}
+        titulo="Não foi possível carregar os tickets"
+        carregando="Carregando tickets"
+      >
+        {() => <Conteudo tickets={tickets.data} statusTicket={referencias.data.status_ticket} />}
+      </AguardarConsultas>
+    </PaginaTriagem>
+  )
+}
+
+function Conteudo({ tickets, statusTicket }) {
+  const { user } = useSession()
+  const operador = podeOperarTriagem(user)
+  const [busca, setBusca] = useState('')
+  const [status, setStatus] = useState(TODOS)
+
+  const encontrados = tickets.filter((t) => correspondeBusca(t, busca.trim()))
+  const visiveis =
+    status === TODOS ? encontrados : encontrados.filter((t) => t.status.codigo === status)
+  const filtros = [
+    { value: TODOS, label: 'Todos', count: encontrados.length },
+    ...statusTicket
+      .filter((s) => s.ativo)
+      .map((s) => ({
+        value: s.codigo,
+        label: s.nome,
+        count: encontrados.filter((t) => t.status.codigo === s.codigo).length,
+      })),
+  ]
+
+  return (
+    <>
+      <section aria-label="Filtros de tickets" className="flex flex-col gap-gutter-lg">
+        <div className="w-full max-w-sm">
+          <Input
+            type="search"
+            icon="search"
+            size="sm"
+            value={busca}
+            onChange={(event) => setBusca(event.target.value)}
+            placeholder="Buscar por código, assunto ou e-mail..."
+            aria-label="Buscar tickets"
+          />
+        </div>
+        <FilterChips label="Status do ticket" items={filtros} value={status} onChange={setStatus} />
+      </section>
+
+      <Card as="section" padding="none" aria-label="Lista de tickets">
+        {visiveis.length ? (
+          <Table>
+            <THead>
+              <tr>
+                <TH>Ticket</TH>
+                <TH>Assunto &amp; Solicitante (E-mail)</TH>
+                <TH>Demandas</TH>
+                <TH>Responsável Triagem</TH>
+                <TH>Status</TH>
+                <TH align="right">Ações</TH>
+              </tr>
+            </THead>
+            <TBody>
+              {visiveis.map((ticket) => (
+                <LinhaTicket key={ticket.id_ticket} ticket={ticket} operador={operador} />
+              ))}
+            </TBody>
+          </Table>
+        ) : (
+          <EmptyState
+            title="Nenhum ticket encontrado"
+            description={
+              tickets.length
+                ? 'Ajuste a busca ou o filtro de status para encontrar o ticket.'
+                : 'Nenhum ticket foi recebido pela Central.'
+            }
+          />
+        )}
+      </Card>
+    </>
+  )
+}
+
+function LinhaTicket({ ticket, operador }) {
+  const finalizado = ['encerrado', 'cancelado'].includes(ticket.status.codigo)
+  const acao = (operador && ACAO_POR_STATUS[ticket.status.codigo]) || CONSULTAR
+
+  return (
+    <TR>
+      <TD
+        variant="mono"
+        className={cn(finalizado ? 'text-light-on-surface-variant' : 'text-light-primary')}
+      >
+        {ticket.codigo}
+      </TD>
+      <TD className="min-w-64">
+        <p className="font-title text-title-md text-light-on-surface">{ticket.assunto}</p>
+        <p className="text-light-on-surface-variant">
+          {ticket.email_solicitante} · {dataRelativa(ticket.data_abertura)}
+        </p>
+      </TD>
+      <TD className="min-w-36">{resumoDemandas(ticket)}</TD>
+      <TD className="whitespace-nowrap">
+        {ticket.responsavel_triagem?.nome_completo ?? (
+          <span className="text-light-on-surface-variant">Não atribuído</span>
+        )}
+      </TD>
+      <TD>
+        <StatusBadge type="ticket" value={ticket.status.nome} className="whitespace-nowrap" />
+      </TD>
+      <TD align="right">
+        <Button
+          as={Link}
+          to={caminhoTicket(ticket.id_ticket)}
+          variant={acao.variant}
+          size="sm"
+          aria-label={`${acao.label} ${ticket.codigo}`}
+          className="whitespace-nowrap"
+        >
+          {acao.label}
+        </Button>
+      </TD>
+    </TR>
+  )
+}

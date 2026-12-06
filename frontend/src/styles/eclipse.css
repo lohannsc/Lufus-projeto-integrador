@@ -1,0 +1,187 @@
+/*
+ * Identidade Eclipse: superfícies, gradientes e efeitos.
+ *
+ * Valores copiados dos blocos <style> dos protótipos (idênticos nas 47 telas).
+ * Definidos como utilitários do Tailwind para poderem ser combinados com
+ * variantes e ordenados pelo Prettier.
+ */
+
+/* Fundo da página: obsidiana com brilhos coral, teal e vinho. */
+@utility eclipse-canvas {
+  background-color: #141016;
+  background-image:
+    radial-gradient(
+      circle at 22% 24%,
+      rgba(255, 92, 38, 0.34) 0%,
+      rgba(255, 176, 103, 0.14) 30%,
+      transparent 58%
+    ),
+    radial-gradient(
+      circle at 72% 26%,
+      rgba(24, 142, 152, 0.3) 0%,
+      rgba(18, 92, 102, 0.12) 34%,
+      transparent 62%
+    ),
+    radial-gradient(circle at 38% 82%, rgba(94, 11, 45, 0.38) 0%, transparent 56%);
+}
+
+/* Variação do fundo da tela 6 (Página não encontrada): brilho teal em destaque. */
+@utility eclipse-canvas-teal {
+  background-color: #141016;
+  background-image:
+    radial-gradient(
+      circle at 75% 24%,
+      rgba(24, 142, 152, 0.34) 0%,
+      rgba(18, 92, 102, 0.14) 34%,
+      transparent 60%
+    ),
+    radial-gradient(
+      circle at 24% 72%,
+      rgba(255, 92, 38, 0.28) 0%,
+      rgba(255, 176, 103, 0.1) 30%,
+      transparent 56%
+    );
+}
+
+/* Variação do fundo da tela 7 (Sessão expirada): âmbar e vinho, sem teal. */
+@utility eclipse-canvas-amber {
+  background-color: #141016;
+  background-image:
+    radial-gradient(
+      circle at 26% 28%,
+      rgba(255, 176, 103, 0.28) 0%,
+      rgba(255, 92, 38, 0.14) 32%,
+      transparent 58%
+    ),
+    radial-gradient(circle at 74% 72%, rgba(94, 11, 45, 0.36) 0%, transparent 58%);
+}
+
+/* Textura granulada sobreposta ao fundo (usar com opacity-[0.06] mix-blend-overlay). */
+@utility eclipse-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+}
+
+/* Moldura com borda luminosa em gradiente (janela principal e login). */
+@utility luminous-ring-frame {
+  border: 1px solid transparent;
+  background-image:
+    linear-gradient(rgba(20, 16, 22, 0.78), rgba(20, 16, 22, 0.78)),
+    linear-gradient(
+      135deg,
+      rgba(177, 24, 142, 0.52) 0%,
+      rgba(255, 92, 38, 0.52) 38%,
+      rgba(255, 176, 103, 0.44) 68%,
+      rgba(24, 142, 152, 0.52) 100%
+    );
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+
+/* Moldura da tela 5 (Acesso negado): mesmo gradiente, mais suave. */
+@utility luminous-ring-frame-soft {
+  border: 1px solid transparent;
+  background-image:
+    linear-gradient(rgba(20, 16, 22, 0.78), rgba(20, 16, 22, 0.78)),
+    linear-gradient(
+      135deg,
+      rgba(177, 24, 142, 0.4) 0%,
+      rgba(255, 92, 38, 0.4) 38%,
+      rgba(255, 176, 103, 0.32) 68%,
+      rgba(24, 142, 152, 0.4) 100%
+    );
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+
+/* Moldura da tela 6 (Página não encontrada). */
+@utility luminous-ring-frame-teal {
+  border: 1px solid transparent;
+  background-image:
+    linear-gradient(rgba(20, 16, 22, 0.78), rgba(20, 16, 22, 0.78)),
+    linear-gradient(
+      135deg,
+      rgba(24, 142, 152, 0.45) 0%,
+      rgba(177, 24, 142, 0.35) 50%,
+      rgba(255, 176, 103, 0.35) 100%
+    );
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+
+/* Moldura da tela 7 (Sessão expirada). */
+@utility luminous-ring-frame-amber {
+  border: 1px solid transparent;
+  background-image:
+    linear-gradient(rgba(20, 16, 22, 0.78), rgba(20, 16, 22, 0.78)),
+    linear-gradient(
+      135deg,
+      rgba(255, 176, 103, 0.45) 0%,
+      rgba(255, 92, 38, 0.4) 50%,
+      rgba(177, 24, 142, 0.4) 100%
+    );
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+
+/* Fundo da barra lateral (variante mais suave do canvas). */
+@utility eclipse-sidebar {
+  background-color: #141016;
+  background-image:
+    radial-gradient(
+      circle at 24% 22%,
+      rgba(255, 92, 38, 0.24) 0%,
+      rgba(255, 176, 103, 0.1) 28%,
+      transparent 56%
+    ),
+    radial-gradient(
+      circle at 76% 74%,
+      rgba(24, 142, 152, 0.24) 0%,
+      rgba(18, 92, 102, 0.1) 34%,
+      transparent 62%
+    ),
+    radial-gradient(circle at 38% 88%, rgba(94, 11, 45, 0.32) 0%, transparent 56%);
+}
+
+/* Brilho sutil de fundo das áreas de conteúdo claras. */
+@utility eclipse-surface-glow {
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(255, 92, 38, 0.06) 0%, transparent 45%),
+    radial-gradient(circle at 86% 18%, rgba(24, 142, 152, 0.07) 0%, transparent 48%),
+    radial-gradient(circle at 60% 88%, rgba(94, 11, 45, 0.05) 0%, transparent 50%);
+}
+
+/* Faixa de destaque em gradiente horizontal. */
+@utility eclipse-top-accent {
+  background-image: linear-gradient(
+    90deg,
+    rgba(177, 24, 142, 0.55) 0%,
+    rgba(255, 92, 38, 0.55) 38%,
+    rgba(255, 176, 103, 0.45) 68%,
+    rgba(24, 142, 152, 0.55) 100%
+  );
+}
+
+/* Marca circular escura com brilho coral. */
+@utility eclipse-mark {
+  background-color: #141016;
+  box-shadow: 0 0 16px rgba(255, 96, 42, 0.45);
+}
+
+/* Brilho do ícone ativo na navegação. */
+@utility eclipse-icon-glow {
+  filter: drop-shadow(0 0 8px rgba(255, 92, 38, 0.35));
+}
+
+/* Gradiente da ação principal de destaque ("+ Novo usuário", "Nova demanda"). */
+@utility luminous-pill-gradient {
+  background-image: linear-gradient(135deg, #9c2800 0%, #c23b0e 48%, #188e98 100%);
+}
+
+/*
+ * Escala da área de trabalho.
+ * As telas internas dos protótipos aplicam `zoom: 0.85` ao conteúdo à direita
+ * da barra lateral; as capturas refletem essa escala. Mantido para fidelidade.
+ */
+@utility workspace-scale {
+  zoom: 0.85;
+}

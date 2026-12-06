@@ -1,0 +1,497 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { HttpResponse, http } from 'msw'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import ToastProvider from '@/components/ui/ToastProvider'
+import { createQueryClient } from '@/app/queryClient'
+import { routes } from '@/app/router'
+import SessionProvider from '@/app/session/SessionProvider'
+import { getDb } from '@/mocks/db'
+import { server } from '@/mocks/node'
+import { AGORA, U } from '@/test/fixtures'
+
+/*
+ * Gerenciamento (Etapa 9): Consulta operacional, Estrutura e alocação e
+ * Configurações gerenciais, com as operações existentes (SLA e Limite de
+ * Demandas, exclusivas do Gerente) e as restrições por função (RN §9.2, §11, §12.3).
+ */
+
+function abrirComo(userId, path = '/gerenciamento') {
+  sessionStorage.setItem('lufus.demo.session', JSON.stringify({ status: 'active', userId }))
+  const router = createMemoryRouter(routes, { initialEntries: [path] })
+  render(
+    <QueryClientProvider client={createQueryClient()}>
+      <SessionProvider>
+        <ToastProvider>
+          <RouterProvider router={router} />
+        </ToastProvider>
+      </SessionProvider>
+    </QueryClientProvider>,
+  )
+  return router
+}
+
+const heading = (name) => screen.findByRole('heading', { level: 1, name })
+const regiao = (name) => screen.findByRole('region', { name })
+const linhas = (tabela) => within(tabela).getAllByRole('row').slice(1)
+const primeiraColuna = (tabela) =>
+  linhas(tabela).map((linha) => within(linha).getAllByRole('cell')[0].textContent)
+const nav = (name) => screen.getByRole('navigation', { name })
+const DIA_MS = 24 * 60 * 60 * 1000
+
+beforeEach(() => {
+  window.scrollTo = () => {}
+  sessionStorage.clear()
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(AGORA)
+})
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
+
+describe('Navegação e acesso', () => {
+  it('Gerente entra pela Consulta de Tickets e vê os três grupos', async () => {
+    const router = abrirComo(U.helena)
+    await heading('Gerenciamento — Consulta de Tickets')
+    expect(router.state.location.pathname).toBe('/gerenciamento/consulta/tickets')
+    const grupos = within(nav('Seções do Gerenciamento')).getAllByRole('link')
+    expect(grupos.map((l) => l.textContent)).toEqual([
+      'Consulta operacional',
+      'Estrutura e alocação',
+      'Configurações gerenciais',
+    ])
+    expect(
+      within(nav('Páginas: Consulta operacional'))
+        .getAllByRole('link')
+        .map((l) => l.textContent),
+    ).toEqual(['Tickets', 'Departamentos', 'Equipes', 'Relatórios'])
+
+    fireEvent.click(grupos[2])
+    await heading('Gerenciamento — Configuração de SLA')
+    expect(
+      within(nav('Páginas: Configurações gerenciais'))
+        .getAllByRole('link')
+        .map((l) => l.textContent),
+    ).toEqual([
+      'Configuração de SLA',
+      'Limite de Demandas',
+      'Categorias',
+      'Subcategorias',
+      'Tipos de Serviço',
+      'Serviços',
+    ])
+  })
+
+  it('Atendente Técnico consulta sem Relatórios nem Estrutura e alocação', async () => {
+    abrirComo(U.camila)
+    await heading('Gerenciamento — Consulta de Tickets')
+    expect(
+      within(nav('Seções do Gerenciamento'))
+        .getAllByRole('link')
+        .map((l) => l.textContent),
+    ).toEqual(['Consulta operacional', 'Configurações gerenciais'])
+    expect(
+      within(nav('Páginas: Consulta operacional')).queryByRole('link', { name: 'Relatórios' }),
+    ).toBeNull()
+  })
+
+  it('URLs restritas mostram o aviso de acesso para a função', async () => {
+    abrirComo(U.lucas, '/gerenciamento/consulta/relatorios')
+    expect(await screen.findByText('Relatórios indisponíveis para a sua função')).toBeTruthy()
+    cleanup()
+    abrirComo(U.camila, '/gerenciamento/operacional/alocacoes')
+    expect(await screen.findByText('Alocação disponível para a gestão')).toBeTruthy()
+    cleanup()
+    abrirComo(U.camila, '/gerenciamento/operacional/equipes')
+    expect(await screen.findByText('Visão operacional disponível para a gestão')).toBeTruthy()
+  })
+
+  it('usuário sem função operacional não acessa o Gerenciamento', async () => {
+    abrirComo(U.beatriz, '/gerenciamento/consulta/tickets')
+    expect(await screen.findByRole('heading', { name: /Acesso negado/i })).toBeTruthy()
+  })
+})
+
+describe('Consulta de Tickets', () => {
+  it('mostra indicadores, filtra por busca e status e abre os detalhes', async () => {
+    abrirComo(U.helena, '/gerenciamento/consulta/tickets')
+    const indicadores = await regiao('Indicadores de tickets')
+    const total = getDb().tickets.length
+    const encerrados = getDb().tickets.filter((t) => t.id_status_ticket === 4).length
+    expect(within(indicadores).getByText('Encerrados').parentElement.textContent).toContain(
+      String(encerrados),
+    )
+
+    const tabela = within(await regiao('Tickets')).getByRole('table')
+    expect(linhas(tabela)).toHaveLength(total)
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Filtrar por status' }), {
+      target: { value: 'encerrado' },
+    })
+    expect(linhas(tabela)).toHaveLength(encerrados)
+    expect(linhas(tabela).every((l) => l.textContent.includes('Encerrado'))).toBe(true)
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Filtrar por status' }), {
+      target: { value: '' },
+    })
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar tickets' }), {
+      target: { value: 'TK-2483' },
+    })
+    expect(primeiraColuna(tabela)).toEqual(['TK-2483'])
+    expect(linhas(tabela)[0].textContent).toContain('2 demandas')
+
+    fireEvent.click(screen.getByRole('link', { name: 'Ver detalhes de TK-2483' }))
+    expect(await heading(/^TK-2483 — /)).toBeTruthy()
+  })
+
+  it('busca sem resultado mostra o estado vazio', async () => {
+    abrirComo(U.camila, '/gerenciamento/consulta/tickets')
+    fireEvent.change(await screen.findByRole('searchbox', { name: 'Buscar tickets' }), {
+      target: { value: 'nada-corresponde' },
+    })
+    expect(screen.getByText('Nenhum ticket encontrado')).toBeTruthy()
+  })
+})
+
+describe('Departamentos e Equipes — consulta', () => {
+  it('Gerente vê a estrutura com indicadores e navega para as equipes do departamento', async () => {
+    abrirComo(U.helena, '/gerenciamento/consulta/departamentos')
+    const lista = await screen.findByRole('list', { name: 'Departamentos da operação' })
+    const cards = within(lista).getAllByRole('article')
+    expect(cards.map((c) => c.getAttribute('aria-label'))).toEqual([
+      'Triagem Central',
+      'Tecnologia da Informação',
+      'Sistemas Corporativos',
+    ])
+    expect(within(cards[0]).getByText('Padrão')).toBeTruthy()
+    expect(within(cards[0]).getByRole('link', { name: 'Acessar Triagem' })).toBeTruthy()
+    expect(cards[1].textContent).toMatch(/3 equipes · \d+ demandas? ativas? · \d+ em atraso/)
+    expect(within(cards[1]).getByText(/^\d+%$/)).toBeTruthy()
+
+    fireEvent.click(
+      within(cards[1]).getByRole('link', {
+        name: 'Ver equipes do departamento Tecnologia da Informação',
+      }),
+    )
+    await heading('Gerenciamento — Consulta de Equipes')
+    const tabela = within(await regiao('Equipes')).getByRole('table')
+    expect(primeiraColuna(tabela)).toEqual([
+      'Infraestrutura & Redes',
+      'Suporte Estações de Trabalho',
+      'Suporte Interno',
+    ])
+    expect(screen.getByRole('combobox', { name: 'Departamento' }).value).toBe('2')
+  })
+
+  it('Atendente Técnico vê apenas a estrutura, sem indicadores', async () => {
+    abrirComo(U.camila, '/gerenciamento/consulta/departamentos')
+    const ti = await screen.findByRole('article', { name: 'Tecnologia da Informação' })
+    expect(ti.textContent).not.toMatch(/demandas? ativas?/)
+    expect(within(ti).queryByText(/^\d+%$/)).toBeNull()
+  })
+
+  it('Supervisor de Equipe vê indicadores só da própria equipe e busca por supervisor', async () => {
+    abrirComo(U.bruno, '/gerenciamento/consulta/equipes')
+    const tabela = within(await regiao('Equipes')).getByRole('table')
+    const linha = (nome) => linhas(tabela).find((l) => l.textContent.startsWith(nome))
+    const ativasInfra = getDb().demandas.filter(
+      (d) => d.id_equipe === 3 && d.id_status_demanda !== 6,
+    ).length
+    expect(within(linha('Infraestrutura & Redes')).getAllByRole('cell')[4].textContent).toBe(
+      String(ativasInfra),
+    )
+    expect(within(linha('ERP & Fiscal')).getAllByRole('cell')[4].textContent).toBe('—')
+
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar equipes' }), {
+      target: { value: 'Rafael' },
+    })
+    expect(primeiraColuna(tabela)).toEqual(['ERP & Fiscal', 'Acessos e Permissões'])
+  })
+})
+
+describe('Relatórios', () => {
+  const desde = (dias) => AGORA.getTime() - dias * DIA_MS
+  const valorDe = (cards, rotulo) =>
+    within(cards).getByText(rotulo).parentElement.textContent.replace(rotulo, '')
+
+  it('Gerente vê os indicadores do período, sem exportação disponível', async () => {
+    abrirComo(U.helena, '/gerenciamento/consulta/relatorios')
+    const cards = await regiao('Indicadores do período')
+    const geradas30 = getDb().demandas.filter(
+      (d) => new Date(d.data_criacao).getTime() >= desde(30),
+    ).length
+    const tickets30 = getDb().tickets.filter(
+      (t) => new Date(t.data_abertura).getTime() >= desde(30),
+    ).length
+    expect(valorDe(cards, 'Demandas geradas')).toMatch(new RegExp(`^${geradas30}`))
+    expect(valorDe(cards, 'Tickets recebidos')).toMatch(new RegExp(`^${tickets30}`))
+    expect(screen.getByRole('button', { name: 'Exportar PDF' }).disabled).toBe(true)
+    expect(screen.getByRole('button', { name: 'Exportar Excel' }).disabled).toBe(true)
+
+    const categorias = within(
+      screen.getByRole('region', { name: 'Desempenho por categoria de serviço' }),
+    )
+    expect(categorias.getByRole('table')).toBeTruthy()
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Período' }), { target: { value: '7' } })
+    const geradas7 = getDb().demandas.filter(
+      (d) => new Date(d.data_criacao).getTime() >= desde(7),
+    ).length
+    expect(valorDe(cards, 'Demandas geradas')).toMatch(new RegExp(`^${geradas7}`))
+  })
+
+  it('Supervisor de Equipe vê apenas o próprio escopo', async () => {
+    abrirComo(U.bruno, '/gerenciamento/consulta/relatorios')
+    const cards = await regiao('Indicadores do período')
+    const geradas = getDb().demandas.filter(
+      (d) => d.id_equipe === 3 && new Date(d.data_criacao).getTime() >= desde(30),
+    ).length
+    expect(valorDe(cards, 'Demandas geradas')).toMatch(new RegExp(`^${geradas}`))
+    const departamento = screen.getByRole('combobox', { name: 'Departamento' })
+    expect(
+      within(departamento)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Todo o meu escopo', 'Tecnologia da Informação'])
+    expect(
+      screen.getByText('Indicadores restritos às equipes do seu escopo de supervisão.'),
+    ).toBeTruthy()
+  })
+})
+
+describe('Estrutura e alocação', () => {
+  it('Alocação mostra perfil, função e pendências; ações indisponíveis para o Gerente', async () => {
+    abrirComo(U.helena, '/gerenciamento/operacional/alocacoes')
+    const tabela = within(await regiao('Usuários e alocações')).getByRole('table')
+    const linha = (nome) => linhas(tabela).find((l) => l.textContent.includes(nome))
+
+    const beatriz = linha('Beatriz Costa')
+    expect(beatriz.textContent).toContain('Não atribuído')
+    expect(beatriz.textContent).toContain('Pendente de alocação')
+    expect(within(beatriz).getByRole('button', { name: 'Alocar função' }).disabled).toBe(true)
+
+    expect(linha('Lucas Ferreira').textContent).toContain('Triagem Central · Triagem (obrigatório)')
+    expect(linha('Camila Duarte').textContent).toContain(
+      'Tecnologia da Informação · Infraestrutura & Redes',
+    )
+    expect(linha('Carlos Menezes').textContent).toContain(
+      'Supervisão: Departamento Tecnologia da Informação',
+    )
+    expect(
+      within(linha('Lucas Ferreira')).getByRole('button', { name: 'Editar alocação' }).disabled,
+    ).toBe(true)
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Filtrar por função' }), {
+      target: { value: 'nao-alocado' },
+    })
+    expect(linhas(tabela).map((l) => within(l).getAllByRole('cell')[0].textContent)).toEqual([
+      'Beatriz Costabeatriz.costa@empresa.com.br',
+      'Thiago Mendesthiago.mendes@empresa.com.br',
+    ])
+  })
+
+  it('Supervisor consulta a alocação sem ações', async () => {
+    abrirComo(U.carlos, '/gerenciamento/operacional/alocacoes')
+    const tabela = within(await regiao('Usuários e alocações')).getByRole('table')
+    expect(within(tabela).queryByRole('columnheader', { name: 'Ações' })).toBeNull()
+  })
+
+  it('Departamentos e Equipes (operacional) mostram vínculos e estruturas protegidas', async () => {
+    abrirComo(U.helena, '/gerenciamento/operacional/departamentos')
+    const departamentos = within(await regiao('Departamentos')).getByRole('table')
+    const triagem = linhas(departamentos)[0]
+    expect(triagem.textContent).toContain('Triagem Central')
+    expect(within(triagem).getByText('Padrão')).toBeTruthy()
+    expect(within(linhas(departamentos)[1]).getAllByRole('cell')[1].textContent).toBe('3')
+
+    fireEvent.click(screen.getByRole('link', { name: 'Equipes (Operacional)' }))
+    const equipes = within(await regiao('Equipes')).getByRole('table')
+    const infra = linhas(equipes).find((l) => l.textContent.startsWith('Infraestrutura & Redes'))
+    expect(infra.textContent).toContain(
+      'VPN Corporativa, Wi-Fi Corporativo, Switches e Cabeamento, Firewall, Certificados Digitais',
+    )
+    expect(within(infra).getByRole('button', { name: 'Ajustar escopo' }).disabled).toBe(true)
+    const central = linhas(equipes).find((l) => l.textContent.startsWith('Triagem'))
+    expect(central.textContent).toContain('Equipe padrão da Central')
+    expect(within(central).queryByRole('button', { name: 'Ajustar escopo' })).toBeNull()
+  })
+})
+
+describe('Catálogo de classificação', () => {
+  it('navega pela hierarquia Categoria → Subcategoria → Tipo → Serviço', async () => {
+    abrirComo(U.helena, '/gerenciamento/configuracoes/categorias')
+    const categorias = within(await regiao('Categorias')).getByRole('table')
+    expect(primeiraColuna(categorias)).toEqual([
+      'Redes e Conectividade',
+      'Estações de Trabalho',
+      'Sistemas Corporativos',
+    ])
+    expect(screen.getByRole('button', { name: 'Nova categoria' }).disabled).toBe(true)
+
+    fireEvent.click(screen.getByRole('link', { name: 'Subcategorias de Redes e Conectividade' }))
+    const subcategorias = within(await regiao('Subcategorias')).getByRole('table')
+    expect(screen.getByRole('combobox', { name: 'Categoria' }).value).toBe('1')
+    expect(primeiraColuna(subcategorias)).toEqual([
+      'VPN Corporativa',
+      'Wi-Fi Corporativo',
+      'Switches e Cabeamento',
+      'Firewall',
+    ])
+    expect(linhas(subcategorias)[0].textContent).toContain('Infraestrutura & Redes')
+
+    fireEvent.click(screen.getByRole('link', { name: 'Tipos de serviço de VPN Corporativa' }))
+    const tipos = within(await regiao('Tipos de Serviço')).getByRole('table')
+    expect(primeiraColuna(tipos)).toEqual(['Incidente', 'Requisição'])
+
+    fireEvent.click(screen.getByRole('link', { name: 'Serviços de VPN Corporativa — Incidente' }))
+    const servicos = within(await regiao('Serviços')).getByRole('table')
+    expect(primeiraColuna(servicos)).toEqual(['Reinstalação de cliente VPN'])
+  })
+
+  it('busca sem resultado e consulta sem ações para o técnico', async () => {
+    abrirComo(U.camila, '/gerenciamento/configuracoes/servicos')
+    await regiao('Serviços')
+    expect(screen.queryByRole('button', { name: 'Novo serviço' })).toBeNull()
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar serviços' }), {
+      target: { value: 'inexistente' },
+    })
+    expect(screen.getByText('Nenhum serviço encontrado')).toBeTruthy()
+  })
+
+  it('mostra o carregamento enquanto o catálogo é consultado', async () => {
+    abrirComo(U.helena, '/gerenciamento/configuracoes/tipos-servico')
+    expect(await screen.findByText('Carregando o catálogo')).toBeTruthy()
+    expect(await regiao('Tipos de Serviço')).toBeTruthy()
+    expect(screen.queryByText('Carregando o catálogo')).toBeNull()
+  })
+
+  it('falha da API mostra o erro', async () => {
+    server.use(
+      http.get('*/api/catalogo', () =>
+        HttpResponse.json({ mensagem: 'Catálogo indisponível.' }, { status: 403 }),
+      ),
+    )
+    abrirComo(U.helena, '/gerenciamento/configuracoes/categorias')
+    expect(await screen.findByText('Não foi possível carregar o catálogo')).toBeTruthy()
+    expect(screen.getByText('Catálogo indisponível.')).toBeTruthy()
+  })
+})
+
+describe('Configuração de SLA', () => {
+  const prazoVpnAlta = 'Prazo Alta: VPN Corporativa — Incidente'
+  const prazoDb = () =>
+    getDb().configuracaoSla.prazos.find((p) => p.id_tipo_servico === 1 && p.id_prioridade === 3)
+      .prazo_resolucao_horas
+
+  it('Gerente altera prazos e calendário; nova versão sem reiniciar o SLA das demandas', async () => {
+    const vencimentoAntes = getDb().demandas.find((d) => d.numero_demanda === 7811).sla_vencimento
+    abrirComo(U.helena, '/gerenciamento/configuracoes/sla')
+    const campo = await screen.findByRole('spinbutton', { name: prazoVpnAlta })
+    expect(campo.value).toBe('4')
+    fireEvent.change(campo, { target: { value: '5' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Adicionar intervalo' }))
+    fireEvent.change(screen.getByLabelText('Descrição da alteração'), {
+      target: { value: 'VPN Alta ajustada para 5h' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar configuração' }))
+
+    expect(await screen.findByText('Configuração de SLA salva (versão 3).')).toBeTruthy()
+    expect(prazoDb()).toBe(5)
+    expect(getDb().configuracaoSla.calendario.intervalos).toEqual([
+      { inicio: '12:00', fim: '13:00' },
+    ])
+    const versoes = screen.getByRole('list', { name: 'Versões da configuração' })
+    expect(within(versoes).getAllByRole('listitem')[0].textContent).toContain(
+      'VPN Alta ajustada para 5h',
+    )
+    expect(getDb().demandas.find((d) => d.numero_demanda === 7811).sla_vencimento).toBe(
+      vencimentoAntes,
+    )
+  })
+
+  it('prazo inválido mostra a recusa da API', async () => {
+    abrirComo(U.helena, '/gerenciamento/configuracoes/sla')
+    fireEvent.change(await screen.findByRole('spinbutton', { name: prazoVpnAlta }), {
+      target: { value: '0' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar configuração' }))
+    expect(await screen.findByText('Os prazos devem ser maiores que zero.')).toBeTruthy()
+    expect(prazoDb()).toBe(4)
+  })
+
+  it('restaura a configuração padrão em nova versão', async () => {
+    abrirComo(U.helena, '/gerenciamento/configuracoes/sla')
+    await screen.findByRole('spinbutton', { name: prazoVpnAlta })
+    fireEvent.click(screen.getByRole('button', { name: 'Restaurar padrões' }))
+    const dialogo = await screen.findByRole('dialog', {
+      name: 'Restaurar a configuração padrão de SLA?',
+    })
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Restaurar padrões' }))
+    expect(await screen.findByText('Configuração padrão de SLA restaurada.')).toBeTruthy()
+    expect(prazoDb()).toBe(6)
+    await waitFor(() =>
+      expect(screen.getByRole('spinbutton', { name: prazoVpnAlta }).value).toBe('6'),
+    )
+    expect(screen.getByText('Configuração padrão restaurada')).toBeTruthy()
+  })
+
+  it('demais perfis apenas consultam', async () => {
+    abrirComo(U.bruno, '/gerenciamento/configuracoes/sla')
+    await regiao('Prazos de resolução')
+    expect(screen.queryByRole('spinbutton')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Salvar configuração' })).toBeNull()
+    expect(screen.getByText(/responsabilidade do Gerente/)).toBeTruthy()
+    expect(screen.getByRole('checkbox', { name: 'Seg' }).disabled).toBe(true)
+  })
+})
+
+describe('Limite de Demandas', () => {
+  it('Gerente reduz o limite da equipe; ocupação e histórico são atualizados', async () => {
+    abrirComo(U.helena, '/gerenciamento/configuracoes/limites')
+    const ocupacao = await regiao('Ocupação atual dos técnicos')
+    expect(within(ocupacao).getByText('Camila Duarte').nextSibling.textContent).toBe('4 / 5')
+
+    fireEvent.change(screen.getByLabelText('Máximo de demandas simultâneas'), {
+      target: { value: '4' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar limite' }))
+    expect(
+      await screen.findByText(
+        'Limite da equipe Infraestrutura & Redes atualizado para 4 demandas.',
+      ),
+    ).toBeTruthy()
+    expect(getDb().equipes.find((e) => e.id_equipe === 3).limite_demandas_simultaneas).toBe(4)
+    await waitFor(() =>
+      expect(within(ocupacao).getByText('Camila Duarte').nextSibling.textContent).toBe('4 / 4'),
+    )
+    expect(within(ocupacao).getByText('Técnicos no limite (4/4)')).toBeTruthy()
+    const historico = screen.getByRole('region', { name: 'Histórico de alterações do limite' })
+    expect(historico.textContent).toContain('Infraestrutura & Redes: 5 → 4')
+    expect(historico.textContent).toContain('Helena Oliveira')
+  })
+
+  it('valor inválido é recusado pela API', async () => {
+    abrirComo(U.helena, '/gerenciamento/configuracoes/limites')
+    fireEvent.change(await screen.findByLabelText('Máximo de demandas simultâneas'), {
+      target: { value: '0' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar limite' }))
+    expect(
+      await screen.findByText('O limite deve ser um número inteiro maior que zero.'),
+    ).toBeTruthy()
+  })
+
+  it('troca de equipe e consulta sem edição para o Supervisor', async () => {
+    abrirComo(U.bruno, '/gerenciamento/configuracoes/limites')
+    const seletor = await screen.findByRole('combobox', { name: 'Equipe' })
+    expect(screen.queryByLabelText('Máximo de demandas simultâneas')).toBeNull()
+    fireEvent.change(seletor, { target: { value: '5' } })
+    const ocupacao = screen.getByRole('region', { name: 'Ocupação atual dos técnicos' })
+    expect(ocupacao.textContent).toContain('Suporte Interno')
+    expect(ocupacao.textContent).toContain('Marina Costa')
+    expect(screen.getByText(/responsabilidade do Gerente/)).toBeTruthy()
+  })
+})

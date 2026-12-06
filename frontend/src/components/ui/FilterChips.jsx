@@ -1,0 +1,45 @@
+import { cn } from '@/lib/cn'
+
+/** Pílula de filtro ("Todos (148)", "Ativos (136)"). */
+export function FilterChip({ selected = false, className, children, ...props }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      className={cn(
+        'rounded-full px-3.5 py-1.5 font-label text-label-md shadow-sm',
+        'transition-all duration-state-change ease-state-change active:scale-[0.99]',
+        'focus-visible:ring-2 focus-visible:ring-light-primary/40 focus-visible:outline-none',
+        selected
+          ? 'bg-light-primary text-light-on-primary'
+          : 'border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low',
+        className,
+      )}
+      {...props}
+    >
+      {children}
+    </button>
+  )
+}
+
+/** Grupo de filtros com seleção única. `items`: [{ value, label, count }]. */
+export default function FilterChips({ label, items, value, onChange, className }) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className={cn('flex flex-wrap items-center gap-gutter-sm', className)}
+    >
+      {items.map((item) => (
+        <FilterChip
+          key={item.value}
+          selected={item.value === value}
+          onClick={() => onChange?.(item.value)}
+        >
+          {item.label}
+          {item.count != null && ` (${item.count})`}
+        </FilterChip>
+      ))}
+    </div>
+  )
+}

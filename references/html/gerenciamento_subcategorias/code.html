@@ -1,0 +1,537 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerenciamento — Subcategorias — Lufus Helpdesk</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-burgundy': '#9C2800',
+        'brand-burgundy-hover': '#7A1F00',
+        'brand-blush': '#FFEDE8',
+        'eclipse-obsidian': '#141016',
+        'eclipse-coral': '#FF5C26',
+        'eclipse-teal': '#188E98',
+        'eclipse-amber': '#FFB067',
+        'eclipse-alabaster': '#EFECE8',
+        'light-primary': '#9C2800',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBD1',
+        'light-on-primary-container': '#3B0900',
+        'light-secondary': '#006971',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C9F9FF',
+        'light-on-secondary-container': '#002023',
+        'light-tertiary': '#141016',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E9E0E9',
+        'light-on-tertiary-container': '#1E1A20',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000B',
+        'light-warning': '#904D00',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFDCC3',
+        'light-on-warning-container': '#2F1500',
+        'light-success': '#006D30',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#95F8A7',
+        'light-on-success-container': '#00210A',
+        'light-info': '#4D44E3',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#E2DFFF',
+        'light-on-info-container': '#0F0069',
+        'light-background': '#FAF8FB',
+        'light-on-background': '#1E1A22',
+        'light-surface': '#FAF8FB',
+        'light-surface-dim': '#E0D7E3',
+        'light-surface-bright': '#FAF8FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7EEFA',
+        'light-surface-container': '#F1E8F4',
+        'light-surface-container-high': '#EAE1ED',
+        'light-surface-container-highest': '#E3DAE6',
+        'light-on-surface': '#1E1A22',
+        'light-surface-variant': '#FFDBD1',
+        'light-on-surface-variant': '#4A454E',
+        'light-outline': '#7B757F',
+        'light-outline-variant': '#D5CED9',
+        'light-inverse-surface': '#332F38',
+        'light-inverse-on-surface': '#F7EEFA',
+        'light-inverse-primary': '#FFB5A0',
+        'dark-primary': '#FFB5A0',
+        'dark-on-primary': '#5F1500',
+        'dark-primary-container': '#C23B0E',
+        'dark-on-primary-container': '#FFE8E2',
+        'dark-secondary': '#72D5E0',
+        'dark-on-secondary': '#00363B',
+        'dark-secondary-container': '#004F55',
+        'dark-on-secondary-container': '#C9F9FF',
+        'dark-tertiary': '#CDC4CD',
+        'dark-on-tertiary': '#342F35',
+        'dark-tertiary-container': '#4A454C',
+        'dark-on-tertiary-container': '#F4EAF3',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000B',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-warning': '#FFB77D',
+        'dark-on-warning': '#4D2600',
+        'dark-warning-container': '#6E3900',
+        'dark-on-warning-container': '#FFDCC3',
+        'dark-success': '#79DB8D',
+        'dark-on-success': '#003916',
+        'dark-success-container': '#005323',
+        'dark-on-success-container': '#95F8A7',
+        'dark-info': '#C3C0FF',
+        'dark-on-info': '#1D00A5',
+        'dark-info-container': '#3323CC',
+        'dark-on-info-container': '#E2DFFF',
+        'dark-background': '#141016',
+        'dark-on-background': '#E9DFEC',
+        'dark-surface': '#141016',
+        'dark-surface-dim': '#141016',
+        'dark-surface-bright': '#3C3740',
+        'dark-surface-container-lowest': '#100D15',
+        'dark-surface-container-low': '#1E1A22',
+        'dark-surface-container': '#221E26',
+        'dark-surface-container-high': '#2D2831',
+        'dark-surface-container-highest': '#38333C',
+        'dark-on-surface': '#E9DFEC',
+        'dark-surface-variant': '#4A454E',
+        'dark-on-surface-variant': '#CCC4CF',
+        'dark-outline': '#968E99',
+        'dark-outline-variant': '#4A454E',
+        'dark-inverse-surface': '#E9DFEC',
+        'dark-inverse-on-surface': '#332F38',
+        'dark-inverse-primary': '#B02F00',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '7px',
+        'gutter-md': '10px',
+        'gutter-lg': '14px',
+        'gutter-xl': '18px',
+        'section': '20px',
+        'page-margin': '24px',
+        'sidebar-width': '244px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+        'brand': ['"Bebas Neue"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['19px', { lineHeight: '25px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13.5px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'mono-sm': ['12.5px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Mulish:wght@600;700&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    body {
+      font-weight: 400;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-weight: 500;
+    }
+    .eclipse-canvas {
+      background-color: #141016;
+      background-image:
+        radial-gradient(circle at 22% 24%, rgba(255, 92, 38, 0.34) 0%, rgba(255, 176, 103, 0.14) 30%, transparent 58%),
+        radial-gradient(circle at 72% 26%, rgba(24, 142, 152, 0.30) 0%, rgba(18, 92, 102, 0.12) 34%, transparent 62%),
+        radial-gradient(circle at 38% 82%, rgba(94, 11, 45, 0.38) 0%, transparent 56%);
+    }
+    .eclipse-grain {
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    }
+    .luminous-ring-frame {
+      border: 1px solid transparent;
+      background-image:
+        linear-gradient(rgba(20, 16, 22, 0.78), rgba(20, 16, 22, 0.78)),
+        linear-gradient(135deg, rgba(177, 24, 142, 0.52) 0%, rgba(255, 92, 38, 0.52) 38%, rgba(255, 176, 103, 0.44) 68%, rgba(24, 142, 152, 0.52) 100%);
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+    }
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .eclipse-sidebar {
+      background-color: #141016;
+      background-image:
+        radial-gradient(circle at 24% 22%, rgba(255, 92, 38, 0.24) 0%, rgba(255, 176, 103, 0.10) 28%, transparent 56%),
+        radial-gradient(circle at 76% 74%, rgba(24, 142, 152, 0.24) 0%, rgba(18, 92, 102, 0.10) 34%, transparent 62%),
+        radial-gradient(circle at 38% 88%, rgba(94, 11, 45, 0.32) 0%, transparent 56%);
+    }
+    body {
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(255, 92, 38, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 86% 18%, rgba(24, 142, 152, 0.07) 0%, transparent 48%),
+        radial-gradient(circle at 60% 88%, rgba(94, 11, 45, 0.05) 0%, transparent 50%);
+    }
+    .border border-light-outline-variant workspace-card {
+      border: 1px solid transparent;
+      background-color: transparent !important;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.92)),
+        linear-gradient(135deg, rgba(94,11,45,0.14) 0%, rgba(138,43,82,0.10) 28%, rgba(217,119,6,0.09) 66%, rgba(24,142,152,0.14) 100%);
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      box-shadow: 0 2px 10px rgba(20, 16, 22, 0.035);
+    }
+    .eclipse-top-accent {
+      background-image: linear-gradient(90deg, rgba(177,24,142,0.55) 0%, rgba(255,92,38,0.55) 38%, rgba(255,176,103,0.45) 68%, rgba(24,142,152,0.55) 100%);
+    }
+    .eclipse-mark {
+      background-color: #141016;
+      box-shadow: 0 0 16px rgba(255, 96, 42, 0.45);
+    }
+      .luminous-pill-gradient {
+      background-image: linear-gradient(135deg, #9C2800 0%, #C23B0E 48%, #188E98 100%);
+    }
+    .eclipse-icon-glow {
+      filter: drop-shadow(0 0 8px rgba(255, 92, 38, 0.35));
+    }
+    #app-sidebar nav svg,
+    #app-sidebar #nav-admin-lock {
+      transform: scale(1.03);
+    }
+    .workspace-scale {
+      zoom: 0.85;
+    }
+    .workspace-scale main {
+      padding: 28px !important;
+      gap: 24px !important;
+    }
+    .workspace-scale main article,
+    .workspace-scale main section.bg-light-surface-container-lowest,
+    .workspace-scale main .border border-light-outline-variant workspace-card,
+    .workspace-scale main .overflow-x-auto {
+      box-shadow: 0 8px 20px rgba(20, 16, 22, 0.08), 0 2px 6px rgba(20, 16, 22, 0.04) !important;
+    }
+    .workspace-scale main span.rounded-full.w-8.h-8,
+    .workspace-scale main span.rounded-full.w-9.h-9,
+    .workspace-scale main span.rounded-full.w-10.h-10 {
+      width: 38px !important;
+      height: 38px !important;
+    }
+    .workspace-card {
+      box-shadow: 0 8px 20px rgba(20, 16, 22, 0.07), 0 2px 6px rgba(20, 16, 22, 0.04);
+    }
+  </style>
+</head>
+<body class="eclipse-canvas text-light-on-surface font-body antialiased relative min-h-[1024px] flex items-center justify-center p-6 lg:p-8" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div aria-hidden="true" class="eclipse-grain pointer-events-none fixed inset-0 opacity-[0.06] mix-blend-overlay"></div>
+  <svg width="0" height="0" class="absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="lufus-star-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#8E24AA"></stop>
+        <stop offset="48%" stop-color="#FF5C26"></stop>
+        <stop offset="100%" stop-color="#FFB067"></stop>
+      </linearGradient>
+      <linearGradient id="lufus-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#B1188E"></stop>
+        <stop offset="38%" stop-color="#FF5C26"></stop>
+        <stop offset="70%" stop-color="#FFB067"></stop>
+        <stop offset="100%" stop-color="#188E98"></stop>
+      </linearGradient>
+      <linearGradient id="lufus-teal-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#188E98"></stop>
+        <stop offset="100%" stop-color="#72D5E0"></stop>
+      </linearGradient>
+    </defs>
+  </svg>
+  <div class="relative z-10 w-full max-w-[1150px] min-h-[calc(1024px-4rem)] rounded-xl luminous-ring-frame shadow-2xl overflow-hidden flex" data-stitch-vh="min-h-[calc(1024px-4rem)]===min-h-[calc(100vh-4rem)]">
+    <div id="mobile-nav-backdrop" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden" aria-hidden="true"></div>
+    <aside id="app-sidebar" aria-label="Navegação principal" class="w-sidebar-width shrink-0 hidden lg:flex fixed inset-y-0 left-0 z-50 lg:static max-lg:bg-eclipse-obsidian flex-col justify-between p-gutter-lg text-white">
+      <div class="flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-gutter-md px-2 pt-2"><div class="flex items-center gap-gutter-md"><span class="w-9 h-9 rounded-full bg-light-surface border border-white/25 flex items-center justify-center shrink-0 overflow-hidden p-1.5 shadow-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAYZtYu93-D9gpCTIkJ-CCf5MuW9BjOzYP1UQ_ZSPR7RirKPv12_7AsNPLstSzPQHuc4fG3RSLrLY2q5XtiEHDOpz-DdsAxoo8Ztw_4Es0lkCV0xKGtidofkrX4Pf_PcUnIdGycAx9jOYWxQKmzXjETVV7R2xA3C6uE0TwNN-c9JbZcnfCV1_Bcv3kqBFkBkfDmmepTnvTeYhAUdYzJVWa8LfEIDyz71bln1CIHPhX57MM1houqzzkHkA8" alt="Logo Lufus Helpdesk" class="w-full h-full object-contain">
+          </span><div class="flex flex-col leading-tight"><span class="font-title text-title-lg text-white">Lufus</span><span class="font-label text-label-md text-white/70">Helpdesk</span></div></div><button id="btn-close-mobile-nav" type="button" aria-label="Fechar menu" class="lg:hidden p-1.5 rounded-full text-white/80 hover:bg-white/10"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span></button></div>
+        <nav aria-label="Menu do sistema" class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm uppercase tracking-wider text-white/65 px-2.5 mb-1">Navegação</span>
+          <ul class="flex flex-col gap-1.5">
+            <li><a href="../dashboard-gerente/DashboardGerente.html" class="flex items-center gap-gutter-md px-2 py-2 rounded-full border border-transparent text-white/80 hover:bg-white/10 hover:text-white"><span class="w-8 h-8 rounded-full bg-white/10 text-white/85 flex items-center justify-center shrink-0" aria-hidden="true"><svg viewBox="0 0 32 32" class="w-[18px] h-[18px]" fill="none" aria-hidden="true"><rect x="4" y="4" width="10" height="10" rx="3.5" fill="currentColor"></rect><rect x="18" y="4" width="10" height="10" rx="5" fill="currentColor"></rect><rect x="4" y="18" width="10" height="10" rx="5" fill="currentColor" opacity="0.85"></rect><path d="M23 17C23 20.5 25.5 23 29 23C25.5 23 23 25.5 23 29C23 25.5 20.5 23 17 23C20.5 23 23 20.5 23 17Z" fill="currentColor"></path></svg></span><span class="font-label text-label-lg">Visão Geral</span></a></li>
+            <li><a href="../triagem-monitoramento/TriagemMonitoramento.html" class="flex items-center gap-gutter-md px-2 py-2 rounded-full border border-transparent text-white/80 hover:bg-white/10 hover:text-white"><span class="w-8 h-8 rounded-full bg-white/10 text-white/85 flex items-center justify-center shrink-0" aria-hidden="true"><svg viewBox="0 0 32 32" class="w-[18px] h-[18px]" fill="none" aria-hidden="true"><path d="M5 10C5 8.3 6.3 7 8 7H24C25.7 7 27 8.3 27 10V22C27 23.7 25.7 25 24 25H8C6.3 25 5 23.7 5 22V10Z" stroke="currentColor" stroke-width="2.5"></path><path d="M5 17H11.5L13.5 20H18.5L20.5 17H27" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="font-label text-label-lg">Triagem</span></a></li>
+            <li><a href="../minha-fila-demandas/MinhaFilaDemandas.html" class="flex items-center gap-gutter-md px-2 py-2 rounded-full border border-transparent text-white/80 hover:bg-white/10 hover:text-white"><span class="w-8 h-8 rounded-full bg-white/10 text-white/85 flex items-center justify-center shrink-0" aria-hidden="true"><svg viewBox="0 0 32 32" class="w-[18px] h-[18px]" fill="none" aria-hidden="true"><path d="M5 9C5 7.3 6.3 6 8 6H24C25.7 6 27 7.3 27 9V13C25.3 13 24 14.3 24 16C24 17.7 25.3 19 27 19V23C27 24.7 25.7 26 24 26H8C6.3 26 5 24.7 5 23V19C6.7 19 8 17.7 8 16C8 14.3 6.7 13 5 13V9Z" fill="currentColor"></path><path d="M16 11C16 14 18 16 21 16C18 16 16 18 16 21C16 18 14 16 11 16C14 16 16 14 16 11Z" fill="#1E1A22"></path></svg></span><span class="font-label text-label-lg">Demandas</span></a></li>
+            <li><a href="ConfiguracaoSubcategorias.html" aria-current="page" class="flex items-center gap-gutter-md px-2 py-2 rounded-full bg-white/15 border border-white/15 text-white"><span class="w-8 h-8 rounded-full bg-eclipse-obsidian border border-white/25 eclipse-icon-glow flex items-center justify-center shrink-0" aria-hidden="true"><svg viewBox="0 0 32 32" class="w-[18px] h-[18px]" fill="none" aria-hidden="true"><path d="M5 10H27M5 22H27" stroke="url(#lufus-teal-grad)" stroke-width="2.5" stroke-linecap="round"></path><circle cx="11" cy="10" r="3.5" fill="url(#lufus-star-grad)"></circle><circle cx="21" cy="22" r="3.5" fill="url(#lufus-ring-grad)"></circle></svg></span><span class="font-label text-label-lg">Gerenciamento</span></a></li>
+            <li><a href="#administracao" aria-disabled="true" class="flex items-center justify-between gap-gutter-sm px-2 py-2 rounded-full border border-transparent text-white/60 cursor-not-allowed"><span class="flex items-center gap-gutter-md"><span class="w-8 h-8 rounded-full bg-white/10 text-white/60 flex items-center justify-center shrink-0" aria-hidden="true"><svg viewBox="0 0 32 32" class="w-[18px] h-[18px]" fill="none" aria-hidden="true"><path d="M16 4L18.6 7.5L23 6.8L23.2 11.2L27.2 13L25.4 17L27.2 21L23.2 22.8L23 27.2L18.6 26.5L16 30L13.4 26.5L9 27.2L8.8 22.8L4.8 21L6.6 17L4.8 13L8.8 11.2L9 6.8L13.4 7.5L16 4Z" fill="currentColor"></path><circle cx="16" cy="17" r="4" fill="#1E1A22"></circle></svg></span><span class="font-label text-label-lg">Administração</span></span><span class="material-symbols-outlined text-white/65 pr-1.5" aria-hidden="true">lock</span></a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="px-2.5 py-3 rounded-md bg-white/5 border border-white/10">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-white/70 block">Horário comercial SLA</span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-white/90 mt-0.5 block">Seg–Sex • 08h às 18h</span>
+      </div>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col bg-light-surface rounded-xl overflow-hidden workspace-scale">
+      <header class="bg-light-surface-container-lowest border-b border-light-outline-variant shadow-[0_4px_14px_rgba(20,16,22,0.06)] px-6 py-3.5 flex flex-wrap items-center justify-between gap-gutter-lg relative z-10">
+        <div class="flex items-center gap-gutter-md">
+          <button id="btn-open-mobile-nav" type="button" aria-label="Abrir menu de navegação" aria-controls="app-sidebar" aria-expanded="false" class="lg:hidden w-10 h-10 rounded-full shadow-sm active:scale-[0.99] transition-all duration-state-change ease-state-change border border-light-outline-variant flex items-center justify-center text-light-on-surface hover:bg-light-surface-container-low shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+          <div>
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Gerenciamento — Subcategorias</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Subcategorias vinculadas às categorias e às equipes responsáveis pelo atendimento.</p>
+        </div>
+        </div>
+        <button type="button" class="px-4 py-2 rounded-full luminous-pill-gradient text-white shadow-sm font-label text-label-md hover:opacity-95">+ Nova subcategoria</button>
+        <div class="flex items-center gap-3 shrink-0">
+          <a href="../meu-perfil/MeuPerfil.html" class="flex items-center gap-2.5 px-3 py-1.5 rounded-full hover:bg-light-surface-container-low transition-colors">
+            <span class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center"><span class="font-label text-label-md">CD</span></span>
+            <span class="flex flex-col leading-tight"><span class="font-label text-label-md text-light-on-surface">Camila Duarte</span><span class="font-label text-label-sm text-light-on-surface-variant">Infraestrutura</span></span>
+          </a>
+          <a href="../login-eclipse/LoginEclipse.html" class="px-3 py-1.5 rounded-full shadow-sm active:scale-[0.99] transition-all duration-state-change ease-state-change border border-light-outline-variant text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low whitespace-nowrap">Sair</a>
+        </div>
+      </header>
+
+      <main class="flex-1 p-5 flex flex-col gap-4">
+        <nav aria-label="Configurações do Gerenciamento" class="flex flex-wrap items-center gap-6 border-b border-light-outline-variant">
+          <a href="../config-sla/ConfiguracaoSLA.html" class="pb-3 border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg">Configuração de SLA</a>
+          <a href="../config-limite-demandas/ConfiguracaoLimiteDemandas.html" class="pb-3 border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg">Limite de Demandas</a>
+          <a href="../config-categorias/ConfiguracaoCategorias.html" class="pb-3 border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg">Categorias</a>
+          <a href="ConfiguracaoSubcategorias.html" aria-current="page" class="pb-3 border-b-2 border-light-primary text-light-primary font-label text-label-lg">Subcategorias</a>
+          <a href="../config-tipos-servico/ConfiguracaoTiposServico.html" class="pb-3 border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg">Tipos de Serviço</a>
+          <a href="../config-servicos/ConfiguracaoServicos.html" class="pb-3 border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg">Serviços</a>
+        </nav>
+
+        <section aria-label="Busca de subcategorias" class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="relative w-full sm:w-80">
+            <span class="material-symbols-outlined text-light-on-surface-variant absolute left-3.5 top-2.5 pointer-events-none" aria-hidden="true">search</span>
+            <input id="subcat-search" type="search" placeholder="Buscar subcategoria, categoria ou equipe..." class="w-full pl-10 pr-4 py-2 rounded-full-full bg-light-surface-container-lowest border border-light-outline-variant text-body-sm text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+          </div>
+        </section>
+
+        <section aria-label="Lista de subcategorias" class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant workspace-card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th class="px-5 py-3.5 font-label text-label-md text-light-on-surface-variant">Subcategoria</th>
+                  <th class="px-5 py-3.5 font-label text-label-md text-light-on-surface-variant">Categoria</th>
+                  <th class="px-5 py-3.5 font-label text-label-md text-light-on-surface-variant">Equipe vinculada</th>
+                  <th class="px-5 py-3.5 font-label text-label-md text-light-on-surface-variant">Status</th>
+                  <th class="px-5 py-3.5 font-label text-label-md text-light-on-surface-variant text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="subcat-tbody" class="divide-y divide-light-outline-variant">
+                <tr class="hover:bg-light-surface-container-low/60 transition-colors"><td class="px-5 py-4 font-title text-title-md">VPN Corporativa</td><td class="px-5 py-4 font-body text-body-sm">Redes e Conectividade</td><td class="px-5 py-4 font-body text-body-sm">Infraestrutura &amp; Redes</td><td class="px-5 py-4"><span class="px-2.5 py-0.5 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm">Ativa</span></td><td class="px-5 py-4 text-right"><button type="button" class="font-label text-label-md text-light-primary hover:underline mr-3">Editar</button><button type="button" class="font-label text-label-md text-light-on-surface-variant hover:underline">Inativar</button></td></tr>
+                <tr class="hover:bg-light-surface-container-low/60 transition-colors"><td class="px-5 py-4 font-title text-title-md">Permissões ERP</td><td class="px-5 py-4 font-body text-body-sm">Sistemas Corporativos</td><td class="px-5 py-4 font-body text-body-sm">ERP &amp; Fiscal</td><td class="px-5 py-4"><span class="px-2.5 py-0.5 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm">Ativa</span></td><td class="px-5 py-4 text-right"><button type="button" class="font-label text-label-md text-light-primary hover:underline mr-3">Editar</button><button type="button" class="font-label text-label-md text-light-on-surface-variant hover:underline">Inativar</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="subcat-empty" class="hidden p-10 text-center flex-col items-center gap-2.5">
+            <span class="w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-primary flex items-center justify-center shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">search_off</span>
+            </span>
+            <p class="font-title text-title-md text-light-on-surface">Nenhuma subcategoria encontrada</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Tente buscar por outro termo.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script>
+    const scSearch = document.getElementById('subcat-search');
+    const scRows = document.querySelectorAll('#subcat-tbody tr');
+    const scEmpty = document.getElementById('subcat-empty');
+    scSearch?.addEventListener('input', () => {
+      const q = scSearch.value.trim().toLowerCase();
+      let visible = 0;
+      scRows.forEach((row) => {
+        const show = !q || row.textContent.toLowerCase().includes(q);
+        row.classList.toggle('hidden', !show);
+        if (show) visible++;
+      });
+      scEmpty.classList.toggle('hidden', visible > 0);
+      scEmpty.classList.toggle('flex', visible === 0);
+    });
+  </script>
+<script>
+  (function () {
+    const appSidebar = document.getElementById("app-sidebar");
+    const mobileBackdrop = document.getElementById("mobile-nav-backdrop");
+    const btnOpen = document.getElementById("btn-open-mobile-nav");
+    const btnClose = document.getElementById("btn-close-mobile-nav");
+    function setMobileNav(open) {
+      if (!appSidebar || !mobileBackdrop || !btnOpen) return;
+      appSidebar.classList.toggle("hidden", !open);
+      appSidebar.classList.toggle("flex", open);
+      mobileBackdrop.classList.toggle("hidden", !open);
+      btnOpen.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    if (btnOpen) btnOpen.addEventListener("click", () => setMobileNav(true));
+    if (btnClose) btnClose.addEventListener("click", () => setMobileNav(false));
+    if (mobileBackdrop) mobileBackdrop.addEventListener("click", () => setMobileNav(false));
+  })();
+</script>
+
+<!-- Interactive Modal & Accessible Toast (Eclipse) -->
+<div id="eclipse-action-modal" role="dialog" aria-modal="true" aria-labelledby="eclipse-modal-title" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-eclipse-obsidian/65 p-4">
+  <div class="w-full max-w-md rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-2xl p-6 flex flex-col gap-4">
+    <div class="flex items-center justify-between gap-3">
+      <h2 id="eclipse-modal-title" class="font-title text-title-lg text-light-on-surface">Registro</h2>
+      <button type="button" id="eclipse-modal-close" aria-label="Fechar modal" class="w-8 h-8 rounded-full inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </div>
+    <form id="eclipse-modal-form" class="flex flex-col gap-4">
+      <label class="flex flex-col gap-1.5">
+        <span class="font-label text-label-md text-light-on-surface">Nome / Identificação</span>
+        <input id="eclipse-modal-input" type="text" required placeholder="Digite o nome..." class="w-full px-4 py-2.5 rounded-full-full bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+      </label>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" id="eclipse-modal-cancel" class="px-4 py-2 rounded-full shadow-sm active:scale-[0.99] transition-all duration-state-change ease-state-change border border-light-outline-variant text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low">Cancelar</button>
+        <button type="submit" class="px-5 py-2 rounded-full shadow-sm active:scale-[0.99] transition-all duration-state-change ease-state-change bg-light-primary text-light-on-primary font-label text-label-md hover:bg-brand-burgundy-hover">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="eclipse-toast" role="status" aria-live="polite" class="hidden fixed top-6 right-6 z-50 px-5 py-3 rounded-full bg-eclipse-obsidian text-white border border-white/20 shadow-xl font-label text-label-md flex items-center gap-2">
+  <span class="material-symbols-outlined text-eclipse-teal text-[18px]" aria-hidden="true">check_circle</span>
+  <span id="eclipse-toast-msg">Ação concluída.</span>
+</div>
+
+<script>
+  (function () {
+    const modal = document.getElementById("eclipse-action-modal");
+    const modalTitle = document.getElementById("eclipse-modal-title");
+    const modalInput = document.getElementById("eclipse-modal-input");
+    const modalForm = document.getElementById("eclipse-modal-form");
+    const modalClose = document.getElementById("eclipse-modal-close");
+    const modalCancel = document.getElementById("eclipse-modal-cancel");
+    const toast = document.getElementById("eclipse-toast");
+    const toastMsg = document.getElementById("eclipse-toast-msg");
+    let activeCell = null;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      if (!toast || !toastMsg) return;
+      toastMsg.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add("hidden"), 3200);
+    }
+
+    function openModal(title, initialValue, cell) {
+      if (!modal || !modalTitle || !modalInput) return;
+      activeCell = cell || null;
+      modalTitle.textContent = title;
+      modalInput.value = initialValue || "";
+      modal.classList.remove("hidden");
+      setTimeout(() => modalInput.focus(), 30);
+    }
+
+    function closeModal() {
+      if (!modal) return;
+      modal.classList.add("hidden");
+      activeCell = null;
+    }
+
+    modalClose?.addEventListener("click", closeModal);
+    modalCancel?.addEventListener("click", closeModal);
+    modal?.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    modalForm?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = modalInput.value.trim();
+      if (!val) return;
+      if (activeCell) {
+        activeCell.textContent = val;
+        showToast("Registro atualizado com sucesso.");
+      } else {
+        showToast("Novo registro salvo com sucesso.");
+      }
+      closeModal();
+    });
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn || btn.closest("#eclipse-action-modal")) return;
+      const text = btn.textContent.trim();
+
+      if (text.startsWith("+ Nov")) {
+        openModal(text.replace("+ ", ""), "", null);
+        return;
+      }
+      if (text === "Editar") {
+        const row = btn.closest("tr");
+        const firstCell = row ? row.querySelector("td") : null;
+        openModal("Editar registro", firstCell ? firstCell.textContent.trim() : "", firstCell);
+        return;
+      }
+      if (text === "Inativar" || text === "Reativar") {
+        const isDeactivating = text === "Inativar";
+        const row = btn.closest("tr");
+        const badge = row ? row.querySelector("span.rounded-full") : null;
+        if (badge) {
+          const isFem = badge.textContent.trim().endsWith("a");
+          badge.textContent = isDeactivating ? (isFem ? "Inativa" : "Inativo") : (isFem ? "Ativa" : "Ativo");
+          badge.classList.toggle("bg-light-success-container", !isDeactivating);
+          badge.classList.toggle("text-light-on-success-container", !isDeactivating);
+          badge.classList.toggle("bg-light-surface-container-high", isDeactivating);
+          badge.classList.toggle("text-light-on-surface-variant", isDeactivating);
+        }
+        btn.textContent = isDeactivating ? "Reativar" : "Inativar";
+        showToast(isDeactivating ? "Registro inativado." : "Registro reativado.");
+        return;
+      }
+      if (text === "Alocar" || text === "Realocar" || text === "Remover" || text === "Vincular") {
+        showToast("Ação \"" + text + "\" aplicada.");
+      }
+    });
+  })();
+</script>
+
+
+
+</body></html>

@@ -1,0 +1,254 @@
+import { Link } from 'react-router'
+import Badge from '@/components/ui/Badge'
+import Card, { CardHeader, IconBubble } from '@/components/ui/Card'
+import EmptyState from '@/components/ui/EmptyState'
+import Icon from '@/components/ui/Icon'
+import Spinner from '@/components/ui/Spinner'
+import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/Table'
+import { cn } from '@/lib/cn'
+import { SEM_DADOS } from './indicadores'
+
+/*
+ * Peças de layout comuns aos dashboards (telas 10 a 16): grade 8/4 colunas,
+ * faixa de indicadores, métricas compactas, atalhos e listas de registros.
+ * Reproduzem a estrutura dos protótipos usando os componentes do Design System.
+ */
+
+/** Grade principal: conteúdo à esquerda (8/12) e painéis laterais (4/12) em telas largas. */
+export function DashboardGrid({ main, aside }) {
+  return (
+    <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
+      <div className="flex min-w-0 flex-col gap-4 xl:col-span-8">{main}</div>
+      <div className="flex min-w-0 flex-col gap-4 xl:col-span-4">{aside}</div>
+    </div>
+  )
+}
+
+/** Faixa dos quatro indicadores do topo. */
+export function Indicadores({ label, children }) {
+  return (
+    <section
+      aria-label={label}
+      className="grid grid-cols-1 gap-gutter-xl sm:grid-cols-2 lg:grid-cols-4"
+    >
+      {children}
+    </section>
+  )
+}
+
+/** Card de seção com cabeçalho do Design System. */
+export function Painel({ label, className, children, ...header }) {
+  return (
+    <Card
+      aria-label={label ?? header.title}
+      className={cn('flex flex-col gap-gutter-lg', className)}
+    >
+      <CardHeader {...header} />
+      {children}
+    </Card>
+  )
+}
+
+const metricaTons = {
+  default: 'text-light-on-surface',
+  success: 'text-light-success',
+  primary: 'text-light-primary',
+}
+
+/** Métrica compacta dos painéis de desempenho (fundo lilás claro). */
+export function Metrica({ label, value, tone = 'default' }) {
+  const ausente = value == null
+  return (
+    <div className="rounded bg-light-surface-container-low p-3">
+      <span className="block font-label text-label-sm text-light-on-surface-variant">{label}</span>
+      <span
+        className={cn(
+          'font-headline text-headline-sm tabular-nums',
+          ausente ? 'text-light-on-surface-variant' : metricaTons[tone],
+        )}
+      >
+        {ausente ? SEM_DADOS : value}
+      </span>
+      {ausente && (
+        <span className="block font-label text-label-sm text-light-on-surface-variant">
+          Sem dados disponíveis
+        </span>
+      )}
+    </div>
+  )
+}
+
+/** Painel "Desempenho pessoal" / "Meu desempenho" com duas métricas. */
+export function PainelDesempenho({
+  title = 'Desempenho pessoal',
+  icon = 'insights',
+  iconTone = 'secondary',
+  descricao,
+  children,
+}) {
+  return (
+    <Card aria-label={title} className="flex flex-col gap-gutter-md">
+      <header className="flex items-center justify-between gap-2">
+        <h2 className="font-title text-title-lg text-light-on-surface">{title}</h2>
+        <IconBubble icon={icon} tone={iconTone} />
+      </header>
+      {descricao && (
+        <p className="font-body text-body-sm text-light-on-surface-variant">{descricao}</p>
+      )}
+      <div className="grid grid-cols-2 gap-gutter-xl">{children}</div>
+    </Card>
+  )
+}
+
+/**
+ * Painel lateral (Acesso rápido, Atalhos, Requerem atenção, Validar demandas).
+ * Sem ação, o ícone fica à direita do título; com ação (ex.: "Ver fila"), o
+ * ícone passa para a esquerda e a ação ocupa a direita, como nos protótipos.
+ */
+export function PainelLateral({ title, icon, iconTone, action, children, className }) {
+  const bolha = <IconBubble icon={icon} tone={iconTone} />
+  return (
+    <Card aria-label={title} className={cn('flex flex-col gap-gutter-md', className)}>
+      <header className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-3">
+          {action && bolha}
+          <h2 className="font-title text-title-lg text-light-on-surface">{title}</h2>
+        </div>
+        {action ?? bolha}
+      </header>
+      {children}
+    </Card>
+  )
+}
+
+/** Atalho em pílula com seta (Acesso rápido / Atalhos rápidos). */
+export function Atalho({ to, children }) {
+  return (
+    <Link
+      to={to}
+      className="flex items-center justify-between gap-2 rounded-full border border-light-outline-variant p-3 shadow-sm transition-all duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:ring-2 focus-visible:ring-light-primary/40 focus-visible:outline-none active:scale-[0.99]"
+    >
+      <span className="font-label text-label-lg text-light-on-surface">{children}</span>
+      <Icon name="chevron_right" className="text-light-on-surface-variant" />
+    </Link>
+  )
+}
+
+/** Item de lista em card com borda (tickets aguardando análise, próximos prazos). */
+export function ItemRegistro({ codigo, titulo, detalhe, detalheTone = 'default', action }) {
+  return (
+    <li className="flex items-center justify-between gap-gutter-md rounded-md border border-light-outline-variant p-3">
+      <div className="min-w-0">
+        <span className="block font-mono text-mono-sm text-light-primary">{codigo}</span>
+        <p className="font-body text-body-md text-light-on-surface">{titulo}</p>
+        {detalhe && (
+          <p
+            className={cn(
+              'font-body text-body-sm',
+              detalheTone === 'error' ? 'text-light-error' : 'text-light-on-surface-variant',
+            )}
+          >
+            {detalhe}
+          </p>
+        )}
+      </div>
+      {action && <div className="shrink-0">{action}</div>}
+    </li>
+  )
+}
+
+/** Item compacto dos painéis laterais (fundo lilás; Validar demandas, Requerem atenção). */
+export function ItemCompacto({ codigo, titulo, action }) {
+  return (
+    <li className="flex items-center justify-between gap-gutter-md rounded bg-light-surface-container-low p-3">
+      <div className="min-w-0">
+        <span className="block font-mono text-mono-sm text-light-primary">{codigo}</span>
+        <p className="font-label text-label-md text-light-on-surface">{titulo}</p>
+      </div>
+      {action && <div className="shrink-0">{action}</div>}
+    </li>
+  )
+}
+
+/** Lista vazia dentro de um painel. */
+export function ListaVazia({ children }) {
+  return <EmptyState icon="check_circle" description={children} className="p-6" />
+}
+
+/**
+ * Percentual no prazo em pílula. Vermelho: há Demanda ativa em atraso.
+ * Amarelo: há Demanda ativa em alerta ou alguma do grupo saiu do prazo.
+ * Verde: todas dentro do prazo.
+ */
+export function SlaBadge({ resumo, emAtraso = 0, emAlerta = 0 }) {
+  if (!resumo)
+    return (
+      <span className="font-label text-label-sm text-light-on-surface-variant">{SEM_DADOS}</span>
+    )
+  const foraDoPrazo = resumo.noPrazo < resumo.total
+  const tone = emAtraso ? 'error' : emAlerta || foraDoPrazo ? 'warning' : 'success'
+  return <Badge tone={tone} className="tabular-nums">{`${resumo.percentual}%`}</Badge>
+}
+
+/**
+ * Aguarda as consultas do dashboard. Enquanto carregam, mostra o indicador
+ * de carregamento; em caso de falha, a mensagem devolvida pela API.
+ */
+export function AguardarDados({ queries, children }) {
+  const erro = queries.find((q) => q.isError)
+  if (erro) {
+    return (
+      <Card padding="none">
+        <EmptyState
+          icon="error"
+          title="Não foi possível carregar a Visão Geral"
+          description={erro.error?.message ?? 'Tente novamente em instantes.'}
+        />
+      </Card>
+    )
+  }
+  if (queries.some((q) => q.isPending)) {
+    return (
+      <div className="flex justify-center p-10 text-light-primary">
+        <Spinner size={28} label="Carregando a Visão Geral" />
+      </div>
+    )
+  }
+  return children()
+}
+
+/**
+ * Distribuição operacional por Departamento (Gerente) ou por Equipe
+ * (Supervisor de Departamento): Demandas ativas, em atraso e percentual no prazo.
+ */
+export function TabelaDistribuicao({ grupo, linhas }) {
+  return (
+    <Table>
+      <THead>
+        <tr>
+          <TH>{grupo}</TH>
+          <TH>Demandas ativas</TH>
+          <TH>Em atraso</TH>
+          <TH>SLA no prazo</TH>
+        </tr>
+      </THead>
+      <TBody>
+        {linhas.map((linha) => (
+          <TR key={linha.id}>
+            <TD className="text-body-md">{linha.nome}</TD>
+            <TD variant="mono">{linha.ativas}</TD>
+            <TD
+              variant="mono"
+              className={linha.emAtraso ? 'text-light-error' : 'text-light-on-surface-variant'}
+            >
+              {linha.emAtraso}
+            </TD>
+            <TD>
+              <SlaBadge resumo={linha.sla} emAtraso={linha.emAtraso} emAlerta={linha.emAlerta} />
+            </TD>
+          </TR>
+        ))}
+      </TBody>
+    </Table>
+  )
+}

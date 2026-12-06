@@ -1,0 +1,220 @@
+/*
+ * Tokens do Design System Lufus Helpdesk.
+ *
+ * Conversão fiel do `tailwind.config` (Tailwind v3) presente, de forma idêntica,
+ * nos 47 protótipos exportados do Stitch (references/html/). Os nomes foram
+ * mantidos para que as classes dos protótipos possam ser usadas sem tradução.
+ *
+ * Os papéis de cor seguem o padrão Material 3 (primary, on-primary,
+ * surface-container, outline...). O prefixo `light-` é o tema usado em todas as
+ * telas; o prefixo `dark-` está no protótipo, mas nenhuma tela o utiliza.
+ */
+@theme static {
+  /* ---------- Marca e identidade Eclipse ---------- */
+  --color-brand-burgundy: #9c2800;
+  --color-brand-burgundy-hover: #7a1f00;
+  --color-brand-blush: #ffede8;
+  --color-eclipse-obsidian: #141016;
+  --color-eclipse-coral: #ff5c26;
+  --color-eclipse-teal: #188e98;
+  --color-eclipse-amber: #ffb067;
+  --color-eclipse-alabaster: #efece8;
+
+  /* ---------- Tema claro (em uso) ---------- */
+  --color-light-primary: #9c2800;
+  --color-light-on-primary: #ffffff;
+  --color-light-primary-container: #ffdbd1;
+  --color-light-on-primary-container: #3b0900;
+  --color-light-secondary: #006971;
+  --color-light-on-secondary: #ffffff;
+  --color-light-secondary-container: #c9f9ff;
+  --color-light-on-secondary-container: #002023;
+  --color-light-tertiary: #141016;
+  --color-light-on-tertiary: #ffffff;
+  --color-light-tertiary-container: #e9e0e9;
+  --color-light-on-tertiary-container: #1e1a20;
+  --color-light-error: #b91c1c;
+  --color-light-on-error: #ffffff;
+  --color-light-error-container: #ffdad6;
+  --color-light-on-error-container: #93000b;
+  --color-light-warning: #904d00;
+  --color-light-on-warning: #ffffff;
+  --color-light-warning-container: #ffdcc3;
+  --color-light-on-warning-container: #2f1500;
+  --color-light-success: #006d30;
+  --color-light-on-success: #ffffff;
+  --color-light-success-container: #95f8a7;
+  --color-light-on-success-container: #00210a;
+  --color-light-info: #4d44e3;
+  --color-light-on-info: #ffffff;
+  --color-light-info-container: #e2dfff;
+  --color-light-on-info-container: #0f0069;
+  --color-light-background: #faf8fb;
+  --color-light-on-background: #1e1a22;
+  --color-light-surface: #faf8fb;
+  --color-light-surface-dim: #e0d7e3;
+  --color-light-surface-bright: #faf8fb;
+  --color-light-surface-container-lowest: #ffffff;
+  --color-light-surface-container-low: #f7eefa;
+  --color-light-surface-container: #f1e8f4;
+  --color-light-surface-container-high: #eae1ed;
+  --color-light-surface-container-highest: #e3dae6;
+  --color-light-on-surface: #1e1a22;
+  --color-light-surface-variant: #ffdbd1;
+  --color-light-on-surface-variant: #4a454e;
+  --color-light-outline: #7b757f;
+  --color-light-outline-variant: #d5ced9;
+  --color-light-inverse-surface: #332f38;
+  --color-light-inverse-on-surface: #f7eefa;
+  --color-light-inverse-primary: #ffb5a0;
+
+  /* ---------- Tema escuro (definido no protótipo, sem uso nas telas) ---------- */
+  --color-dark-primary: #ffb5a0;
+  --color-dark-on-primary: #5f1500;
+  --color-dark-primary-container: #c23b0e;
+  --color-dark-on-primary-container: #ffe8e2;
+  --color-dark-secondary: #72d5e0;
+  --color-dark-on-secondary: #00363b;
+  --color-dark-secondary-container: #004f55;
+  --color-dark-on-secondary-container: #c9f9ff;
+  --color-dark-tertiary: #cdc4cd;
+  --color-dark-on-tertiary: #342f35;
+  --color-dark-tertiary-container: #4a454c;
+  --color-dark-on-tertiary-container: #f4eaf3;
+  --color-dark-error: #ffb4ab;
+  --color-dark-on-error: #690005;
+  --color-dark-error-container: #93000b;
+  --color-dark-on-error-container: #ffdad6;
+  --color-dark-warning: #ffb77d;
+  --color-dark-on-warning: #4d2600;
+  --color-dark-warning-container: #6e3900;
+  --color-dark-on-warning-container: #ffdcc3;
+  --color-dark-success: #79db8d;
+  --color-dark-on-success: #003916;
+  --color-dark-success-container: #005323;
+  --color-dark-on-success-container: #95f8a7;
+  --color-dark-info: #c3c0ff;
+  --color-dark-on-info: #1d00a5;
+  --color-dark-info-container: #3323cc;
+  --color-dark-on-info-container: #e2dfff;
+  --color-dark-background: #141016;
+  --color-dark-on-background: #e9dfec;
+  --color-dark-surface: #141016;
+  --color-dark-surface-dim: #141016;
+  --color-dark-surface-bright: #3c3740;
+  --color-dark-surface-container-lowest: #100d15;
+  --color-dark-surface-container-low: #1e1a22;
+  --color-dark-surface-container: #221e26;
+  --color-dark-surface-container-high: #2d2831;
+  --color-dark-surface-container-highest: #38333c;
+  --color-dark-on-surface: #e9dfec;
+  --color-dark-surface-variant: #4a454e;
+  --color-dark-on-surface-variant: #ccc4cf;
+  --color-dark-outline: #968e99;
+  --color-dark-outline-variant: #4a454e;
+  --color-dark-inverse-surface: #e9dfec;
+  --color-dark-inverse-on-surface: #332f38;
+  --color-dark-inverse-primary: #b02f00;
+
+  /* ---------- Raios (substituem a escala padrão, como no protótipo) ---------- */
+  --radius: 12px; /* classe `rounded` */
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+
+  /* ---------- Espaçamentos nomeados ---------- */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 7px;
+  --spacing-gutter-md: 10px;
+  --spacing-gutter-lg: 14px;
+  --spacing-gutter-xl: 18px;
+  --spacing-section: 20px;
+  --spacing-page-margin: 24px;
+  --spacing-sidebar-width: 244px;
+
+  /* ---------- Famílias tipográficas ---------- */
+  --font-display: 'Mulish', sans-serif;
+  --font-headline: 'Mulish', sans-serif;
+  --font-title: 'Mulish', sans-serif;
+  --font-body: 'Radio Canada Big', sans-serif;
+  --font-label: 'Radio Canada Big', sans-serif;
+  --font-mono: 'Red Hat Mono', monospace;
+  --font-brand: 'Bebas Neue', sans-serif;
+
+  /* ---------- Escala tipográfica ---------- */
+  --text-display-lg: 36px;
+  --text-display-lg--line-height: 42px;
+  --text-display-lg--letter-spacing: -0.4px;
+  --text-display-lg--font-weight: 700;
+  --text-display-lg-mobile: 26px;
+  --text-display-lg-mobile--line-height: 32px;
+  --text-display-lg-mobile--letter-spacing: -0.25px;
+  --text-display-lg-mobile--font-weight: 700;
+  --text-headline-lg: 28px;
+  --text-headline-lg--line-height: 34px;
+  --text-headline-lg--letter-spacing: -0.3px;
+  --text-headline-lg--font-weight: 700;
+  --text-headline-md: 22px;
+  --text-headline-md--line-height: 28px;
+  --text-headline-md--letter-spacing: -0.2px;
+  --text-headline-md--font-weight: 700;
+  --text-headline-sm: 19px;
+  --text-headline-sm--line-height: 25px;
+  --text-headline-sm--letter-spacing: -0.1px;
+  --text-headline-sm--font-weight: 600;
+  --text-title-lg: 17px;
+  --text-title-lg--line-height: 23px;
+  --text-title-lg--letter-spacing: 0px;
+  --text-title-lg--font-weight: 600;
+  --text-title-md: 15px;
+  --text-title-md--line-height: 21px;
+  --text-title-md--letter-spacing: 0px;
+  --text-title-md--font-weight: 600;
+  --text-body-md: 15px;
+  --text-body-md--line-height: 21px;
+  --text-body-md--letter-spacing: 0px;
+  --text-body-md--font-weight: 400;
+  --text-body-sm: 13.5px;
+  --text-body-sm--line-height: 19px;
+  --text-body-sm--letter-spacing: 0px;
+  --text-body-sm--font-weight: 400;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 19px;
+  --text-label-lg--letter-spacing: 0px;
+  --text-label-lg--font-weight: 600;
+  --text-label-md: 13px;
+  --text-label-md--line-height: 17px;
+  --text-label-md--letter-spacing: 0.1px;
+  --text-label-md--font-weight: 500;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.15px;
+  --text-label-sm--font-weight: 500;
+  --text-mono-sm: 12.5px;
+  --text-mono-sm--line-height: 17px;
+  --text-mono-sm--letter-spacing: 0px;
+  --text-mono-sm--font-weight: 500;
+
+  /* ---------- Movimento ---------- */
+  --transition-duration-state-change: 120ms;
+  --transition-duration-surface-enter: 220ms;
+  --transition-duration-surface-exit: 150ms;
+  --transition-delay-state-change: 0ms;
+  --transition-delay-surface-enter: 0ms;
+  --transition-delay-surface-exit: 0ms;
+  --ease-state-change: ease-out;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-surface-exit: cubic-bezier(0.3, 0, 1, 1);
+
+  /*
+   * ---------- Sombras ----------
+   * Os protótipos usam Tailwind v3. No v4, `shadow-sm` mudou de valor;
+   * restauramos o valor do v3 para manter a aparência das capturas.
+   */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  /* Elevação dos cards da área de trabalho (`.workspace-card` nos protótipos). */
+  --shadow-card: 0 8px 20px rgba(20, 16, 22, 0.08), 0 2px 6px rgba(20, 16, 22, 0.04);
+  /* Sombra do cabeçalho das telas internas. */
+  --shadow-header: 0 4px 14px rgba(20, 16, 22, 0.06);
+}

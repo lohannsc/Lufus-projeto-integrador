@@ -1,0 +1,311 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login (Eclipse Split) — Lufus Helpdesk</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-burgundy': '#9C2800',
+        'brand-burgundy-hover': '#7A1F00',
+        'brand-blush': '#FFEDE8',
+        'eclipse-obsidian': '#141016',
+        'eclipse-coral': '#FF5C26',
+        'eclipse-teal': '#188E98',
+        'eclipse-amber': '#FFB067',
+        'eclipse-alabaster': '#EFECE8',
+        'light-primary': '#9C2800',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBD1',
+        'light-on-primary-container': '#3B0900',
+        'light-secondary': '#006971',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C9F9FF',
+        'light-on-secondary-container': '#002023',
+        'light-tertiary': '#141016',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E9E0E9',
+        'light-on-tertiary-container': '#1E1A20',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000B',
+        'light-warning': '#904D00',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFDCC3',
+        'light-on-warning-container': '#2F1500',
+        'light-success': '#006D30',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#95F8A7',
+        'light-on-success-container': '#00210A',
+        'light-info': '#4D44E3',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#E2DFFF',
+        'light-on-info-container': '#0F0069',
+        'light-background': '#FAF8FB',
+        'light-on-background': '#1E1A22',
+        'light-surface': '#FAF8FB',
+        'light-surface-dim': '#E0D7E3',
+        'light-surface-bright': '#FAF8FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7EEFA',
+        'light-surface-container': '#F1E8F4',
+        'light-surface-container-high': '#EAE1ED',
+        'light-surface-container-highest': '#E3DAE6',
+        'light-on-surface': '#1E1A22',
+        'light-surface-variant': '#FFDBD1',
+        'light-on-surface-variant': '#4A454E',
+        'light-outline': '#7B757F',
+        'light-outline-variant': '#D5CED9',
+        'light-inverse-surface': '#332F38',
+        'light-inverse-on-surface': '#F7EEFA',
+        'light-inverse-primary': '#FFB5A0',
+        'dark-primary': '#FFB5A0',
+        'dark-on-primary': '#5F1500',
+        'dark-primary-container': '#C23B0E',
+        'dark-on-primary-container': '#FFE8E2',
+        'dark-secondary': '#72D5E0',
+        'dark-on-secondary': '#00363B',
+        'dark-secondary-container': '#004F55',
+        'dark-on-secondary-container': '#C9F9FF',
+        'dark-tertiary': '#CDC4CD',
+        'dark-on-tertiary': '#342F35',
+        'dark-tertiary-container': '#4A454C',
+        'dark-on-tertiary-container': '#F4EAF3',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000B',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-warning': '#FFB77D',
+        'dark-on-warning': '#4D2600',
+        'dark-warning-container': '#6E3900',
+        'dark-on-warning-container': '#FFDCC3',
+        'dark-success': '#79DB8D',
+        'dark-on-success': '#003916',
+        'dark-success-container': '#005323',
+        'dark-on-success-container': '#95F8A7',
+        'dark-info': '#C3C0FF',
+        'dark-on-info': '#1D00A5',
+        'dark-info-container': '#3323CC',
+        'dark-on-info-container': '#E2DFFF',
+        'dark-background': '#141016',
+        'dark-on-background': '#E9DFEC',
+        'dark-surface': '#141016',
+        'dark-surface-dim': '#141016',
+        'dark-surface-bright': '#3C3740',
+        'dark-surface-container-lowest': '#100D15',
+        'dark-surface-container-low': '#1E1A22',
+        'dark-surface-container': '#221E26',
+        'dark-surface-container-high': '#2D2831',
+        'dark-surface-container-highest': '#38333C',
+        'dark-on-surface': '#E9DFEC',
+        'dark-surface-variant': '#4A454E',
+        'dark-on-surface-variant': '#CCC4CF',
+        'dark-outline': '#968E99',
+        'dark-outline-variant': '#4A454E',
+        'dark-inverse-surface': '#E9DFEC',
+        'dark-inverse-on-surface': '#332F38',
+        'dark-inverse-primary': '#B02F00',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '7px',
+        'gutter-md': '10px',
+        'gutter-lg': '14px',
+        'gutter-xl': '18px',
+        'section': '20px',
+        'page-margin': '24px',
+        'sidebar-width': '244px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+        'brand': ['"Bebas Neue"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['19px', { lineHeight: '25px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13.5px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'mono-sm': ['12.5px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Mulish:wght@600;700&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .eclipse-canvas {
+      background-color: #141016;
+      background-image:
+        radial-gradient(circle at 22% 24%, rgba(255, 92, 38, 0.34) 0%, rgba(255, 176, 103, 0.14) 30%, transparent 58%),
+        radial-gradient(circle at 72% 26%, rgba(24, 142, 152, 0.30) 0%, rgba(18, 92, 102, 0.12) 34%, transparent 62%),
+        radial-gradient(circle at 38% 82%, rgba(94, 11, 45, 0.38) 0%, transparent 56%);
+    }
+    .eclipse-grain {
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    }
+    .eclipse-mark {
+      background-color: #141016;
+      box-shadow: 0 0 16px rgba(255, 96, 42, 0.45);
+    }
+      .luminous-ring-frame {
+      border: 1px solid transparent;
+      background-image:
+        linear-gradient(rgba(20, 16, 22, 0.78), rgba(20, 16, 22, 0.78)),
+        linear-gradient(135deg, rgba(177, 24, 142, 0.52) 0%, rgba(255, 92, 38, 0.52) 38%, rgba(255, 176, 103, 0.44) 68%, rgba(24, 142, 152, 0.52) 100%);
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+    }
+  </style>
+</head>
+<body class="eclipse-canvas text-dark-on-surface font-body antialiased relative">
+
+  <!-- Atmospheric grain overlay -->
+  <div aria-hidden="true" class="eclipse-grain pointer-events-none fixed inset-0 opacity-[0.06] mix-blend-overlay"></div>
+
+  <main class="relative z-10 min-h-[1024px] w-full flex items-center justify-center px-gutter-lg py-section" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Split Glass Container -->
+    <section aria-label="Autenticação Lufus Helpdesk" class="w-full max-w-4xl rounded-xl luminous-ring-frame shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+      <!-- Left Translucent Eclipse Form Panel -->
+      <div class="lg:col-span-7 flex flex-col items-center justify-center px-8 py-14">
+        <div class="w-full max-w-xs flex flex-col items-center">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-white tracking-wide mb-8">
+            Login
+          </h1>
+
+          <form id="login-split-form" class="w-full flex flex-col gap-4" novalidate>
+            <!-- Username -->
+            <input id="split-username" type="text" autocomplete="username" aria-label="Usuário" placeholder="Usuário" required class="w-full px-5 py-2.5 rounded-full bg-white/[0.03] border border-white/12 text-body-md text-white placeholder:text-white/55 focus:border-white/45 focus:ring-2 focus:ring-white/10 focus:outline-none transition-colors duration-state-change ease-state-change">
+
+            <!-- Password -->
+            <div class="relative flex items-center w-full">
+              <input id="split-password" type="password" autocomplete="current-password" aria-label="Senha" placeholder="Senha" required class="w-full pl-5 pr-11 py-2.5 rounded-full bg-white/[0.03] border border-white/12 text-body-md text-white placeholder:text-white/55 focus:border-white/45 focus:ring-2 focus:ring-white/10 focus:outline-none transition-colors duration-state-change ease-state-change">
+              <button id="split-toggle-pw" type="button" aria-label="Mostrar senha" aria-pressed="false" class="absolute right-3 p-1.5 rounded-full text-white/65 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 transition-colors duration-state-change ease-state-change">
+                <span id="split-toggle-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+
+            <!-- Remember me + Forgot password row -->
+            <div class="flex items-center justify-between gap-2 px-1 text-body-sm">
+              <label class="inline-flex items-center gap-2 text-white/80 cursor-pointer select-none">
+                <input id="split-remember" type="checkbox" class="w-4 h-4 rounded border-white/30 bg-white/10 text-light-primary focus:ring-white/30 focus:ring-offset-0">
+                <span>Lembrar de mim</span>
+              </label>
+              <a href="../recuperacao-senha/RecuperacaoSenha.html" class="text-white/80 hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-sm">
+                Esqueceu a senha?
+              </a>
+            </div>
+
+            <!-- Inline Error -->
+            <p id="split-feedback" role="alert" data-design-text-token="body-sm" class="hidden font-body text-body-sm text-dark-error bg-dark-error-container/70 px-4 py-2 rounded-full text-center border border-dark-error/30">
+              Preencha usuário e senha para entrar.
+            </p>
+            <p id="split-success" role="status" data-design-text-token="body-sm" class="hidden font-body text-body-sm text-light-on-success-container bg-light-success-container px-4 py-2 rounded-full text-center">
+              Acesso validado. Redirecionando...
+            </p>
+
+            <!-- Pill White Primary CTA -->
+            <button data-component-id="button-primary-inverse" data-component-type="button" data-component-variant="inverse" type="submit" class="mt-1 w-full inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-eclipse-obsidian active:scale-[0.99] transition-colors duration-state-change ease-state-change shadow-md">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg tracking-wide">Entrar</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Right Soft Off-White Brand Panel -->
+      <div class="lg:col-span-5 bg-eclipse-alabaster text-light-on-surface rounded-xl p-10 flex flex-col items-center justify-center gap-5 text-center min-h-[440px]">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAYZtYu93-D9gpCTIkJ-CCf5MuW9BjOzYP1UQ_ZSPR7RirKPv12_7AsNPLstSzPQHuc4fG3RSLrLY2q5XtiEHDOpz-DdsAxoo8Ztw_4Es0lkCV0xKGtidofkrX4Pf_PcUnIdGycAx9jOYWxQKmzXjETVV7R2xA3C6uE0TwNN-c9JbZcnfCV1_Bcv3kqBFkBkfDmmepTnvTeYhAUdYzJVWa8LfEIDyz71bln1CIHPhX57MM1houqzzkHkA8" alt="Logo Lufus Helpdesk" class="w-32 h-32 object-contain" style="filter: drop-shadow(0 8px 20px rgba(20, 16, 22, 0.22));">
+        <span class="font-brand text-[2.35rem] leading-none tracking-wider text-light-on-surface uppercase">
+          Lufus Helpdesk
+        </span>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const splitPw = document.getElementById('split-password');
+    const splitToggle = document.getElementById('split-toggle-pw');
+    const splitIcon = document.getElementById('split-toggle-icon');
+    const splitForm = document.getElementById('login-split-form');
+    const splitFeedback = document.getElementById('split-feedback');
+    const splitSuccess = document.getElementById('split-success');
+    const splitUsername = document.getElementById('split-username');
+
+    splitToggle.addEventListener('click', () => {
+      const isPw = splitPw.type === 'password';
+      splitPw.type = isPw ? 'text' : 'password';
+      splitToggle.setAttribute('aria-pressed', String(isPw));
+      splitToggle.setAttribute('aria-label', isPw ? 'Ocultar senha' : 'Mostrar senha');
+      splitIcon.textContent = isPw ? 'visibility_off' : 'visibility';
+    });
+
+    splitForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      splitFeedback.classList.add('hidden');
+      splitSuccess.classList.add('hidden');
+      if (!splitUsername.value.trim() || !splitPw.value.trim()) {
+        splitFeedback.classList.remove('hidden');
+        return;
+      }
+      splitSuccess.classList.remove('hidden');
+    });
+  </script>
+
+
+
+</body></html>

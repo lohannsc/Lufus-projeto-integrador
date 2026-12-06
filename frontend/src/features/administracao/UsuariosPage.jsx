@@ -1,0 +1,162 @@
+import { useState } from 'react'
+import { Link } from 'react-router'
+import Badge from '@/components/ui/Badge'
+import Button from '@/components/ui/Button'
+import Card from '@/components/ui/Card'
+import EmptyState from '@/components/ui/EmptyState'
+import FilterChips from '@/components/ui/FilterChips'
+import Select from '@/components/ui/Select'
+import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/Table'
+import { caminhoUsuarioAdmin } from '@/app/paths'
+import { useReferencias, useUsuarios } from '@/services/queries'
+import { AguardarConsultas } from '@/features/triagem/componentes'
+import {
+  AcaoIndisponivel,
+  BarraLista,
+  Busca,
+  Nota,
+  Situacao,
+} from '@/features/gerenciamento/componentes'
+import { contem } from '@/features/gerenciamento/regras'
+import { PaginaAdministracao } from './componentes'
+import { SITUACOES, filtrarSituacao, nomeDaFuncao, nomesDosPerfis } from './regras'
+
+/*
+ * Administração — Usuários (administra_o_usu_rios; RN §8 e §10.2).
+ * Contas com perfil de acesso, função operacional e situação (GET /usuarios).
+ * Perfil e função aparecem em colunas separadas (RN §8.1).
+ *
+ * Criar, inativar e reativar contas ainda não têm operação na camada de dados:
+ * as ações aparecem desabilitadas. O cadastro previsto (D-15) pede apenas nome
+ * e e-mail; quem define o perfil no cadastro segue pendente (P-01).
+ */
+
+const TODOS = ''
+
+export default function UsuariosPage() {
+  const usuarios = useUsuarios()
+  const referencias = useReferencias()
+  return (
+    <PaginaAdministracao>
+      <AguardarConsultas
+        queries={[usuarios, referencias]}
+        titulo="Não foi possível carregar os usuários"
+        carregando="Carregando os usuários"
+      >
+        {() => <Lista usuarios={usuarios.data} perfis={referencias.data.perfis_acesso} />}
+      </AguardarConsultas>
+    </PaginaAdministracao>
+  )
+}
+
+function Lista({ usuarios, perfis }) {
+  const [busca, setBusca] = useState('')
+  const [situacao, setSituacao] = useState('todos')
+  const [perfil, setPerfil] = useState(TODOS)
+
+  const visiveis = filtrarSituacao(usuarios, situacao)
+    .filter((u) => perfil === TODOS || u.perfis.some((p) => p.codigo === perfil))
+    .filter((u) => contem(busca, u.nome_completo, u.email, u.username))
+
+  return (
+    <Card as="section" aria-label="Usuários" padding="none" className="flex flex-col">
+      <div className="flex flex-col gap-gutter-md p-gutter-xl">
+        <BarraLista acao={<AcaoIndisponivel icon="person_add">Novo usuário</AcaoIndisponivel>}>
+          <Busca
+            label="Buscar usuários"
+            placeholder="Buscar por nome, e-mail ou usuário..."
+            value={busca}
+            onChange={setBusca}
+          />
+          <div className="w-full sm:w-60">
+            <Select
+              size="sm"
+              aria-label="Perfil de acesso"
+              value={perfil}
+              onChange={(event) => setPerfil(event.target.value)}
+            >
+              <option value={TODOS}>Todos os perfis</option>
+              {perfis.map((p) => (
+                <option key={p.codigo} value={p.codigo}>
+                  {p.nome}
+                </option>
+              ))}
+            </Select>
+          </div>
+        </BarraLista>
+        <FilterChips
+          label="Situação da conta"
+          value={situacao}
+          onChange={setSituacao}
+          items={SITUACOES.map((s) => ({
+            ...s,
+            count: filtrarSituacao(usuarios, s.value).length,
+          }))}
+        />
+      </div>
+
+      {visiveis.length ? (
+        <Table>
+          <THead>
+            <tr>
+              <TH>Usuário</TH>
+              <TH>Perfil de acesso</TH>
+              <TH>Função operacional</TH>
+              <TH>Situação</TH>
+              <TH align="right">Ações</TH>
+            </tr>
+          </THead>
+          <TBody>
+            {visiveis.map((usuario) => (
+              <TR key={usuario.id_usuario}>
+                <TD>
+                  <span className="block font-title text-title-md text-light-on-surface">
+                    {usuario.nome_completo}
+                  </span>
+                  <span className="block font-mono text-mono-sm text-light-on-surface-variant">
+                    {usuario.email}
+                  </span>
+                </TD>
+                <TD>{nomesDosPerfis(usuario)}</TD>
+                <TD>
+                  {usuario.funcao ? (
+                    nomeDaFuncao(usuario)
+                  ) : (
+                    <Badge tone="warning">Não atribuído</Badge>
+                  )}
+                </TD>
+                <TD>
+                  <Situacao ativo={usuario.ativo} />
+                </TD>
+                <TD align="right">
+                  <span className="inline-flex flex-wrap justify-end gap-2">
+                    <Button
+                      as={Link}
+                      to={caminhoUsuarioAdmin(usuario.id_usuario)}
+                      variant="link"
+                      aria-label={`Detalhes de ${usuario.nome_completo}`}
+                    >
+                      Detalhes
+                    </Button>
+                    <AcaoIndisponivel>{usuario.ativo ? 'Inativar' : 'Reativar'}</AcaoIndisponivel>
+                  </span>
+                </TD>
+              </TR>
+            ))}
+          </TBody>
+        </Table>
+      ) : (
+        <EmptyState
+          title="Nenhum usuário encontrado"
+          description="Ajuste a busca, o perfil ou a situação da conta."
+        />
+      )}
+      <div className="p-gutter-xl">
+        <Nota>
+          Criação, inativação e reativação de contas ainda não estão disponíveis nesta versão. A
+          função operacional e a alocação são definidas pelo Gerente, em Gerenciamento.
+        </Nota>
+      </div>
+    </Card>
+  )
+}

@@ -48,3 +48,12 @@ def database_health():
         }
     )
 
+
+
+from fastapi.middleware.cors import CORSMiddleware
+from app.auth import router as auth_router
+
+app.add_middleware(CORSMiddleware,
+    allow_origins=[x.strip() for x in settings.CORS_ORIGINS.split(',') if x.strip()],
+    allow_methods=['*'], allow_headers=['*'])
+app.include_router(auth_router)

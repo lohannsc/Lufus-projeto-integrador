@@ -30,8 +30,8 @@ export default function MeuPerfilPage() {
       </div>
 
       <div className="flex flex-col gap-4 xl:col-span-6">
-        {user.real ? <Card className="flex flex-col gap-3"><Avatar name={user.name} src={user.avatar} size="lg" /><h2 className="font-title text-title-lg">{user.name}</h2><p>{user.email}</p><p>Usuário: {user.username}</p><p>Perfil: {user.perfisNomes.join(', ')}</p><p>Função: {user.funcaoNome ?? 'Não atribuída'}</p><p>Role JWT: {user.role}</p><p className="text-body-sm">Edição de nome e foto ainda não disponível na API real.</p></Card> : <DadosPessoais user={user} />}
-        {(!user.real || user.mockAvailable) && <InformacoesProfissionais user={user} />}
+        {user.real ? <Card className="flex flex-col gap-3"><Avatar name={user.name} src={user.avatar} size="lg" /><h2 className="font-title text-title-lg">{user.name}</h2><p>{user.email}</p><p>Usuário: {user.username}</p><p>Perfil: {user.perfisNomes.join(', ')}</p><p>Função: {user.funcaoNome ?? 'Não atribuída'}</p><p>Equipes: {nomes(user.equipes)}</p><p>Equipes supervisionadas: {nomes(user.supervisao.equipes)}</p><p>Departamentos: {[...new Set([...user.equipes, ...user.supervisao.equipes].map(e => e.departamento_nome).filter(Boolean).concat(user.supervisao.departamentos.map(d => d.nome)))].join(", ") || "—"}</p><p>Role JWT: {user.role}</p><p className="text-body-sm">Edição de nome e foto ainda não disponível na API real.</p></Card> : <DadosPessoais user={user} />}
+        {!user.real && <InformacoesProfissionais user={user} />}
         <Card
           aria-label="Segurança da conta"
           className="flex flex-wrap items-center justify-between gap-gutter-md"

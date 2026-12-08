@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { auth, getOperationalFunction } from '@/services/auth'
+import { auth } from '@/services/auth'
 import { setSessionUser } from '@/services/http'
 import { getDb } from '@/mocks/db'
 import { usuarioView } from '@/mocks/domain/views'
@@ -25,20 +25,21 @@ function code(nome) {
 }
 async function loadUser(token) {
   const real = await auth.me(token)
-  let funcao = null
-  if (real.id_funcao_operacional != null) {
-    try {
-      const rows = await getOperationalFunction(token, real.id_funcao_operacional)
-      const nome = rows[0]?.nome
-      if (code(nome)) funcao = { nome, codigo: code(nome) }
-    } catch { /* autenticação FastAPI continua válida; não inventa função */ }
+  // O perfil autenticado é a única fonte de identidade e cargo real.
+  if (!Object.hasOwn(real, 'funcao') || !real.supervisao || !Array.isArray(real.equipes)) {
+    throw new Error('Atualize a FastAPI: /auth/me precisa retornar função e vínculos operacionais.')
   }
+  const funcao = real.funcao && code(real.funcao.nome)
+    ? { ...real.funcao, codigo: code(real.funcao.nome) } : null
+  const perfil = { nome: real.perfil, codigo: code(real.perfil) ?? 'desconhecido' }
   const db = businessMocks ? getDb() : null
-  const mock = db?.usuarios.find((u) => u.ativo && u.username.toLowerCase() === real.username.toLowerCase() && Number(u.id_usuario) === Number(real.id_usuario))
+  // IDs simulados e reais podem divergir; o username e os cargos devem coincidir.
+  const mock = db?.usuarios.find((u) => u.ativo && u.username.toLowerCase() === real.username.toLowerCase())
   const vinculos = mock ? usuarioView(db, mock) : null
-  const perfil = { nome: real.perfil, codigo: code(real.perfil) ?? 'nao-atribuido' }
   const mockAvailable = Boolean(mock && vinculos.funcao?.codigo === funcao?.codigo && vinculos.perfis.some((p) => p.codigo === perfil.codigo))
-  return { ...toSessionUser({ ...real, perfis: [perfil], funcao, equipes: mockAvailable ? vinculos.equipes : [], supervisao: mockAvailable ? vinculos.supervisao : { equipes: [], departamentos: [] } }), role: real.role, username: real.username, mockAvailable, real: true }
+  return { ...toSessionUser({ ...real, perfis: [perfil], funcao, equipes: real.equipes, supervisao: real.supervisao }),
+    id: mockAvailable ? mock.id_usuario : real.id_usuario, realId: real.id_usuario,
+    role: real.role, username: real.username, mockAvailable, real: true }
 }
 
 function RealSessionProvider({ children }) {

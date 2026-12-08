@@ -9,7 +9,7 @@ import { createSeed } from './seed'
  */
 
 const STORAGE_KEY = 'lufus.demo.dados'
-const SCHEMA_VERSION = 1
+const SCHEMA_VERSION = 2
 
 let storage = null
 let state = null

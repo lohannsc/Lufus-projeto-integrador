@@ -1,0 +1,3 @@
+# Correção de atribuições JWT
+Atualize também app/auth.py e app/config.py da FastAPI usando o ZIP de backend. Preserve o .env local, o JWT_SECRET e o banco lohanne. Não execute novamente o seeder.
+Reinicie FastAPI e Vite; faça logout/login. /auth/me retorna funcao, equipes e supervisao reais. O frontend usa username e cargos compatíveis para vincular a conta real à conta MSW, com IDs separados. O cache de dados simulados é reinicializado uma vez nesta versão. Os módulos de negócio ainda são simulados, não persistem no PostgreSQL. Não há autorização granular no PostgREST. Contas sem correspondência simulada continuam sem acesso aos módulos legados. Beatriz permanece não alocada; Thiago permanece inativo.

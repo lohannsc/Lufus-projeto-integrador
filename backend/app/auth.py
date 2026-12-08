@@ -105,7 +105,31 @@ def login(dados: Login, response: Response):
 @router.get('/me')
 @router.get('/perfil', include_in_schema=False)
 def perfil(atual=Depends(sessao)):
-    return publico(atual[0])
+    usuario = atual[0]
+    resultado = publico(usuario)
+    with get_connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+        cur.execute("""SELECT id_funcao_operacional, nome FROM lufus.funcao_operacional
+            WHERE id_funcao_operacional=%s AND id_operacao=%s AND ativo""",
+            (usuario['id_funcao_operacional'], usuario['id_operacao']))
+        resultado['funcao'] = cur.fetchone()
+        def equipes(tabela):
+            # Somente nomes fixos definidos pelo servidor, nunca entrada do cliente.
+            cur.execute(f"""SELECT DISTINCT e.id_equipe, e.nome, e.id_departamento, d.nome AS departamento_nome
+                FROM lufus.{tabela} v JOIN lufus.equipe e ON e.id_equipe=v.id_equipe
+                JOIN lufus.departamento d ON d.id_departamento=e.id_departamento
+                WHERE v.id_usuario=%s AND d.id_operacao=%s AND e.ativo AND d.ativo
+                AND v.data_inicio_vinculo<=CURRENT_DATE AND v.data_fim_vinculo IS NULL
+                ORDER BY e.id_equipe""", (usuario['id_usuario'], usuario['id_operacao']))
+            return cur.fetchall()
+        resultado['equipes'] = equipes('equipe_atendente')
+        supervisionadas = equipes('equipe_supervisor')
+        cur.execute("""SELECT DISTINCT d.id_departamento, d.nome FROM lufus.departamento_supervisor v
+            JOIN lufus.departamento d ON d.id_departamento=v.id_departamento
+            WHERE v.id_usuario=%s AND d.id_operacao=%s AND d.ativo
+            AND v.data_inicio_vinculo<=CURRENT_DATE AND v.data_fim_vinculo IS NULL
+            ORDER BY d.id_departamento""", (usuario['id_usuario'], usuario['id_operacao']))
+        resultado['supervisao'] = {'equipes': supervisionadas, 'departamentos': cur.fetchall()}
+    return resultado
 
 
 @router.post('/logout', status_code=204)

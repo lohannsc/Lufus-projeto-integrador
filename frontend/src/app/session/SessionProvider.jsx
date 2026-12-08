@@ -1,115 +1,97 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { toSessionUser } from '@/app/access'
+import { auth, getOperationalFunction } from '@/services/auth'
 import { setSessionUser } from '@/services/http'
-import { queryKeys } from '@/services/queries/keys'
-import { obterSessao } from '@/services/sessao'
+import { getDb } from '@/mocks/db'
+import { usuarioView } from '@/mocks/domain/views'
+import { toSessionUser, VISOES } from '@/app/access'
 import { SessionContext } from './session-context'
+import DemoSessionProvider from './DemoSessionProvider'
 
-const STORAGE_KEY = 'lufus.demo.session'
-const SIGNED_OUT = { status: 'signed-out', userId: null }
-
-function readStored() {
+const KEY = 'lufus.jwt.session.v1'
+const demoMode = import.meta.env.MODE === 'test' || (import.meta.env.DEV && import.meta.env.VITE_API_MOCK !== 'false' && sessionStorage.getItem('lufus.dev.demo') === 'true')
+const businessMocks = import.meta.env.VITE_API_MOCK !== 'false'
+const empty = { status: 'signed-out', token: null, login: '' }
+function read() {
   try {
-    const stored = JSON.parse(sessionStorage.getItem(STORAGE_KEY))
-    if (
-      ['active', 'expired', 'signed-out'].includes(stored?.status) &&
-      (stored.userId == null || Number.isInteger(stored.userId))
-    ) {
-      return stored
-    }
-  } catch {
-    // Valor ausente ou inválido: começa sem sessão.
+    const saved = JSON.parse(sessionStorage.getItem(KEY) || localStorage.getItem(KEY))
+    if (saved?.token && saved.expiresAt > Date.now()) return { ...saved, status: 'active' }
+    if (saved?.login) return { ...empty, status: 'expired', login: saved.login }
+  } catch { /* sessão inválida */ }
+  return empty
+}
+function code(nome) {
+  return Object.keys(VISOES).find((key) => VISOES[key].label.toLowerCase() === nome?.toLowerCase()) ?? null
+}
+async function loadUser(token) {
+  const real = await auth.me(token)
+  let funcao = null
+  if (real.id_funcao_operacional != null) {
+    try {
+      const rows = await getOperationalFunction(token, real.id_funcao_operacional)
+      const nome = rows[0]?.nome
+      if (code(nome)) funcao = { nome, codigo: code(nome) }
+    } catch { /* autenticação FastAPI continua válida; não inventa função */ }
   }
-  return SIGNED_OUT
+  const db = businessMocks ? getDb() : null
+  const mock = db?.usuarios.find((u) => u.ativo && u.username.toLowerCase() === real.username.toLowerCase() && Number(u.id_usuario) === Number(real.id_usuario))
+  const vinculos = mock ? usuarioView(db, mock) : null
+  const perfil = { nome: real.perfil, codigo: code(real.perfil) ?? 'nao-atribuido' }
+  const mockAvailable = Boolean(mock && vinculos.funcao?.codigo === funcao?.codigo && vinculos.perfis.some((p) => p.codigo === perfil.codigo))
+  return { ...toSessionUser({ ...real, perfis: [perfil], funcao, equipes: mockAvailable ? vinculos.equipes : [], supervisao: mockAvailable ? vinculos.supervisao : { equipes: [], departamentos: [] } }), role: real.role, username: real.username, mockAvailable, real: true }
 }
 
-/** O cliente HTTP só identifica o usuário enquanto a sessão estiver ativa. */
-function applyToHttp(session) {
-  setSessionUser(session.status === 'active' ? session.userId : null)
-}
-
-/**
- * Sessão simulada: guarda o estado da sessão e o id do usuário no
- * sessionStorage da aba. Os dados do usuário (perfis, função, vínculos) vêm da
- * API — GET /sessao — e ficam no cache compartilhado.
- * A autenticação (login, primeiro acesso, recuperação) é da Etapa 5.
- */
-export default function SessionProvider({ children }) {
-  const queryClient = useQueryClient()
-  const [session, setSession] = useState(() => {
-    const stored = readStored()
-    applyToHttp(stored)
-    return stored
-  })
-  const sessionRef = useRef(session)
-
-  // Grava de forma síncrona: a sessão fica salva mesmo se a página recarregar em seguida.
-  const update = useCallback((change) => {
-    const next = typeof change === 'function' ? change(sessionRef.current) : change
-    sessionRef.current = next
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next))
-    applyToHttp(next)
+function RealSessionProvider({ children }) {
+  const client = useQueryClient()
+  const [session, setSession] = useState(read)
+  const ref = useRef(session)
+  const update = useCallback((next) => {
+    ref.current = next
+    setSessionUser(null)
+    sessionStorage.removeItem(KEY)
+    localStorage.removeItem(KEY)
+    if (next.status === 'active') (next.remember ? localStorage : sessionStorage).setItem(KEY, JSON.stringify(next))
+    else if (next.status === 'expired') sessionStorage.setItem(KEY, JSON.stringify(next))
     setSession(next)
   }, [])
-
-  const signIn = useCallback(
-    (userId) => {
-      // Dados em cache pertencem à sessão anterior.
-      queryClient.clear()
-      update({ status: 'active', userId: Number(userId) })
-    },
-    [queryClient, update],
-  )
-  // Mantém o último usuário para a próxima entrada simulada.
-  const signOut = useCallback(
-    () => update((current) => ({ ...current, status: 'signed-out' })),
-    [update],
-  )
-  const expire = useCallback(
-    () => update((current) => (current.userId ? { ...current, status: 'expired' } : current)),
-    [update],
-  )
-
+  const signIn = useCallback(async (login, senha, remember = false) => {
+    const result = await auth.login(login, senha)
+    if (!result.access_token || !Number.isFinite(result.expires_in)) throw new Error('Resposta de login inválida.')
+    const old = ref.current.token
+    if (old) await auth.logout(old).catch(() => {})
+    await client.cancelQueries()
+    client.clear()
+    update({ status: 'active', token: result.access_token, expiresAt: Date.now() + result.expires_in * 1000, login: result.usuario?.username ?? login, remember })
+  }, [client, update])
+  const signOut = useCallback(async () => {
+    const token = ref.current.token
+    update(empty)
+    await client.cancelQueries()
+    client.clear()
+    if (token) await auth.logout(token).catch((e) => { if (e.status !== 401) throw e })
+  }, [client, update])
+  const expire = useCallback(async (revoke = false) => {
+    const current = ref.current
+    update({ ...empty, status: 'expired', login: current.login })
+    await client.cancelQueries()
+    client.clear()
+    if (revoke && current.token) await auth.logout(current.token).catch((e) => { if (e.status !== 401) throw e })
+  }, [client, update])
   const active = session.status === 'active'
-  const query = useQuery({
-    queryKey: queryKeys.sessao(session.userId),
-    queryFn: obterSessao,
-    enabled: active,
-    staleTime: Infinity,
-  })
-
-  // Conta inexistente ou inativa: a API recusa a sessão.
-  const rejected = active && query.error?.status === 401
+  const query = useQuery({ queryKey: ['auth', 'me', session.token], queryFn: async ({ signal }) => {
+    const user = await loadUser(session.token)
+    if (!signal.aborted && ref.current.token === session.token) setSessionUser(user.mockAvailable ? user.id : null)
+    return user
+  }, enabled: active, staleTime: 30000, refetchOnWindowFocus: true, retry: false })
   useEffect(() => {
-    if (rejected) update(SIGNED_OUT)
-  }, [rejected, update])
+    if (!active) return
+    const timer = setTimeout(() => { void expire() }, Math.max(0, session.expiresAt - Date.now()))
+    return () => clearTimeout(timer)
+  }, [active, session.expiresAt, expire])
+  useEffect(() => { if (active && query.error?.status === 401) void expire() }, [active, query.error, expire])
+  return <SessionContext.Provider value={{ status: session.status, user: active ? query.data ?? null : null, loading: active && query.isPending, error: active ? query.error : null, retry: query.refetch, token: active ? session.token : null, lastLogin: session.login, signIn, signOut, expire, real: true }}>{children}</SessionContext.Provider>
+}
 
-  const value = useMemo(
-    () => ({
-      status: session.status,
-      user: active && query.data ? toSessionUser(query.data) : null,
-      loading: active && query.isPending,
-      error: active && !rejected ? query.error : null,
-      retry: query.refetch,
-      lastUserId: session.userId,
-      signIn,
-      signOut,
-      expire,
-    }),
-    [
-      session,
-      active,
-      query.data,
-      query.isPending,
-      query.error,
-      query.refetch,
-      rejected,
-      signIn,
-      signOut,
-      expire,
-    ],
-  )
-
-  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
+export default function SessionProvider({ children }) {
+  return demoMode ? <DemoSessionProvider>{children}</DemoSessionProvider> : <RealSessionProvider>{children}</RealSessionProvider>
 }

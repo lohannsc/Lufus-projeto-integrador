@@ -3,10 +3,7 @@ import { createRoot } from 'react-dom/client'
 import '@/styles/index.css'
 import App from '@/App.jsx'
 
-/*
- * Sem backend nesta fase (Espec. §2): a API é simulada pelo MSW em todos os
- * ambientes. Para usar uma API real, defina VITE_API_MOCK=false e VITE_API_URL.
- */
+// MSW atende apenas os módulos de negócio legados; autenticação e PostgREST são reais.
 async function prepareApi() {
   if (import.meta.env.VITE_API_MOCK === 'false') return
   const { startMockApi } = await import('@/mocks/browser')

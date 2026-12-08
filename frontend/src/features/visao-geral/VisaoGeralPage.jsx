@@ -1,3 +1,5 @@
+import { Link } from 'react-router'
+import { PATHS } from '@/app/paths'
 import { useSession } from '@/app/session/session-context'
 import AdministradorDashboard from './AdministradorDashboard'
 import GerenteDashboard from './GerenteDashboard'
@@ -24,6 +26,7 @@ const DASHBOARDS = {
 
 export default function VisaoGeralPage() {
   const { user } = useSession()
+  if (user.real && !user.mockAvailable) return <div className="rounded border p-5"><h2 className="font-title text-title-lg">Bem-vindo, {user.name}</h2><p>Conta autenticada. Os dados operacionais desta conta ainda não foram integrados.</p><Link className="underline" to={PATHS.meuPerfil}>Acessar Meu Perfil</Link></div>
   const Dashboard = DASHBOARDS[user.visao] ?? NaoAtribuidoDashboard
   return <Dashboard user={user} />
 }

@@ -66,6 +66,7 @@ export function toSessionUser(usuario) {
 export function canAccessArea(user, area) {
   if (!user) return false
   if (area === 'visao-geral') return true
+  if (user.real && !user.mockAvailable) return false
   if (area === 'administracao') return user.perfis.includes('administrador')
   return user.funcao != null
 }

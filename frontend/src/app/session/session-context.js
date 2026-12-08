@@ -3,7 +3,7 @@ import { createContext, useContext } from 'react'
 export const SessionContext = createContext(null)
 
 /**
- * Sessão simulada (Etapa 3). Não há autenticação real.
+ * Sessão real JWT ou modo de demonstração explícito, somente DEV.
  * Retorna { status, user, signIn, signOut, expire }.
  * `status`: 'signed-out' | 'active' | 'expired'.
  */

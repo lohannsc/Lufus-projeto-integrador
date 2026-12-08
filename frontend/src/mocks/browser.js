@@ -9,5 +9,5 @@ import { handlers } from './handlers'
 export async function startMockApi() {
   enablePersistence(window.sessionStorage)
   const worker = setupWorker(...handlers)
-  await worker.start({ onUnhandledFrame: 'bypass', quiet: !import.meta.env.DEV })
+  await worker.start({ onUnhandledRequest: 'bypass', onUnhandledFrame: 'bypass', quiet: !import.meta.env.DEV })
 }

@@ -1,3 +1,5 @@
+> **Atualização JWT:** veja [README-INTEGRACAO-JWT.md](README-INTEGRACAO-JWT.md) para a configuração atual. As notas abaixo documentam a versão original.
+
 # Lufus Helpdesk — Frontend
 
 Interface web do Lufus Helpdesk. Nesta fase, a aplicação funciona apenas com dados simulados (MSW), sem integração com o backend. A integração com a API real é uma etapa posterior (Etapa 12) e ainda não foi iniciada.

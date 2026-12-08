@@ -30,8 +30,8 @@ export default function MeuPerfilPage() {
       </div>
 
       <div className="flex flex-col gap-4 xl:col-span-6">
-        <DadosPessoais user={user} />
-        <InformacoesProfissionais user={user} />
+        {user.real ? <Card className="flex flex-col gap-3"><Avatar name={user.name} src={user.avatar} size="lg" /><h2 className="font-title text-title-lg">{user.name}</h2><p>{user.email}</p><p>Usuário: {user.username}</p><p>Perfil: {user.perfisNomes.join(', ')}</p><p>Função: {user.funcaoNome ?? 'Não atribuída'}</p><p>Role JWT: {user.role}</p><p className="text-body-sm">Edição de nome e foto ainda não disponível na API real.</p></Card> : <DadosPessoais user={user} />}
+        {(!user.real || user.mockAvailable) && <InformacoesProfissionais user={user} />}
         <Card
           aria-label="Segurança da conta"
           className="flex flex-wrap items-center justify-between gap-gutter-md"

@@ -18,8 +18,8 @@ export default function SessaoExpiradaPage() {
       title="Sua sessão expirou"
       icon="timer_off"
       iconTone="warning"
-      heading="Desconectado por inatividade"
-      description="Por segurança, sua sessão foi encerrada após o tempo limite sem atividade. Autentique-se novamente para retomar a fila."
+      heading="Sessão não está mais válida"
+      description="Sua sessão expirou ou foi encerrada. Autentique-se novamente para retomar a fila."
       action={
         <Button as={Link} to={PATHS.login} replace icon="login">
           Voltar para o login

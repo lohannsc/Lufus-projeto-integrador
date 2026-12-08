@@ -1,4 +1,7 @@
-import { Link } from 'react-router'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { useSession } from '@/app/session/session-context'
+import { auth } from '@/services/auth'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import Field from '@/components/ui/Field'
@@ -9,9 +12,9 @@ import { RequirementsList } from '@/features/auth/PasswordRequirements'
 
 // Painel "Política de senhas" do protótipo (texto informativo).
 const POLITICA = [
-  'Mínimo de 8 caracteres alfanuméricos.',
-  'Pelo menos 1 letra maiúscula, 1 número e 1 símbolo.',
-  'Não reutilize suas últimas 3 senhas corporativas.',
+  'Mínimo de 8 caracteres e máximo de 128.',
+  'Recomendação: combine letras, números e símbolos.',
+  'Após a alteração, todas as sessões são revogadas.'
 ]
 
 const CAMPOS = [
@@ -42,9 +45,19 @@ const CAMPOS = [
  * implementadas. Ponto de integração: `submit`.
  */
 export default function AlterarSenhaPage() {
-  function submit(event) {
+  const { token, real, signOut } = useSession()
+  const navigate = useNavigate()
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  async function submit(event) {
     event.preventDefault()
-    // Validação e alteração da senha: a serem desenvolvidas.
+    const { senha_atual, nova_senha, confirmacao } = Object.fromEntries(new FormData(event.currentTarget))
+    if (!real) return setError('Alteração de senha disponível apenas em sessão real.')
+    if (!senha_atual || nova_senha.length < 8 || nova_senha !== confirmacao) return setError('Confira a senha atual, mínimo de 8 caracteres e confirmação.')
+    setBusy(true); setError('')
+    try { await auth.changePassword(token, { senha_atual, nova_senha }); await signOut(); navigate(PATHS.login, { replace: true, state: { passwordChanged: true } }) }
+    catch (e) { setError(e.message) }
+    finally { setBusy(false) }
   }
 
   return (
@@ -80,11 +93,12 @@ export default function AlterarSenhaPage() {
             </Field>
           ))}
           <RequirementsList />
+          {error && <p role="alert" className="text-light-error">{error}</p>}
           <div className="grid grid-cols-2 gap-gutter-md pt-2">
             <Button as={Link} to={PATHS.meuPerfil} variant="secondary" className="py-2.5">
               Cancelar
             </Button>
-            <Button type="submit" className="py-2.5">
+            <Button loading={busy} type="submit" className="py-2.5">
               Aplicar alterações
             </Button>
           </div>

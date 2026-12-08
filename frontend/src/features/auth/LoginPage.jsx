@@ -9,33 +9,35 @@ import { PATHS } from '@/app/paths'
 import { useSession } from '@/app/session/session-context'
 import AuthLayout, { BrandAside } from './AuthLayout'
 
-/**
- * Tela 1 — Login (pasta login_eclipse_split). Somente interface.
- *
- * A autenticação não está implementada: o envio apenas confere se os campos
- * foram preenchidos (mensagem do protótipo). Ponto de integração: `submit`.
- * Em desenvolvimento, a sessão simulada é iniciada pela ferramenta DEV.
- */
+/** Login real pela FastAPI; modo de demonstração isolado no DEV. */
 export default function LoginPage() {
-  const { status } = useSession()
+  const { status, signIn, real } = useSession()
   const location = useLocation()
   const [usuario, setUsuario] = useState('')
   const [senha, setSenha] = useState('')
   const [erro, setErro] = useState(null)
+  const [remember, setRemember] = useState(false)
+  const [busy, setBusy] = useState(false)
 
   if (status === 'active') {
     return <Navigate to={location.state?.from?.pathname ?? PATHS.visaoGeral} replace />
   }
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault()
-    setErro(usuario.trim() && senha ? null : 'Preencha usuário e senha para entrar.')
-    // Integração com a autenticação: a ser desenvolvida.
+    if (!usuario.trim() || !senha) return setErro('Preencha usuário e senha para entrar.')
+    if (!real) return setErro('Modo simulado: utilize o seletor DEV ou volte ao modo real.')
+    setBusy(true)
+    setErro(null)
+    try { await signIn(usuario.trim(), senha, remember) }
+    catch (error) { setErro(error.message) }
+    finally { setBusy(false) }
   }
 
   return (
     <AuthLayout title="Login" label="Autenticação Lufus Helpdesk" aside={<BrandAside />}>
       <h1 className="mb-8 font-headline text-headline-lg tracking-wide text-white">Login</h1>
+      {location.state?.passwordChanged && <p role="status" className="mb-3 text-sm text-white">Senha alterada. Entre novamente.</p>}
       <form className="flex w-full flex-col gap-4" noValidate onSubmit={submit}>
         <Input
           variant="dark"
@@ -62,7 +64,7 @@ export default function LoginPage() {
           )}
         </Field>
         <div className="flex items-center justify-between gap-2 px-1 text-body-sm">
-          <Checkbox dark label="Lembrar de mim" />
+          <Checkbox dark label="Lembrar de mim" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
           <Link
             to={PATHS.recuperarSenha}
             className="rounded-sm font-body text-body-sm text-white/80 hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none"
@@ -70,7 +72,7 @@ export default function LoginPage() {
             Esqueceu a senha?
           </Link>
         </div>
-        <Button type="submit" variant="light" size="lg" className="mt-1 w-full">
+        <Button loading={busy} type="submit" variant="light" size="lg" className="mt-1 w-full">
           Entrar
         </Button>
       </form>

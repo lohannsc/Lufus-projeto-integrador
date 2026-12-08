@@ -6,7 +6,7 @@ import { tiposServico } from './catalogo'
  * - SLA: prazo de resolução em horas úteis por Tipo de Serviço + Prioridade;
  *   calendário (dias, horário e intervalos); alerta em 80%; versões com autor
  *   e restauração do padrão (M-05, M-06, M-07).
- * - Feriados: importados pelo sistema, sem cadastro manual (RN §6).
+ * - Sem desconto de feriados e sem importação de feriados (Documento Mestre §10).
  * - Limite de Demandas: valor por Equipe (em `equipes`) e histórico (M-08).
  */
 
@@ -81,20 +81,6 @@ export function configuracaoSlaInicial() {
     ],
   }
 }
-
-/** Feriados nacionais importados (RN §6). */
-export const feriados = [
-  { data: '2026-10-12', nome: 'Nossa Senhora Aparecida', origem: 'importacao' },
-  { data: '2026-11-02', nome: 'Finados', origem: 'importacao' },
-  { data: '2026-11-15', nome: 'Proclamação da República', origem: 'importacao' },
-  {
-    data: '2026-11-20',
-    nome: 'Dia Nacional de Zumbi e da Consciência Negra',
-    origem: 'importacao',
-  },
-  { data: '2026-12-25', nome: 'Natal', origem: 'importacao' },
-  { data: '2027-01-01', nome: 'Confraternização Universal', origem: 'importacao' },
-]
 
 /** Histórico de alterações do limite por Equipe (RN §7). */
 export const historicoLimites = [

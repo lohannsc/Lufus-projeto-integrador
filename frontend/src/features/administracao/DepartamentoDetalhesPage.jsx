@@ -14,7 +14,7 @@ import { usuariosVinculados } from './regras'
  * Administração — Detalhes do Departamento (administra_o_detalhes_do_departamento).
  * Dados cadastrais, Equipes vinculadas e usuários associados (supervisores do
  * Departamento e das Equipes e membros das Equipes), com links para os
- * detalhes. A Triagem Central é protegida e não oferece inativação (RN §9).
+ * detalhes. A Central de Atendimento é protegida e não oferece inativação (RN §9).
  */
 
 const idDaRota = (params) => Number(params.idDepartamento)

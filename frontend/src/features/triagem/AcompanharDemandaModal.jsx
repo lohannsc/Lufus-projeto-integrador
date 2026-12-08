@@ -61,7 +61,7 @@ function Conteudo({ demanda }) {
           {demanda.departamento.nome} · {demanda.equipe.nome}
         </LinhaResumo>
         <LinhaResumo label="Responsável">
-          {demanda.responsavel?.nome_completo ?? 'Aguardando atendente'}
+          {demanda.responsavel?.nome_completo ?? 'Não atribuído'}
         </LinhaResumo>
         <LinhaResumo label="SLA">
           {demanda.sla.prazo_horas}h úteis ·{' '}

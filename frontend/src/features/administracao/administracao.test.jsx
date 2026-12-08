@@ -86,7 +86,7 @@ describe('Acesso', () => {
     ['Supervisor', U.bruno],
     ['Atendente Técnico', U.camila],
     ['Atendente de Triagem', U.lucas],
-    ['Não Atribuído', U.beatriz],
+    ['Não alocado', U.beatriz],
   ])('%s não acessa a Administração', async (_, id) => {
     abrirComo(id, '/administracao/auditoria')
     expect(await screen.findByRole('heading', { name: /Acesso negado/i })).toBeTruthy()
@@ -103,7 +103,7 @@ describe('Usuários', () => {
 
     const beatriz = linhas(tabela).find((l) => l.textContent.includes('Beatriz Costa'))
     expect(beatriz.textContent).toContain('Atendente Técnico') // perfil
-    expect(beatriz.textContent).toContain('Não atribuído') // função
+    expect(beatriz.textContent).toContain('Não alocado') // função
     expect(desabilitado('Inativar', within(beatriz))).toBe(true)
 
     const situacao = screen.getByRole('group', { name: 'Situação da conta' })
@@ -150,14 +150,14 @@ describe('Usuários', () => {
 })
 
 describe('Estrutura organizacional', () => {
-  it('Triagem Central é protegida e não oferece inativação', async () => {
+  it('Central de Atendimento é protegida e não oferece inativação', async () => {
     abrirComo(U.renata, '/administracao/departamentos')
     const tabela = within(await regiao('Departamentos')).getByRole('table')
     expect(linhas(tabela)[0].textContent).toContain('Padrão')
     expect(desabilitado('Novo departamento')).toBe(true)
 
-    fireEvent.click(screen.getByRole('link', { name: 'Detalhes de Triagem Central' }))
-    await heading('Triagem Central')
+    fireEvent.click(screen.getByRole('link', { name: 'Detalhes de Central de Atendimento' }))
+    await heading('Central de Atendimento')
     await regiao('Dados cadastrais')
     expect(screen.queryByRole('button', { name: /Inativar departamento/ })).toBeNull()
     expect(screen.getByText(/Departamento protegido:/)).toBeTruthy()
@@ -173,7 +173,7 @@ describe('Estrutura organizacional', () => {
         .map((li) => li.firstChild.textContent),
     ).toEqual(['Infraestrutura & Redes', 'Suporte Estações de Trabalho', 'Suporte Interno'])
     const usuarios = screen.getByRole('region', { name: 'Usuários associados' })
-    expect(usuarios.textContent).toContain('Carlos Menezes (Supervisor do departamento)')
+    expect(usuarios.textContent).toContain('Carlos Menezes (Supervisor de departamento)')
     expect(usuarios.textContent).toContain('Bruno Santos (Supervisor)')
     expect(usuarios.textContent).toContain('Camila Duarte (Membro)')
     expect(desabilitado('Inativar departamento')).toBe(true)
@@ -265,8 +265,8 @@ describe('Status e Auditoria', () => {
     abrirComo(U.renata, '/administracao/status')
     const tickets = await regiao('Status de Ticket')
     const demandas = screen.getByRole('region', { name: 'Status de Demanda' })
-    expect(within(tickets).getAllByRole('listitem')).toHaveLength(5)
-    expect(within(demandas).getAllByRole('listitem')).toHaveLength(6)
+    expect(within(tickets).getAllByRole('listitem')).toHaveLength(8)
+    expect(within(demandas).getAllByRole('listitem')).toHaveLength(8)
     expect(demandas.textContent).toContain('Pendente em atendimento')
     expect(within(tickets).getAllByText('Finalizador')).toHaveLength(2)
     expect(desabilitado('Novo status')).toBe(true)

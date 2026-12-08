@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import Icon from './Icon'
 import { cn } from '@/lib/cn'
 
 /**
@@ -19,7 +20,7 @@ export default function Field({ label, hint, error, required, dark = false, clas
         <label
           htmlFor={id}
           className={cn(
-            'font-label text-label-md',
+            'font-label text-label-sm',
             dark ? 'text-white/85' : 'text-light-on-surface',
           )}
         >
@@ -40,17 +41,33 @@ export default function Field({ label, hint, error, required, dark = false, clas
         </p>
       )}
       {error && (
-        <p
-          id={errorId}
-          role="alert"
-          className={cn(
-            'font-body text-body-sm',
-            dark ? 'px-1 text-dark-error' : 'text-light-error',
-          )}
-        >
+        <FieldError id={errorId} dark={dark}>
           {error}
-        </p>
+        </FieldError>
       )}
+    </div>
+  )
+}
+
+/**
+ * Mensagem de erro de validação (campo obrigatório, dado inválido): texto em
+ * vermelho com o ícone de erro. O texto é anunciado de imediato
+ * (); o ícone é decorativo e fica fora do anúncio.
+ * Usada pelo Field e por validações fora de um campo (ex.: período inválido).
+ */
+export function FieldError({ id, dark = false, className, children }) {
+  return (
+    <div
+      className={cn(
+        'flex items-start gap-1 font-body text-body-sm',
+        dark ? 'px-1 text-dark-error' : 'text-light-error',
+        className,
+      )}
+    >
+      <Icon name="error" size={16} className="mt-px shrink-0" />
+      <p id={id} role="alert">
+        {children}
+      </p>
     </div>
   )
 }

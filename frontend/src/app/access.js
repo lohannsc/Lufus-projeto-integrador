@@ -3,12 +3,17 @@
  *
  * Fontes:
  * - RN §12.1 e §10.2: interface única; Administração exclusiva do perfil
- *   Administrador, visível e bloqueada para os demais.
+ *   Administrador.
+ * - Decisão da PA-12 (08/12/2026): o menu exibe somente as áreas que o usuário
+ *   pode acessar, sem itens bloqueados com cadeado. A regra é a mesma
+ *   `canAccessArea` usada pelos guards das rotas (RequireArea), que continuam
+ *   barrando o acesso direto pela URL.
  * - RN §8.1 e §12.3: perfil de acesso e função operacional são distintos; sem
- *   função operacional o usuário é Não Atribuído e não opera Triagem, Demandas
+ *   função operacional o usuário é Não alocado e não opera Triagem, Demandas
  *   nem Gerenciamento.
- * - Tela 16 (Visão Geral — usuário não alocado): Triagem, Demandas,
- *   Gerenciamento e Administração aparecem bloqueados.
+ * - Tela 16 (Visão Geral — usuário não alocado): o protótipo mostra Triagem,
+ *   Demandas, Gerenciamento e Administração bloqueados; pela PA-12 essas áreas
+ *   deixam de aparecer no menu desse usuário.
  *
  * A "visão" escolhe a Visão Geral e os textos do cabeçalho: é a função
  * operacional do usuário, ou "nao-atribuido" quando não há função.
@@ -22,19 +27,13 @@ export const VISOES = {
   supervisor: { label: 'Supervisor', home: 'Visão Geral — Supervisor' },
   triagem: { label: 'Atendente de Triagem', home: 'Visão Geral — Atendente de Triagem' },
   tecnico: { label: 'Atendente Técnico', home: 'Visão Geral — Atendente Técnico' },
-  'nao-atribuido': { label: 'Não Atribuído', home: 'Visão Geral' },
-}
-
-/** Dica exibida no item bloqueado. Só a Administração tem texto nos protótipos. */
-export const LOCKED_HINTS = {
-  administracao: 'Disponível apenas para o perfil Administrador',
+  'nao-atribuido': { label: 'Não alocado', home: 'Visão Geral' },
 }
 
 /** Rótulo do cabeçalho (chip do usuário), conforme os protótipos. */
 function describeRole(usuario) {
   const funcao = usuario.funcao?.codigo
-  if (!funcao) return 'Sem alocação operacional'
-  if (funcao === 'gerente') return 'Gerente Operacional'
+  if (!funcao) return 'Não alocado'
   if (funcao === 'supervisor') {
     const escopo = usuario.supervisao.equipes[0] ?? usuario.supervisao.departamentos[0]
     return escopo ? `Supervisor • ${escopo.nome}` : usuario.funcao.nome

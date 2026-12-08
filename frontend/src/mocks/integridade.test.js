@@ -17,7 +17,7 @@ beforeAll(() => {
 })
 
 const statusDe = (d) => byId(db, 'statusDemanda', d.id_status_demanda).codigo
-const statusTicketDe = (t) => byId(db, 'statusTicket', t.id_status_ticket).codigo
+const statusTicketDe = (t) => byId(db, 'statusTicket', t.id_status_ticket)?.codigo ?? null
 const demandasDoTicket = (t) => db.demandas.filter((d) => d.id_ticket === t.id_ticket)
 
 describe('integridade dos dados simulados', () => {
@@ -29,13 +29,20 @@ describe('integridade dos dados simulados', () => {
     }
   })
 
-  it('usa os status funcionais da Especificação §6.2, não os antigos do banco', () => {
+  it('usa os status oficiais do Ticket (Documento Mestre §7.2) e da Demanda', () => {
     expect(db.statusTicket.map((s) => s.nome)).toEqual([
-      'Em análise',
-      'Analisado',
-      'Em acompanhamento',
+      'Na fila',
+      'Em triagem',
+      'Demandas geradas',
+      'Distribuído',
+      'Em andamento',
+      'Em validação',
       'Encerrado',
       'Cancelado',
+    ])
+    expect(db.statusTicket.filter((s) => s.finalizador).map((s) => s.codigo)).toEqual([
+      'encerrado',
+      'cancelado',
     ])
     expect(db.statusDemanda.map((s) => s.nome)).toEqual([
       'Pendente',
@@ -44,13 +51,15 @@ describe('integridade dos dados simulados', () => {
       'Em revisão',
       'Pendente em atendimento',
       'Encerrada',
+      'Cancelado',
+      'Vencida',
     ])
     expect(db.prioridades.map((p) => p.nome)).toEqual(['Baixa', 'Média', 'Alta', 'Crítica'])
   })
 
   it('mantém a estrutura padrão protegida (RN §9)', () => {
     const central = db.departamentos.find((d) => d.padrao)
-    expect(central.nome).toBe('Triagem Central')
+    expect(central.nome).toBe('Central de Atendimento')
     expect(
       db.equipes.filter((e) => e.id_departamento === central.id_departamento).map((e) => e.nome),
     ).toEqual(['Triagem', 'Validação'])
@@ -83,6 +92,29 @@ describe('integridade dos dados simulados', () => {
 })
 
 describe('relacionamentos', () => {
+  it('Responsável pelo Ticket corresponde à atribuição vigente do histórico (DM §7.5)', () => {
+    for (const ticket of db.tickets) {
+      const doTicket = db.atribuicoesTicket.filter((a) => a.id_ticket === ticket.id_ticket)
+      const vigentes = doTicket.filter((a) => a.data_fim == null)
+      expect(vigentes.length, `TK-${ticket.numero_ticket}`).toBeLessThanOrEqual(1)
+      expect(vigentes[0]?.id_usuario ?? null).toBe(ticket.id_usuario_responsavel_triagem)
+    }
+  })
+
+  it('Catálogo de serviços: Grupos existentes e independência da classificação (DM §12.7)', () => {
+    for (const servico of db.servicosCatalogo) {
+      if (servico.id_grupo_servico != null) {
+        expect(byId(db, 'gruposServicos', servico.id_grupo_servico), servico.nome).not.toBeNull()
+      }
+      for (const campo of ['id_categoria', 'id_subcategoria', 'id_tipo_servico', 'id_servico']) {
+        expect(servico, servico.nome).not.toHaveProperty(campo)
+      }
+    }
+    for (const grupo of db.gruposServicos) {
+      expect(grupo).not.toHaveProperty('id_categoria')
+    }
+  })
+
   it('estrutura: Operação → Departamento → Equipe', () => {
     for (const departamento of db.departamentos) {
       expect(departamento.id_operacao).toBe(db.operacao.id_operacao)
@@ -206,7 +238,6 @@ describe('relacionamentos', () => {
           d.sla_inicio,
           d.sla_prazo_horas,
           db.configuracaoSla.calendario,
-          db.feriados,
         ).toISOString(),
       )
     }
@@ -228,6 +259,8 @@ describe('relacionamentos', () => {
       if (status === 'encerrado') {
         expect(demandas.every((d) => statusDe(d) === 'encerrada')).toBe(true)
       }
+      // Sem status apenas antes de entrar na fila da Central (§7.3).
+      expect(status).not.toBeNull()
       if (status === 'cancelado') {
         expect(demandas).toHaveLength(0)
         const evento = db.historicoFluxo.find(
@@ -255,10 +288,18 @@ describe('relacionamentos', () => {
     }
   })
 
-  it('cobre os status de Demanda usados nos fluxos futuros', () => {
+  it('cobre os status de Demanda e de Ticket alcançáveis pelos fluxos', () => {
     const usados = new Set(db.demandas.map(statusDe))
-    expect([...usados].sort()).toEqual(db.statusDemanda.map((s) => s.codigo).sort())
+    // Cancelado é exercitado nos testes do fluxo de cancelamento (IS-4).
+    const demandaAlcancaveis = db.statusDemanda
+      .map((s) => s.codigo)
+      .filter((c) => c !== 'cancelado')
+    expect([...usados].sort()).toEqual(demandaAlcancaveis.sort())
+    // Em triagem e Demandas geradas ainda não têm gatilho definido (PA-1 e PA-3).
     const ticketsUsados = new Set(db.tickets.map(statusTicketDe))
-    expect([...ticketsUsados].sort()).toEqual(db.statusTicket.map((s) => s.codigo).sort())
+    const ticketAlcancaveis = db.statusTicket
+      .map((s) => s.codigo)
+      .filter((c) => !['em-triagem', 'demandas-geradas'].includes(c))
+    expect([...ticketsUsados].sort()).toEqual(ticketAlcancaveis.sort())
   })
 })

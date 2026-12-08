@@ -95,7 +95,7 @@ describe('sessão integrada à camada de dados', () => {
     fireEvent.click(screen.getByText('entrar beatriz'))
     await waitFor(() =>
       expect(screen.getByTestId('user').textContent).toBe(
-        'Beatriz Costa | Sem alocação operacional | nao-atribuido | ',
+        'Beatriz Costa | Não alocado | nao-atribuido | ',
       ),
     )
 

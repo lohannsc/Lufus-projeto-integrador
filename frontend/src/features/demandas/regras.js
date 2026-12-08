@@ -1,4 +1,4 @@
-import { duracao, equipesDoEscopo } from '@/features/visao-geral/indicadores'
+import { equipesDoEscopo, textoPrazoRestante } from '@/features/visao-geral/indicadores'
 
 /*
  * Regras de exibição do módulo Demandas (RN §4, §5, §7 e §12.3), sem componentes.
@@ -55,8 +55,72 @@ export function podeAssumir(user, idsEscopo, demanda) {
 export const podeRetirar = (user, idsEscopo, demanda) =>
   emTratamento(demanda) && supervisionaEquipe(user, idsEscopo, demanda)
 
+// Redistribuição, envio para fila e transferência (PA-4; Documento Mestre §8.4) ----
+
+/** Situações em que o Supervisor redistribui (P4 e Q5). */
+export const REDISTRIBUIVEIS = [...DISPONIVEIS, ...EM_TRATAMENTO]
+
+/** Redistribuir ou enviar para a fila de outra Equipe: Supervisor do escopo. */
+export const podeRedistribuir = (user, idsEscopo, demanda) =>
+  REDISTRIBUIVEIS.includes(demanda.status.codigo) && supervisionaEquipe(user, idsEscopo, demanda)
+
+/** Transferir: somente o Atendente Técnico responsável, com a Demanda sob atendimento. */
+export const podeTransferir = (user, demanda) =>
+  user?.funcao === 'tecnico' && ehResponsavel(user, demanda) && emTratamento(demanda)
+
+/**
+ * A operação encerra a participação de um responsável com registro em aberto:
+ * exige o modal Confirmar encaminhamento (Documento Mestre §12.7).
+ */
+export const exigeConfirmacaoEncaminhamento = (demanda) =>
+  demanda.responsavel != null && emTratamento(demanda)
+
+/** Equipes de destino do Supervisor: do escopo, ativas e no Departamento da Demanda (P2). */
+export const equipesDestinoRedistribuicao = (user, equipes, demanda) =>
+  equipesConsultadas(user, equipes).filter(
+    (e) => e.ativo && e.id_departamento === demanda.departamento.id_departamento,
+  )
+
+/**
+ * Destino da redistribuição para atendente: Atendente Técnico da Equipe ou
+ * Supervisor com escopo sobre ela (Q9), exceto o responsável atual.
+ */
+export function candidatosRedistribuicao(usuarios, equipe, demanda) {
+  if (!equipe) return []
+  return usuarios
+    .filter((u) => u.ativo && u.id_usuario !== demanda.responsavel?.id_usuario)
+    .filter((u) =>
+      u.funcao?.codigo === 'tecnico'
+        ? u.equipes.some((e) => e.id_equipe === equipe.id_equipe)
+        : u.funcao?.codigo === 'supervisor' &&
+          (u.supervisao.equipes.some((e) => e.id_equipe === equipe.id_equipe) ||
+            u.supervisao.departamentos.some((d) => d.id_departamento === equipe.id_departamento)),
+    )
+    .sort((a, b) => a.nome_completo.localeCompare(b.nome_completo, 'pt-BR'))
+}
+
+/**
+ * Destino da transferência: Equipe técnica ativa de qualquer Departamento,
+ * exceto as Equipes da Central de Atendimento e a própria Equipe (P5).
+ */
+export function equipesDestinoTransferencia(equipes, departamentos, demanda) {
+  const centrais = departamentos.filter((d) => d.padrao).map((d) => d.id_departamento)
+  return equipes.filter(
+    (e) =>
+      e.ativo &&
+      !e.padrao &&
+      !centrais.includes(e.id_departamento) &&
+      e.id_equipe !== demanda.equipe.id_equipe,
+  )
+}
+
 /** Concluir e encaminhar para validação: somente o responsável (RN §4.3). */
 export const podeConcluir = (user, demanda) => ehResponsavel(user, demanda) && emTratamento(demanda)
+/** Desistência após o início do atendimento: o responsável encaminha à Central (§7.6). */
+export const podeSolicitarCancelamento = podeConcluir
+/** Demanda aguardando validação de um pedido de cancelamento (não de resolução). */
+export const cancelamentoEmValidacao = (demanda) =>
+  demanda.status.codigo === 'aguardando-validacao' && demanda.cancelamento_solicitado != null
 
 /** Serviços executados: responsável, com a Demanda sob atendimento. */
 export const podeRegistrarServico = podeConcluir
@@ -92,8 +156,8 @@ export function ordenar(demandas, ordem) {
 }
 
 /** Tempo restante do SLA em horas úteis ("SLA: 48 min", "SLA: vencido há 2h"). */
+/** Prazo restante ou tempo fora do SLA (indicadores padronizados, revisão do Lote 1). */
 export function textoSla(demanda) {
-  if (estaEncerrada(demanda)) return 'SLA encerrado'
-  const { minutos_restantes: restantes } = demanda.sla
-  return restantes >= 0 ? `SLA: ${duracao(restantes)}` : `SLA: vencido há ${duracao(restantes)}`
+  if (['encerrada', 'cancelado'].includes(demanda.status.codigo)) return 'SLA encerrado'
+  return textoPrazoRestante(demanda.sla)
 }

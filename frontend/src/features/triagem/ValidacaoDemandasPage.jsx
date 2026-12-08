@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import EmptyState from '@/components/ui/EmptyState'
 import Field from '@/components/ui/Field'
+import Icon from '@/components/ui/Icon'
 import StatusBadge from '@/components/ui/StatusBadge'
 import Textarea from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/toast-context'
@@ -13,13 +15,17 @@ import { useDemanda, useDemandas, useValidarDemanda } from '@/services/queries'
 import { dataRelativa } from '@/features/visao-geral/indicadores'
 import { cn } from '@/lib/cn'
 import { AguardarConsultas, ErroOperacao, PaginaTriagem } from './componentes'
+import { cancelamentoEmValidacao } from '@/features/demandas/regras'
 import { podeOperarTriagem } from './regras'
 
 /*
  * Validação de Demandas (valida_o_de_demandas_lufus_helpdesk; RN §4.3).
- * A Central consulta os serviços executados, os assentamentos e o resultado
+ * A Central consulta os serviços realizados (Checklist), os assentamentos e o resultado
  * apresentado e decide: aprovar (a Demanda é encerrada) ou devolver para
  * revisão (exige parecer; a Demanda volta ao atendimento como Em revisão).
+ * Pedido de cancelamento (desistência do solicitante, Documento Mestre §7.6):
+ * a justificativa do atendente aparece em destaque; aprovado, a Demanda passa
+ * a Cancelado; devolvido, volta para Em revisão e o pedido deixa de valer.
  *
  * `?demanda=<id>` abre a tela com a Demanda já selecionada (links dos
  * Detalhes do Ticket e da Visão Geral).
@@ -92,14 +98,18 @@ function Conteudo({ demandas }) {
                     <span className="font-mono text-mono-sm text-light-primary">
                       {demanda.codigo} · {demanda.ticket.codigo}
                     </span>
-                    <StatusBadge type="demanda" value={demanda.status.nome} />
+                    <span className="flex flex-wrap gap-1.5">
+                      {cancelamentoEmValidacao(demanda) && (
+                        <Badge tone="error">Pedido de cancelamento</Badge>
+                      )}
+                      <StatusBadge type="demanda" value={demanda.status.nome} />
+                    </span>
                   </span>
                   <span className="font-body text-body-md text-light-on-surface">
                     {demanda.titulo}
                   </span>
                   <span className="font-body text-body-sm text-light-on-surface-variant">
-                    {demanda.equipe.nome} ·{' '}
-                    {demanda.responsavel?.nome_completo ?? 'Sem responsável'}
+                    {demanda.equipe.nome} · {demanda.responsavel?.nome_completo ?? 'Não atribuído'}
                   </span>
                 </button>
               </li>
@@ -138,6 +148,7 @@ function Conferencia({ demanda }) {
   const { user } = useSession()
   const operador = podeOperarTriagem(user)
   const responsavel = demanda.responsavel?.nome_completo
+  const cancelamento = cancelamentoEmValidacao(demanda)
 
   return (
     <>
@@ -158,19 +169,31 @@ function Conferencia({ demanda }) {
         <p className="font-body text-body-sm text-light-on-surface-variant">
           {demanda.categoria.nome} › {demanda.subcategoria.nome} › {demanda.tipo_servico.nome}
           {demanda.servico && ` › ${demanda.servico.nome}`} · Equipe: {demanda.equipe.nome}
-          {responsavel && ` · Concluída por ${responsavel}`}
+          {responsavel &&
+            (cancelamento ? ` · Responsável: ${responsavel}` : ` · Concluída por ${responsavel}`)}
         </p>
       </div>
 
-      <Registros
-        titulo="Serviços executados pela equipe"
-        vazio="Nenhum serviço executado foi registrado."
-        itens={demanda.servicos_executados.map((s) => ({
-          id: s.id_servico_executado,
-          texto: s.servico ? `${s.servico.nome} — ${s.descricao}` : s.descricao,
-          data: s.data_execucao,
-        }))}
-      />
+      {cancelamento && (
+        <section
+          aria-label="Pedido de cancelamento"
+          className="flex flex-col gap-1 rounded border border-light-error/40 bg-light-error-container/40 px-3.5 py-3"
+        >
+          <h3 className="font-title text-title-md text-light-on-surface">Pedido de cancelamento</h3>
+          <p className="font-body text-body-sm text-light-on-surface-variant">
+            O solicitante desistiu após o início do atendimento. Aprovada, a demanda passa a
+            Cancelado; devolvida, volta para revisão da equipe.
+          </p>
+          <p className="font-body text-body-md text-light-on-surface">
+            {demanda.cancelamento_solicitado.justificativa}
+          </p>
+          <p className="font-mono text-mono-sm text-light-on-surface-variant">
+            {responsavel} · {dataRelativa(demanda.cancelamento_solicitado.data)}
+          </p>
+        </section>
+      )}
+
+      <ServicosRealizados registros={demanda.checklists} />
       <Registros
         titulo="Assentamentos da demanda"
         vazio="Nenhum assentamento registrado."
@@ -190,6 +213,54 @@ function Conferencia({ demanda }) {
         </p>
       )}
     </>
+  )
+}
+
+/** Serviços realizados de cada registro do Checklist (Documento Mestre §12.7). */
+function ServicosRealizados({ registros }) {
+  return (
+    <div className="flex flex-col gap-gutter-sm">
+      <h3 className="font-title text-title-md text-light-on-surface">Serviços realizados</h3>
+      {registros.length ? (
+        registros.map((registro) => (
+          <div
+            key={registro.id_checklist}
+            role="group"
+            aria-label={`Registro de ${registro.usuario.nome_completo}`}
+            className="rounded border border-light-outline-variant bg-light-surface-container-low px-3 py-2.5"
+          >
+            <p className="font-label text-label-sm text-light-on-surface-variant">
+              {registro.usuario.nome_completo}
+            </p>
+            <ul className="mt-1 flex flex-col gap-1">
+              {registro.itens.map((item) => (
+                <li
+                  key={item.id_item_checklist}
+                  className={cn(
+                    'flex items-center gap-2 font-body text-body-sm',
+                    item.marcado
+                      ? 'text-light-on-surface'
+                      : 'text-light-on-surface-variant opacity-60',
+                  )}
+                >
+                  <Icon
+                    name={item.marcado ? 'check_box' : 'check_box_outline_blank'}
+                    size={18}
+                    className={item.marcado ? 'text-light-primary' : undefined}
+                    label={item.marcado ? 'Realizado' : 'Não realizado'}
+                  />
+                  {item.servico.nome}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      ) : (
+        <p className="font-body text-body-sm text-light-on-surface-variant">
+          Nenhum serviço realizado foi registrado.
+        </p>
+      )}
+    </div>
   )
 }
 
@@ -243,7 +314,9 @@ function DecisaoValidacao({ demanda }) {
         onSuccess: () =>
           toast(
             decisao === 'aprovar'
-              ? `${demanda.codigo} aprovada e encerrada.`
+              ? cancelamentoEmValidacao(demanda)
+                ? `Cancelamento de ${demanda.codigo} aprovado.`
+                : `${demanda.codigo} aprovada e encerrada.`
               : `${demanda.codigo} devolvida para revisão da equipe.`,
           ),
       },
@@ -265,18 +338,27 @@ function DecisaoValidacao({ demanda }) {
         )}
       </Field>
       <ErroOperacao error={validar.error} />
+      {/* Mesmo padrão das ações dos Tickets Na fila (Triagem e Monitoramento). */}
       <div className="flex flex-wrap items-center justify-end gap-gutter-sm border-t border-light-outline-variant pt-gutter-lg">
         <Button
           variant="secondary"
+          size="sm"
+          icon="undo"
           onClick={() => decidir('devolver')}
+          loading={validar.isPending && validar.variables?.decisao === 'devolver'}
           disabled={validar.isPending}
+          aria-label={`Devolver para revisão ${demanda.codigo}`}
+          className="whitespace-nowrap"
         >
           Devolver para revisão
         </Button>
         <Button
+          size="sm"
           onClick={() => decidir('aprovar')}
           loading={validar.isPending && validar.variables?.decisao === 'aprovar'}
           disabled={validar.isPending}
+          aria-label={`Aprovar validação ${demanda.codigo}`}
+          className="whitespace-nowrap"
         >
           Aprovar validação
         </Button>

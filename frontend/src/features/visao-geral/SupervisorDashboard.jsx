@@ -92,7 +92,7 @@ function Conteudo({ user, demandas, equipes, limites, referencias }) {
             <StatCard
               label={porDepartamento ? 'Demandas do departamento' : 'Demandas da equipe'}
               value={ativas.length}
-              helper={`${semResponsavel(ativas).length} sem responsável`}
+              helper={`${semResponsavel(ativas).length} não atribuídas`}
             />
             <StatCard
               label="Em atendimento"
@@ -166,7 +166,7 @@ function Conteudo({ user, demandas, equipes, limites, referencias }) {
                   <ItemCompacto
                     key={d.id_demanda}
                     codigo={d.codigo}
-                    titulo={`${d.titulo} · ${d.responsavel?.nome_completo ?? 'Sem responsável'}`}
+                    titulo={`${d.titulo} · ${d.responsavel?.nome_completo ?? 'Não atribuído'}`}
                     action={
                       <Button
                         as={Link}

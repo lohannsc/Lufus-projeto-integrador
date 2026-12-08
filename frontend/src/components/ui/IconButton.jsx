@@ -15,8 +15,12 @@ const variants = {
 
 const sizes = { sm: 'h-8 w-8', md: 'h-10 w-10' }
 
-/** Botão circular apenas com ícone. `label` é obrigatório para acessibilidade. */
+/**
+ * Botão circular apenas com ícone. `label` é obrigatório para acessibilidade.
+ * `as` permite renderizar como link (ex.: `Link`) com o mesmo visual.
+ */
 export default function IconButton({
+  as: Component = 'button',
   icon,
   label,
   variant = 'ghost',
@@ -26,8 +30,8 @@ export default function IconButton({
   ...props
 }) {
   return (
-    <button
-      type="button"
+    <Component
+      type={Component === 'button' ? 'button' : undefined}
       aria-label={label}
       title={label}
       className={cn(
@@ -42,6 +46,6 @@ export default function IconButton({
       {...props}
     >
       <Icon name={icon} size={iconSize} />
-    </button>
+    </Component>
   )
 }

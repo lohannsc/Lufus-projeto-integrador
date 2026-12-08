@@ -2,7 +2,8 @@
  * Cálculo de SLA em horas úteis (RN §6).
  *
  * - O prazo é contado somente dentro do expediente configurado (dias da semana,
- *   horário de início e fim e intervalos), excluindo feriados importados.
+ *   horário de início e fim e intervalos), sem desconto de feriados
+ *   (Documento Mestre §10; RD M-05).
  * - Demanda criada fora do expediente começa a contar na próxima abertura.
  * - Alerta de aproximação ao atingir o percentual configurado (80% aprovado).
  *
@@ -26,16 +27,10 @@ function toMinutes(hhmm) {
   return h * 60 + m
 }
 
-/** Data local (AAAA-MM-DD) de um instante. */
-function localDateKey(dayStartUtc) {
-  return new Date(dayStartUtc + OFFSET).toISOString().slice(0, 10)
-}
-
 /** Janelas de expediente [início, fim] (ms UTC) do dia local que começa em `dayStartUtc`. */
-function dayWindows(dayStartUtc, calendario, feriados) {
+function dayWindows(dayStartUtc, calendario) {
   const weekday = new Date(dayStartUtc + OFFSET).getUTCDay()
   if (!calendario.dias_semana.includes(weekday)) return []
-  if (feriados.has(localDateKey(dayStartUtc))) return []
 
   let windows = [[toMinutes(calendario.hora_inicio), toMinutes(calendario.hora_fim)]]
   for (const intervalo of calendario.intervalos ?? []) {
@@ -52,19 +47,14 @@ function startOfLocalDay(ms) {
   return local - (((local % DAY) + DAY) % DAY) - OFFSET
 }
 
-function holidaySet(feriados) {
-  return new Set((feriados ?? []).map((f) => (typeof f === 'string' ? f : f.data)))
-}
-
 /** Instante em que se completam `horas` úteis a partir de `inicio`. */
-export function addBusinessHours(inicio, horas, calendario, feriados) {
-  const holidays = holidaySet(feriados)
+export function addBusinessHours(inicio, horas, calendario) {
   let cursor = new Date(inicio).getTime()
   let remaining = horas * HOUR
   let day = startOfLocalDay(cursor)
 
   for (let i = 0; i < MAX_DAYS; i += 1, day += DAY) {
-    for (const [s, e] of dayWindows(day, calendario, holidays)) {
+    for (const [s, e] of dayWindows(day, calendario)) {
       if (e <= cursor) continue
       const from = Math.max(s, cursor)
       if (from + remaining <= e) return new Date(from + remaining)
@@ -76,15 +66,14 @@ export function addBusinessHours(inicio, horas, calendario, feriados) {
 }
 
 /** Milissegundos úteis entre dois instantes. */
-export function businessMillisBetween(inicio, fim, calendario, feriados) {
-  const holidays = holidaySet(feriados)
+export function businessMillisBetween(inicio, fim, calendario) {
   const a = new Date(inicio).getTime()
   const b = new Date(fim).getTime()
   if (b <= a) return 0
 
   let total = 0
   for (let day = startOfLocalDay(a); day < b; day += DAY) {
-    for (const [s, e] of dayWindows(day, calendario, holidays)) {
+    for (const [s, e] of dayWindows(day, calendario)) {
       total += Math.max(0, Math.min(e, b) - Math.max(s, a))
     }
   }
@@ -101,11 +90,10 @@ export function slaStatus({
   agora,
   encerradaEm,
   calendario,
-  feriados,
   alertaPercentual,
 }) {
   const fim = encerradaEm ?? agora
-  const consumidoMs = businessMillisBetween(inicio, fim, calendario, feriados)
+  const consumidoMs = businessMillisBetween(inicio, fim, calendario)
   const prazoMs = prazoHoras * HOUR
   const percentual = Math.round((consumidoMs / prazoMs) * 100)
   const situacao =

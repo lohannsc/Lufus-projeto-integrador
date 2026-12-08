@@ -6,7 +6,6 @@ import { get, post, put } from './utils'
 function slaView(db) {
   return {
     ...db.configuracaoSla,
-    feriados: db.feriados,
     versoes: db.versoesSla
       .map((v) => ({
         id_versao_sla: v.id_versao_sla,

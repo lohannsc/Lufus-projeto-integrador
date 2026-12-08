@@ -1,3 +1,4 @@
+import { buscarServicosCatalogo, catalogoServicos } from '../domain/catalogoServicos'
 import { get } from './utils'
 
 /** Tabelas de referência e catálogo de classificação. */
@@ -16,4 +17,11 @@ export const catalogoHandlers = [
     tipos_servico: db.tiposServico,
     servicos: db.servicos,
   })),
+
+  // Catálogo de serviços do Checklist, independente da classificação (DM §12.7).
+  get('/catalogo-servicos', ({ db }) => catalogoServicos(db)),
+
+  get('/catalogo-servicos/busca', ({ db, query }) =>
+    buscarServicosCatalogo(db, query.get('termo') ?? ''),
+  ),
 ]

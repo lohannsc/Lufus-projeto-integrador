@@ -12,6 +12,7 @@ export const U = {
   rafael: 7, // Supervisor — ERP & Fiscal e Acessos e Permissões
   marina: 8, // Atendente Técnico — Suporte Interno
   thiago: 9, // inativo
+  paulo: 10, // Atendente Técnico — ERP & Fiscal
   fernanda: 11, // Atendente de Triagem — Validação
   carlos: 12, // Supervisor do Departamento Tecnologia da Informação
 }

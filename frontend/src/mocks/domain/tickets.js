@@ -10,22 +10,22 @@ import {
   statusDemandaPorCodigo,
   statusTicketPorCodigo,
 } from './base'
-import { calcularVencimento, prazoResolucao, registrarHistorico } from './fluxo'
+import { calcularVencimento, prazoResolucao, registrarHistorico, versaoSlaEm } from './fluxo'
+import { ticketDistribuido } from './statusTicket'
 
 /*
- * Operações sobre Tickets (RN §3). As transições automáticas entre Em análise,
- * Analisado e Em acompanhamento ainda não estão definidas (P-04): criar
- * Demandas não altera o status do Ticket nesta camada.
+ * Operações sobre Tickets (RN §3). O status do Ticket é atualizado pelas regras
+ * automáticas confirmadas (Documento Mestre §7.3 e §7.4; ver statusTicket.js).
  */
 
 function exigirTriagem(db, usuario) {
   if (funcaoDo(db, usuario) !== 'triagem') {
-    throw forbidden('Operação exclusiva da Central de Triagem.')
+    throw forbidden('Operação exclusiva da Central de Atendimento.')
   }
 }
 
 function exigirAberto(db, ticket) {
-  if (byId(db, 'statusTicket', ticket.id_status_ticket).finalizador) {
+  if (byId(db, 'statusTicket', ticket.id_status_ticket)?.finalizador) {
     throw conflict('TICKET_FINALIZADO', 'Tickets encerrados ou cancelados não são reabertos.')
   }
 }
@@ -39,7 +39,8 @@ const demandasDo = (db, idTicket) => db.demandas.filter((d) => d.id_ticket === i
 export function receberTicket(db, dados, agora) {
   const ticket = insert(db, 'tickets', {
     id_operacao: db.operacao.id_operacao,
-    id_status_ticket: statusTicketPorCodigo(db, 'em-analise').id_status_ticket,
+    // Recém-criado sem status (Sem status); entra na fila por colocarNaFila (§7.3).
+    id_status_ticket: null,
     id_ticket_anterior: dados.id_ticket_anterior ?? null,
     numero_ticket: dados.numero_ticket,
     nome_solicitante: dados.nome_solicitante,
@@ -66,7 +67,52 @@ export function receberTicket(db, dados, agora) {
     evento: 'TICKET_RECEBIDO',
     descricao: 'Ticket criado a partir de e-mail recebido',
     agora,
-    status: [null, 'em-analise'],
+  })
+  return ticket
+}
+
+/**
+ * Define o Responsável pelo Ticket preservando o histórico: encerra a
+ * atribuição vigente e abre uma nova (Documento Mestre §7.5).
+ */
+export function atribuirTicket(db, ticket, idUsuario, agora) {
+  const vigente = db.atribuicoesTicket.find(
+    (a) => a.id_ticket === ticket.id_ticket && a.data_fim == null,
+  )
+  if (vigente) vigente.data_fim = agora
+  insert(db, 'atribuicoesTicket', {
+    id_ticket: ticket.id_ticket,
+    id_usuario: idUsuario,
+    data_atribuicao: agora,
+    data_fim: null,
+  })
+  ticket.id_usuario_responsavel_triagem = idUsuario
+}
+
+/**
+ * Assumir Ticket (Documento Mestre §7.5; RD): qualquer Atendente de Triagem
+ * assume, inclusive um Ticket já atribuído a outro atendente. O Ticket continua
+ * na fila compartilhada da Central e o status não muda (a matriz de
+ * precedência dos status está pendente).
+ */
+export function assumirTicket({ db, usuario, agora }, idTicket) {
+  const ticket = requireById(db, 'tickets', idTicket, 'Ticket')
+  exigirTriagem(db, usuario)
+  exigirAberto(db, ticket)
+  if (ticket.id_usuario_responsavel_triagem === usuario.id_usuario) {
+    throw conflict('JA_RESPONSAVEL', 'Você já é o Responsável pelo Ticket.')
+  }
+
+  const anterior = byId(db, 'usuarios', ticket.id_usuario_responsavel_triagem)
+  atribuirTicket(db, ticket, usuario.id_usuario, agora)
+  registrarHistorico(db, {
+    id_ticket: ticket.id_ticket,
+    idUsuario: usuario.id_usuario,
+    evento: 'TICKET_ASSUMIDO',
+    descricao: anterior
+      ? `Ticket assumido por ${usuario.nome_completo} (responsável anterior: ${anterior.nome_completo})`
+      : `Ticket assumido por ${usuario.nome_completo}`,
+    agora,
   })
   return ticket
 }
@@ -102,7 +148,9 @@ export function criarDemanda({ db, usuario, agora }, idTicket, dados, opcoes = {
 
   const categoria = byId(db, 'categorias', subcategoria.id_categoria)
   const equipe = byId(db, 'equipes', subcategoria.id_equipe)
-  const horas = prazoResolucao(db, tipo.id_tipo_servico, prioridade.id_prioridade)
+  // Versão dos parâmetros de SLA ativa na criação, vinculada à Demanda (M-27).
+  const versaoSla = versaoSlaEm(db, agora)
+  const horas = prazoResolucao(db, tipo.id_tipo_servico, prioridade.id_prioridade, versaoSla)
   if (horas == null) throw invalid('Não há prazo de SLA configurado para esta classificação.')
 
   const numero =
@@ -121,11 +169,17 @@ export function criarDemanda({ db, usuario, agora }, idTicket, dados, opcoes = {
     id_departamento: categoria.id_departamento,
     id_equipe: equipe.id_equipe,
     id_usuario_responsavel: null,
+    // Desistência encaminhada pelo atendente para validação (Documento Mestre §7.6).
+    cancelamento_solicitado: null,
+    // Fila Vencida (revisão do Lote 1): entrada única e responsável anterior.
+    data_entrada_vencida: null,
+    id_usuario_responsavel_anterior: null,
     data_criacao: agora,
     data_encerramento: null,
+    id_versao_sla: versaoSla.id_versao_sla,
     sla_prazo_horas: horas,
     sla_inicio: agora,
-    sla_vencimento: calcularVencimento(db, agora, horas),
+    sla_vencimento: calcularVencimento(db, agora, horas, versaoSla),
   })
   insert(db, 'atribuicoesDemanda', {
     id_demanda: demanda.id_demanda,
@@ -151,6 +205,7 @@ export function criarDemanda({ db, usuario, agora }, idTicket, dados, opcoes = {
     descricao: `DM-${numero} criada e encaminhada para ${equipe.nome}`,
     agora,
   })
+  ticketDistribuido(db, ticket.id_ticket, { agora })
   return demanda
 }
 
@@ -194,8 +249,9 @@ export function cancelarTicket({ db, usuario, agora }, idTicket, { justificativa
 }
 
 /**
- * Encerramento (RN §3.4): com Demandas, todas precisam estar encerradas
- * (validadas); sem Demandas, exige motivo. A comunicação final ao solicitante
+ * Encerramento pela Triagem (RN §3.4): sempre ação própria, nunca automático.
+ * Com Demandas, todas precisam estar finalizadas (encerradas ou canceladas);
+ * sem Demandas, exige motivo. A comunicação final ao solicitante
  * é registrada como mensagem de saída — nenhum e-mail é enviado.
  */
 export function encerrarTicket(
@@ -218,7 +274,7 @@ export function encerrarTicket(
   if (pendentes.length > 0) {
     throw conflict(
       'ENCERRAMENTO_BLOQUEADO',
-      `O encerramento será liberado quando todas as ${demandas.length} demandas estiverem concluídas e validadas.`,
+      `O encerramento será liberado quando todas as ${demandas.length} demandas estiverem finalizadas.`,
     )
   }
 
@@ -240,7 +296,7 @@ export function encerrarTicket(
     agora,
     'encerrado',
     'TICKET_ENCERRADO',
-    texto ?? 'Todas as Demandas foram concluídas e validadas',
+    texto ?? 'Todas as Demandas foram finalizadas',
   )
 }
 

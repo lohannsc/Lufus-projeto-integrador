@@ -100,7 +100,7 @@ function ResumoMinhaFila({ user, ativas, encerradas, equipes }) {
         />
         <ItemResumo
           icon="schedule"
-          label="Alerta de SLA (80%)"
+          label="Próximo do vencimento"
           valor={tratamento.filter((d) => d.sla.situacao === 'proximo').length}
         />
         <ItemResumo

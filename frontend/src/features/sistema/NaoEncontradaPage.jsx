@@ -1,7 +1,13 @@
+import { Link } from 'react-router'
+import Button from '@/components/ui/Button'
 import { PATHS } from '@/app/paths'
 import SystemMessage from './SystemMessage'
 
-/** Tela 6 — Página não encontrada (pasta sistema_erro_404_p_gina_n_o_encontrada). */
+/**
+ * Tela 6 — Página não encontrada (pasta sistema_erro_404_p_gina_n_o_encontrada).
+ * Além do botão de fechar do protótipo, a ação explícita de retorno à página
+ * inicial (sem sessão, o guard da área interna leva ao login).
+ */
 export default function NaoEncontradaPage() {
   return (
     <SystemMessage
@@ -17,6 +23,11 @@ export default function NaoEncontradaPage() {
       canvas="teal"
       frame="teal"
       close={{ to: PATHS.visaoGeral, label: 'Fechar' }}
+      action={
+        <Button as={Link} to={PATHS.visaoGeral} icon="home">
+          Ir para a página inicial
+        </Button>
+      }
     />
   )
 }

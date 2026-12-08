@@ -40,14 +40,19 @@ export const ID_KEYS = {
   subcategorias: 'id_subcategoria',
   tiposServico: 'id_tipo_servico',
   servicos: 'id_servico',
+  gruposServicos: 'id_grupo_servico',
+  servicosCatalogo: 'id_servico_catalogo',
   versoesSla: 'id_versao_sla',
   historicoLimites: 'id_historico_limite',
   tickets: 'id_ticket',
   mensagens: 'id_mensagem',
   demandas: 'id_demanda',
   atribuicoesDemanda: 'id_atribuicao_demanda',
+  atribuicoesTicket: 'id_atribuicao_ticket',
   assentamentos: 'id_assentamento',
-  servicosExecutados: 'id_servico_executado',
+  checklists: 'id_checklist',
+  itensChecklist: 'id_item_checklist',
+  eventosChecklist: 'id_evento_checklist',
   historicoFluxo: 'id_historico_fluxo',
 }
 
@@ -135,8 +140,9 @@ export function codigoStatusDemanda(db, demanda) {
   return byId(db, 'statusDemanda', demanda.id_status_demanda).codigo
 }
 
+/** Código do status do Ticket, ou null quando ainda não há status (Sem status). */
 export function codigoStatusTicket(db, ticket) {
-  return byId(db, 'statusTicket', ticket.id_status_ticket).codigo
+  return byId(db, 'statusTicket', ticket.id_status_ticket)?.codigo ?? null
 }
 
 /**

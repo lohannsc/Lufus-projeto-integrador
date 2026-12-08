@@ -122,7 +122,7 @@ function Lista({ usuarios, perfis }) {
                   {usuario.funcao ? (
                     nomeDaFuncao(usuario)
                   ) : (
-                    <Badge tone="warning">Não atribuído</Badge>
+                    <Badge tone="warning">Não alocado</Badge>
                   )}
                 </TD>
                 <TD>

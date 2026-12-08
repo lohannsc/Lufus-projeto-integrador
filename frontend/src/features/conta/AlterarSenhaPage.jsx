@@ -1,11 +1,11 @@
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import Field from '@/components/ui/Field'
 import Icon from '@/components/ui/Icon'
 import PasswordInput from '@/components/ui/PasswordInput'
-import { PATHS } from '@/app/paths'
 import { RequirementsList } from '@/features/auth/PasswordRequirements'
+import { retornoAlterarSenha } from './retornoAlterarSenha'
 
 // Painel "Política de senhas" do protótipo (texto informativo).
 const POLITICA = [
@@ -37,11 +37,14 @@ const CAMPOS = [
 
 /**
  * Tela 9 — Alteração de senha (pasta conta_altera_o_de_senha; RN §8.4).
- * Acessada a partir de Meu Perfil: senha atual, nova senha e confirmação.
+ * Acessada a partir de Meu Perfil ou de Configurações: senha atual, nova
+ * senha e confirmação. Cancelar volta à página de origem.
  * Somente interface: a validação e a alteração da senha não estão
  * implementadas. Ponto de integração: `submit`.
  */
 export default function AlterarSenhaPage() {
+  const retorno = retornoAlterarSenha(useLocation())
+
   function submit(event) {
     event.preventDefault()
     // Validação e alteração da senha: a serem desenvolvidas.
@@ -81,7 +84,7 @@ export default function AlterarSenhaPage() {
           ))}
           <RequirementsList />
           <div className="grid grid-cols-2 gap-gutter-md pt-2">
-            <Button as={Link} to={PATHS.meuPerfil} variant="secondary" className="py-2.5">
+            <Button as={Link} to={retorno.to} variant="secondary" className="py-2.5">
               Cancelar
             </Button>
             <Button type="submit" className="py-2.5">

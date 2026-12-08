@@ -40,11 +40,12 @@ export default function TriagemDashboard({ user }) {
 
 function Conteudo({ user, tickets, validacao }) {
   const agora = new Date()
-  const aguardandoAnalise = comStatus(tickets, 'em-analise')
+  // Na fila: aguardando a análise da Central (Documento Mestre §7.2).
+  const aguardandoAnalise = comStatus(tickets, 'na-fila')
   const meus = tickets.filter((t) => t.responsavel_triagem?.id_usuario === user.id)
-  const acompanhamento = comStatus(meus, 'em-acompanhamento')
+  const acompanhamento = comStatus(meus, 'distribuido', 'em-andamento', 'em-validacao')
   const encerrados = nosUltimosDias(comStatus(tickets, 'encerrado'), 'data_encerramento', 7, agora)
-  const triados = meus.filter((t) => t.status.codigo !== 'em-analise')
+  const triados = meus.filter((t) => t.status != null && t.status.codigo !== 'na-fila')
 
   return (
     <DashboardGrid
@@ -55,7 +56,7 @@ function Conteudo({ user, tickets, validacao }) {
               label="Aguardando análise"
               value={aguardandoAnalise.length}
               valueTone="warning"
-              helper="Status: Em análise"
+              helper="Status: Na fila"
             />
             <StatCard
               label="Em acompanhamento"

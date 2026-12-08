@@ -24,7 +24,7 @@ import { usuariosVinculados } from './regras'
  * administra_o_equipes; RN §9 e §10.2).
  *
  * Hierarquia Operação → Departamento → Equipe, com situação e vínculos
- * vigentes (GET /departamentos e /equipes). A Central de Triagem e as Equipes
+ * vigentes (GET /departamentos e /equipes). A Central de Atendimento e as Equipes
  * padrão são protegidas. Criar, editar e inativar ainda não têm operação na
  * camada de dados. Indicadores operacionais ficam no Gerenciamento (P-09).
  */
@@ -113,8 +113,8 @@ function Departamentos({ departamentos, equipes }) {
       )}
       <div className="p-gutter-xl">
         <Nota titulo="Estrutura protegida:">
-          a Triagem Central não pode ser renomeada, inativada ou substituída. Criação, edição e
-          inativação de departamentos ainda não estão disponíveis nesta versão.
+          a Central de Atendimento não pode ser renomeada, inativada ou substituída. Criação, edição
+          e inativação de departamentos ainda não estão disponíveis nesta versão.
         </Nota>
       </div>
     </Card>

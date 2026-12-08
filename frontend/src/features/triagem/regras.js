@@ -10,7 +10,27 @@ export const podeOperarTriagem = (user) => user?.funcao === 'triagem'
 
 /** Status finais do Ticket (não reabrem; RN §3.6). */
 export const ticketFinalizado = (ticket) =>
-  ['encerrado', 'cancelado'].includes(ticket.status.codigo)
+  ['encerrado', 'cancelado'].includes(ticket.status?.codigo)
+
+/** Ticket ainda sem status (NULL): exibido como "Sem status" (Documento Mestre §7.3). */
+export const SEM_STATUS = 'Sem status'
+export const nomeStatusTicket = (ticket) => ticket.status?.nome ?? SEM_STATUS
+/** Código usado nos filtros para o Ticket sem status. */
+export const FILTRO_SEM_STATUS = 'sem-status'
+export const codigoFiltroTicket = (ticket) => ticket.status?.codigo ?? FILTRO_SEM_STATUS
+
+/**
+ * Assumir Ticket (Documento Mestre §7.5): Atendente de Triagem, Ticket não
+ * finalizado e ainda não sob a responsabilidade do próprio usuário. Vale também
+ * para Tickets já atribuídos a outro atendente.
+ */
+export const podeAssumirTicket = (user, ticket) =>
+  podeOperarTriagem(user) &&
+  !ticketFinalizado(ticket) &&
+  ticket.responsavel_triagem?.id_usuario !== user.id
+
+/** Ticket sem Demandas: prioridade nula (Documento Mestre §9; RD §13). */
+export const SEM_PRIORIDADE = 'Sem prioridade'
 
 /** "2 demandas · 1 validada" / "0 criadas" (como no protótipo). */
 export function resumoDemandas(ticket) {

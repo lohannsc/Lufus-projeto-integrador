@@ -3,12 +3,15 @@ import { Link, useLocation } from 'react-router'
 import { BrandSidebarLockup } from '@/components/brand/BrandLogo'
 import SidebarNavItem from '@/components/navigation/SidebarNavItem'
 import IconButton from '@/components/ui/IconButton'
-import { LOCKED_HINTS, canAccessArea } from '@/app/access'
-import { MAIN_NAV, isNavItemActive } from '@/app/navigation'
+import { RECURSOS_NAV, areasVisiveis, isNavItemActive } from '@/app/navigation'
 import { cn } from '@/lib/cn'
 
 /**
  * Barra lateral da aplicação (estrutura das telas internas dos protótipos).
+ * O menu principal exibe só as áreas que o usuário pode acessar (PA-12); o
+ * grupo Recursos (Wiki e Ajuda) fica abaixo dele e acima do painel de SLA.
+ * Ocultar um item não autoriza nem bloqueia nada: os guards das rotas
+ * continuam verificando o acesso.
  * Em telas largas fica fixa na janela; abaixo de `lg` vira gaveta sobre o
  * conteúdo, com fundo escurecido, botão de fechar e fechamento por Esc.
  */
@@ -53,27 +56,35 @@ export default function Sidebar({ user, open, onClose }) {
             />
           </div>
 
-          <nav aria-label="Menu do sistema" className="flex flex-col gap-gutter-xs">
-            <span className="mb-1 px-2.5 font-label text-label-sm tracking-wider text-white/65 uppercase">
-              Navegação
-            </span>
-            <ul className="flex flex-col gap-1.5">
-              {MAIN_NAV.map((item) => (
-                <li key={item.area}>
-                  <SidebarNavItem
-                    as={Link}
-                    to={item.to}
-                    icon={item.icon}
-                    label={item.label}
-                    active={isNavItemActive(item, pathname)}
-                    locked={!canAccessArea(user, item.area)}
-                    lockedHint={LOCKED_HINTS[item.area]}
-                    onClick={onClose}
-                  />
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <GrupoNavegacao rotulo="Navegação" ariaLabel="Menu do sistema">
+            {areasVisiveis(user).map((item) => (
+              <li key={item.area}>
+                <SidebarNavItem
+                  as={Link}
+                  to={item.to}
+                  icon={item.icon}
+                  label={item.label}
+                  active={isNavItemActive(item, pathname)}
+                  onClick={onClose}
+                />
+              </li>
+            ))}
+          </GrupoNavegacao>
+
+          <GrupoNavegacao rotulo="Recursos" ariaLabel="Recursos">
+            {RECURSOS_NAV.map((item) => (
+              <li key={item.id}>
+                <SidebarNavItem
+                  as={Link}
+                  to={item.to}
+                  icon={item.icon}
+                  label={item.label}
+                  active={isNavItemActive(item, pathname)}
+                  onClick={onClose}
+                />
+              </li>
+            ))}
+          </GrupoNavegacao>
         </div>
 
         <div className="mt-6 rounded-md border border-white/10 bg-white/5 px-2.5 py-3">
@@ -86,5 +97,17 @@ export default function Sidebar({ user, open, onClose }) {
         </div>
       </aside>
     </>
+  )
+}
+
+/** Grupo de itens da barra lateral, com o rótulo em caixa alta dos protótipos. */
+function GrupoNavegacao({ rotulo, ariaLabel, children }) {
+  return (
+    <nav aria-label={ariaLabel} className="flex flex-col gap-gutter-xs">
+      <span className="mb-1 px-2.5 font-label text-label-sm tracking-wider text-white/65 uppercase">
+        {rotulo}
+      </span>
+      <ul className="flex flex-col gap-1.5">{children}</ul>
+    </nav>
   )
 }

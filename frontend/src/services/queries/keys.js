@@ -7,6 +7,8 @@ export const queryKeys = {
   sessao: (userId) => ['sessao', userId],
   referencias: ['referencias'],
   catalogo: ['catalogo'],
+  catalogoServicos: ['catalogo-servicos'],
+  buscaServicosCatalogo: (termo = '') => ['catalogo-servicos', 'busca', termo.trim()],
   operacao: ['organizacao', 'operacao'],
   usuarios: (filtros = {}) => ['organizacao', 'usuarios', filtros],
   usuario: (id) => ['organizacao', 'usuario', Number(id)],
@@ -20,4 +22,6 @@ export const queryKeys = {
   demanda: (id) => ['demandas', 'detalhe', Number(id)],
   sla: ['configuracoes', 'sla'],
   limites: ['configuracoes', 'limites'],
+  // Depende dos registros do Checklist: prefixo 'demandas' (invalidado com elas).
+  servicosRealizados: (inicio, fim) => ['demandas', 'relatorio-servicos-realizados', inicio, fim],
 }

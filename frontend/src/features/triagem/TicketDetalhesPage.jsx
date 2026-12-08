@@ -12,11 +12,19 @@ import { useToast } from '@/components/ui/toast-context'
 import { PATHS, caminhoTicket, caminhoValidacao } from '@/app/paths'
 import { useSession } from '@/app/session/session-context'
 import { useAssentamentoTicket, useTicket } from '@/services/queries'
-import { dataRelativa, textoPrazo } from '@/features/visao-geral/indicadores'
+import { dataRelativa, textoPrazoRestante } from '@/features/visao-geral/indicadores'
 import { cn } from '@/lib/cn'
 import AcompanharDemandaModal from './AcompanharDemandaModal'
-import { AguardarConsultas, ErroOperacao, LinhaResumo } from './componentes'
-import { podeOperarTriagem, ticketFinalizado } from './regras'
+import {
+  AguardarConsultas,
+  AssumirTicketButton,
+  ErroOperacao,
+  LinhaResumo,
+  PrioridadeTicket,
+  ResponsavelTicket,
+} from './componentes'
+import { CancelarDemandaModal } from './ModaisDemandaCentral'
+import { dataHora, nomeStatusTicket, podeOperarTriagem, ticketFinalizado } from './regras'
 import NovaDemandaModal from './NovaDemandaModal'
 import { CancelarTicketModal, EncerrarTicketModal } from './TicketAcoesModais'
 
@@ -33,10 +41,6 @@ import { CancelarTicketModal, EncerrarTicketModal } from './TicketAcoesModais'
 
 const idDaRota = (params) => Number(params.idTicket)
 
-/** Encerramento liberado: há Demandas e todas estão encerradas (validadas). */
-const prontoParaEncerrar = (ticket) =>
-  ticket.total_demandas > 0 && ticket.demandas_encerradas === ticket.total_demandas
-
 // Cabeçalho -----------------------------------------------------------------
 
 export function TicketCabecalho() {
@@ -52,7 +56,7 @@ export function TicketCabecalho() {
         <h1 className="font-headline text-headline-md text-light-on-surface">
           {ticket ? `${ticket.codigo} — ${ticket.assunto}` : 'Detalhes do Ticket'}
         </h1>
-        {ticket && <StatusBadge type="ticket" value={ticket.status.nome} />}
+        {ticket && <StatusBadge type="ticket" value={nomeStatusTicket(ticket)} />}
       </div>
     </div>
   )
@@ -65,12 +69,14 @@ export function TicketAcoes() {
   if (!ticket || !podeOperarTriagem(user) || ticketFinalizado(ticket)) return null
 
   const comDemandas = ticket.total_demandas > 0
+  // Demandas encerradas ou canceladas contam como finalizadas.
   const pendentes = ticket.total_demandas - ticket.demandas_encerradas
   const encerrarBloqueado = comDemandas && pendentes > 0
   const fechar = () => setAberto(null)
 
   return (
     <>
+      <AssumirTicketButton ticket={ticket} />
       <Button
         variant="secondary"
         size="sm"
@@ -84,12 +90,13 @@ export function TicketAcoes() {
       >
         Cancelar ticket
       </Button>
+      {/* Encerramento sempre por ação da Triagem, nunca automático (revisão do Lote 1). */}
       <Button
         size="sm"
         disabled={encerrarBloqueado}
         title={
           encerrarBloqueado
-            ? `Aguardando a validação de ${pendentes} ${pendentes === 1 ? 'demanda' : 'demandas'} para encerrar o ticket`
+            ? `Aguardando a finalização de ${pendentes} ${pendentes === 1 ? 'demanda' : 'demandas'} para encerrar o ticket`
             : undefined
         }
         onClick={() => setAberto('encerrar')}
@@ -130,6 +137,7 @@ function Conteudo({ ticket }) {
       </div>
       <div className="flex flex-col gap-section xl:col-span-4">
         <ResumoTicket ticket={ticket} />
+        <HistoricoResponsaveis ticket={ticket} />
         <RegrasTicket ticket={ticket} />
       </div>
     </div>
@@ -221,15 +229,20 @@ function DemandasDerivadas({ ticket, operador }) {
 }
 
 function ItemDemanda({ demanda, operador, onAcompanhar }) {
+  const [cancelando, setCancelando] = useState(false)
   const status = demanda.status.codigo
-  const encerrada = status === 'encerrada'
+  const finalizada = ['encerrada', 'cancelado'].includes(status)
   const responsavel = demanda.responsavel?.nome_completo
   const pessoa =
     status === 'aguardando-validacao'
-      ? `Concluída por ${responsavel}`
-      : responsavel
-        ? `Atendente: ${responsavel}`
-        : 'Aguardando atendente'
+      ? responsavel
+        ? `Concluída por ${responsavel}`
+        : 'Não atribuído'
+      : status === 'vencida'
+        ? `Responsável anterior: ${demanda.responsavel_anterior?.nome_completo ?? 'Não atribuído'}`
+        : responsavel
+          ? `Atendente: ${responsavel}`
+          : 'Não atribuído'
   const tomSla = { vencido: 'text-light-error', proximo: 'text-light-warning' }[
     demanda.sla.situacao
   ]
@@ -245,14 +258,27 @@ function ItemDemanda({ demanda, operador, onAcompanhar }) {
         <p className="mt-1 font-title text-title-md text-light-on-surface">{demanda.titulo}</p>
         <p className="font-body text-body-sm text-light-on-surface-variant">
           Equipe: {demanda.equipe.nome} · {pessoa}
-          {!encerrada && (
+          {/* Prazo próprio de cada Demanda; não há prazo geral do Ticket. */}
+          {!finalizada && (
             <>
               {' · '}
-              <span className={cn(tomSla)}>SLA: {textoPrazo(demanda.sla)}</span>
+              <span className={cn(tomSla)}>{textoPrazoRestante(demanda.sla)}</span>
             </>
           )}
         </p>
       </div>
+      {operador && !finalizada && (
+        <Button
+          variant="link"
+          onClick={() => setCancelando(true)}
+          aria-label={`Cancelar demanda ${demanda.codigo}`}
+        >
+          Cancelar
+        </Button>
+      )}
+      {cancelando && (
+        <CancelarDemandaModal demanda={demanda} onClose={() => setCancelando(false)} />
+      )}
       {operador && status === 'aguardando-validacao' ? (
         <Button
           as={Link}
@@ -355,8 +381,11 @@ function ResumoTicket({ ticket }) {
         <LinhaResumo label="Código" mono>
           {ticket.codigo}
         </LinhaResumo>
-        <LinhaResumo label="Responsável Triagem">
-          {ticket.responsavel_triagem?.nome_completo ?? 'Não atribuído'}
+        <LinhaResumo label="Responsável pelo Ticket">
+          <ResponsavelTicket ticket={ticket} />
+        </LinhaResumo>
+        <LinhaResumo label="Prioridade">
+          <PrioridadeTicket ticket={ticket} />
         </LinhaResumo>
         <LinhaResumo label="Demandas validadas">
           {ticket.demandas_encerradas} de {total}
@@ -364,7 +393,7 @@ function ResumoTicket({ ticket }) {
         <LinhaResumo label="Abertura">{dataRelativa(ticket.data_abertura)}</LinhaResumo>
         {ticket.data_encerramento && (
           <LinhaResumo
-            label={ticket.status.codigo === 'cancelado' ? 'Cancelamento' : 'Encerramento'}
+            label={ticket.status?.codigo === 'cancelado' ? 'Cancelamento' : 'Encerramento'}
           >
             {dataRelativa(ticket.data_encerramento)}
           </LinhaResumo>
@@ -388,11 +417,42 @@ function ResumoTicket({ ticket }) {
   )
 }
 
+/** Histórico de Responsáveis pelo Ticket, do mais recente ao mais antigo (DM §7.5). */
+function HistoricoResponsaveis({ ticket }) {
+  const registros = [...ticket.responsaveis].reverse()
+  return (
+    <Card aria-label="Histórico de responsáveis" className="flex flex-col gap-gutter-sm">
+      <h2 className="font-title text-title-lg text-light-on-surface">Histórico de responsáveis</h2>
+      {registros.length ? (
+        <ol className="flex flex-col divide-y divide-light-outline-variant font-body text-body-sm">
+          {registros.map((r) => (
+            <li key={r.id_atribuicao_ticket} className="flex flex-col gap-0.5 py-2">
+              <span className="flex flex-wrap items-center gap-1.5 text-light-on-surface">
+                {r.usuario?.nome_completo ?? 'Não atribuído'}
+                {r.data_fim == null && <Badge tone="info">Atual</Badge>}
+              </span>
+              <span className="text-light-on-surface-variant">
+                {r.data_fim == null
+                  ? `Desde ${dataHora(r.data_atribuicao)}`
+                  : `${dataHora(r.data_atribuicao)} até ${dataHora(r.data_fim)}`}
+              </span>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="font-body text-body-sm text-light-on-surface-variant">
+          Nenhum atendente assumiu este ticket.
+        </p>
+      )}
+    </Card>
+  )
+}
+
 /** Situação das regras de cancelamento e encerramento deste Ticket. */
 function regrasDo(ticket) {
   if (ticketFinalizado(ticket)) {
     return [
-      ticket.status.codigo === 'cancelado'
+      ticket.status?.codigo === 'cancelado'
         ? 'O ticket foi cancelado e não pode ser reaberto.'
         : 'O ticket foi encerrado e não pode ser reaberto.',
       'Novas mensagens do solicitante ficam registradas no histórico deste ticket; uma nova solicitação gera outro ticket.',
@@ -406,14 +466,15 @@ function regrasDo(ticket) {
     ]
   }
   return [
-    'O cancelamento está bloqueado porque já existem demandas encaminhadas para equipes.',
-    prontoParaEncerrar(ticket)
-      ? 'Todas as demandas foram concluídas e validadas: o ticket pode ser encerrado.'
+    'O cancelamento direto está bloqueado porque já existem demandas encaminhadas para equipes.',
+    ticket.demandas_encerradas === total
+      ? 'Todas as demandas foram finalizadas: o ticket pode ser encerrado.'
       : `O encerramento será liberado quando ${
           total === 1
-            ? 'a demanda estiver concluída e validada'
-            : `todas as ${total} demandas estiverem concluídas e validadas`
-        }.`,
+            ? 'a demanda estiver finalizada'
+            : `todas as ${total} demandas estiverem finalizadas`
+        } (concluídas e validadas ou canceladas).`,
+    'Se todas as demandas forem canceladas pela Central, o ticket passa automaticamente a Cancelado.',
   ]
 }
 

@@ -20,19 +20,31 @@ const helperTones = {
   primary: 'text-light-primary',
 }
 
-/** Card de indicador: rótulo, valor em destaque e texto auxiliar. */
+/**
+ * Card de indicador: rótulo, valor em destaque e texto auxiliar.
+ * `valueKind="text"`: valor textual (ex.: nome de um serviço) no tamanho de
+ * título, para não competir com os números em destaque dos demais indicadores.
+ */
 export default function StatCard({
   label,
   value,
   helper,
   valueTone = 'default',
+  valueKind = 'number',
   helperTone = 'default',
   className,
 }) {
   return (
     <Card as="article" padding="md" className={cn('flex flex-col gap-1', className)}>
       <span className="font-label text-label-sm text-light-on-surface-variant">{label}</span>
-      <span className={cn('font-headline text-headline-lg tabular-nums', valueTones[valueTone])}>
+      <span
+        className={cn(
+          valueKind === 'text'
+            ? 'font-title text-title-lg break-words'
+            : 'font-headline text-headline-lg tabular-nums',
+          valueTones[valueTone],
+        )}
+      >
         {value}
       </span>
       {helper && (

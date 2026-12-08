@@ -12,7 +12,7 @@ import { ehGerente, fazGestao, nomes, usuariosAlocados } from './regras'
  *
  * Estrutura Operação → Departamento → Equipe com vínculos vigentes (RN §9):
  * Equipes, usuários alocados, supervisão e Subcategorias atendidas por Equipe
- * (RN §10.1). A Central de Triagem e as Equipes padrão Triagem e Validação são
+ * (RN §10.1). A Central de Atendimento e as Equipes padrão Triagem e Validação são
  * protegidas. A manutenção estrutural é da Administração (RN §10.2 e §12.1);
  * "Ajustar escopo" ainda não tem operação na camada de dados.
  */
@@ -53,7 +53,7 @@ function Departamentos() {
               <tr>
                 <TH>Departamento</TH>
                 <TH>Equipes vinculadas</TH>
-                <TH>Usuários alocados</TH>
+                <TH>Usuários vinculados</TH>
                 <TH>Supervisão</TH>
                 <TH>Status</TH>
               </tr>
@@ -81,8 +81,8 @@ function Departamentos() {
           </Table>
           <div className="p-gutter-xl">
             <Nota titulo="Estrutura protegida:">
-              a Triagem Central não pode ser renomeada, inativada ou substituída. A criação e a
-              manutenção de departamentos ficam na Administração.
+              a Central de Atendimento não pode ser renomeada, inativada ou substituída. A criação e
+              a manutenção de departamentos ficam na Administração.
             </Nota>
           </div>
         </Card>

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import Avatar from '@/components/ui/Avatar'
 import Button from '@/components/ui/Button'
@@ -9,8 +9,8 @@ import Input from '@/components/ui/Input'
 import { useToast } from '@/components/ui/toast-context'
 import { PATHS } from '@/app/paths'
 import { useSession } from '@/app/session/session-context'
-import { AVATAR_TIPOS, prepararAvatar } from '@/lib/avatar'
 import { useAtualizarMeuPerfil, useDepartamentos } from '@/services/queries'
+import AlterarFotoPerfil from './AlterarFotoPerfil'
 
 /**
  * Tela 8 — Meu Perfil (pasta conta_meu_perfil; RN §12.2).
@@ -69,11 +69,8 @@ function SemDados({ titulo, label }) {
 function DadosPessoais({ user }) {
   const toast = useToast()
   const atualizar = useAtualizarMeuPerfil()
-  const fileInput = useRef(null)
   const [nome, setNome] = useState(user.name)
   const [erro, setErro] = useState(null)
-  const [erroFoto, setErroFoto] = useState(null)
-  const [enviandoFoto, setEnviandoFoto] = useState(false)
 
   function salvar(event) {
     event.preventDefault()
@@ -95,22 +92,6 @@ function DadosPessoais({ user }) {
     )
   }
 
-  async function trocarFoto(event) {
-    const [file] = event.target.files
-    event.target.value = ''
-    if (!file) return
-    setErroFoto(null)
-    setEnviandoFoto(true)
-    try {
-      await atualizar.mutateAsync({ avatar: await prepararAvatar(file) })
-      toast('Alterações do perfil salvas com sucesso.')
-    } catch (error) {
-      setErroFoto(error.message)
-    } finally {
-      setEnviandoFoto(false)
-    }
-  }
-
   return (
     <Card aria-label="Informações pessoais e foto" className="flex flex-col gap-gutter-md">
       <div className="flex flex-wrap items-center gap-gutter-lg">
@@ -122,29 +103,7 @@ function DadosPessoais({ user }) {
         />
         <div className="flex flex-col gap-1">
           <h2 className="font-title text-title-lg text-light-on-surface">{user.name}</h2>
-          <Button
-            variant="secondary"
-            size="sm"
-            className="self-start px-3 py-1 text-label-sm"
-            loading={enviandoFoto}
-            onClick={() => fileInput.current?.click()}
-          >
-            Alterar foto de perfil
-          </Button>
-          <input
-            ref={fileInput}
-            type="file"
-            accept={AVATAR_TIPOS.join(',')}
-            className="sr-only"
-            tabIndex={-1}
-            aria-label="Selecionar foto de perfil"
-            onChange={trocarFoto}
-          />
-          {erroFoto && (
-            <span role="alert" className="font-body text-body-sm text-light-error">
-              {erroFoto}
-            </span>
-          )}
+          <AlterarFotoPerfil />
         </div>
       </div>
       <form
@@ -166,7 +125,7 @@ function DadosPessoais({ user }) {
           )}
         </Field>
         <div className="flex justify-end">
-          <Button type="submit" loading={atualizar.isPending && !enviandoFoto}>
+          <Button type="submit" loading={atualizar.isPending}>
             Salvar alterações
           </Button>
         </div>
@@ -198,7 +157,7 @@ function InformacoesProfissionais({ user }) {
   const itens = [
     { label: 'E-mail', valor: user.email, mono: true },
     { label: 'Perfil de acesso', valor: user.perfisNomes.join(', ') },
-    { label: 'Função operacional', valor: user.funcaoNome ?? 'Não atribuída' },
+    { label: 'Função operacional', valor: user.funcaoNome ?? 'Não alocado' },
     {
       label: 'Departamento',
       valor: departamentos.data ? nomes(alocacao.departamentos) : '…',

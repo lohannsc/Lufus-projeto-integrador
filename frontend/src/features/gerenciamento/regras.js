@@ -71,6 +71,7 @@ export function usuariosAlocados(equipes, supervisoresDoDepartamento = []) {
 /**
  * Departamento / Equipe da Alocação de Usuários, conforme a função (RN §8.2 e §9):
  * técnico e triagem pelas Equipes vinculadas; supervisor pelo escopo de supervisão.
+ * Descrições conforme o Documento Mestre §5.1 e §5.3.
  * `pendente` marca obrigatoriedades não cumpridas (função sem a Equipe exigida).
  */
 export function descreverAlocacao(usuario, departamentos) {
@@ -79,15 +80,15 @@ export function descreverAlocacao(usuario, departamentos) {
 
   switch (usuario.funcao?.codigo) {
     case undefined:
-      return { texto: 'Pendente de alocação', pendente: true }
+      return { texto: 'Sem vínculo', pendente: true }
     case 'tecnico':
       return porEquipe.length
         ? { texto: porEquipe.join('; ') }
         : { texto: 'Sem Equipe vinculada (obrigatória)', pendente: true }
     case 'triagem':
       return porEquipe.length
-        ? { texto: `${porEquipe.join('; ')} (obrigatório)` }
-        : { texto: 'Sem vínculo com a Triagem Central (obrigatório)', pendente: true }
+        ? { texto: 'Central' }
+        : { texto: 'Sem vínculo com a Central (obrigatório)', pendente: true }
     case 'supervisor': {
       const escopo = [
         ...usuario.supervisao.departamentos.map((d) => `Departamento ${d.nome}`),
@@ -98,6 +99,7 @@ export function descreverAlocacao(usuario, departamentos) {
         : { texto: 'Sem escopo de supervisão', pendente: true }
     }
     case 'gerente':
+    case 'administrador':
       return { texto: 'Toda a operação' }
     default:
       return { texto: '—' }

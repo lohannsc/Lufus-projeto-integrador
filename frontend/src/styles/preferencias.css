@@ -1,0 +1,37 @@
+/*
+ * Preferências pessoais de acessibilidade (Configurações), aplicadas como
+ * atributos no elemento <html> por AplicarPreferencias.
+ */
+
+/* Tamanho do texto: amplia a escala tipográfica central (theme.css). */
+html[data-tamanho-texto='grande'] {
+  --escala-texto: 1.125;
+}
+html[data-tamanho-texto='muito-grande'] {
+  --escala-texto: 1.25;
+}
+
+/* Reduzir animações e transições. */
+html[data-reduzir-movimento],
+html[data-reduzir-movimento] *,
+html[data-reduzir-movimento] *::before,
+html[data-reduzir-movimento] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/*
+ * Indicador de carregamento (Spinner): com movimento reduzido, o símbolo
+ * giratório pararia e pareceria travado; exibe-se o símbolo estático de espera.
+ */
+.spinner-estatico {
+  display: none;
+}
+html[data-reduzir-movimento] .spinner-animado {
+  display: none;
+}
+html[data-reduzir-movimento] .spinner-estatico {
+  display: inline-block;
+}

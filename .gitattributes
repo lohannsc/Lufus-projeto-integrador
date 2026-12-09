@@ -1,2 +1,3 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+/backend/infra/dump-lufus_pi-202612011447.sql linguist-detectable=false

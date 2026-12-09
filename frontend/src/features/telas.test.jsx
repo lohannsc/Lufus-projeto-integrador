@@ -64,8 +64,12 @@ describe('telas de autenticação', () => {
     type('Usuário', 'camilaDuarte005')
     type('Senha', 'qualquer')
     click('Entrar')
-    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
-    // Sem autenticação implementada, nenhuma sessão é iniciada.
+    // Em teste a sessão é a de demonstração: o login real não é tentado.
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toBe(
+        'Modo simulado: utilize o seletor DEV ou volte ao modo real.',
+      ),
+    )
     expect(sessionStorage.getItem(STORAGE)).toBeNull()
   })
 
@@ -91,7 +95,10 @@ describe('telas de autenticação', () => {
       expect(screen.getByText(item).closest('li').textContent).toContain('(pendente)')
     }
     click('Ativar conta')
-    expect(screen.queryByRole('alert')).toBeNull()
+    // A ativação por link ainda não é oferecida pelo backend.
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'O backend ainda não oferece ativação ou redefinição por link.',
+    )
     link('Voltar para o login')
     expect(await heading('Login')).toBeTruthy()
   })
@@ -164,9 +171,12 @@ describe('Meu Perfil e alteração de senha', () => {
     expect(screen.getByText('A senha deve conter:')).toBeTruthy()
     expect(
       screen.getByRole('complementary', { name: 'Requisitos de segurança' }).textContent,
-    ).toContain('Não reutilize suas últimas 3 senhas corporativas.')
+    ).toContain('Após a alteração, todas as sessões são revogadas.')
     click('Aplicar alterações')
-    expect(screen.queryByRole('alert')).toBeNull()
+    // Na sessão de demonstração, a alteração não é enviada à API.
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Alteração de senha disponível apenas em sessão real.',
+    )
 
     fireEvent.click(
       within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByRole('link', {

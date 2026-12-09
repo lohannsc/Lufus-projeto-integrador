@@ -42,9 +42,9 @@ export default function AppShell() {
   // `back` também pode depender da navegação (ex.: retorno de Alterar senha).
   const back = typeof handle.back === 'function' ? handle.back(user, location) : handle.back
 
-  function handleSignOut() {
+  async function handleSignOut() {
     encerrarEntrada()
-    signOut()
+    try { await signOut() } catch (e) { window.alert(`Sessão local encerrada, mas não foi possível confirmar revogação: ${e.message}`) }
     navigate(PATHS.login, { replace: true })
   }
 

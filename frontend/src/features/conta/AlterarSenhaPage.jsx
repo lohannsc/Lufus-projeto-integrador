@@ -7,6 +7,7 @@ import Card from '@/components/ui/Card'
 import Field from '@/components/ui/Field'
 import Icon from '@/components/ui/Icon'
 import PasswordInput from '@/components/ui/PasswordInput'
+import { PATHS } from '@/app/paths'
 import { RequirementsList } from '@/features/auth/PasswordRequirements'
 import { retornoAlterarSenha } from './retornoAlterarSenha'
 
@@ -42,11 +43,17 @@ const CAMPOS = [
  * Tela 9 — Alteração de senha (pasta conta_altera_o_de_senha; RN §8.4).
  * Acessada a partir de Meu Perfil ou de Configurações: senha atual, nova
  * senha e confirmação. Cancelar volta à página de origem.
- * Somente interface: a validação e a alteração da senha não estão
- * implementadas. Ponto de integração: `submit`.
+ * Em sessão real, `submit` valida os campos, altera a senha pela API de
+ * autenticação, encerra a sessão e volta ao login. Na demonstração, informa
+ * que a alteração só está disponível em sessão real.
  */
 export default function AlterarSenhaPage() {
-  function submit(event) {
+  const retorno = retornoAlterarSenha(useLocation())
+  const { token, real, signOut } = useSession()
+  const navigate = useNavigate()
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  async function submit(event) {
     event.preventDefault()
     const { senha_atual, nova_senha, confirmacao } = Object.fromEntries(new FormData(event.currentTarget))
     if (!real) return setError('Alteração de senha disponível apenas em sessão real.')

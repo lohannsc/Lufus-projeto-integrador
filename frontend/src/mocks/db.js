@@ -9,7 +9,13 @@ import { createSeed } from './seed'
  */
 
 const STORAGE_KEY = 'lufus.demo.dados'
-const SCHEMA_VERSION = 2
+// Versão 2: Catálogo de serviços e Grupos de serviços (PA-9).
+// Versão 3: histórico de Responsáveis pelo Ticket (IS-2).
+// Versão 4: status oficiais do Ticket, Demanda Cancelado e Checklist (Lote 1).
+// Versão 5: revisão do Lote 1 (Demanda Vencida e fila Vencida da Central).
+// Versão 6: finalização dos registros do Checklist e redistribuição (IS-6).
+// Versão 7: Demanda vinculada à versão de SLA ativa na criação (IS-7).
+const SCHEMA_VERSION = 7
 
 let storage = null
 let state = null

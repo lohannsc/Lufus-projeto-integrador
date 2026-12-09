@@ -2,6 +2,7 @@ import { delay, http, HttpResponse } from 'msw'
 import { SESSION_HEADER } from '@/services/http'
 import { agora, commit, getDb } from '../db'
 import { byId, DomainError } from '../domain/base'
+import { processarVencimentos } from '../domain/demandas'
 
 /*
  * Infraestrutura comum dos handlers: rota sob /api (qualquer origem), latência
@@ -45,6 +46,8 @@ function rota(metodo, caminho, resolver, { alteracao = false, status = 200 } = {
     if (!usuario) return erro(401, 'NAO_AUTENTICADO', 'Sessão inválida ou expirada.')
 
     try {
+      // Monitoramento automático do SLA (fila Vencida), como um processo agendado.
+      const vencidas = processarVencimentos(db, agora())
       const resultado = await resolver({
         db,
         usuario,
@@ -53,7 +56,7 @@ function rota(metodo, caminho, resolver, { alteracao = false, status = 200 } = {
         query: new URL(request.url).searchParams,
         body: alteracao ? await corpo(request) : undefined,
       })
-      if (alteracao) commit()
+      if (alteracao || vencidas) commit()
       return resultado instanceof Response ? resultado : HttpResponse.json(resultado, { status })
     } catch (e) {
       if (e instanceof DomainError) return erro(e.status, e.codigo, e.message)

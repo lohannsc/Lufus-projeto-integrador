@@ -1,5 +1,6 @@
 import { categorias, servicos, subcategorias, tipo, tiposServico } from './data/catalogo'
-import { configuracaoSlaInicial, feriados, historicoLimites } from './data/configuracoes'
+import { gruposServicos, servicosCatalogo, unificacoesServicos } from './data/catalogoServicos'
+import { configuracaoSlaInicial, historicoLimites } from './data/configuracoes'
 import {
   departamentoSupervisores,
   departamentos,
@@ -16,22 +17,25 @@ import {
   statusDemanda,
   statusTicket,
 } from './data/referencias'
-import { byId, statusTicketPorCodigo } from './domain/base'
+import { byId } from './domain/base'
 import {
   assumirDemanda,
   enviarParaValidacao,
   registrarAssentamentoDemanda,
-  registrarServicoExecutado,
   retirarDemanda,
   validarDemanda,
+  processarVencimentos,
 } from './domain/demandas'
+import { adicionarServicoRealizado, marcarServicoRealizado } from './domain/checklist'
 import {
   cancelarTicket,
   criarDemanda,
-  encerrarTicket,
+  atribuirTicket,
   receberTicket,
   registrarAssentamentoTicket,
+  encerrarTicket,
 } from './domain/tickets'
+import { colocarNaFila } from './domain/statusTicket'
 
 /*
  * Monta o banco simulado. Tabelas de referência e estrutura são copiadas dos
@@ -75,16 +79,21 @@ function baseDb() {
     subcategorias,
     tiposServico,
     servicos,
+    gruposServicos,
+    servicosCatalogo,
+    unificacoesServicos: structuredClone(unificacoesServicos),
     configuracaoSla,
     versoesSla,
-    feriados,
     historicoLimites,
     tickets: [],
     mensagens: [],
     demandas: [],
     atribuicoesDemanda: [],
+    atribuicoesTicket: [],
     assentamentos: [],
-    servicosExecutados: [],
+    checklists: [],
+    itensChecklist: [],
+    eventosChecklist: [],
     historicoFluxo: [],
   })
 }
@@ -99,20 +108,29 @@ export function createSeed(agora = new Date()) {
     agora: at(minutosAtras),
   })
 
+  /** Inclui serviços do Catálogo no registro do responsável: [id_servico_catalogo, marcado]. */
+  const servicosRealizados = (contexto, idDemanda, servicos) => {
+    for (const [idServico, marcado] of servicos) {
+      const item = adicionarServicoRealizado(contexto, idDemanda, {
+        id_servico_catalogo: idServico,
+      })
+      if (marcado) marcarServicoRealizado(contexto, item.id_item_checklist, { marcado: true })
+    }
+  }
+
   /** Cria a Demanda com o número exibido nos protótipos (DM-xxxx; M-10). */
   const demanda = (idTicket, numero, minutos, dados) =>
     criarDemanda(ctx(U.lucas, minutos), idTicket, dados, { numero }).id_demanda
 
   const ticket = (minutos, dados, triagem = U.lucas) => {
+    // Recebido sem status e incluído na fila da Central: Na fila (Documento Mestre §7.3).
     const t = receberTicket(db, dados, at(minutos))
-    t.id_usuario_responsavel_triagem = triagem
+    colocarNaFila(db, t, at(minutos))
+    if (triagem != null) atribuirTicket(db, t, triagem, at(minutos))
     return t
   }
-  const definirStatus = (t, codigo) => {
-    t.id_status_ticket = statusTicketPorCodigo(db, codigo).id_status_ticket
-  }
 
-  // TK-2461 — encerrado após validação da única Demanda.
+  // TK-2461 — encerrado pela Triagem após a validação da única Demanda.
   const t2461 = ticket(4320, {
     numero_ticket: 2461,
     nome_solicitante: 'Ana Paula Souza',
@@ -121,7 +139,6 @@ export function createSeed(agora = new Date()) {
     descricao_inicial:
       'Bom dia. Recebi o leitor de certificado digital A3, mas a estação não reconhece o dispositivo. Podem instalar o driver?',
   })
-  definirStatus(t2461, 'em-acompanhamento')
   const d7788 = demanda(t2461.id_ticket, 7788, 4280, {
     titulo: 'Instalar driver do leitor de certificado A3',
     descricao:
@@ -132,12 +149,10 @@ export function createSeed(agora = new Date()) {
     id_prioridade: P.baixa,
   })
   assumirDemanda(ctx(U.camila, 4200), d7788)
-  registrarServicoExecutado(ctx(U.camila, 3000), d7788, {
-    descricao: 'Instalação do driver do leitor A3 e teste de assinatura',
-    id_servico: 6,
-  })
+  servicosRealizados(ctx(U.camila, 3000), d7788, [[7, true]])
   enviarParaValidacao(ctx(U.camila, 2990), d7788)
   validarDemanda(ctx(U.fernanda, 2900), d7788, { decisao: 'aprovar' })
+  // Encerramento por ação da Triagem (nunca automático).
   encerrarTicket(ctx(U.lucas, 2880), t2461.id_ticket, {
     mensagem_final:
       'Olá, Ana Paula. O leitor de certificado foi instalado e testado. Atendimento encerrado.',
@@ -155,7 +170,7 @@ export function createSeed(agora = new Date()) {
     justificativa: 'Mensagem enviada ao suporte por engano.',
   })
 
-  // TK-2472 — Demanda validada; Ticket pronto para encerrar.
+  // TK-2472 — Demanda validada; Ticket Em andamento, pronto para a Triagem encerrar.
   const t2472 = ticket(2700, {
     numero_ticket: 2472,
     nome_solicitante: 'Carla Nunes',
@@ -163,7 +178,6 @@ export function createSeed(agora = new Date()) {
     assunto: 'Substituição de teclado com defeito na recepção',
     descricao_inicial: 'O teclado da recepção está com várias teclas sem funcionar.',
   })
-  definirStatus(t2472, 'em-acompanhamento')
   const d7790 = demanda(t2472.id_ticket, 7790, 2680, {
     titulo: 'Substituir teclado da recepção',
     descricao: 'Substituir o teclado com defeito da estação da recepção.',
@@ -173,10 +187,7 @@ export function createSeed(agora = new Date()) {
     id_prioridade: P.media,
   })
   assumirDemanda(ctx(U.marina, 2600), d7790)
-  registrarServicoExecutado(ctx(U.marina, 2400), d7790, {
-    descricao: 'Teclado substituído e testado com a usuária',
-    id_servico: 7,
-  })
+  servicosRealizados(ctx(U.marina, 2400), d7790, [[6, true]])
   enviarParaValidacao(ctx(U.marina, 2390), d7790)
   validarDemanda(ctx(U.fernanda, 1500), d7790, { decisao: 'aprovar' })
 
@@ -188,7 +199,6 @@ export function createSeed(agora = new Date()) {
     assunto: 'Erro na emissão de nota fiscal',
     descricao_inicial: 'O ERP retorna rejeição 539 ao transmitir a NF-e de saída.',
   })
-  definirStatus(t2476, 'em-acompanhamento')
   const d7797 = demanda(t2476.id_ticket, 7797, 1980, {
     titulo: 'Corrigir rejeição na transmissão de NF-e',
     descricao: 'Analisar a rejeição 539 retornada na transmissão da NF-e de saída.',
@@ -208,7 +218,6 @@ export function createSeed(agora = new Date()) {
     descricao_inicial:
       'Preciso configurar meu certificado digital A3 para assinar as notas fiscais.',
   })
-  definirStatus(t2478, 'em-acompanhamento')
   const d7799 = demanda(t2478.id_ticket, 7799, 1680, {
     titulo: 'Configurar certificado digital A3',
     descricao: 'Configurar o certificado digital A3 da solicitante na estação de trabalho.',
@@ -218,10 +227,7 @@ export function createSeed(agora = new Date()) {
     id_prioridade: P.baixa,
   })
   assumirDemanda(ctx(U.camila, 1600), d7799)
-  registrarServicoExecutado(ctx(U.camila, 420), d7799, {
-    descricao: 'Instalação do certificado A3 e teste de assinatura',
-    id_servico: 6,
-  })
+  servicosRealizados(ctx(U.camila, 420), d7799, [[7, true]])
   enviarParaValidacao(ctx(U.camila, 410), d7799)
 
   // TK-2481 — Demanda retirada pelo Supervisor: Pendente em atendimento.
@@ -232,7 +238,6 @@ export function createSeed(agora = new Date()) {
     assunto: 'Regra de firewall para o ERP',
     descricao_inicial: 'O novo servidor do ERP precisa de liberação de porta no firewall.',
   })
-  definirStatus(t2481, 'em-acompanhamento')
   const d7802 = demanda(t2481.id_ticket, 7802, 1480, {
     titulo: 'Liberar regra de firewall do ERP',
     descricao: 'Criar regra de firewall para o novo servidor do ERP.',
@@ -242,6 +247,11 @@ export function createSeed(agora = new Date()) {
     id_prioridade: P.media,
   })
   assumirDemanda(ctx(U.camila, 1400), d7802)
+  // Registro de Camila, preservado como somente leitura após a retirada (§12.2).
+  servicosRealizados(ctx(U.camila, 1350), d7802, [
+    [2, true],
+    [4, false],
+  ])
   registrarAssentamentoDemanda(ctx(U.camila, 1300), d7802, {
     conteudo: 'Aguardando a janela de manutenção para aplicar a regra.',
   })
@@ -258,8 +268,7 @@ export function createSeed(agora = new Date()) {
     descricao_inicial:
       'Olá equipe de suporte, após a atualização do sistema operacional hoje pela manhã não consigo autenticar na VPN corporativa nem acessar o diretório compartilhado do setor financeiro. Preciso de apoio urgente para voltar a operar remotamente.',
   })
-  definirStatus(t2483, 'em-acompanhamento')
-  const d7811 = demanda(t2483.id_ticket, 7811, 1095, {
+  const d7811 = demanda(t2483.id_ticket, 7811, 1070, {
     titulo: 'Restabelecer acesso à VPN corporativa',
     descricao:
       'Verificar e restabelecer o acesso do solicitante à VPN corporativa. Usuário relata falha na autenticação desde a manhã, mesmo após reiniciar a estação de trabalho.',
@@ -268,7 +277,7 @@ export function createSeed(agora = new Date()) {
     id_servico: 1,
     id_prioridade: P.alta,
   })
-  const d7804 = demanda(t2483.id_ticket, 7804, 1094, {
+  const d7804 = demanda(t2483.id_ticket, 7804, 1069, {
     titulo: 'Liberação de acesso ao compartilhamento financeiro',
     descricao: 'Liberar o acesso do solicitante ao diretório compartilhado do setor financeiro.',
     id_subcategoria: 11,
@@ -276,24 +285,22 @@ export function createSeed(agora = new Date()) {
     id_servico: 11,
     id_prioridade: P.baixa,
   })
-  registrarAssentamentoTicket(ctx(U.lucas, 1093), t2483.id_ticket, {
+  registrarAssentamentoTicket(ctx(U.lucas, 1068), t2483.id_ticket, {
     conteudo:
       'Ticket classificado e desdobrado em duas demandas independentes: VPN (Infraestrutura) e permissão de pasta (Sistemas Corporativos).',
   })
   assumirDemanda(ctx(U.camila, 120), d7811)
-  registrarServicoExecutado(ctx(U.camila, 10), d7811, {
-    descricao: 'Reinstalação do cliente VPN corporativo v4.8',
-    id_servico: 1,
-  })
+  // Um serviço realizado (marcado) e um ainda não realizado (desmarcado).
+  servicosRealizados(ctx(U.camila, 10), d7811, [
+    [3, true],
+    [1, false],
+  ])
   registrarAssentamentoDemanda(ctx(U.camila, 5), d7811, {
     conteudo:
       'Cliente VPN atualizado. Aguardando confirmação de teste de ping interno com o solicitante.',
   })
   assumirDemanda(ctx(U.rafael, 900), d7804)
-  registrarServicoExecutado(ctx(U.rafael, 300), d7804, {
-    descricao: 'Permissão de leitura e escrita concedida na pasta do financeiro',
-    id_servico: 11,
-  })
+  servicosRealizados(ctx(U.rafael, 300), d7804, [[10, true]])
   enviarParaValidacao(ctx(U.rafael, 290), d7804)
 
   // TK-2486 — Demanda devolvida pela Central: Em revisão.
@@ -304,7 +311,6 @@ export function createSeed(agora = new Date()) {
     assunto: 'Acesso ao compartilhamento de projetos',
     descricao_inicial: 'Não consigo acessar a pasta de projetos pela VPN.',
   })
-  definirStatus(t2486, 'em-acompanhamento')
   const d7815 = demanda(t2486.id_ticket, 7815, 980, {
     titulo: 'Liberar acesso à VPN para pasta de projetos',
     descricao: 'Liberar o perfil de VPN que permite o acesso à pasta de projetos.',
@@ -329,7 +335,6 @@ export function createSeed(agora = new Date()) {
     descricao_inicial:
       'Novo colaborador do comercial precisa de notebook a partir de segunda-feira.',
   })
-  definirStatus(t2487, 'em-acompanhamento')
   const d7816 = demanda(t2487.id_ticket, 7816, 780, {
     titulo: 'Entregar notebook para novo colaborador',
     descricao: 'Preparar e entregar notebook para o novo colaborador do comercial.',
@@ -348,7 +353,6 @@ export function createSeed(agora = new Date()) {
     assunto: 'Certificado Wi-Fi corporativo',
     descricao_inicial: 'Meu notebook não conecta mais ao Wi-Fi corporativo após a troca de senha.',
   })
-  definirStatus(t2489, 'em-acompanhamento')
   const d7814 = demanda(t2489.id_ticket, 7814, 590, {
     titulo: 'Reinstalar certificado do Wi-Fi corporativo',
     descricao: 'Reinstalar o certificado do Wi-Fi corporativo no notebook do solicitante.',
@@ -367,7 +371,6 @@ export function createSeed(agora = new Date()) {
     assunto: 'Troca de porta no switch',
     descricao_inicial: 'O ponto de rede da sala 12 parou de funcionar.',
   })
-  definirStatus(t2493, 'em-acompanhamento')
   demanda(t2493.id_ticket, 7818, 140, {
     titulo: 'Trocar porta do switch da sala 12',
     descricao: 'Testar o ponto de rede e trocar a porta do switch da sala 12.',
@@ -378,7 +381,7 @@ export function createSeed(agora = new Date()) {
   })
 
   // TK-2494 — analisado; Demandas ainda não criadas.
-  const t2494 = ticket(90, {
+  ticket(90, {
     numero_ticket: 2494,
     nome_solicitante: 'Eduardo Martins',
     email_solicitante: 'eduardo.martins@empresa.com.br',
@@ -386,17 +389,22 @@ export function createSeed(agora = new Date()) {
     descricao_inicial:
       'Ao abrir o módulo fiscal aparece "acesso negado" para toda a equipe contábil.',
   })
-  definirStatus(t2494, 'analisado')
 
   // TK-2495 — recém-recebido, em análise e sem responsável na Central.
-  const t2495 = ticket(20, {
-    numero_ticket: 2495,
-    nome_solicitante: 'Luana Freitas',
-    email_solicitante: 'luana.freitas@empresa.com.br',
-    assunto: 'Impressora do financeiro sem conexão',
-    descricao_inicial: 'A impressora do financeiro não aparece mais na rede desde ontem.',
-  })
-  t2495.id_usuario_responsavel_triagem = null
+  ticket(
+    20,
+    {
+      numero_ticket: 2495,
+      nome_solicitante: 'Luana Freitas',
+      email_solicitante: 'luana.freitas@empresa.com.br',
+      assunto: 'Impressora do financeiro sem conexão',
+      descricao_inicial: 'A impressora do financeiro não aparece mais na rede desde ontem.',
+    },
+    null,
+  )
+
+  // Monitoramento do SLA: Demandas vencidas vão para a fila Vencida da Central.
+  processarVencimentos(db, at(0))
 
   return db
 }

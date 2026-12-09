@@ -59,7 +59,7 @@ describe('Visão Geral por função operacional', () => {
     const tabela = await regiao('Contas por perfil de acesso')
 
     expect(indicador('Usuários cadastrados')).toBe('1211 ativos · 1 inativo')
-    expect(indicador('Departamentos')).toBe('3Inclui Triagem Central')
+    expect(indicador('Departamentos')).toBe('3Inclui Central de Atendimento')
     expect(indicador('Equipes técnicas')).toBe('55 ativas · 0 inativas')
     expect(linha(tabela, 'Atendente Técnico')).toBe('Atendente Técnico41Ver contas')
     expect(linha(tabela, 'Usuário Não Alocado')).toBe('Usuário Não Alocado11Ver contas')
@@ -75,14 +75,19 @@ describe('Visão Geral por função operacional', () => {
     await heading('Visão Geral — Gerente')
     const tabela = await regiao('Distribuição operacional por departamento')
 
-    expect(indicador('Tickets abertos')).toBe('111 em análise inicial')
+    expect(indicador('Tickets abertos')).toBe('112 na fila')
     expect(indicador('Demandas em andamento')).toBe('9Em 2 departamentos')
-    expect(indicador('Demandas em atraso')).toBe('2Requer priorização')
-    expect(indicador('SLA global')).toBe('82%9 de 11 demandas no prazo')
-    expect(linha(tabela, 'Tecnologia da Informação')).toBe('Tecnologia da Informação7189%')
-    expect(linha(tabela, 'Sistemas Corporativos')).toBe('Sistemas Corporativos2150%')
-    // A Triagem Central recebe Tickets, não Demandas.
-    expect(within(tabela).queryByText('Triagem Central')).toBeNull()
+    expect(indicador('Demandas vencidas')).toBe('1Requer priorização')
+    expect(indicador('SLA global')).toBe('91%10 de 11 demandas no prazo')
+    expect(linha(tabela, 'Tecnologia da Informação')).toBe(
+      // O motivo do tom âmbar acompanha o percentual (texto para leitores de tela).
+      'Tecnologia da Informação70100% — 1 demanda próxima do vencimento',
+    )
+    expect(linha(tabela, 'Sistemas Corporativos')).toBe(
+      'Sistemas Corporativos2150% — 1 demanda em atraso',
+    )
+    // A Central de Atendimento recebe Tickets, não Demandas.
+    expect(within(tabela).queryByText('Central de Atendimento')).toBeNull()
 
     const desempenho = screen.getByRole('region', { name: 'Desempenho pessoal' })
     expect(within(desempenho).getAllByText('Sem dados disponíveis')).toHaveLength(2)
@@ -96,10 +101,10 @@ describe('Visão Geral por função operacional', () => {
     ).toBeTruthy()
     const membros = await regiao('Distribuição entre membros')
 
-    expect(indicador('Demandas da equipe')).toBe('62 sem responsável')
+    expect(indicador('Demandas da equipe')).toBe('62 não atribuídas')
     expect(indicador('Em atendimento')).toBe('2Distribuídas entre 1 técnico')
     expect(indicador('Atenção urgente (SLA)')).toBe('1Próximas do vencimento ou vencidas')
-    expect(indicador('SLA da equipe')).toBe('86%6 de 7 demandas no prazo')
+    expect(indicador('SLA da equipe')).toBe('100%7 de 7 demandas no prazo')
     expect(linha(membros, 'Camila Duarte')).toBe('Camila Duarte4 / 51Disponível')
     expect(screen.queryByRole('region', { name: 'Distribuição por equipe' })).toBeNull()
 
@@ -110,8 +115,8 @@ describe('Visão Geral por função operacional', () => {
         .map((li) => li.textContent),
     ).toEqual([
       'DM-7811Restabelecer acesso à VPN corporativa · Camila DuarteAbrir',
-      'DM-7818Trocar porta do switch da sala 12 · Sem responsávelAlocar',
-      'DM-7802Liberar regra de firewall do ERP · Sem responsávelAlocar',
+      'DM-7818Trocar porta do switch da sala 12 · Não atribuídoAlocar',
+      'DM-7802Liberar regra de firewall do ERP · Não atribuídoAlocar',
     ])
   })
 
@@ -119,7 +124,8 @@ describe('Visão Geral por função operacional', () => {
     abrirComo(U.rafael)
     await heading('Visão Geral — Supervisor')
     await regiao('Distribuição entre membros')
-    expect(indicador('Demandas da equipe')).toBe('20 sem responsável')
+    // DM-7797 venceu o SLA: está na fila Vencida, sem responsável atual.
+    expect(indicador('Demandas da equipe')).toBe('21 não atribuídas')
     expect(indicador('SLA da equipe')).toBe('50%1 de 2 demandas no prazo')
     expect(screen.queryByText(/Camila Duarte/)).toBeNull()
     expect(
@@ -132,9 +138,11 @@ describe('Visão Geral por função operacional', () => {
     await heading('Visão Geral — Supervisor')
     const equipes = await regiao('Distribuição por equipe')
 
-    expect(indicador('Demandas do departamento')).toBe('72 sem responsável')
-    expect(indicador('SLA do departamento')).toBe('89%8 de 9 demandas no prazo')
-    expect(linha(equipes, 'Infraestrutura & Redes')).toBe('Infraestrutura & Redes6186%')
+    expect(indicador('Demandas do departamento')).toBe('72 não atribuídas')
+    expect(indicador('SLA do departamento')).toBe('100%9 de 9 demandas no prazo')
+    expect(linha(equipes, 'Infraestrutura & Redes')).toBe(
+      'Infraestrutura & Redes60100% — 1 demanda próxima do vencimento',
+    )
     expect(linha(equipes, 'Suporte Estações de Trabalho')).toBe('Suporte Estações de Trabalho00—')
     const membros = screen.getByRole('region', { name: 'Distribuição entre membros' })
     expect(within(membros).getAllByRole('row')).toHaveLength(3) // cabeçalho + 2 técnicos
@@ -146,11 +154,16 @@ describe('Visão Geral por função operacional', () => {
     await heading('Visão Geral — Atendente de Triagem')
     const analise = await regiao('Tickets aguardando análise')
 
-    expect(indicador('Aguardando análise')).toBe('1Status: Em análise')
+    expect(indicador('Aguardando análise')).toBe('2Status: Na fila')
     expect(indicador('Em acompanhamento')).toBe('9Na minha fila de tickets')
     expect(indicador('Aguardando validação')).toBe('2Prontas para revisão')
     expect(indicador('Encerrados (7 dias)')).toBe('1Tickets encerrados pela Central')
-    expect(within(analise).getByRole('listitem').textContent).toBe(
+    const aguardando = within(analise).getAllByRole('listitem')
+    expect(aguardando.map((li) => li.textContent.slice(0, 7)).sort()).toEqual([
+      'TK-2494',
+      'TK-2495',
+    ])
+    expect(aguardando.find((li) => li.textContent.startsWith('TK-2495')).textContent).toBe(
       'TK-2495Impressora do financeiro sem conexãoluana.freitas@empresa.com.br · Hoje, 10:10Analisar',
     )
     const validar = screen.getByRole('region', { name: 'Validar demandas' })
@@ -166,7 +179,7 @@ describe('Visão Geral por função operacional', () => {
     const prazos = await regiao('Próximos prazos')
 
     expect(indicador('Em atendimento')).toBe('2Limite simultâneo: 4 / 5')
-    expect(indicador('Em revisão')).toBe('1Devolvidas pela Triagem Central')
+    expect(indicador('Em revisão')).toBe('1Devolvidas pela Central de Atendimento')
     expect(indicador('Meu SLA')).toBe('100%Encerradas nos últimos 30 dias')
     // Ordenadas pelo vencimento; a aguardando validação não entra.
     expect(
@@ -174,7 +187,7 @@ describe('Visão Geral por função operacional', () => {
         .getAllByRole('listitem')
         .map((li) => li.textContent),
     ).toEqual([
-      'DM-7811 · TK-2483Restabelecer acesso à VPN corporativaSLA: 106% consumido · vencido há 15 minExecutar',
+      'DM-7811 · TK-2483Restabelecer acesso à VPN corporativaSLA: 96% consumido · 10 min restantesExecutar',
       'DM-7814 · TK-2489Reinstalar certificado do Wi-Fi corporativoSLA: 16% consumido · 13h 30min restantesExecutar',
       'DM-7815 · TK-2486Liberar acesso à VPN para pasta de projetosSLA: 10% consumido · 21h 30min restantesExecutar',
     ])

@@ -50,17 +50,52 @@ function useAtendimentoMutation(mutationFn) {
 export const useAssumirDemanda = () => useAtendimentoMutation(demandas.assumirDemanda)
 export const useRetirarDemanda = () =>
   useAtendimentoMutation(({ id, observacao }) => demandas.retirarDemanda(id, observacao))
+export const useRedistribuirDemanda = () =>
+  useAtendimentoMutation(({ id, ...dados }) => demandas.redistribuirDemanda(id, dados))
+export const useEnviarDemandaParaFila = () =>
+  useAtendimentoMutation(({ id, ...dados }) => demandas.enviarDemandaParaFila(id, dados))
+export const useTransferirDemanda = () =>
+  useAtendimentoMutation(({ id, ...dados }) => demandas.transferirDemanda(id, dados))
 export const useEnviarParaValidacao = () => useAtendimentoMutation(demandas.enviarParaValidacao)
+export const useSolicitarCancelamento = () =>
+  useAtendimentoMutation(({ id, justificativa }) =>
+    demandas.solicitarCancelamento(id, justificativa),
+  )
+export const useReencaminharDemanda = () => useAtendimentoMutation(demandas.reencaminharDemanda)
+export const useEncaminharDemanda = () =>
+  useAtendimentoMutation(({ id, idUsuario }) => demandas.encaminharDemanda(id, idUsuario))
+export const useCancelarDemanda = () =>
+  useAtendimentoMutation(({ id, justificativa }) => demandas.cancelarDemanda(id, justificativa))
 export const useValidarDemanda = () =>
   useAtendimentoMutation(({ id, decisao, parecer }) =>
     demandas.validarDemanda(id, { decisao, parecer }),
   )
 export const useAssentamentoDemanda = () =>
   useAtendimentoMutation(({ id, conteudo }) => demandas.registrarAssentamentoDemanda(id, conteudo))
-export const useServicoExecutado = () =>
-  useAtendimentoMutation(({ id, ...dados }) => demandas.registrarServicoExecutado(id, dados))
+// Checklist — Serviços realizados. Atualiza a Demanda e o Catálogo (novo serviço).
+function useChecklistMutation(mutationFn) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn,
+    onSettled: () =>
+      Promise.all(
+        [['demandas'], queryKeys.catalogoServicos].map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
+        ),
+      ),
+  })
+}
+export const useAdicionarServicoRealizado = () =>
+  useChecklistMutation(({ id, ...dados }) => demandas.adicionarServicoRealizado(id, dados))
+export const useMarcarServicoRealizado = () =>
+  useChecklistMutation(({ idItem, marcado }) => demandas.marcarServicoRealizado(idItem, marcado))
+export const useExcluirServicoRealizado = () =>
+  useChecklistMutation(demandas.excluirServicoRealizado)
+export const useRestaurarServicoRealizado = () =>
+  useChecklistMutation(demandas.restaurarServicoRealizado)
 
 // Tickets ----------------------------------------------------------------
+export const useAssumirTicket = () => useAtendimentoMutation(tickets.assumirTicket)
 export const useCriarDemanda = () =>
   useAtendimentoMutation(({ idTicket, ...dados }) => tickets.criarDemanda(idTicket, dados))
 export const useAssentamentoTicket = () =>

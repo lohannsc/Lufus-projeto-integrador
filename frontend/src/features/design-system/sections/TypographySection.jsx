@@ -5,81 +5,91 @@ const scale = [
   {
     token: 'display-lg',
     className: 'font-display text-display-lg',
-    family: 'Mulish',
+    family: 'Plus Jakarta Sans',
     use: 'Números de destaque',
   },
   {
     token: 'headline-lg',
     className: 'font-headline text-headline-lg',
-    family: 'Mulish',
+    family: 'Plus Jakarta Sans',
     use: 'Valores de indicadores',
   },
   {
     token: 'headline-md',
     className: 'font-headline text-headline-md',
-    family: 'Mulish',
+    family: 'Plus Jakarta Sans',
     use: 'Título da página',
   },
   {
     token: 'headline-sm',
     className: 'font-headline text-headline-sm',
-    family: 'Mulish',
+    family: 'Plus Jakarta Sans',
     use: 'Subtítulos de destaque',
   },
   {
     token: 'title-lg',
     className: 'font-title text-title-lg',
-    family: 'Mulish',
+    family: 'Plus Jakarta Sans',
     use: 'Título de card',
   },
   {
     token: 'title-md',
     className: 'font-title text-title-md',
-    family: 'Mulish',
+    family: 'Plus Jakarta Sans',
     use: 'Título de item e lista',
   },
   {
     token: 'body-md',
     className: 'font-body text-body-md',
-    family: 'Radio Canada Big',
+    family: 'Inter',
     use: 'Texto e campos',
   },
   {
     token: 'body-sm',
     className: 'font-body text-body-sm',
-    family: 'Radio Canada Big',
+    family: 'Inter',
     use: 'Descrições e tabelas',
   },
   {
     token: 'label-lg',
     className: 'font-label text-label-lg',
-    family: 'Radio Canada Big',
+    family: 'Inter',
     use: 'Navegação e abas',
   },
   {
     token: 'label-md',
     className: 'font-label text-label-md',
-    family: 'Radio Canada Big',
+    family: 'Inter',
     use: 'Botões e rótulos',
   },
   {
     token: 'label-sm',
     className: 'font-label text-label-sm',
-    family: 'Radio Canada Big',
-    use: 'Badges e legendas',
+    family: 'Inter',
+    use: 'Labels e legendas',
+  },
+  {
+    token: 'badge',
+    className: 'font-label text-badge',
+    family: 'Inter',
+    use: 'Badges, metadados e datas',
   },
   {
     token: 'mono-sm',
     className: 'font-mono text-mono-sm',
-    family: 'Red Hat Mono',
+    family: 'Mono do sistema',
     use: 'Códigos, e-mails e horários',
   },
 ]
 
 const families = [
-  { name: 'Mulish', className: 'font-headline text-headline-sm', role: 'display, headline, title' },
-  { name: 'Radio Canada Big', className: 'font-body text-body-md', role: 'body, label' },
-  { name: 'Red Hat Mono', className: 'font-mono text-mono-sm', role: 'mono' },
+  {
+    name: 'Plus Jakarta Sans',
+    className: 'font-display text-headline-sm',
+    role: 'display (headline, title)',
+  },
+  { name: 'Inter', className: 'font-sans text-body-md', role: 'sans (body, label)' },
+  { name: 'ui-monospace (sistema)', className: 'font-mono text-mono-sm', role: 'mono' },
   {
     name: 'Bebas Neue',
     className: 'font-brand text-[2rem] leading-none tracking-wider uppercase',
@@ -92,7 +102,7 @@ export default function TypographySection() {
     <CatalogSection
       id="tipografia"
       title="Tipografia"
-      description="Quatro famílias e doze estilos. Cada estilo define tamanho, altura de linha, espaçamento entre letras e peso."
+      description="Quatro famílias e treze estilos, com a escala centralizada em variáveis do :root. Cada estilo define tamanho, altura de linha, espaçamento entre letras e peso."
     >
       <Specimen title="Famílias" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {families.map((family) => (

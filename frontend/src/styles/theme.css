@@ -133,68 +133,84 @@
   --spacing-page-margin: 24px;
   --spacing-sidebar-width: 244px;
 
-  /* ---------- Famílias tipográficas ---------- */
-  --font-display: 'Mulish', sans-serif;
-  --font-headline: 'Mulish', sans-serif;
-  --font-title: 'Mulish', sans-serif;
-  --font-body: 'Radio Canada Big', sans-serif;
-  --font-label: 'Radio Canada Big', sans-serif;
-  --font-mono: 'Red Hat Mono', monospace;
+  /*
+   * ---------- Famílias tipográficas (Design System tipográfico global) ----------
+   * Títulos e destaques: display. Corpo, formulários e UI: sans.
+   * IDs, códigos e protocolos: mono (pilha do sistema, sem fonte web).
+   * Os nomes antigos (headline, title, body, label) apontam para as famílias
+   * globais, para que todos os componentes sigam o mesmo padrão.
+   */
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-sans:
+    'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-headline: var(--font-display);
+  --font-title: var(--font-display);
+  --font-body: var(--font-sans);
+  --font-label: var(--font-sans);
   --font-brand: 'Bebas Neue', sans-serif;
 
-  /* ---------- Escala tipográfica ---------- */
-  --text-display-lg: 36px;
-  --text-display-lg--line-height: 42px;
-  --text-display-lg--letter-spacing: -0.4px;
-  --text-display-lg--font-weight: 700;
-  --text-display-lg-mobile: 26px;
-  --text-display-lg-mobile--line-height: 32px;
-  --text-display-lg-mobile--letter-spacing: -0.25px;
-  --text-display-lg-mobile--font-weight: 700;
-  --text-headline-lg: 28px;
-  --text-headline-lg--line-height: 34px;
-  --text-headline-lg--letter-spacing: -0.3px;
-  --text-headline-lg--font-weight: 700;
-  --text-headline-md: 22px;
-  --text-headline-md--line-height: 28px;
-  --text-headline-md--letter-spacing: -0.2px;
-  --text-headline-md--font-weight: 700;
-  --text-headline-sm: 19px;
-  --text-headline-sm--line-height: 25px;
-  --text-headline-sm--letter-spacing: -0.1px;
-  --text-headline-sm--font-weight: 600;
-  --text-title-lg: 17px;
-  --text-title-lg--line-height: 23px;
-  --text-title-lg--letter-spacing: 0px;
-  --text-title-lg--font-weight: 600;
-  --text-title-md: 15px;
-  --text-title-md--line-height: 21px;
-  --text-title-md--letter-spacing: 0px;
-  --text-title-md--font-weight: 600;
-  --text-body-md: 15px;
-  --text-body-md--line-height: 21px;
-  --text-body-md--letter-spacing: 0px;
-  --text-body-md--font-weight: 400;
-  --text-body-sm: 13.5px;
-  --text-body-sm--line-height: 19px;
-  --text-body-sm--letter-spacing: 0px;
-  --text-body-sm--font-weight: 400;
-  --text-label-lg: 14px;
-  --text-label-lg--line-height: 19px;
-  --text-label-lg--letter-spacing: 0px;
-  --text-label-lg--font-weight: 600;
-  --text-label-md: 13px;
-  --text-label-md--line-height: 17px;
-  --text-label-md--letter-spacing: 0.1px;
-  --text-label-md--font-weight: 500;
-  --text-label-sm: 12px;
-  --text-label-sm--line-height: 16px;
-  --text-label-sm--letter-spacing: 0.15px;
-  --text-label-sm--font-weight: 500;
-  --text-mono-sm: 12.5px;
-  --text-mono-sm--line-height: 17px;
-  --text-mono-sm--letter-spacing: 0px;
-  --text-mono-sm--font-weight: 500;
+  /*
+   * ---------- Escala tipográfica ----------
+   * Os tokens do Tailwind (`text-*`) leem a escala centralizada em :root
+   * (`--type-*`, abaixo). Correspondência com o Design System:
+   *   headline-lg → KPI · headline-md → H1 · headline-sm → H2 · title-lg → H3
+   *   title-md → H4 · body-md e body-sm → Corpo/inputs · label-lg → H4 (UI)
+   *   label-md → Tabelas/menus/botões · label-sm → Labels · badge → Badges
+   *   display-lg e mono-sm: fora da tabela; apenas +3% sobre o valor anterior.
+   */
+  --text-display-lg: var(--type-display-size);
+  --text-display-lg--line-height: var(--type-kpi-line-height);
+  --text-display-lg--letter-spacing: var(--type-kpi-letter-spacing);
+  --text-display-lg--font-weight: var(--type-kpi-weight);
+  --text-headline-lg: var(--type-kpi-size);
+  --text-headline-lg--line-height: var(--type-kpi-line-height);
+  --text-headline-lg--letter-spacing: var(--type-kpi-letter-spacing);
+  --text-headline-lg--font-weight: var(--type-kpi-weight);
+  --text-headline-md: var(--type-h1-size);
+  --text-headline-md--line-height: var(--type-h1-line-height);
+  --text-headline-md--letter-spacing: var(--type-h1-letter-spacing);
+  --text-headline-md--font-weight: var(--type-h1-weight);
+  --text-headline-sm: var(--type-h2-size);
+  --text-headline-sm--line-height: var(--type-h2-line-height);
+  --text-headline-sm--letter-spacing: var(--type-h2-letter-spacing);
+  --text-headline-sm--font-weight: var(--type-h2-weight);
+  --text-title-lg: var(--type-h3-size);
+  --text-title-lg--line-height: var(--type-h3-line-height);
+  --text-title-lg--letter-spacing: var(--type-h3-letter-spacing);
+  --text-title-lg--font-weight: var(--type-h3-weight);
+  --text-title-md: var(--type-h4-size);
+  --text-title-md--line-height: var(--type-h4-line-height);
+  --text-title-md--letter-spacing: var(--type-h4-letter-spacing);
+  --text-title-md--font-weight: var(--type-h4-weight);
+  --text-body-md: var(--type-body-size);
+  --text-body-md--line-height: var(--type-body-line-height);
+  --text-body-md--letter-spacing: var(--type-body-letter-spacing);
+  --text-body-md--font-weight: var(--type-body-weight);
+  --text-body-sm: var(--type-body-size);
+  --text-body-sm--line-height: var(--type-body-line-height);
+  --text-body-sm--letter-spacing: var(--type-body-letter-spacing);
+  --text-body-sm--font-weight: var(--type-body-weight);
+  --text-label-lg: var(--type-h4-size);
+  --text-label-lg--line-height: var(--type-h4-line-height);
+  --text-label-lg--letter-spacing: var(--type-h4-letter-spacing);
+  --text-label-lg--font-weight: var(--type-h4-weight);
+  --text-label-md: var(--type-ui-size);
+  --text-label-md--line-height: var(--type-ui-line-height);
+  --text-label-md--letter-spacing: var(--type-ui-letter-spacing);
+  --text-label-md--font-weight: var(--type-ui-weight);
+  --text-label-sm: var(--type-label-size);
+  --text-label-sm--line-height: var(--type-label-line-height);
+  --text-label-sm--letter-spacing: var(--type-label-letter-spacing);
+  --text-label-sm--font-weight: var(--type-label-weight);
+  --text-badge: var(--type-badge-size);
+  --text-badge--line-height: var(--type-badge-line-height);
+  --text-badge--letter-spacing: var(--type-badge-letter-spacing);
+  --text-badge--font-weight: var(--type-badge-weight);
+  --text-mono-sm: var(--type-mono-size);
+  --text-mono-sm--line-height: var(--type-mono-line-height);
+  --text-mono-sm--letter-spacing: 0em;
+  --text-mono-sm--font-weight: var(--type-mono-weight);
 
   /* ---------- Movimento ---------- */
   --transition-duration-state-change: 120ms;
@@ -217,4 +233,65 @@
   --shadow-card: 0 8px 20px rgba(20, 16, 22, 0.08), 0 2px 6px rgba(20, 16, 22, 0.04);
   /* Sombra do cabeçalho das telas internas. */
   --shadow-header: 0 4px 14px rgba(20, 16, 22, 0.06);
+}
+
+/*
+ * Design System tipográfico global: escala centralizada (+~3% sobre a base).
+ * Tamanho · peso · altura de linha · espaçamento entre letras.
+ * --escala-texto: preferência de tamanho do texto (Configurações →
+ * Acessibilidade; ver preferencias.css). Vale 1 por padrão, sem alterar a escala.
+ */
+:root {
+  --escala-texto: 1;
+  /* KPI / números de destaque — base 28px */
+  --type-kpi-size: calc(28.8px * var(--escala-texto));
+  --type-kpi-weight: 700;
+  --type-kpi-line-height: 1.2;
+  --type-kpi-letter-spacing: -0.02em;
+  /* Números de destaque do catálogo (36px + 3%) */
+  --type-display-size: calc(37px * var(--escala-texto));
+  /* H1 — base 22px */
+  --type-h1-size: calc(22.7px * var(--escala-texto));
+  --type-h1-weight: 700;
+  --type-h1-line-height: 1.3;
+  --type-h1-letter-spacing: -0.015em;
+  /* H2 — base 18px */
+  --type-h2-size: calc(18.5px * var(--escala-texto));
+  --type-h2-weight: 600;
+  --type-h2-line-height: 1.35;
+  --type-h2-letter-spacing: -0.01em;
+  /* H3 — base 16px */
+  --type-h3-size: calc(16.5px * var(--escala-texto));
+  --type-h3-weight: 600;
+  --type-h3-line-height: 1.4;
+  --type-h3-letter-spacing: -0.005em;
+  /* H4 — base 14px */
+  --type-h4-size: calc(14.4px * var(--escala-texto));
+  --type-h4-weight: 600;
+  --type-h4-line-height: 1.4;
+  --type-h4-letter-spacing: 0em;
+  /* Corpo / inputs — base 13,5px */
+  --type-body-size: calc(13.9px * var(--escala-texto));
+  --type-body-weight: 400;
+  --type-body-line-height: 1.5;
+  --type-body-letter-spacing: 0em;
+  /* Tabelas / menus / botões — base 13px */
+  --type-ui-size: calc(13.4px * var(--escala-texto));
+  --type-ui-weight: 500;
+  --type-ui-line-height: 1.45;
+  --type-ui-letter-spacing: 0em;
+  /* Labels — base 12px */
+  --type-label-size: calc(12.4px * var(--escala-texto));
+  --type-label-weight: 600;
+  --type-label-line-height: 1.3;
+  --type-label-letter-spacing: 0.01em;
+  /* Badges / metadados / datas — base 11px */
+  --type-badge-size: calc(11.3px * var(--escala-texto));
+  --type-badge-weight: 600;
+  --type-badge-line-height: 1.2;
+  --type-badge-letter-spacing: 0.03em;
+  /* IDs, códigos e protocolos (12,5px + 3%) */
+  --type-mono-size: calc(12.9px * var(--escala-texto));
+  --type-mono-weight: 500;
+  --type-mono-line-height: 1.4;
 }

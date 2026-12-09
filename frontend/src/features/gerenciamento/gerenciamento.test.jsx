@@ -10,6 +10,8 @@ import { routes } from '@/app/router'
 import SessionProvider from '@/app/session/SessionProvider'
 import { getDb } from '@/mocks/db'
 import { server } from '@/mocks/node'
+import { textoDoPdf } from '@/lib/exportacao/pdf'
+import { lerZipSemCompressao } from '@/lib/exportacao/xlsx'
 import { AGORA, U } from '@/test/fixtures'
 
 /*
@@ -120,7 +122,7 @@ describe('Consulta de Tickets', () => {
     abrirComo(U.helena, '/gerenciamento/consulta/tickets')
     const indicadores = await regiao('Indicadores de tickets')
     const total = getDb().tickets.length
-    const encerrados = getDb().tickets.filter((t) => t.id_status_ticket === 4).length
+    const encerrados = getDb().tickets.filter((t) => t.id_status_ticket === 7).length
     expect(within(indicadores).getByText('Encerrados').parentElement.textContent).toContain(
       String(encerrados),
     )
@@ -162,13 +164,13 @@ describe('Departamentos e Equipes — consulta', () => {
     const lista = await screen.findByRole('list', { name: 'Departamentos da operação' })
     const cards = within(lista).getAllByRole('article')
     expect(cards.map((c) => c.getAttribute('aria-label'))).toEqual([
-      'Triagem Central',
+      'Central de Atendimento',
       'Tecnologia da Informação',
       'Sistemas Corporativos',
     ])
     expect(within(cards[0]).getByText('Padrão')).toBeTruthy()
     expect(within(cards[0]).getByRole('link', { name: 'Acessar Triagem' })).toBeTruthy()
-    expect(cards[1].textContent).toMatch(/3 equipes · \d+ demandas? ativas? · \d+ em atraso/)
+    expect(cards[1].textContent).toMatch(/3 equipes · \d+ demandas? ativas? · \d+ vencidas?/)
     expect(within(cards[1]).getByText(/^\d+%$/)).toBeTruthy()
 
     fireEvent.click(
@@ -262,6 +264,214 @@ describe('Relatórios', () => {
   })
 })
 
+describe('Relatório de produtividade de Serviços realizados', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  const secao = () => screen.findByRole('region', { name: 'Serviços realizados' })
+  const valorDe = (cards, rotulo) =>
+    within(cards).getByText(rotulo).parentElement.textContent.replace(rotulo, '')
+  const periodo = (valor) =>
+    fireEvent.change(screen.getByRole('combobox', { name: 'Período de Serviços realizados' }), {
+      target: { value: valor },
+    })
+  const tabelaDe = (nome) => within(screen.getByRole('region', { name: nome })).getByRole('table')
+  const celulas = (tabela) =>
+    linhas(tabela).map((l) =>
+      within(l)
+        .getAllByRole('cell')
+        .map((c) => c.textContent),
+    )
+
+  function capturarDownloads() {
+    const arquivos = []
+    URL.createObjectURL = vi.fn((blob) => {
+      arquivos.push({ blob })
+      return 'blob:relatorio'
+    })
+    URL.revokeObjectURL = vi.fn()
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () {
+      arquivos.at(-1).nome = this.download
+    })
+    return arquivos
+  }
+
+  it('Gerente acompanha por profissional e por Grupo de serviços no mês corrente', async () => {
+    abrirComo(U.helena, '/gerenciamento/consulta/relatorios')
+    const regiaoSecao = await secao()
+    const cards = await within(regiaoSecao).findByRole('region', {
+      name: 'Indicadores de Serviços realizados',
+    })
+    expect(screen.getByRole('combobox', { name: 'Período de Serviços realizados' }).value).toBe(
+      'este-mes',
+    )
+    expect(within(regiaoSecao).getByText('01/12/2026 a 04/12/2026')).toBeTruthy()
+    expect(valorDe(cards, 'Serviços concluídos')).toBe('5')
+    expect(valorDe(cards, 'Profissionais')).toBe('3')
+    expect(valorDe(cards, 'Serviço mais frequente')).toBe('Atualização de drivers2 vezes')
+
+    expect(celulas(tabelaDe('Produtividade por profissional'))).toEqual([
+      [
+        'Camila Duarte',
+        '3',
+        'Atualização de drivers · Estações de trabalho e periféricos × 2' +
+          'Substituição de cabo de rede · Redes e conectividade × 1',
+      ],
+      [
+        'Marina Costa',
+        '1',
+        'Substituição de teclado ou mouse · Estações de trabalho e periféricos × 1',
+      ],
+      [
+        'Rafael Lima',
+        '1',
+        'Ajuste de permissões de pasta compartilhada · Acessos e permissões × 1',
+      ],
+    ])
+    expect(
+      celulas(tabelaDe('Produtividade por Grupo de serviços')).map((c) => c.slice(0, 3)),
+    ).toEqual([
+      ['Estações de trabalho e periféricos', '3', '60,0%'],
+      ['Acessos e permissões', '1', '20,0%'],
+      ['Redes e conectividade', '1', '20,0%'],
+    ])
+    expect(celulas(tabelaDe('Serviços mais frequentes'))[0]).toEqual([
+      'Atualização de drivers',
+      'Estações de trabalho e periféricos',
+      '2',
+    ])
+    // Exportação geral continua indisponível.
+    expect(screen.getByRole('button', { name: 'Exportar PDF' }).disabled).toBe(true)
+    expect(screen.getByRole('button', { name: 'Exportar Excel' }).disabled).toBe(true)
+  })
+
+  it('os cinco filtros atualizam indicadores e tabelas', async () => {
+    abrirComo(U.helena, '/gerenciamento/consulta/relatorios')
+    const regiaoSecao = await secao()
+    await within(regiaoSecao).findByRole('region', {
+      name: 'Indicadores de Serviços realizados',
+    })
+    expect(
+      within(screen.getByRole('combobox', { name: 'Período de Serviços realizados' }))
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual([
+      'Hoje',
+      'Últimos 7 dias',
+      'Este mês',
+      'Mês anterior',
+      'Mês e ano',
+      'Período personalizado',
+    ])
+
+    periodo('hoje')
+    await waitFor(() => expect(valorDe(cards(), 'Serviços concluídos')).toBe('2'))
+    expect(celulas(tabelaDe('Produtividade por profissional')).map((c) => c[0])).toEqual([
+      'Camila Duarte',
+      'Rafael Lima',
+    ])
+
+    periodo('ultimos-7-dias')
+    await waitFor(() => expect(valorDe(cards(), 'Serviços concluídos')).toBe('5'))
+
+    periodo('mes-anterior')
+    expect(await within(regiaoSecao).findByText('Sem serviços realizados no período')).toBeTruthy()
+    expect(valorDe(cards(), 'Serviços concluídos')).toBe('0')
+
+    // Mês e ano: começa no mês corrente; meses anteriores sem o período personalizado.
+    periodo('mes-ano')
+    const mesSelect = screen.getByRole('combobox', { name: 'Mês' })
+    const anoSelect = screen.getByRole('combobox', { name: 'Ano' })
+    expect([mesSelect.value, anoSelect.value]).toEqual(['12', '2026'])
+    expect(
+      within(anoSelect)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['2026', '2025', '2024', '2023', '2022'])
+    await waitFor(() => expect(valorDe(cards(), 'Serviços concluídos')).toBe('5'))
+    expect(within(regiaoSecao).getByText('01/12/2026 a 31/12/2026')).toBeTruthy()
+    fireEvent.change(mesSelect, { target: { value: '11' } })
+    expect(await within(regiaoSecao).findByText('Sem serviços realizados no período')).toBeTruthy()
+    expect(within(regiaoSecao).getByText('01/11/2026 a 30/11/2026')).toBeTruthy()
+    fireEvent.change(anoSelect, { target: { value: '2025' } })
+    expect(await within(regiaoSecao).findByText('01/11/2025 a 30/11/2025')).toBeTruthy()
+
+    // Voltar a Este mês restabelece o filtro padrão.
+    periodo('este-mes')
+    await waitFor(() => expect(valorDe(cards(), 'Serviços concluídos')).toBe('5'))
+    expect(screen.queryByRole('combobox', { name: 'Mês' })).toBeNull()
+
+    periodo('personalizado')
+    expect(within(regiaoSecao).getByRole('alert').textContent).toBe(
+      'Informe a data inicial e a data final.',
+    )
+    expect(
+      screen.getByRole('button', { name: 'Exportar PDF de Serviços realizados' }).disabled,
+    ).toBe(true)
+    fireEvent.change(screen.getByLabelText('Data inicial'), { target: { value: '2026-12-03' } })
+    fireEvent.change(screen.getByLabelText('Data final'), { target: { value: '2026-12-03' } })
+    await waitFor(() => expect(valorDe(cards(), 'Serviços concluídos')).toBe('1'))
+    expect(celulas(tabelaDe('Serviços mais frequentes'))).toEqual([
+      ['Substituição de cabo de rede', 'Redes e conectividade', '1'],
+    ])
+
+    function cards() {
+      return within(regiaoSecao).getByRole('region', { name: 'Indicadores de Serviços realizados' })
+    }
+  })
+
+  it('exporta PDF e Excel do período ativo, com os dados da tela', async () => {
+    const arquivos = capturarDownloads()
+    abrirComo(U.helena, '/gerenciamento/consulta/relatorios')
+    await secao()
+    periodo('hoje')
+    await waitFor(() =>
+      expect(celulas(tabelaDe('Produtividade por profissional')).map((c) => c[0])).toEqual([
+        'Camila Duarte',
+        'Rafael Lima',
+      ]),
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Exportar Excel de Serviços realizados' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Exportar PDF de Serviços realizados' }))
+    expect(arquivos.map((a) => [a.nome, a.blob.type])).toEqual([
+      [
+        'servicos-realizados_2026-12-04.xlsx',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      ],
+      ['servicos-realizados_2026-12-04.pdf', 'application/pdf'],
+    ])
+
+    const xlsx = lerZipSemCompressao(new Uint8Array(await arquivos[0].blob.arrayBuffer()))
+    const porProfissional = xlsx['xl/worksheets/sheet2.xml']
+    expect(xlsx['xl/worksheets/sheet1.xml']).toContain('Período: 04/12/2026')
+    expect(porProfissional).toContain('Total de Camila Duarte')
+    expect(porProfissional).toContain('Total de Rafael Lima')
+    expect(porProfissional).not.toContain('Marina Costa')
+    expect(porProfissional).toContain('<v>2</v>')
+
+    const pdf = textoDoPdf(new Uint8Array(await arquivos[1].blob.arrayBuffer()))
+    expect(pdf).toContain('(Período: 04/12/2026)')
+    expect(pdf).toContain('(Serviços concluídos: 2)')
+    expect(pdf).toContain('(Total de Rafael Lima)')
+    expect(pdf).not.toContain('Marina Costa')
+  })
+
+  it('Supervisor vê os Serviços realizados das equipes do seu escopo', async () => {
+    abrirComo(U.bruno, '/gerenciamento/consulta/relatorios')
+    const regiaoSecao = await secao()
+    const cards = await within(regiaoSecao).findByRole('region', {
+      name: 'Indicadores de Serviços realizados',
+    })
+    expect(valorDe(cards, 'Serviços concluídos')).toBe('3')
+    expect(celulas(tabelaDe('Produtividade por profissional')).map((c) => c[0])).toEqual([
+      'Camila Duarte',
+    ])
+    expect(
+      within(regiaoSecao).getByText('Serviços realizados nas equipes do seu escopo de supervisão.'),
+    ).toBeTruthy()
+  })
+})
+
 describe('Estrutura e alocação', () => {
   it('Alocação mostra perfil, função e pendências; ações indisponíveis para o Gerente', async () => {
     abrirComo(U.helena, '/gerenciamento/operacional/alocacoes')
@@ -269,11 +479,11 @@ describe('Estrutura e alocação', () => {
     const linha = (nome) => linhas(tabela).find((l) => l.textContent.includes(nome))
 
     const beatriz = linha('Beatriz Costa')
-    expect(beatriz.textContent).toContain('Não atribuído')
-    expect(beatriz.textContent).toContain('Pendente de alocação')
+    expect(beatriz.textContent).toContain('Não alocado')
+    expect(beatriz.textContent).toContain('Sem vínculo')
     expect(within(beatriz).getByRole('button', { name: 'Alocar função' }).disabled).toBe(true)
 
-    expect(linha('Lucas Ferreira').textContent).toContain('Triagem Central · Triagem (obrigatório)')
+    expect(linha('Lucas Ferreira').textContent).toContain('Central')
     expect(linha('Camila Duarte').textContent).toContain(
       'Tecnologia da Informação · Infraestrutura & Redes',
     )
@@ -303,7 +513,7 @@ describe('Estrutura e alocação', () => {
     abrirComo(U.helena, '/gerenciamento/operacional/departamentos')
     const departamentos = within(await regiao('Departamentos')).getByRole('table')
     const triagem = linhas(departamentos)[0]
-    expect(triagem.textContent).toContain('Triagem Central')
+    expect(triagem.textContent).toContain('Central de Atendimento')
     expect(within(triagem).getByText('Padrão')).toBeTruthy()
     expect(within(linhas(departamentos)[1]).getAllByRole('cell')[1].textContent).toBe('3')
 

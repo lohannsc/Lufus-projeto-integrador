@@ -9,10 +9,15 @@
  * o tom do status/prioridade mais próximo até haver referência visual própria.
  */
 
+// Status oficiais do Ticket (Documento Mestre §7.2). "Sem status" em cinza (§7.3).
 export const TICKET_STATUS_TONE = {
-  'Em análise': 'warning',
-  Analisado: 'info',
-  'Em acompanhamento': 'info',
+  'Sem status': 'neutral',
+  'Na fila': 'warning', // PROVISÓRIO: mesmo tom do antigo "Em análise"
+  'Em triagem': 'info', // PROVISÓRIO: sem protótipo
+  'Demandas geradas': 'info', // PROVISÓRIO: sem protótipo
+  Distribuído: 'info', // PROVISÓRIO: sem protótipo
+  'Em andamento': 'info', // PROVISÓRIO: sem protótipo
+  'Em validação': 'warning', // PROVISÓRIO: sem protótipo
   Encerrado: 'success',
   Cancelado: 'error',
 }
@@ -24,6 +29,8 @@ export const DEMANDA_STATUS_TONE = {
   'Em revisão': 'warning',
   'Pendente em atendimento': 'warning', // PROVISÓRIO: sem protótipo
   Encerrada: 'success',
+  Cancelado: 'error', // PROVISÓRIO: sem protótipo
+  Vencida: 'error', // PROVISÓRIO: sem protótipo
 }
 
 export const PRIORIDADE_TONE = {

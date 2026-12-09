@@ -27,7 +27,7 @@ import { DIAS_SEMANA, ehGerente } from './regras'
  *
  * - Prazos de resolução em horas úteis por Tipo de Serviço + Prioridade;
  * - calendário de expediente: dias da semana, início, término e intervalos;
- * - alerta em 80% (aprovado; não configurável) e feriados importados (somente leitura);
+ * - alerta em 80% (aprovado; não configurável); sem desconto de feriados (Documento Mestre §10);
  * - versões com autor e restauração da configuração padrão.
  *
  * Operações existentes: PUT /configuracoes/sla e POST
@@ -158,7 +158,6 @@ function Configuracao({ sla, catalogo, prioridades }) {
 
       <aside className="flex flex-col gap-section xl:col-span-4">
         <Versoes sla={sla} />
-        <Feriados feriados={sla.feriados} />
       </aside>
 
       {restaurando && (
@@ -258,7 +257,7 @@ function Calendario({ calendario, editavel, onChange }) {
       <CardHeader
         icon="calendar_month"
         title="Calendário de horas úteis"
-        subtitle="Expediente usado na contagem do SLA. Feriados importados não contam."
+        subtitle="Expediente usado na contagem do SLA. Não há desconto de feriados."
       />
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 font-label text-label-md text-light-on-surface">
@@ -393,29 +392,6 @@ function Versoes({ sla }) {
           </li>
         ))}
       </ol>
-    </Card>
-  )
-}
-
-function Feriados({ feriados }) {
-  const data = (iso) => iso.split('-').reverse().join('/')
-  return (
-    <Card as="section" aria-label="Feriados importados" className="flex flex-col gap-gutter-md">
-      <CardHeader
-        icon="event_busy"
-        title="Feriados importados"
-        subtitle="Importados pelo sistema; não há cadastro manual."
-      />
-      <ul className="flex flex-col divide-y divide-light-outline-variant font-body text-body-sm">
-        {feriados.map((feriado) => (
-          <li key={feriado.data} className="flex justify-between gap-2 py-2">
-            <span className="text-light-on-surface">{feriado.nome}</span>
-            <span className="font-mono text-mono-sm text-light-on-surface-variant">
-              {data(feriado.data)}
-            </span>
-          </li>
-        ))}
-      </ul>
     </Card>
   )
 }

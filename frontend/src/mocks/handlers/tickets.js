@@ -1,5 +1,6 @@
 import { byId, requireById } from '../domain/base'
 import {
+  assumirTicket,
   cancelarTicket,
   criarDemanda,
   encerrarTicket,
@@ -44,6 +45,8 @@ export const ticketsHandlers = [
   get('/tickets/:id', ({ db, params, agora }) =>
     ticketDetalhe(db, requireById(db, 'tickets', params.id, 'Ticket'), agora),
   ),
+
+  post('/tickets/:id/assumir', (ctx) => ticketView(ctx.db, assumirTicket(ctx, ctx.params.id))),
 
   post(
     '/tickets/:id/demandas',

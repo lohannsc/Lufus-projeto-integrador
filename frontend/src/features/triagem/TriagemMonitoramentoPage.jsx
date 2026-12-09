@@ -10,15 +10,34 @@ import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/Table'
 import { caminhoTicket } from '@/app/paths'
 import { useSession } from '@/app/session/session-context'
 import { useReferencias, useTickets } from '@/services/queries'
-import { dataRelativa } from '@/features/visao-geral/indicadores'
+import { textoIdade } from '@/features/visao-geral/indicadores'
 import { cn } from '@/lib/cn'
-import { AguardarConsultas, PaginaTriagem } from './componentes'
-import { podeOperarTriagem, resumoDemandas } from './regras'
+import {
+  AguardarConsultas,
+  AssumirTicketButton,
+  PaginaTriagem,
+  PrioridadeTicket,
+  ResponsavelTicket,
+} from './componentes'
+import {
+  FILTRO_SEM_STATUS,
+  SEM_STATUS,
+  codigoFiltroTicket,
+  nomeStatusTicket,
+  podeOperarTriagem,
+  resumoDemandas,
+  ticketFinalizado,
+} from './regras'
 
 /*
  * Triagem e Monitoramento (triagem_e_monitoramento_de_tickets_lufus_helpdesk).
  * Consulta de todos os Tickets da Central com busca por código, assunto,
  * solicitante ou e-mail e filtro por status (nomes da Especificação §6.2).
+ *
+ * Fila compartilhada da Central (Documento Mestre §7.5): todos os Tickets ficam
+ * visíveis, com o Responsável pelo Ticket e o indicador "Em atendimento"; o
+ * Atendente de Triagem pode assumir qualquer Ticket não finalizado, inclusive
+ * um já atribuído a outro atendente.
  *
  * A ação de cada linha leva aos Detalhes do Ticket, onde ocorrem a análise,
  * a criação/encaminhamento de Demandas e o encerramento. O rótulo acompanha
@@ -36,11 +55,10 @@ function correspondeBusca(ticket, termo) {
   return alvo.includes(termo.toLocaleLowerCase('pt-BR'))
 }
 
-const ACAO_POR_STATUS = {
-  'em-analise': { label: 'Analisar', variant: 'primary' },
-  analisado: { label: 'Encaminhar', variant: 'secondary' },
-  'em-acompanhamento': { label: 'Ver detalhes', variant: 'secondary' },
-}
+// Ticket Na fila aguarda a análise da Central (Documento Mestre §7.2). As ações
+// das demais etapas dependem da matriz de precedência (PA-1): "Ver detalhes".
+const ACAO_POR_STATUS = { 'na-fila': { label: 'Analisar', variant: 'primary' } }
+const VER_DETALHES = { label: 'Ver detalhes', variant: 'secondary' }
 const CONSULTAR = { label: 'Consultar', variant: 'secondary' }
 
 export default function TriagemMonitoramentoPage() {
@@ -68,7 +86,7 @@ function Conteudo({ tickets, statusTicket }) {
 
   const encontrados = tickets.filter((t) => correspondeBusca(t, busca.trim()))
   const visiveis =
-    status === TODOS ? encontrados : encontrados.filter((t) => t.status.codigo === status)
+    status === TODOS ? encontrados : encontrados.filter((t) => codigoFiltroTicket(t) === status)
   const filtros = [
     { value: TODOS, label: 'Todos', count: encontrados.length },
     ...statusTicket
@@ -76,8 +94,13 @@ function Conteudo({ tickets, statusTicket }) {
       .map((s) => ({
         value: s.codigo,
         label: s.nome,
-        count: encontrados.filter((t) => t.status.codigo === s.codigo).length,
+        count: encontrados.filter((t) => codigoFiltroTicket(t) === s.codigo).length,
       })),
+    {
+      value: FILTRO_SEM_STATUS,
+      label: SEM_STATUS,
+      count: encontrados.filter((t) => t.status == null).length,
+    },
   ]
 
   return (
@@ -105,7 +128,8 @@ function Conteudo({ tickets, statusTicket }) {
                 <TH>Ticket</TH>
                 <TH>Assunto &amp; Solicitante (E-mail)</TH>
                 <TH>Demandas</TH>
-                <TH>Responsável Triagem</TH>
+                <TH>Prioridade</TH>
+                <TH>Responsável pelo Ticket</TH>
                 <TH>Status</TH>
                 <TH align="right">Ações</TH>
               </tr>
@@ -132,8 +156,9 @@ function Conteudo({ tickets, statusTicket }) {
 }
 
 function LinhaTicket({ ticket, operador }) {
-  const finalizado = ['encerrado', 'cancelado'].includes(ticket.status.codigo)
-  const acao = (operador && ACAO_POR_STATUS[ticket.status.codigo]) || CONSULTAR
+  const finalizado = ticketFinalizado(ticket)
+  const acao =
+    operador && !finalizado ? (ACAO_POR_STATUS[ticket.status?.codigo] ?? VER_DETALHES) : CONSULTAR
 
   return (
     <TR>
@@ -146,29 +171,34 @@ function LinhaTicket({ ticket, operador }) {
       <TD className="min-w-64">
         <p className="font-title text-title-md text-light-on-surface">{ticket.assunto}</p>
         <p className="text-light-on-surface-variant">
-          {ticket.email_solicitante} · {dataRelativa(ticket.data_abertura)}
+          {/* Lista de Tickets: dias corridos desde a criação. */}
+          {ticket.email_solicitante} · {textoIdade('Aberto', ticket.data_abertura)}
         </p>
       </TD>
       <TD className="min-w-36">{resumoDemandas(ticket)}</TD>
-      <TD className="whitespace-nowrap">
-        {ticket.responsavel_triagem?.nome_completo ?? (
-          <span className="text-light-on-surface-variant">Não atribuído</span>
-        )}
+      <TD>
+        <PrioridadeTicket ticket={ticket} />
+      </TD>
+      <TD className="min-w-44">
+        <ResponsavelTicket ticket={ticket} />
       </TD>
       <TD>
-        <StatusBadge type="ticket" value={ticket.status.nome} className="whitespace-nowrap" />
+        <StatusBadge type="ticket" value={nomeStatusTicket(ticket)} className="whitespace-nowrap" />
       </TD>
       <TD align="right">
-        <Button
-          as={Link}
-          to={caminhoTicket(ticket.id_ticket)}
-          variant={acao.variant}
-          size="sm"
-          aria-label={`${acao.label} ${ticket.codigo}`}
-          className="whitespace-nowrap"
-        >
-          {acao.label}
-        </Button>
+        <div className="flex flex-wrap items-center justify-end gap-gutter-sm">
+          <AssumirTicketButton ticket={ticket} />
+          <Button
+            as={Link}
+            to={caminhoTicket(ticket.id_ticket)}
+            variant={acao.variant}
+            size="sm"
+            aria-label={`${acao.label} ${ticket.codigo}`}
+            className="whitespace-nowrap"
+          >
+            {acao.label}
+          </Button>
+        </div>
       </TD>
     </TR>
   )

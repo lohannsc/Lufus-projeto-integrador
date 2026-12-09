@@ -1,19 +1,24 @@
 import { Link, useLocation } from 'react-router'
+import Alert from '@/components/ui/Alert'
+import Badge from '@/components/ui/Badge'
+import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import EmptyState from '@/components/ui/EmptyState'
 import Spinner from '@/components/ui/Spinner'
+import StatusBadge from '@/components/ui/StatusBadge'
 import { Tab, TabList } from '@/components/ui/Tabs'
+import { useToast } from '@/components/ui/toast-context'
 import { PATHS } from '@/app/paths'
 import { useSession } from '@/app/session/session-context'
-import { useDemandas, useTickets } from '@/services/queries'
+import { useAssumirTicket, useDemandas, useTickets } from '@/services/queries'
 import { cn } from '@/lib/cn'
-import { podeOperarTriagem, ticketFinalizado } from './regras'
+import { SEM_PRIORIDADE, podeAssumirTicket, podeOperarTriagem, ticketFinalizado } from './regras'
 
 /*
  * Peças compartilhadas pelas telas da Triagem (RN §3, §4.3 e §12.1).
  */
 
-/** Sub-navegação da Central: Triagem e Monitoramento, Minha Fila e Validação. */
+/** Sub-navegação da Central: Triagem e Monitoramento, Minha Fila, Validação e Fila Vencida. */
 export function TriagemNav() {
   const { user } = useSession()
   const { pathname } = useLocation()
@@ -21,6 +26,7 @@ export function TriagemNav() {
   const todos = useTickets()
   const meus = useTickets({ responsavel: 'eu' })
   const validacao = useDemandas({ status: ['aguardando-validacao'] })
+  const vencidas = useDemandas({ status: ['vencida'] })
 
   const abas = [
     { to: PATHS.triagem, label: 'Triagem e Monitoramento', total: todos.data?.length },
@@ -30,6 +36,7 @@ export function TriagemNav() {
       total: meus.data?.filter((t) => !ticketFinalizado(t)).length,
     },
     { to: PATHS.triagemValidacao, label: 'Validação de Demandas', total: validacao.data?.length },
+    { to: PATHS.triagemVencida, label: 'Fila Vencida', total: vencidas.data?.length },
   ].filter(Boolean)
 
   return (
@@ -55,18 +62,31 @@ export function PaginaTriagem({ children, className }) {
 }
 
 /**
- * Aguarda as consultas da tela: indicador de carregamento enquanto carregam e
- * a mensagem devolvida pela API em caso de falha.
+ * Aguarda as consultas da tela: indicador de carregamento enquanto carregam e,
+ * em caso de falha, o estado de erro de carregamento (ícone e cor de erro,
+ * mensagem devolvida pela API, anúncio a leitores de tela e nova tentativa).
  */
 export function AguardarConsultas({ queries, titulo, carregando, children }) {
-  const erro = queries.find((q) => q.isError)
-  if (erro) {
+  const falhas = queries.filter((q) => q.isError)
+  if (falhas.length) {
     return (
       <Card padding="none">
         <EmptyState
           icon="error"
+          tone="error"
+          role="alert"
           title={titulo}
-          description={erro.error?.message ?? 'Tente novamente em instantes.'}
+          description={falhas[0].error?.message ?? 'Tente novamente em instantes.'}
+          action={
+            <Button
+              variant="secondary"
+              size="sm"
+              icon="refresh"
+              onClick={() => falhas.forEach((q) => q.refetch?.())}
+            >
+              Tentar novamente
+            </Button>
+          }
         />
       </Card>
     )
@@ -81,19 +101,16 @@ export function AguardarConsultas({ queries, titulo, carregando, children }) {
   return children()
 }
 
-/** Mensagem de erro de uma operação, dentro de modais e formulários. */
+/**
+ * Mensagem de erro de uma operação, dentro de modais e formulários.
+ * Usa o alerta padronizado (ícone + cor de erro + anúncio imediato).
+ */
 export function ErroOperacao({ error, className }) {
   if (!error) return null
   return (
-    <p
-      role="alert"
-      className={cn(
-        'rounded bg-light-error-container/60 px-3.5 py-2 font-body text-body-sm text-light-on-error-container',
-        className,
-      )}
-    >
+    <Alert tone="error" className={className}>
       {error.message ?? 'Não foi possível concluir a operação.'}
-    </p>
+    </Alert>
   )
 }
 
@@ -113,5 +130,63 @@ export function LinhaResumo({ label, children, mono = false }) {
         {children}
       </dd>
     </div>
+  )
+}
+
+/**
+ * Responsável pelo Ticket com o indicador "Em atendimento" (Documento Mestre
+ * §7.5), ou "Não atribuído" quando não há responsável.
+ */
+export function ResponsavelTicket({ ticket }) {
+  const responsavel = ticket.responsavel_triagem
+  if (!responsavel) return <span className="text-light-on-surface-variant">Não atribuído</span>
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1.5">
+      <span>{responsavel.nome_completo}</span>
+      <Badge tone="info">Em atendimento</Badge>
+    </span>
+  )
+}
+
+/**
+ * Prioridade do Ticket, derivada da maior prioridade entre as Demandas e
+ * calculada pela API; somente leitura. Sem Demandas: "Sem prioridade".
+ */
+export function PrioridadeTicket({ ticket }) {
+  return (
+    <StatusBadge
+      type="prioridade"
+      value={ticket.prioridade?.nome ?? SEM_PRIORIDADE}
+      className="whitespace-nowrap"
+    />
+  )
+}
+
+/** Ação "Assumir Ticket", inclusive de Ticket já atribuído a outro atendente. */
+export function AssumirTicketButton({ ticket, size = 'sm', variant = 'secondary' }) {
+  const { user } = useSession()
+  const toast = useToast()
+  const assumir = useAssumirTicket()
+  if (!podeAssumirTicket(user, ticket)) return null
+
+  function assumirTicket() {
+    assumir.mutate(ticket.id_ticket, {
+      onSuccess: () => toast(`${ticket.codigo} assumido. Você é o Responsável pelo Ticket.`),
+      onError: (erro) => toast(erro.message, { tone: 'error' }),
+    })
+  }
+
+  return (
+    <Button
+      variant={variant}
+      size={size}
+      icon="person_add"
+      loading={assumir.isPending}
+      onClick={assumirTicket}
+      aria-label={`Assumir Ticket ${ticket.codigo}`}
+      className="whitespace-nowrap"
+    >
+      Assumir Ticket
+    </Button>
   )
 }

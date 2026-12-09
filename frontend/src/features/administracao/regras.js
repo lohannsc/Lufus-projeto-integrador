@@ -9,7 +9,7 @@
 
 /** Perfil de acesso e função operacional são conceitos distintos (RN §8.1). */
 export const nomesDosPerfis = (usuario) => usuario.perfis.map((p) => p.nome).join(', ') || '—'
-export const nomeDaFuncao = (usuario) => usuario.funcao?.nome ?? 'Não atribuído'
+export const nomeDaFuncao = (usuario) => usuario.funcao?.nome ?? 'Não alocado'
 
 export const contaAtiva = (usuario) => usuario.ativo
 
@@ -35,7 +35,7 @@ export function usuariosVinculados(equipes, supervisoresDoDepartamento = []) {
   const incluir = (usuario, papel) => {
     if (!vinculos.has(usuario.id_usuario)) vinculos.set(usuario.id_usuario, { ...usuario, papel })
   }
-  supervisoresDoDepartamento.forEach((u) => incluir(u, 'Supervisor do departamento'))
+  supervisoresDoDepartamento.forEach((u) => incluir(u, 'Supervisor de departamento'))
   for (const equipe of equipes) {
     equipe.supervisores.forEach((u) => incluir(u, 'Supervisor'))
     equipe.membros.forEach((u) => incluir(u, 'Membro'))

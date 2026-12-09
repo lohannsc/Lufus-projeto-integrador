@@ -6,10 +6,10 @@ import EmptyState from '@/components/ui/EmptyState'
 import StatusBadge from '@/components/ui/StatusBadge'
 import { caminhoTicket } from '@/app/paths'
 import { useDemandas, useTickets } from '@/services/queries'
-import { plural } from '@/features/visao-geral/indicadores'
+import { plural, textoIdade } from '@/features/visao-geral/indicadores'
 import { cn } from '@/lib/cn'
-import { AguardarConsultas, PaginaTriagem } from './componentes'
-import { ticketFinalizado } from './regras'
+import { AguardarConsultas, PaginaTriagem, PrioridadeTicket } from './componentes'
+import { nomeStatusTicket, ticketFinalizado } from './regras'
 
 /*
  * Minha Fila de Tickets (minha_fila_de_tickets_lufus_helpdesk).
@@ -18,8 +18,8 @@ import { ticketFinalizado } from './regras'
  * Demandas até a validação final (RN §3.4).
  *
  * O rodapé de cada card resume o acompanhamento: sem Demandas, Demandas em
- * alerta/atraso de SLA, aguardando validação ou todas validadas (pronto para
- * encerrar, como no protótipo).
+ * alerta/atraso de SLA ou aguardando validação, ou todas finalizadas (pronto
+ * para encerrar, como no protótipo): o encerramento é sempre ação da Triagem.
  */
 
 export default function MinhaFilaTicketsPage() {
@@ -69,7 +69,7 @@ export default function MinhaFilaTicketsPage() {
 /** Situação do acompanhamento exibida no rodapé do card. */
 function acompanhamento(demandas) {
   const contar = (codigo) => demandas.filter((d) => d.status.codigo === codigo).length
-  const ativas = demandas.filter((d) => d.status.codigo !== 'encerrada')
+  const ativas = demandas.filter((d) => !['encerrada', 'cancelado'].includes(d.status.codigo))
 
   if (!demandas.length) {
     return {
@@ -80,7 +80,7 @@ function acompanhamento(demandas) {
   }
   if (!ativas.length) {
     return {
-      texto: 'Todas validadas',
+      texto: 'Todas finalizadas',
       tone: 'success',
       pronto: true,
       acao: { label: 'Encerrar', variant: 'primary' },
@@ -98,12 +98,11 @@ function acompanhamento(demandas) {
     }
   }
   if (proximas.length) {
-    const maior = Math.max(...proximas.map((d) => d.sla.percentual_consumido))
     return {
       texto:
         proximas.length === 1
-          ? `1 demanda em ${maior}% SLA`
-          : `${proximas.length} demandas em alerta de SLA`,
+          ? '1 demanda próxima do vencimento'
+          : `${proximas.length} demandas próximas do vencimento`,
       tone: 'warning',
       acao: gerenciar,
     }
@@ -126,7 +125,10 @@ function detalheDemandas(demandas) {
   if (!demandas.length) return 'nenhuma demanda criada'
   const total = plural(demandas.length, 'demanda')
   const validar = demandas.filter((d) => d.status.codigo === 'aguardando-validacao').length
-  const validadas = demandas.filter((d) => d.status.codigo === 'encerrada').length
+  // Encerradas e canceladas: ambas passaram pela Central.
+  const validadas = demandas.filter((d) =>
+    ['encerrada', 'cancelado'].includes(d.status.codigo),
+  ).length
   if (validadas === demandas.length) return `${validadas}/${demandas.length} validadas`
   return validar ? `${total} (${validar} aguardando validação)` : total
 }
@@ -137,16 +139,23 @@ function CardTicket({ ticket, demandas }) {
     <Card as="article" aria-label={ticket.codigo} className="flex flex-col gap-gutter-md">
       <div className="flex items-start justify-between gap-gutter-sm">
         <span className="font-mono text-mono-sm text-light-primary">{ticket.codigo}</span>
-        {situacao.pronto ? (
-          <Badge tone="success">Pronto para encerrar</Badge>
-        ) : (
-          <StatusBadge type="ticket" value={ticket.status.nome} />
-        )}
+        <span className="flex flex-wrap justify-end gap-1.5">
+          <PrioridadeTicket ticket={ticket} />
+          {situacao.pronto ? (
+            <Badge tone="success">Pronto para encerrar</Badge>
+          ) : (
+            <StatusBadge type="ticket" value={nomeStatusTicket(ticket)} />
+          )}
+        </span>
       </div>
       <div className="flex-1">
         <h2 className="font-title text-title-lg text-light-on-surface">{ticket.assunto}</h2>
         <p className="mt-1 font-body text-body-sm text-light-on-surface-variant">
           {ticket.nome_solicitante} · {detalheDemandas(demandas)}
+        </p>
+        {/* Card do Ticket: somente a idade do registro (revisão do Lote 1). */}
+        <p className="font-body text-body-sm text-light-on-surface-variant">
+          {textoIdade('Aberto', ticket.data_abertura)}
         </p>
       </div>
       <div className="flex items-center justify-between gap-gutter-sm border-t border-light-outline-variant pt-3">

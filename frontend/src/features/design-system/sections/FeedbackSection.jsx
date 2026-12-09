@@ -1,4 +1,6 @@
+import Alert from '@/components/ui/Alert'
 import Badge from '@/components/ui/Badge'
+import { FieldError } from '@/components/ui/Field'
 import Button from '@/components/ui/Button'
 import EmptyState from '@/components/ui/EmptyState'
 import ProgressBar from '@/components/ui/ProgressBar'
@@ -98,10 +100,30 @@ export default function FeedbackSection() {
         </Button>
         <Button
           variant="secondary"
+          onClick={() => toast('Revise os dados antes de continuar.', { tone: 'warning' })}
+        >
+          Notificação de atenção
+        </Button>
+        <Button
+          variant="secondary"
           onClick={() => toast('Dados simulados nesta demonstração.', { tone: 'info' })}
         >
           Notificação informativa
         </Button>
+      </Specimen>
+
+      <Specimen
+        title="Alertas e validação"
+        note="Estados semânticos: success (verde), error (vermelho), warning (âmbar, token oficial) e info. Sempre com texto e ícone."
+        className="flex flex-col items-stretch gap-3"
+      >
+        <Alert tone="success">Operação concluída.</Alert>
+        <Alert tone="error">Não foi possível concluir a operação.</Alert>
+        <Alert tone="warning">Atenção necessária antes de continuar.</Alert>
+        <Alert tone="info" title="Informação">
+          Orientação sobre o uso da tela.
+        </Alert>
+        <FieldError>Informe a justificativa para continuar.</FieldError>
       </Specimen>
 
       <Specimen title="Estado vazio" className="block">
@@ -109,6 +131,19 @@ export default function FeedbackSection() {
           <EmptyState
             title="Nenhum registro encontrado"
             description="Ajuste o filtro ou os termos da busca."
+          />
+        </div>
+        <div className="mt-4 rounded-md border border-light-outline-variant bg-light-surface-container-lowest">
+          <EmptyState
+            icon="error"
+            tone="error"
+            title="Falha ao carregar"
+            description="Mensagem devolvida pela API, com a opção de tentar novamente."
+            action={
+              <Button variant="secondary" size="sm" icon="refresh">
+                Tentar novamente
+              </Button>
+            }
           />
         </div>
       </Specimen>

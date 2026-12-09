@@ -28,7 +28,7 @@ import {
 /*
  * Gerenciamento — Consulta de Departamentos (gerenciamento_consulta_de_departamentos).
  * Estrutura Operação → Departamento → Equipe (RN §9) com os indicadores
- * operacionais de cada Departamento: Equipes, Demandas ativas, em atraso e
+ * operacionais de cada Departamento: Equipes, Demandas ativas, vencidas e
  * percentual no prazo. Os indicadores respeitam o escopo do perfil (RN §9.2);
  * fora dele, o card mostra apenas a estrutura.
  */
@@ -143,7 +143,7 @@ function CardDepartamento({ departamento, equipes, demandas, finalizadoras, comI
           {departamento.padrao
             ? `Departamento obrigatório para Atendentes de Triagem · ${plural(alocados, 'membro')}`
             : comIndicadores
-              ? `${plural(equipes.length, 'equipe')} · ${plural(ativas.length, 'demanda ativa', 'demandas ativas')} · ${atrasadas} em atraso`
+              ? `${plural(equipes.length, 'equipe')} · ${plural(ativas.length, 'demanda ativa', 'demandas ativas')} · ${plural(atrasadas, 'vencida')}`
               : `${plural(equipes.length, 'equipe')} · ${plural(alocados, 'usuário alocado', 'usuários alocados')}`}
         </p>
         <dl className="flex flex-col gap-1 font-body text-body-sm">

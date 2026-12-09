@@ -16,6 +16,7 @@ export const PATHS = {
   triagem: '/triagem',
   triagemMinhaFila: '/triagem/minha-fila',
   triagemValidacao: '/triagem/validacao',
+  triagemVencida: '/triagem/vencida',
   triagemTicket: '/triagem/tickets/:idTicket',
   demandas: '/demandas',
   demandasEquipe: '/demandas/equipe',
@@ -46,9 +47,14 @@ export const PATHS = {
   administracaoStatus: '/administracao/status',
   administracaoAuditoria: '/administracao/auditoria',
 
+  // Recursos (PA-12): disponíveis a todo usuário autenticado
+  wiki: '/wiki',
+  ajuda: '/ajuda',
+
   // Conta
   meuPerfil: '/conta/perfil',
   alterarSenha: '/conta/senha',
+  configuracoes: '/conta/configuracoes',
 
   // Desenvolvimento
   designSystem: '/dev/design-system',

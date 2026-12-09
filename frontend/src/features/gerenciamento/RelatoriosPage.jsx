@@ -19,7 +19,8 @@ import {
 import { SlaBadge } from '@/features/visao-geral/componentes'
 import { AguardarConsultas } from '@/features/triagem/componentes'
 import { AcaoIndisponivel, Nota, PaginaGerenciamento, Restrito } from './componentes'
-import { PERIODOS, equipesComIndicadores, tempoMedioUtil, veRelatorios } from './regras'
+import ProdutividadeServicos from './ProdutividadeServicos'
+import { PERIODOS, ehGerente, equipesComIndicadores, tempoMedioUtil, veRelatorios } from './regras'
 
 /*
  * Gerenciamento — Relatórios Operacionais (gerenciamento_relat_rios_operacionais).
@@ -35,7 +36,9 @@ import { PERIODOS, equipesComIndicadores, tempoMedioUtil, veRelatorios } from '.
  *
  * Escopo: o Gerente vê toda a organização; o Supervisor, as Equipes do seu
  * escopo (RN §9.2 e §11). Atendentes não têm acesso aos relatórios.
- * A exportação em PDF e Excel ainda não tem operação na camada de dados.
+ * A exportação em PDF e Excel dos relatórios gerais continua indisponível: foi
+ * aprovada somente para o relatório de produtividade de Serviços realizados
+ * (ProdutividadeServicos.jsx; Documento Mestre §12.7).
  */
 
 const TODOS = ''
@@ -64,23 +67,26 @@ function Relatorios({ user }) {
   const consultas = [tickets, demandas, equipes, departamentos]
 
   return (
-    <AguardarConsultas
-      queries={consultas}
-      titulo="Não foi possível carregar os relatórios"
-      carregando="Carregando os indicadores"
-    >
-      {() => (
-        <Indicadores
-          user={user}
-          tickets={tickets.data}
-          demandas={demandas.data}
-          equipes={equipes.data}
-          departamentos={departamentos.data}
-          atualizando={consultas.some((q) => q.isFetching)}
-          onAtualizar={() => consultas.forEach((q) => q.refetch())}
-        />
-      )}
-    </AguardarConsultas>
+    <>
+      <AguardarConsultas
+        queries={consultas}
+        titulo="Não foi possível carregar os relatórios"
+        carregando="Carregando os indicadores"
+      >
+        {() => (
+          <Indicadores
+            user={user}
+            tickets={tickets.data}
+            demandas={demandas.data}
+            equipes={equipes.data}
+            departamentos={departamentos.data}
+            atualizando={consultas.some((q) => q.isFetching)}
+            onAtualizar={() => consultas.forEach((q) => q.refetch())}
+          />
+        )}
+      </AguardarConsultas>
+      <ProdutividadeServicos supervisor={!ehGerente(user) && user.funcao === 'supervisor'} />
+    </>
   )
 }
 

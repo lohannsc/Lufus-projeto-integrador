@@ -79,7 +79,7 @@ function Conteudo({ equipe, minhas, daEquipe, finalizadoras }) {
   const encerradas = minhas.filter((d) => finalizadoras.has(d.status.codigo))
   const meuSla = percentualNoPrazo(nosUltimosDias(encerradas, 'data_encerramento', 30, agora))
   const limite = equipe?.limite_demandas_simultaneas
-  // Com a Triagem Central (aguardando validação), a Demanda não depende do técnico.
+  // Com a Central de Atendimento (aguardando validação), a Demanda não depende do técnico.
   const prazos = ativas.filter((d) => d.status.codigo !== 'aguardando-validacao')
   const disponiveis = daEquipe.filter((d) => estaAtiva(finalizadoras)(d) && d.responsavel == null)
 
@@ -101,13 +101,15 @@ function Conteudo({ equipe, minhas, daEquipe, finalizadoras }) {
               label="Aguardando validação"
               value={aguardandoValidacao.length}
               valueTone="info"
-              helper="Com a Triagem Central"
+              helper="Com a Central de Atendimento"
             />
             <StatCard
               label="Em revisão"
               value={emRevisao.length}
               valueTone="warning"
-              helper={emRevisao.length ? 'Devolvidas pela Triagem Central' : 'Nenhuma devolvida'}
+              helper={
+                emRevisao.length ? 'Devolvidas pela Central de Atendimento' : 'Nenhuma devolvida'
+              }
             />
             <StatCard
               label="Meu SLA"

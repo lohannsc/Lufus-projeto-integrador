@@ -61,7 +61,7 @@ function Conteudo({ tickets, demandas, departamentos, referencias }) {
   const ativas = demandas.filter(estaAtiva(finalizadoras))
   const atrasadas = emAtraso(ativas).length
   const sla = percentualNoPrazo(demandas)
-  // Departamentos que recebem Demandas (a Triagem Central só recebe Tickets).
+  // Departamentos que recebem Demandas (a Central de Atendimento só recebe Tickets).
   const operacionais = departamentos.filter((d) => !d.padrao)
 
   return (
@@ -72,7 +72,7 @@ function Conteudo({ tickets, demandas, departamentos, referencias }) {
             <StatCard
               label="Tickets abertos"
               value={ticketsAbertos.length}
-              helper={`${comStatus(ticketsAbertos, 'em-analise').length} em análise inicial`}
+              helper={`${comStatus(ticketsAbertos, 'na-fila').length} na fila`}
             />
             <StatCard
               label="Demandas em andamento"
@@ -84,10 +84,10 @@ function Conteudo({ tickets, demandas, departamentos, referencias }) {
               helperTone="info"
             />
             <StatCard
-              label="Demandas em atraso"
+              label="Demandas vencidas"
               value={atrasadas}
               valueTone={atrasadas ? 'error' : 'default'}
-              helper={atrasadas ? 'Requer priorização' : 'Nenhuma demanda em atraso'}
+              helper={atrasadas ? 'Requer priorização' : 'Nenhuma demanda vencida'}
               helperTone={atrasadas ? 'error' : 'default'}
             />
             <StatCard

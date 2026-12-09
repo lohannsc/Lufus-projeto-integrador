@@ -12,9 +12,21 @@ import {
   useEnviarParaValidacao,
   useEquipes,
   useRetirarDemanda,
+  useSolicitarCancelamento,
 } from '@/services/queries'
 import { ErroOperacao } from '@/features/triagem/componentes'
-import { equipesConsultadas, podeAssumir, podeConcluir, podeRetirar, podeValidar } from './regras'
+import { ConfirmarEncaminhamento, RedistribuirModal, TransferirModal } from './EncaminhamentoModais'
+import { useConfirmacaoEncaminhamento } from './useConfirmacaoEncaminhamento'
+import {
+  equipesConsultadas,
+  podeAssumir,
+  podeConcluir,
+  podeRedistribuir,
+  podeRetirar,
+  podeSolicitarCancelamento,
+  podeTransferir,
+  podeValidar,
+} from './regras'
 
 /*
  * Ações de atendimento de uma Demanda (RN §4 e §5), usadas no painel da
@@ -26,8 +38,16 @@ import { equipesConsultadas, podeAssumir, podeConcluir, podeRetirar, podeValidar
  * - Concluir para validação (POST /demandas/:id/enviar-validacao).
  * - Retirar do atendente (POST /demandas/:id/retirar): volta à fila da Equipe
  *   como Pendente em atendimento, preservando histórico, assentamentos e SLA.
- * - Redistribuir para um atendente específico: não há operação na camada de
- *   dados (RN §5.3 ainda não implementada); o botão fica indisponível.
+ * - Redistribuir (Supervisor do escopo): para um atendente ou Supervisor, ou
+ *   para a fila de outra Equipe do escopo, no mesmo Departamento (PA-4).
+ * - Transferir (Atendente Técnico responsável): para a fila de uma Equipe
+ *   técnica de qualquer Departamento, exceto a Central (PA-4).
+ * - Toda operação que encerra a participação do responsável passa antes pelo
+ *   modal Confirmar encaminhamento (Documento Mestre §12.7).
+ * - Solicitar cancelamento (POST /demandas/:id/cancelamento): desistência do
+ *   solicitante após o início do atendimento; o responsável registra a
+ *   justificativa e a Demanda segue para validação. Só passa a Cancelado com a
+ *   aprovação da Central (Documento Mestre §7.6).
  * - Validar: leva à Validação de Demandas da Central.
  */
 
@@ -50,7 +70,6 @@ export default function AcoesDemanda({ demanda, size = 'sm', children }) {
     })
   }
 
-  const retirar = podeRetirar(user, idsEscopo, demanda)
   return (
     <div className="flex flex-wrap items-center gap-gutter-sm">
       {children}
@@ -59,25 +78,44 @@ export default function AcoesDemanda({ demanda, size = 'sm', children }) {
           Assumir demanda
         </Button>
       )}
-      {retirar && (
-        <>
-          <Button
-            variant="secondary"
-            size={size}
-            icon="swap_horiz"
-            disabled
-            title="A redistribuição direta para outro atendente ainda não está disponível. Retire a demanda para devolvê-la à fila da equipe."
-          >
-            Redistribuir
-          </Button>
-          <Button variant="secondary" size={size} icon="undo" onClick={() => setAberto('retirar')}>
-            Retirar do atendente
-          </Button>
-        </>
+      {podeRedistribuir(user, idsEscopo, demanda) && (
+        <Button
+          variant="secondary"
+          size={size}
+          icon="swap_horiz"
+          onClick={() => setAberto('redistribuir')}
+        >
+          Redistribuir
+        </Button>
+      )}
+      {podeRetirar(user, idsEscopo, demanda) && (
+        <Button variant="secondary" size={size} icon="undo" onClick={() => setAberto('retirar')}>
+          Retirar do atendente
+        </Button>
       )}
       {podeConcluir(user, demanda) && (
         <Button size={size} icon="check" onClick={() => setAberto('concluir')}>
           Concluir para validação
+        </Button>
+      )}
+      {podeTransferir(user, demanda) && (
+        <Button
+          variant="secondary"
+          size={size}
+          icon="move_up"
+          onClick={() => setAberto('transferir')}
+        >
+          Transferir
+        </Button>
+      )}
+      {podeSolicitarCancelamento(user, demanda) && (
+        <Button
+          variant="secondary"
+          size={size}
+          icon="block"
+          onClick={() => setAberto('cancelamento')}
+        >
+          Solicitar cancelamento
         </Button>
       )}
       {podeValidar(user, demanda) && (
@@ -85,8 +123,13 @@ export default function AcoesDemanda({ demanda, size = 'sm', children }) {
           Validar demanda
         </Button>
       )}
+      {aberto === 'redistribuir' && <RedistribuirModal demanda={demanda} onClose={fechar} />}
+      {aberto === 'transferir' && <TransferirModal demanda={demanda} onClose={fechar} />}
       {aberto === 'retirar' && <RetirarModal demanda={demanda} onClose={fechar} />}
       {aberto === 'concluir' && <ConcluirModal demanda={demanda} onClose={fechar} />}
+      {aberto === 'cancelamento' && (
+        <SolicitarCancelamentoModal demanda={demanda} onClose={fechar} />
+      )}
     </div>
   )
 }
@@ -94,10 +137,10 @@ export default function AcoesDemanda({ demanda, size = 'sm', children }) {
 function RetirarModal({ demanda, onClose }) {
   const toast = useToast()
   const retirar = useRetirarDemanda()
+  const etapa = useConfirmacaoEncaminhamento(demanda)
   const [observacao, setObservacao] = useState('')
 
-  function confirmar(event) {
-    event.preventDefault()
+  function executar() {
     retirar.mutate(
       { id: demanda.id_demanda, observacao: observacao.trim() || null },
       {
@@ -106,6 +149,24 @@ function RetirarModal({ demanda, onClose }) {
           onClose()
         },
       },
+    )
+  }
+
+  function confirmar(event) {
+    event.preventDefault()
+    etapa.prosseguir(executar)
+  }
+
+  if (etapa.confirmando) {
+    return (
+      <ConfirmarEncaminhamento
+        demanda={demanda}
+        operacao="Retirar do atendente"
+        onVoltar={etapa.voltar}
+        onConfirmar={executar}
+        pending={retirar.isPending}
+        error={retirar.error}
+      />
     )
   }
 
@@ -154,24 +215,93 @@ function ConcluirModal({ demanda, onClose }) {
     })
   }
 
+  // A conclusão encerra a participação do responsável (R3): o próprio modal de
+  // confirmação apresenta o resumo dos serviços antes do envio à Central.
+  return (
+    <ConfirmarEncaminhamento
+      demanda={demanda}
+      operacao="Concluir para validação da Central de Atendimento"
+      onVoltar={onClose}
+      onConfirmar={confirmar}
+      pending={enviar.isPending}
+      error={enviar.error}
+    />
+  )
+}
+
+function SolicitarCancelamentoModal({ demanda, onClose }) {
+  const toast = useToast()
+  const solicitar = useSolicitarCancelamento()
+  const etapa = useConfirmacaoEncaminhamento(demanda)
+  const [justificativa, setJustificativa] = useState('')
+  const [erro, setErro] = useState(null)
+
+  function executar() {
+    solicitar.mutate(
+      { id: demanda.id_demanda, justificativa: justificativa.trim() },
+      {
+        onSuccess: () => {
+          toast(`Cancelamento de ${demanda.codigo} encaminhado para validação da Central.`)
+          onClose()
+        },
+      },
+    )
+  }
+
+  function confirmar(event) {
+    event.preventDefault()
+    if (!justificativa.trim()) {
+      setErro('Informe a justificativa do cancelamento.')
+      return
+    }
+    etapa.prosseguir(executar)
+  }
+
+  if (etapa.confirmando) {
+    return (
+      <ConfirmarEncaminhamento
+        demanda={demanda}
+        operacao="Solicitar cancelamento"
+        onVoltar={etapa.voltar}
+        onConfirmar={executar}
+        pending={solicitar.isPending}
+        error={solicitar.error}
+      />
+    )
+  }
+
   return (
     <Modal
       open
       onClose={onClose}
-      title={`Concluir ${demanda.codigo}`}
-      description="O atendimento será encaminhado à Central de Triagem, que valida a resolução ou devolve a demanda para revisão."
-      footer={
-        <>
-          <Button variant="secondary" onClick={onClose} disabled={enviar.isPending}>
+      title={`Solicitar cancelamento de ${demanda.codigo}`}
+      description="Use quando o solicitante desistir após o início do atendimento. A demanda será encaminhada à Central de Atendimento e só passa a Cancelado após a aprovação."
+    >
+      <form noValidate onSubmit={confirmar} className="flex flex-col gap-gutter-lg">
+        <Field label="Justificativa" required error={erro}>
+          {({ id, describedBy, invalid }) => (
+            <Textarea
+              id={id}
+              aria-describedby={describedBy}
+              invalid={invalid}
+              value={justificativa}
+              onChange={(event) => {
+                setJustificativa(event.target.value)
+                setErro(null)
+              }}
+            />
+          )}
+        </Field>
+        <ErroOperacao error={solicitar.error} />
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <Button variant="secondary" onClick={onClose} disabled={solicitar.isPending}>
             Voltar
           </Button>
-          <Button onClick={confirmar} loading={enviar.isPending}>
-            Concluir para validação
+          <Button type="submit" loading={solicitar.isPending}>
+            Encaminhar para validação
           </Button>
-        </>
-      }
-    >
-      <ErroOperacao error={enviar.error} />
+        </div>
+      </form>
     </Modal>
   )
 }

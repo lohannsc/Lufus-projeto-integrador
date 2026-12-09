@@ -39,7 +39,7 @@ export const codigosFinalizadores = (statusLista = []) =>
 export const estaAtiva = (finalizadores) => (registro) => !finalizadores.has(registro.status.codigo)
 
 export const comStatus = (lista, ...codigos) =>
-  lista.filter((registro) => codigos.includes(registro.status.codigo))
+  lista.filter((registro) => codigos.includes(registro.status?.codigo))
 
 export const emAtraso = (demandas) => demandas.filter((d) => d.sla.situacao === 'vencido')
 
@@ -189,3 +189,28 @@ export function dataRelativa(data, agora = new Date()) {
 /** "1 demanda" / "2 demandas". */
 export const plural = (n, singular, pluralForma = `${singular}s`) =>
   `${n} ${n === 1 ? singular : pluralForma}`
+
+/*
+ * Indicadores de tempo padronizados (revisão do Lote 1, 08/12/2026):
+ * - Idade do registro: dias corridos desde a criação.
+ * - Prazo restante: tempo útil até o vencimento do SLA.
+ * - Tempo fora do SLA: tempo útil desde o vencimento.
+ * Prazo e tempo fora do SLA vêm do cálculo de SLA existente (`sla.minutos_restantes`,
+ * calendário da PA-8); nada é recalculado aqui.
+ */
+export function diasDesde(data, agora = new Date()) {
+  return Math.max(0, Math.floor((agora.getTime() - new Date(data).getTime()) / DIA_MS))
+}
+
+/** "Aberto hoje" / "Criada há 3 dias". */
+export function textoIdade(prefixo, data, agora = new Date()) {
+  const dias = diasDesde(data, agora)
+  return dias === 0 ? `${prefixo} hoje` : `${prefixo} há ${plural(dias, 'dia')}`
+}
+
+/** "Prazo restante: 2h 30min" ou "Fora do SLA há 1h". */
+export function textoPrazoRestante(sla) {
+  return sla.minutos_restantes >= 0
+    ? `Prazo restante: ${duracao(sla.minutos_restantes)}`
+    : `Fora do SLA há ${duracao(sla.minutos_restantes)}`
+}

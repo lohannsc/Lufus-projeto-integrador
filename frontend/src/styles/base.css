@@ -26,6 +26,12 @@
   body {
     font-family: var(--font-body);
     font-weight: 400;
+    /*
+     * Números tabulares em toda a aplicação (Design System tipográfico):
+     * IDs, protocolos, datas, contadores, SLA, indicadores e células de
+     * tabela mantêm a largura dos algarismos e alinham verticalmente.
+     */
+    font-variant-numeric: tabular-nums;
     color: var(--color-light-on-surface);
     background-color: var(--color-light-surface);
     -webkit-font-smoothing: antialiased;

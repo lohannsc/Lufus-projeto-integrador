@@ -21,7 +21,7 @@ import { contem, descreverAlocacao, ehGerente, fazGestao } from './regras'
  * Gerenciamento — Alocação de Usuários (gerenciamento_aloca_o_de_usu_rios).
  * Perfil de acesso, função operacional e alocação (Departamento / Equipe) de
  * cada conta (GET /usuarios). Perfil e função são conceitos distintos; sem
- * função o usuário é Não Atribuído (RN §8.1). Pendências de obrigatoriedade
+ * função o usuário é Não alocado (RN §8.1). Pendências de obrigatoriedade
  * (técnico sem Equipe, Triagem fora da Central) ficam destacadas (RN §8.2 e §9).
  *
  * Definir função e alocar (RN §8.6 e §9.1) ainda não tem operação na camada de
@@ -80,7 +80,7 @@ function Lista({ gerente, usuarios, departamentos, funcoes }) {
           ? u.funcao == null
           : u.funcao?.codigo === funcao,
     )
-    .filter((u) => contem(busca, u.nome_completo, u.email, u.funcao?.nome ?? 'Não atribuído'))
+    .filter((u) => contem(busca, u.nome_completo, u.email, u.funcao?.nome ?? 'Não alocado'))
 
   return (
     <Card as="section" aria-label="Usuários e alocações" padding="none" className="flex flex-col">
@@ -100,7 +100,7 @@ function Lista({ gerente, usuarios, departamentos, funcoes }) {
               onChange={(event) => setFuncao(event.target.value)}
             >
               <option value={TODAS}>Todas as funções</option>
-              <option value={NAO_ALOCADO}>Não atribuído</option>
+              <option value={NAO_ALOCADO}>Não alocado</option>
               {funcoes.map((f) => (
                 <option key={f.codigo} value={f.codigo}>
                   {f.nome}
@@ -140,7 +140,7 @@ function Lista({ gerente, usuarios, departamentos, funcoes }) {
                       {usuario.funcao ? (
                         <Badge tone="success">{usuario.funcao.nome}</Badge>
                       ) : (
-                        <Badge tone="warning">Não atribuído</Badge>
+                        <Badge tone="warning">Não alocado</Badge>
                       )}
                       {!usuario.ativo && <Badge tone="neutral">Conta inativa</Badge>}
                     </span>
@@ -169,9 +169,9 @@ function Lista({ gerente, usuarios, departamentos, funcoes }) {
       <div className="px-gutter-xl pt-gutter-md pb-gutter-xl">
         <Nota titulo="Regras de alocação:">
           cada usuário tem no máximo uma função operacional; o Atendente Técnico precisa de uma
-          Equipe e o Atendente de Triagem pertence ao Departamento Triagem Central. A definição de
-          função e a alocação ainda não estão disponíveis nesta versão; a criação de contas fica na
-          Administração.
+          Equipe e o Atendente de Triagem pertence ao Departamento Central de Atendimento. A
+          definição de função e a alocação ainda não estão disponíveis nesta versão; a criação de
+          contas fica na Administração.
         </Nota>
       </div>
     </Card>

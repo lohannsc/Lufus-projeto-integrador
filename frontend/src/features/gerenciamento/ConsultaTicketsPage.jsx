@@ -9,15 +9,16 @@ import StatusBadge from '@/components/ui/StatusBadge'
 import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/Table'
 import { caminhoTicket } from '@/app/paths'
 import { useReferencias, useTickets } from '@/services/queries'
-import { comStatus, noMesCorrente, plural } from '@/features/visao-geral/indicadores'
-import { AguardarConsultas } from '@/features/triagem/componentes'
+import { comStatus, noMesCorrente, plural, textoIdade } from '@/features/visao-geral/indicadores'
+import { AguardarConsultas, PrioridadeTicket } from '@/features/triagem/componentes'
 import { BarraLista, Busca, PaginaGerenciamento } from './componentes'
 import { contem } from './regras'
+import { codigoFiltroTicket, nomeStatusTicket } from '@/features/triagem/regras'
 
 /*
  * Gerenciamento — Consulta de Tickets (gerenciamento_consulta_de_tickets).
  * Acompanhamento gerencial, somente leitura, de todos os Tickets (GET /tickets).
- * As operações sobre o Ticket continuam na Central de Triagem: "Ver detalhes"
+ * As operações sobre o Ticket continuam na Central de Atendimento: "Ver detalhes"
  * abre a página do Ticket, onde as ações aparecem apenas para a Triagem.
  */
 
@@ -43,7 +44,7 @@ function Consulta({ tickets, status }) {
   const [busca, setBusca] = useState('')
   const [filtro, setFiltro] = useState(TODOS)
   const visiveis = tickets
-    .filter((t) => filtro === TODOS || t.status.codigo === filtro)
+    .filter((t) => filtro === TODOS || codigoFiltroTicket(t) === filtro)
     .filter((t) => contem(busca, t.codigo, t.assunto, t.nome_solicitante, t.email_solicitante))
 
   return (
@@ -58,13 +59,13 @@ function Consulta({ tickets, status }) {
           helper="Tickets abertos no mês corrente"
         />
         <StatCard
-          label="Em análise"
-          value={comStatus(tickets, 'em-analise').length}
+          label="Na fila"
+          value={comStatus(tickets, 'na-fila').length}
           valueTone="warning"
         />
         <StatCard
-          label="Em acompanhamento"
-          value={comStatus(tickets, 'em-acompanhamento').length}
+          label="Em andamento"
+          value={comStatus(tickets, 'em-andamento').length}
           valueTone="info"
         />
         <StatCard
@@ -130,6 +131,7 @@ function TabelaTickets({ tickets }) {
           <TH>Assunto</TH>
           <TH>Solicitante</TH>
           <TH>Demandas</TH>
+          <TH>Prioridade</TH>
           <TH>Status</TH>
           <TH align="right">Ações</TH>
         </tr>
@@ -140,7 +142,12 @@ function TabelaTickets({ tickets }) {
             <TD variant="mono" className="text-light-primary">
               {ticket.codigo}
             </TD>
-            <TD className="min-w-44 text-body-md">{ticket.assunto}</TD>
+            <TD className="min-w-44 text-body-md">
+              {ticket.assunto}
+              <span className="block text-body-sm text-light-on-surface-variant">
+                {textoIdade('Aberto', ticket.data_abertura)}
+              </span>
+            </TD>
             <TD>
               <span className="block">{ticket.nome_solicitante}</span>
               <span className="block font-mono text-mono-sm text-light-on-surface-variant">
@@ -160,7 +167,10 @@ function TabelaTickets({ tickets }) {
               )}
             </TD>
             <TD>
-              <StatusBadge type="ticket" value={ticket.status.nome} />
+              <PrioridadeTicket ticket={ticket} />
+            </TD>
+            <TD>
+              <StatusBadge type="ticket" value={nomeStatusTicket(ticket)} />
             </TD>
             <TD align="right">
               <Button

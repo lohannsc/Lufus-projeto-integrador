@@ -29,3 +29,62 @@ export const BAR_TONES = {
   error: 'bg-light-error',
   secondary: 'bg-eclipse-teal',
 }
+
+/*
+ * Estados semânticos de feedback (Design System Lufus Helpdesk; tokens da
+ * paleta Eclipse em theme.css). Sempre texto + ícone: a cor nunca é o único
+ * indicador do estado.
+ *   success: operação concluída · error: erro, falha ou situação crítica
+ *   warning: atenção necessária · info: informação ou orientação
+ * O token oficial de warning é âmbar (light-warning / dark-warning); não há
+ * amarelo puro na paleta.
+ * As cores decorativas da marca (eclipse-teal, -coral, -amber) não indicam estado.
+ */
+export const FEEDBACK_ICONS = {
+  success: 'check_circle',
+  error: 'error',
+  warning: 'warning',
+  info: 'info',
+}
+
+export const FEEDBACK_LABELS = {
+  success: 'Sucesso',
+  error: 'Erro',
+  warning: 'Atenção',
+  info: 'Informação',
+}
+
+// Notificações (toast) sobre a pílula obsidiana: tokens `dark-*` de cada estado.
+export const TOAST_TONES = {
+  success: { icon: FEEDBACK_ICONS.success, label: 'Sucesso', className: 'text-dark-success' },
+  error: { icon: FEEDBACK_ICONS.error, label: 'Erro', className: 'text-dark-error' },
+  warning: { icon: FEEDBACK_ICONS.warning, label: 'Atenção', className: 'text-dark-warning' },
+  info: { icon: FEEDBACK_ICONS.info, label: 'Informação', className: 'text-dark-info' },
+}
+
+// Alertas inline (Alert): par container/on-container e ícone na cor do estado.
+export const ALERT_TONES = {
+  success: {
+    box: 'border-light-success/30 bg-light-success-container/50 text-light-on-success-container',
+    icon: 'text-light-success',
+  },
+  error: {
+    box: 'border-light-error/30 bg-light-error-container/60 text-light-on-error-container',
+    icon: 'text-light-error',
+  },
+  warning: {
+    box: 'border-light-warning/30 bg-light-warning-container/60 text-light-on-warning-container',
+    icon: 'text-light-warning',
+  },
+  info: {
+    box: 'border-light-info/30 bg-light-info-container/60 text-light-on-info-container',
+    icon: 'text-light-info',
+  },
+}
+
+// Ícone do EmptyState: neutro (padrão dos protótipos) ou de estado.
+export const EMPTY_STATE_TONES = {
+  primary: 'border-light-outline-variant bg-light-surface-container-low text-light-primary',
+  error: 'border-light-error/30 bg-light-error-container/60 text-light-error',
+  warning: 'border-light-warning/30 bg-light-warning-container/60 text-light-warning',
+}

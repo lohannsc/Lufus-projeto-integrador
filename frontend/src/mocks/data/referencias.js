@@ -61,25 +61,26 @@ export const funcoesOperacionais = [
   { id_funcao_operacional: 5, codigo: 'triagem', nome: 'Atendente de Triagem', ativo: true },
 ]
 
-/** Especificação §6.2. */
+/**
+ * Status oficiais do Ticket (Documento Mestre §7.2). A ausência de status
+ * (NULL) é exibida como 'Sem status' e não é um registro desta tabela (§7.3).
+ */
+const st = (id_status_ticket, codigo, nome, finalizador = false) => ({
+  id_status_ticket,
+  codigo,
+  nome,
+  finalizador,
+  ativo: true,
+})
 export const statusTicket = [
-  {
-    id_status_ticket: 1,
-    codigo: 'em-analise',
-    nome: 'Em análise',
-    finalizador: false,
-    ativo: true,
-  },
-  { id_status_ticket: 2, codigo: 'analisado', nome: 'Analisado', finalizador: false, ativo: true },
-  {
-    id_status_ticket: 3,
-    codigo: 'em-acompanhamento',
-    nome: 'Em acompanhamento',
-    finalizador: false,
-    ativo: true,
-  },
-  { id_status_ticket: 4, codigo: 'encerrado', nome: 'Encerrado', finalizador: true, ativo: true },
-  { id_status_ticket: 5, codigo: 'cancelado', nome: 'Cancelado', finalizador: true, ativo: true },
+  st(1, 'na-fila', 'Na fila'),
+  st(2, 'em-triagem', 'Em triagem'),
+  st(3, 'demandas-geradas', 'Demandas geradas'),
+  st(4, 'distribuido', 'Distribuído'),
+  st(5, 'em-andamento', 'Em andamento'),
+  st(6, 'em-validacao', 'Em validação'),
+  st(7, 'encerrado', 'Encerrado', true),
+  st(8, 'cancelado', 'Cancelado', true),
 ]
 
 /** Especificação §6.2 e RN §4.4. */
@@ -114,6 +115,10 @@ export const statusDemanda = [
     ativo: true,
   },
   { id_status_demanda: 6, codigo: 'encerrada', nome: 'Encerrada', finalizador: true, ativo: true },
+  // Desistência validada pela Central (Documento Mestre §7.6 e §8.2).
+  { id_status_demanda: 7, codigo: 'cancelado', nome: 'Cancelado', finalizador: true, ativo: true },
+  // SLA expirado: Demanda na fila Vencida da Central (revisão do Lote 1, 08/12/2026).
+  { id_status_demanda: 8, codigo: 'vencida', nome: 'Vencida', finalizador: false, ativo: true },
 ]
 
 /** RN §6. `nivel` cresce com a urgência (campo equivalente do banco). */

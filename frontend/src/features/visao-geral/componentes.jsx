@@ -6,7 +6,8 @@ import Icon from '@/components/ui/Icon'
 import Spinner from '@/components/ui/Spinner'
 import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/Table'
 import { cn } from '@/lib/cn'
-import { SEM_DADOS } from './indicadores'
+import { AguardarConsultas } from '@/features/triagem/componentes'
+import { SEM_DADOS, plural } from './indicadores'
 
 /*
  * Peças de layout comuns aos dashboards (telas 10 a 16): grade 8/4 colunas,
@@ -176,7 +177,7 @@ export function ListaVazia({ children }) {
 }
 
 /**
- * Percentual no prazo em pílula. Vermelho: há Demanda ativa em atraso.
+ * Percentual no prazo em pílula. Vermelho: há Demanda ativa vencida.
  * Amarelo: há Demanda ativa em alerta ou alguma do grupo saiu do prazo.
  * Verde: todas dentro do prazo.
  */
@@ -187,39 +188,41 @@ export function SlaBadge({ resumo, emAtraso = 0, emAlerta = 0 }) {
     )
   const foraDoPrazo = resumo.noPrazo < resumo.total
   const tone = emAtraso ? 'error' : emAlerta || foraDoPrazo ? 'warning' : 'success'
-  return <Badge tone={tone} className="tabular-nums">{`${resumo.percentual}%`}</Badge>
+  // O motivo do tom também em texto (dica e leitores de tela), não só pela cor.
+  const motivo = emAtraso
+    ? `${plural(emAtraso, 'demanda')} em atraso`
+    : emAlerta
+      ? `${plural(emAlerta, 'demanda')} ${emAlerta === 1 ? 'próxima' : 'próximas'} do vencimento`
+      : foraDoPrazo
+        ? 'há demandas encerradas fora do prazo'
+        : 'todas no prazo'
+  return (
+    <Badge tone={tone} className="tabular-nums" title={motivo}>
+      {`${resumo.percentual}%`}
+      <span className="sr-only"> — {motivo}</span>
+    </Badge>
+  )
 }
 
 /**
- * Aguarda as consultas do dashboard. Enquanto carregam, mostra o indicador
- * de carregamento; em caso de falha, a mensagem devolvida pela API.
+ * Aguarda as consultas do dashboard com o estado padronizado de carregamento
+ * e de falha (ícone e cor de erro, mensagem da API, anúncio e nova tentativa).
  */
 export function AguardarDados({ queries, children }) {
-  const erro = queries.find((q) => q.isError)
-  if (erro) {
-    return (
-      <Card padding="none">
-        <EmptyState
-          icon="error"
-          title="Não foi possível carregar a Visão Geral"
-          description={erro.error?.message ?? 'Tente novamente em instantes.'}
-        />
-      </Card>
-    )
-  }
-  if (queries.some((q) => q.isPending)) {
-    return (
-      <div className="flex justify-center p-10 text-light-primary">
-        <Spinner size={28} label="Carregando a Visão Geral" />
-      </div>
-    )
-  }
-  return children()
+  return (
+    <AguardarConsultas
+      queries={queries}
+      titulo="Não foi possível carregar a Visão Geral"
+      carregando="Carregando a Visão Geral"
+    >
+      {children}
+    </AguardarConsultas>
+  )
 }
 
 /**
  * Distribuição operacional por Departamento (Gerente) ou por Equipe
- * (Supervisor de Departamento): Demandas ativas, em atraso e percentual no prazo.
+ * (Supervisor de Departamento): Demandas ativas, vencidas e percentual no prazo.
  */
 export function TabelaDistribuicao({ grupo, linhas }) {
   return (
@@ -228,7 +231,7 @@ export function TabelaDistribuicao({ grupo, linhas }) {
         <tr>
           <TH>{grupo}</TH>
           <TH>Demandas ativas</TH>
-          <TH>Em atraso</TH>
+          <TH>Vencidas</TH>
           <TH>SLA no prazo</TH>
         </tr>
       </THead>

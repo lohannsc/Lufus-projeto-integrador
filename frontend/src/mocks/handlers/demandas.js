@@ -1,12 +1,24 @@
 import { byId, requireById } from '../domain/base'
 import {
   assumirDemanda,
+  cancelarDemandaPelaCentral,
+  encaminharDemandaVencida,
+  enviarDemandaParaFila,
+  reencaminharDemandaVencida,
   enviarParaValidacao,
+  redistribuirDemanda,
   registrarAssentamentoDemanda,
-  registrarServicoExecutado,
   retirarDemanda,
+  solicitarCancelamento,
+  transferirDemanda,
   validarDemanda,
 } from '../domain/demandas'
+import {
+  adicionarServicoRealizado,
+  excluirServicoRealizado,
+  marcarServicoRealizado,
+  restaurarServicoRealizado,
+} from '../domain/checklist'
 import { demandaDetalhe, demandaView } from '../domain/views'
 import { contemTexto, get, lista, post } from './utils'
 
@@ -64,8 +76,35 @@ export const demandasHandlers = [
     demandaView(ctx.db, retirarDemanda(ctx, ctx.params.id, ctx.body), ctx.agora),
   ),
 
+  // Redistribuição, envio para fila e transferência (PA-4). Rotas da API
+  // simulada; o backend ainda não define estes endpoints.
+  post('/demandas/:id/redistribuir', (ctx) =>
+    demandaView(ctx.db, redistribuirDemanda(ctx, ctx.params.id, ctx.body), ctx.agora),
+  ),
+  post('/demandas/:id/enviar-fila', (ctx) =>
+    demandaView(ctx.db, enviarDemandaParaFila(ctx, ctx.params.id, ctx.body), ctx.agora),
+  ),
+  post('/demandas/:id/transferir', (ctx) =>
+    demandaView(ctx.db, transferirDemanda(ctx, ctx.params.id, ctx.body), ctx.agora),
+  ),
+
   post('/demandas/:id/enviar-validacao', (ctx) =>
     demandaView(ctx.db, enviarParaValidacao(ctx, ctx.params.id), ctx.agora),
+  ),
+
+  post('/demandas/:id/cancelamento', (ctx) =>
+    demandaView(ctx.db, solicitarCancelamento(ctx, ctx.params.id, ctx.body), ctx.agora),
+  ),
+
+  // Fila Vencida e cancelamento pela Central (revisão do Lote 1).
+  post('/demandas/:id/reencaminhar', (ctx) =>
+    demandaView(ctx.db, reencaminharDemandaVencida(ctx, ctx.params.id), ctx.agora),
+  ),
+  post('/demandas/:id/encaminhar', (ctx) =>
+    demandaView(ctx.db, encaminharDemandaVencida(ctx, ctx.params.id, ctx.body), ctx.agora),
+  ),
+  post('/demandas/:id/cancelar', (ctx) =>
+    demandaView(ctx.db, cancelarDemandaPelaCentral(ctx, ctx.params.id, ctx.body), ctx.agora),
   ),
 
   post('/demandas/:id/validacao', (ctx) =>
@@ -78,9 +117,16 @@ export const demandasHandlers = [
     CREATED,
   ),
 
+  // Checklist — Serviços realizados (Documento Mestre §12.7). Contratos da API
+  // simulada; o backend ainda não define estes endpoints.
   post(
-    '/demandas/:id/servicos-executados',
-    (ctx) => registrarServicoExecutado(ctx, ctx.params.id, ctx.body),
+    '/demandas/:id/checklist/servicos',
+    (ctx) => adicionarServicoRealizado(ctx, ctx.params.id, ctx.body),
     CREATED,
   ),
+  post('/checklist/itens/:id/marcacao', (ctx) =>
+    marcarServicoRealizado(ctx, ctx.params.id, ctx.body),
+  ),
+  post('/checklist/itens/:id/exclusao', (ctx) => excluirServicoRealizado(ctx, ctx.params.id)),
+  post('/checklist/itens/:id/restauracao', (ctx) => restaurarServicoRealizado(ctx, ctx.params.id)),
 ]

@@ -1,7 +1,9 @@
 import { useCallback, useState } from 'react'
-import { Outlet, useLocation, useMatches, useNavigate } from 'react-router'
-import { BrandGradientDefs } from '@/components/brand/NavIcons'
+import { Link, Outlet, useLocation, useMatches, useNavigate } from 'react-router'
+import { AdministracaoIcon, BrandGradientDefs } from '@/components/brand/NavIcons'
 import { PATHS } from '@/app/paths'
+import { AplicarPaginaInicial } from '@/app/preferencias/AplicarPreferencias'
+import { encerrarEntrada } from '@/app/preferencias/preferencias'
 import { useSession } from '@/app/session/session-context'
 import EclipseCanvas from './EclipseCanvas'
 import Sidebar from './Sidebar'
@@ -15,14 +17,18 @@ import PostgrestStatus from './PostgrestStatus'
  * externa reduzida, para aproveitar a área útil das telas operacionais (VIS-02).
  *
  * Título e subtítulo vêm do `handle` da rota ativa; `title` pode ser uma
- * função que recebe o usuário (ex.: "Visão Geral — Gerente").
+ * função que recebe o usuário (ex.: "Visão Geral — Gerente"); `back` pode ser
+ * uma função que recebe o usuário e a localização atual.
  * `Cabecalho` / `Acoes`: componentes opcionais da rota para cabeçalhos que
  * dependem dos dados da página (ex.: código, assunto e status do Ticket).
+ * No canto inferior direito, o acesso às Configurações pessoais, com o ícone
+ * de engrenagem já usado na barra lateral.
  */
 export default function AppShell() {
   const { user, signOut } = useSession()
   const navigate = useNavigate()
-  const { pathname } = useLocation()
+  const location = useLocation()
+  const { pathname } = location
   const [nav, setNav] = useState({ open: false, path: pathname })
 
   // Fecha a gaveta ao trocar de página (ajuste de estado durante a renderização).
@@ -33,9 +39,12 @@ export default function AppShell() {
   const handle = useMatches().findLast((match) => match.handle?.title)?.handle ?? {}
   const title = typeof handle.title === 'function' ? handle.title(user) : handle.title
   const subtitle = typeof handle.subtitle === 'function' ? handle.subtitle(user) : handle.subtitle
+  // `back` também pode depender da navegação (ex.: retorno de Alterar senha).
+  const back = typeof handle.back === 'function' ? handle.back(user, location) : handle.back
 
-  async function handleSignOut() {
-    try { await signOut() } catch (e) { window.alert(`Sessão local encerrada, mas não foi possível confirmar revogação: ${e.message}`) }
+  function handleSignOut() {
+    encerrarEntrada()
+    signOut()
     navigate(PATHS.login, { replace: true })
   }
 
@@ -50,7 +59,7 @@ export default function AppShell() {
           <Topbar
             title={title}
             subtitle={subtitle}
-            back={handle.back}
+            back={back}
             Cabecalho={handle.Cabecalho}
             Acoes={handle.Acoes}
             showUser={handle.showUser ?? true}
@@ -64,7 +73,31 @@ export default function AppShell() {
             <Outlet />
           </main>
         </div>
+        {/* Dentro da janela: mesmo contexto de empilhamento do menu em gaveta. */}
+        <AcessoConfiguracoes ativo={pathname === PATHS.configuracoes} />
       </div>
+      <AplicarPaginaInicial />
     </EclipseCanvas>
+  )
+}
+
+/**
+ * Atalho fixo para Configurações (canto inferior direito), para todo usuário
+ * autenticado. Fica dentro da área de trabalho (afastado da moldura da janela)
+ * e abaixo do fundo escurecido do menu em telas estreitas (z-30 < z-40).
+ */
+function AcessoConfiguracoes({ ativo }) {
+  return (
+    <Link
+      to={PATHS.configuracoes}
+      aria-label="Configurações"
+      title="Configurações"
+      aria-current={ativo ? 'page' : undefined}
+      className="fixed right-5 bottom-5 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-eclipse-obsidian text-white shadow-2xl transition-colors duration-state-change ease-state-change hover:bg-eclipse-obsidian/90 focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none sm:right-8 sm:bottom-8 lg:right-9 lg:bottom-9"
+    >
+      <span className={ativo ? 'eclipse-icon-glow' : undefined}>
+        <AdministracaoIcon active={ativo} />
+      </span>
+    </Link>
   )
 }

@@ -13,6 +13,7 @@ import TicketDetalhesPage, {
 } from '@/features/triagem/TicketDetalhesPage'
 import TriagemMonitoramentoPage from '@/features/triagem/TriagemMonitoramentoPage'
 import ValidacaoDemandasPage from '@/features/triagem/ValidacaoDemandasPage'
+import FilaVencidaPage from '@/features/triagem/FilaVencidaPage'
 import AlocacaoUsuariosPage from '@/features/gerenciamento/AlocacaoUsuariosPage'
 import {
   CategoriasPage,
@@ -57,8 +58,13 @@ import PrimeiroAcessoPage from '@/features/auth/PrimeiroAcessoPage'
 import RecuperarSenhaPage from '@/features/auth/RecuperarSenhaPage'
 import RedefinirSenhaPage from '@/features/auth/RedefinirSenhaPage'
 import AlterarSenhaPage from '@/features/conta/AlterarSenhaPage'
+import ConfiguracoesPage from '@/features/conta/ConfiguracoesPage'
+import { retornoAlterarSenha } from '@/features/conta/retornoAlterarSenha'
 import MeuPerfilPage from '@/features/conta/MeuPerfilPage'
+import AjudaPage from '@/features/recursos/AjudaPage'
+import WikiPage from '@/features/recursos/WikiPage'
 import AcessoNegadoPage from '@/features/sistema/AcessoNegadoPage'
+import ErroInesperadoPage from '@/features/sistema/ErroInesperadoPage'
 import NaoEncontradaPage from '@/features/sistema/NaoEncontradaPage'
 import SessaoExpiradaPage from '@/features/sistema/SessaoExpiradaPage'
 import { VISOES } from './access'
@@ -116,6 +122,8 @@ function homeSubtitle(user) {
 export const routes = [
   {
     element: <RootLayout />,
+    // Falha inesperada de qualquer página: tela de sistema em vez da padrão do roteador.
+    errorElement: <ErroInesperadoPage />,
     // Evita tela vazia/aviso ao abrir direto uma rota carregada sob demanda.
     HydrateFallback: () => null,
     children: [
@@ -177,6 +185,15 @@ export const routes = [
                     },
                   },
                   {
+                    path: 'vencida',
+                    element: <FilaVencidaPage />,
+                    handle: {
+                      title: 'Fila Vencida',
+                      subtitle:
+                        'Demandas com SLA expirado, encaminhadas automaticamente à Central para reencaminhamento ou cancelamento.',
+                    },
+                  },
+                  {
                     path: 'tickets/:idTicket',
                     element: <TicketDetalhesPage />,
                     handle: {
@@ -203,7 +220,7 @@ export const routes = [
                     path: 'equipe',
                     element: <FilaEquipePage />,
                     handle: {
-                      title: 'Fila Geral da Equipe',
+                      title: 'Atendimento em equipe',
                       subtitle:
                         'Demandas disponíveis, em revisão devolvidas para a equipe e em execução.',
                     },
@@ -370,7 +387,7 @@ export const routes = [
                     handle: {
                       title: 'Administração — Departamentos',
                       subtitle:
-                        'Estrutura organizacional: departamentos, equipes vinculadas e Triagem Central protegida.',
+                        'Estrutura organizacional: departamentos, equipes vinculadas e Central de Atendimento protegida.',
                     },
                   },
                   {
@@ -450,8 +467,37 @@ export const routes = [
                 element: <AlterarSenhaPage />,
                 handle: {
                   title: 'Alterar senha',
-                  back: { label: 'Meu Perfil', to: PATHS.meuPerfil, current: 'Alteração de Senha' },
+                  // Retorno conforme a origem: Meu Perfil (padrão) ou Configurações.
+                  back: (_user, location) => ({
+                    ...retornoAlterarSenha(location),
+                    current: 'Alteração de Senha',
+                  }),
                   showUser: false,
+                },
+              },
+              {
+                path: PATHS.configuracoes,
+                element: <ConfiguracoesPage />,
+                handle: {
+                  title: 'Configurações',
+                  subtitle: 'Preferências pessoais da sua experiência na plataforma.',
+                },
+              },
+              // Recursos (PA-12): todo usuário autenticado; sem RequireArea.
+              {
+                path: PATHS.wiki,
+                element: <WikiPage />,
+                handle: {
+                  title: 'Wiki',
+                  subtitle: 'Conteúdos e orientações sobre a utilização da plataforma.',
+                },
+              },
+              {
+                path: PATHS.ajuda,
+                element: <AjudaPage />,
+                handle: {
+                  title: 'Ajuda',
+                  subtitle: 'Como obter suporte ao encontrar dificuldades na plataforma.',
                 },
               },
             ],

@@ -45,7 +45,7 @@ export default function AdministradorDashboard() {
 function Conteudo({ usuarios, departamentos, equipes, perfis }) {
   const ativos = usuarios.filter((u) => u.ativo).length
   const triagemCentral = departamentos.find((d) => d.padrao)
-  // Equipes técnicas: as que não pertencem à estrutura padrão da Triagem Central.
+  // Equipes técnicas: as que não pertencem à estrutura padrão da Central de Atendimento.
   const tecnicas = equipes.filter((e) => !e.padrao)
   const tecnicasAtivas = tecnicas.filter((e) => e.ativo).length
   const perfisAtivos = perfis.filter((p) => p.ativo)
@@ -125,7 +125,9 @@ function Conteudo({ usuarios, departamentos, equipes, perfis }) {
           <PainelLateral title="Acesso rápido" icon="bolt" iconTone="secondary">
             <nav aria-label="Acesso rápido" className="flex flex-col gap-gutter-sm">
               <Atalho to={PATHS.administracaoUsuarios}>Administração de Usuários</Atalho>
-              <Atalho to={PATHS.administracaoDepartamentos}>Departamentos e Triagem Central</Atalho>
+              <Atalho to={PATHS.administracaoDepartamentos}>
+                Departamentos e Central de Atendimento
+              </Atalho>
               <Atalho to={PATHS.administracaoEquipes}>Equipes e Escopos</Atalho>
               <Atalho to={PATHS.administracaoStatus}>Status de Atendimento</Atalho>
               <Atalho to={PATHS.administracaoAuditoria}>Auditoria e Registros</Atalho>

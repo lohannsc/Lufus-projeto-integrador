@@ -1,4 +1,5 @@
 import { byId, departamentosSupervisionados, equipesDoAtendente, perfisDo } from './base'
+import { checklistsDaDemanda } from './checklist'
 import { situacaoSla } from './fluxo'
 
 /*
@@ -92,12 +93,26 @@ export function departamentoView(db, departamento) {
 export const codigoTicket = (numero) => `TK-${numero}`
 export const codigoDemanda = (numero) => `DM-${numero}`
 
+/**
+ * Prioridade do Ticket (Documento Mestre §9; RD §6): derivada da maior
+ * prioridade entre todas as Demandas do Ticket; nula quando não há Demandas.
+ * Calculada a cada consulta, nunca armazenada nem editável: qualquer alteração
+ * nas Demandas se reflete na próxima leitura.
+ */
+export function prioridadeDoTicket(db, demandas) {
+  const maior = demandas
+    .map((d) => byId(db, 'prioridades', d.id_prioridade))
+    .reduce((max, p) => (max == null || p.nivel > max.nivel ? p : max), null)
+  return maior && comCodigo(maior, 'id_prioridade')
+}
+
 export function ticketView(db, ticket) {
   const demandas = db.demandas.filter((d) => d.id_ticket === ticket.id_ticket)
   return {
     ...ticket,
     codigo: codigoTicket(ticket.numero_ticket),
     status: comCodigo(byId(db, 'statusTicket', ticket.id_status_ticket), 'id_status_ticket'),
+    prioridade: prioridadeDoTicket(db, demandas),
     responsavel_triagem: usuarioResumo(db, ticket.id_usuario_responsavel_triagem),
     total_demandas: demandas.length,
     demandas_encerradas: demandas.filter(
@@ -135,6 +150,11 @@ export function ticketDetalhe(db, ticket, agora) {
       .map(autorDe(db))
       .sort(porData('data_criacao')),
     historico: historicoDe(db, 'id_ticket', ticket.id_ticket),
+    // Histórico de Responsáveis pelo Ticket (Documento Mestre §7.5).
+    responsaveis: db.atribuicoesTicket
+      .filter((a) => a.id_ticket === ticket.id_ticket)
+      .map((a) => ({ ...a, usuario: usuarioResumo(db, a.id_usuario) }))
+      .sort(porData('data_atribuicao')),
   }
 }
 
@@ -158,6 +178,7 @@ export function demandaView(db, demanda, agora) {
     departamento: ref(byId(db, 'departamentos', demanda.id_departamento), 'id_departamento'),
     equipe: ref(byId(db, 'equipes', demanda.id_equipe), 'id_equipe'),
     responsavel: usuarioResumo(db, demanda.id_usuario_responsavel),
+    responsavel_anterior: usuarioResumo(db, demanda.id_usuario_responsavel_anterior),
     sla: situacaoSla(db, demanda, agora),
   }
 }
@@ -170,13 +191,8 @@ export function demandaDetalhe(db, demanda, agora) {
       .filter((a) => a.id_demanda === id)
       .map(autorDe(db))
       .sort(porData('data_criacao')),
-    servicos_executados: db.servicosExecutados
-      .filter((s) => s.id_demanda === id)
-      .map((s) => ({
-        ...autorDe(db)(s),
-        servico: ref(byId(db, 'servicos', s.id_servico), 'id_servico'),
-      }))
-      .sort(porData('data_execucao')),
+    // Checklist: um registro por responsável (Documento Mestre §12).
+    checklists: checklistsDaDemanda(db, demanda),
     atribuicoes: db.atribuicoesDemanda
       .filter((a) => a.id_demanda === id)
       .map((a) => ({

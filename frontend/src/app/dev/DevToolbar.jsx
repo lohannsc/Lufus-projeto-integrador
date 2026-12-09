@@ -24,7 +24,7 @@ function demoAccounts() {
     .map((u) => ({
       id: u.id_usuario,
       login: u.username,
-      label: `${funcoes.get(u.id_funcao_operacional) ?? 'Não Atribuído'} — ${u.nome_completo}`,
+      label: `${funcoes.get(u.id_funcao_operacional) ?? 'Não alocado'} — ${u.nome_completo}`,
     }))
 }
 

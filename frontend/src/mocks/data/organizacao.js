@@ -1,7 +1,7 @@
 /*
  * Estrutura organizacional e usuários (RN §8 e §9).
  *
- * Operação → Departamento → Equipe. A estrutura padrão (Triagem Central com as
+ * Operação → Departamento → Equipe. A estrutura padrão (Central de Atendimento com as
  * equipes Triagem e Validação) é protegida (`padrao`, M-21). Nomes de pessoas,
  * departamentos e equipes vêm dos protótipos.
  *
@@ -22,7 +22,7 @@ export const departamentos = [
   {
     id_departamento: 1,
     id_operacao: 1,
-    nome: 'Triagem Central',
+    nome: 'Central de Atendimento',
     padrao: true,
     ativo: true,
     data_criacao: '2025-01-06T11:00:00.000Z',

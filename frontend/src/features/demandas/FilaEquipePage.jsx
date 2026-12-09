@@ -25,6 +25,10 @@ import { STATUS_FILA_EQUIPE, equipesConsultadas } from './regras'
  * - Supervisor: Equipes supervisionadas ou dos Departamentos supervisionados;
  * - demais funções: consulta das Equipes operacionais.
  * `?equipe=<id>` escolhe a Equipe quando há mais de uma no escopo.
+ *
+ * Atendimento em equipe: painel da fila (nome da Equipe, filtros em uma
+ * linha, resumo da fila e cards) e painel "Em atendimento" com a Demanda
+ * selecionada. Apenas reorganização visual.
  */
 
 export default function FilaEquipePage() {
@@ -64,7 +68,7 @@ function Escolha({ equipes }) {
 
   const seletor =
     escopo.length > 1 ? (
-      <div className="w-full sm:w-64">
+      <div className="min-w-44 flex-1">
         <Select
           size="sm"
           aria-label="Equipe"
@@ -88,7 +92,9 @@ function FilaDaEquipe({ equipe, seletor }) {
     >
       {() => (
         <FilaDemandas
-          titulo={`Demandas da equipe ${equipe.nome}`}
+          titulo={equipe.nome}
+          rotulo={`Demandas da equipe ${equipe.nome}`}
+          layout="paineis"
           icon="groups"
           demandas={fila.data}
           filtrosExtras={seletor}
@@ -109,62 +115,72 @@ function ResumoFila({ equipe, demandas }) {
   const sla = percentualNoPrazo(demandas)
   const limite = equipe.limite_demandas_simultaneas
   return (
-    <Card aria-label="Resumo da fila" className="flex flex-col gap-gutter-md">
+    <Card aria-label="Resumo da fila" className="@container/resumo flex flex-col gap-gutter-md">
       <h2 className="flex items-center gap-2 font-title text-title-lg text-light-on-surface">
         <Icon name="monitoring" className="text-light-primary" />
         Resumo da fila
       </h2>
-      <dl>
-        <ItemResumo
-          icon="play_circle"
-          label="Em atendimento"
-          valor={comStatus(demandas, 'em-atendimento').length}
-        />
-        <ItemResumo icon="inbox" label="Pendente" valor={comStatus(demandas, 'pendente').length} />
-        <ItemResumo
-          icon="move_to_inbox"
-          label="Pendente em atendimento"
-          valor={comStatus(demandas, 'pendente-em-atendimento').length}
-        />
-        <ItemResumo
-          icon="replay"
-          label="Em revisão"
-          valor={comStatus(demandas, 'em-revisao').length}
-        />
-        <ItemResumo
-          icon="person_off"
-          label="Sem responsável"
-          valor={semResponsavel(demandas).length}
-        />
-      </dl>
-      <p className="border-t border-light-outline-variant pt-gutter-md font-body text-body-sm text-light-on-surface-variant">
-        {limite == null
-          ? 'Equipe sem limite simultâneo configurado.'
-          : `Limite simultâneo por atendente técnico: ${limite}. O supervisor não tem limite.`}
-      </p>
-      <div className="flex flex-col gap-2 border-t border-light-outline-variant pt-gutter-md">
-        <h3 className="font-title text-title-md text-light-on-surface">SLA da fila</h3>
-        {sla ? (
-          <>
-            <ProgressBar value={sla.percentual} label="SLA da fila" />
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="font-headline text-headline-md text-light-primary tabular-nums">
-                {sla.percentual}%
-              </span>
-              <span className="font-body text-body-sm text-light-on-surface-variant">
-                Dentro do prazo
-              </span>
-            </div>
-            <div className="flex justify-between gap-2 font-label text-label-sm">
-              <span className="text-light-success">{sla.noPrazo} no prazo</span>
-              <span className="text-light-error">{emAlertaDeSla(demandas).length} em atenção</span>
-            </div>
-          </>
-        ) : (
-          <p className="font-body text-body-sm text-light-on-surface-variant">
-            Sem demandas ativas na fila.
+      <div className="grid grid-cols-1 gap-gutter-md @2xl/resumo:grid-cols-2 @2xl/resumo:gap-x-section">
+        <dl>
+          <ItemResumo
+            icon="play_circle"
+            label="Em atendimento"
+            valor={comStatus(demandas, 'em-atendimento').length}
+          />
+          <ItemResumo
+            icon="inbox"
+            label="Pendente"
+            valor={comStatus(demandas, 'pendente').length}
+          />
+          <ItemResumo
+            icon="move_to_inbox"
+            label="Pendente em atendimento"
+            valor={comStatus(demandas, 'pendente-em-atendimento').length}
+          />
+          <ItemResumo
+            icon="replay"
+            label="Em revisão"
+            valor={comStatus(demandas, 'em-revisao').length}
+          />
+          <ItemResumo
+            icon="person_off"
+            label="Não atribuídas"
+            valor={semResponsavel(demandas).length}
+          />
+        </dl>
+        <div className="flex flex-col gap-gutter-md">
+          <p className="border-t border-light-outline-variant pt-gutter-md font-body text-body-sm text-light-on-surface-variant @2xl/resumo:border-t-0 @2xl/resumo:pt-0">
+            {limite == null
+              ? 'Equipe sem limite simultâneo configurado.'
+              : `Limite simultâneo por atendente técnico: ${limite}. O supervisor não tem limite.`}
           </p>
-        )}
+          <div className="flex flex-col gap-2 border-t border-light-outline-variant pt-gutter-md">
+            <h3 className="font-title text-title-md text-light-on-surface">SLA da fila</h3>
+            {sla ? (
+              <>
+                <ProgressBar value={sla.percentual} label="SLA da fila" />
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-headline text-headline-md text-light-primary tabular-nums">
+                    {sla.percentual}%
+                  </span>
+                  <span className="font-body text-body-sm text-light-on-surface-variant">
+                    Dentro do prazo
+                  </span>
+                </div>
+                <div className="flex justify-between gap-2 font-label text-label-sm">
+                  <span className="text-light-success">{sla.noPrazo} no prazo</span>
+                  <span className="text-light-error">
+                    {emAlertaDeSla(demandas).length} próximas do vencimento ou vencidas
+                  </span>
+                </div>
+              </>
+            ) : (
+              <p className="font-body text-body-sm text-light-on-surface-variant">
+                Sem demandas ativas na fila.
+              </p>
+            )}
+          </div>
+        </div>
       </div>
     </Card>
   )

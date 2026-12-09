@@ -105,11 +105,7 @@ function Conteudo({ usuario, departamentos }) {
               ['Perfil de acesso', nomesDosPerfis(usuario)],
               [
                 'Função operacional',
-                usuario.funcao ? (
-                  nomeDaFuncao(usuario)
-                ) : (
-                  <Badge tone="warning">Não atribuído</Badge>
-                ),
+                usuario.funcao ? nomeDaFuncao(usuario) : <Badge tone="warning">Não alocado</Badge>,
               ],
               [
                 'Alocação',

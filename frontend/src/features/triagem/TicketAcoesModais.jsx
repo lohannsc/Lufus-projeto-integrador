@@ -57,7 +57,7 @@ export function EncerrarTicketModal({ ticket, open, onClose }) {
       description={
         semDemandas
           ? 'O ticket não possui demandas. Registre o motivo do encerramento.'
-          : 'Todas as demandas vinculadas foram concluídas e validadas.'
+          : 'Todas as demandas vinculadas foram finalizadas (concluídas e validadas ou canceladas).'
       }
     >
       <form noValidate onSubmit={confirmar} className="flex flex-col gap-gutter-lg">

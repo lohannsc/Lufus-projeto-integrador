@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import Button from '@/components/ui/Button'
 import PasswordInput from '@/components/ui/PasswordInput'
 
@@ -8,9 +9,10 @@ import PasswordInput from '@/components/ui/PasswordInput'
  * `requirements`: componente de requisitos do protótipo da tela.
  */
 export default function DefinirSenhaForm({ submitLabel, requirements: Requirements }) {
+  const [error, setError] = useState('')
   function submit(event) {
     event.preventDefault()
-    // Validação e gravação da senha: a serem desenvolvidas.
+    setError('O backend ainda não oferece ativação ou redefinição por link.')
   }
 
   return (
@@ -32,6 +34,7 @@ export default function DefinirSenhaForm({ submitLabel, requirements: Requiremen
         toggleLabel="Mostrar ou ocultar confirmação de senha"
       />
       <Requirements />
+      {error && <p role="alert" className="text-red-300">{error}</p>}
       <Button type="submit" variant="light" size="lg" className="mt-1 w-full">
         {submitLabel}
       </Button>

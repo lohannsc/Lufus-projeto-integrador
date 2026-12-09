@@ -1,17 +1,21 @@
-import { Link, useLocation } from 'react-router'
+import { useState } from 'react'
+import { Link, useNavigate, useLocation } from 'react-router'
+import { useSession } from '@/app/session/session-context'
+import { auth } from '@/services/auth'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import Field from '@/components/ui/Field'
 import Icon from '@/components/ui/Icon'
 import PasswordInput from '@/components/ui/PasswordInput'
+import { PATHS } from '@/app/paths'
 import { RequirementsList } from '@/features/auth/PasswordRequirements'
 import { retornoAlterarSenha } from './retornoAlterarSenha'
 
 // Painel "Política de senhas" do protótipo (texto informativo).
 const POLITICA = [
-  'Mínimo de 8 caracteres alfanuméricos.',
-  'Pelo menos 1 letra maiúscula, 1 número e 1 símbolo.',
-  'Não reutilize suas últimas 3 senhas corporativas.',
+  'Mínimo de 8 caracteres e máximo de 128.',
+  'Recomendação: combine letras, números e símbolos.',
+  'Após a alteração, todas as sessões são revogadas.'
 ]
 
 const CAMPOS = [
@@ -39,15 +43,25 @@ const CAMPOS = [
  * Tela 9 — Alteração de senha (pasta conta_altera_o_de_senha; RN §8.4).
  * Acessada a partir de Meu Perfil ou de Configurações: senha atual, nova
  * senha e confirmação. Cancelar volta à página de origem.
- * Somente interface: a validação e a alteração da senha não estão
- * implementadas. Ponto de integração: `submit`.
+ * Em sessão real, `submit` valida os campos, altera a senha pela API de
+ * autenticação, encerra a sessão e volta ao login. Na demonstração, informa
+ * que a alteração só está disponível em sessão real.
  */
 export default function AlterarSenhaPage() {
   const retorno = retornoAlterarSenha(useLocation())
-
-  function submit(event) {
+  const { token, real, signOut } = useSession()
+  const navigate = useNavigate()
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  async function submit(event) {
     event.preventDefault()
-    // Validação e alteração da senha: a serem desenvolvidas.
+    const { senha_atual, nova_senha, confirmacao } = Object.fromEntries(new FormData(event.currentTarget))
+    if (!real) return setError('Alteração de senha disponível apenas em sessão real.')
+    if (!senha_atual || nova_senha.length < 8 || nova_senha !== confirmacao) return setError('Confira a senha atual, mínimo de 8 caracteres e confirmação.')
+    setBusy(true); setError('')
+    try { await auth.changePassword(token, { senha_atual, nova_senha }); await signOut(); navigate(PATHS.login, { replace: true, state: { passwordChanged: true } }) }
+    catch (e) { setError(e.message) }
+    finally { setBusy(false) }
   }
 
   return (
@@ -83,11 +97,12 @@ export default function AlterarSenhaPage() {
             </Field>
           ))}
           <RequirementsList />
+          {error && <p role="alert" className="text-light-error">{error}</p>}
           <div className="grid grid-cols-2 gap-gutter-md pt-2">
             <Button as={Link} to={retorno.to} variant="secondary" className="py-2.5">
               Cancelar
             </Button>
-            <Button type="submit" className="py-2.5">
+            <Button loading={busy} type="submit" className="py-2.5">
               Aplicar alterações
             </Button>
           </div>

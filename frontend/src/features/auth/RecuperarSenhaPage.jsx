@@ -16,7 +16,7 @@ export default function RecuperarSenhaPage() {
 
   function submit(event) {
     event.preventDefault()
-    setErro(usuario.trim() ? null : 'Informe seu usuário para continuar.')
+    setErro(usuario.trim() ? 'O backend ainda não oferece recuperação por e-mail. Procure o administrador.' : 'Informe seu usuário para continuar.')
     // Integração com a recuperação de senha: a ser desenvolvida.
   }
 

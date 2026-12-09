@@ -1,13 +1,5 @@
-/*
- * Cliente HTTP da aplicação. Todas as chamadas à API passam por aqui; os
- * serviços de domínio não sabem se a resposta vem do MSW ou de uma API real.
- *
- * - Base: VITE_API_URL (padrão "/api").
- * - Sessão: enquanto a autenticação é simulada, o usuário da sessão segue no
- *   cabeçalho SESSION_HEADER. Na integração real, este é o ponto em que o
- *   token de acesso substituirá o cabeçalho.
- */
-
+// Cliente dos módulos de negócio legados (MSW /api).
+// JWT e PostgREST usam exclusivamente services/auth.js.
 export const SESSION_HEADER = 'X-Lufus-Usuario'
 
 const BASE_URL = (import.meta.env.VITE_API_URL ?? '/api').replace(/\/$/, '')
@@ -39,13 +31,14 @@ function buildUrl(path, params) {
 }
 
 export async function request(path, { method = 'GET', params, body } = {}) {
+  const url = buildUrl(path, params)
   const headers = { Accept: 'application/json' }
   if (body !== undefined) headers['Content-Type'] = 'application/json'
-  if (sessionUserId != null) headers[SESSION_HEADER] = String(sessionUserId)
+  if (sessionUserId != null && url.origin === (globalThis.location?.origin ?? 'http://localhost') && url.pathname.startsWith('/api/')) headers[SESSION_HEADER] = String(sessionUserId)
 
   let response
   try {
-    response = await fetch(buildUrl(path, params), {
+    response = await fetch(url, {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),

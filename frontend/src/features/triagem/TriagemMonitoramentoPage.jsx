@@ -126,10 +126,11 @@ function Conteudo({ tickets, statusTicket }) {
             <THead>
               <tr>
                 <TH>Ticket</TH>
-                <TH>Assunto &amp; Solicitante (E-mail)</TH>
+                {/* Cabeçalhos longos podem quebrar: a tabela cabe em 1280px. */}
+                <TH className="whitespace-normal!">Assunto &amp; Solicitante (E-mail)</TH>
                 <TH>Demandas</TH>
                 <TH>Prioridade</TH>
-                <TH>Responsável pelo Ticket</TH>
+                <TH className="whitespace-normal!">Responsável pelo Ticket</TH>
                 <TH>Status</TH>
                 <TH align="right">Ações</TH>
               </tr>
@@ -155,6 +156,19 @@ function Conteudo({ tickets, statusTicket }) {
   )
 }
 
+/** E-mail com ponto de quebra antes do "@" (mesmo texto, sem omitir nada). */
+function EmailQuebravel({ email }) {
+  const arroba = email?.indexOf('@') ?? -1
+  if (arroba <= 0) return email ?? null
+  return (
+    <>
+      {email.slice(0, arroba)}
+      <wbr />
+      {email.slice(arroba)}
+    </>
+  )
+}
+
 function LinhaTicket({ ticket, operador }) {
   const finalizado = ticketFinalizado(ticket)
   const acao =
@@ -168,18 +182,21 @@ function LinhaTicket({ ticket, operador }) {
       >
         {ticket.codigo}
       </TD>
-      <TD className="min-w-64">
+      <TD className="min-w-44">
         <p className="font-title text-title-md text-light-on-surface">{ticket.assunto}</p>
         <p className="text-light-on-surface-variant">
+          {/* Ponto de quebra antes do "@": o e-mail não alarga a coluna em 1280px. */}
+          <EmailQuebravel email={ticket.email_solicitante} />
           {/* Lista de Tickets: dias corridos desde a criação. */}
-          {ticket.email_solicitante} · {textoIdade('Aberto', ticket.data_abertura)}
+          {' · '}
+          {textoIdade('Aberto', ticket.data_abertura)}
         </p>
       </TD>
-      <TD className="min-w-36">{resumoDemandas(ticket)}</TD>
+      <TD className="min-w-28">{resumoDemandas(ticket)}</TD>
       <TD>
         <PrioridadeTicket ticket={ticket} />
       </TD>
-      <TD className="min-w-44">
+      <TD className="min-w-40">
         <ResponsavelTicket ticket={ticket} />
       </TD>
       <TD>

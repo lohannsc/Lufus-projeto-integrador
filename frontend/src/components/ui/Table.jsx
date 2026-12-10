@@ -6,15 +6,20 @@ import { cn } from '@/lib/cn'
  * passar o mouse e divisórias suaves. Use dentro de <Card padding="none">.
  *
  * Tipografia em tamanho real (escala aprovada, sem o zoom de 85%): as células
- * usam espaçamento compacto para que as colunas continuem cabendo.
+ * usam espaçamento compacto (12px nas laterais até 1536px) para que as
+ * colunas continuem cabendo em notebooks de 1280px.
  * Quando a tabela é mais larga que o espaço disponível:
  * - a área rola na horizontal, com sombra na borda indicando a rolagem e
  *   foco pelo teclado (setas) para rolar;
  * - a coluna de ações (TH com `acoes`, ou a última coluna "Ações") fica fixa
  *   à direita, para que as ações nunca fiquem escondidas ou cortadas.
+ * `empilhar`: no celular (abaixo de `sm`), cada linha vira um bloco com
+ * "rótulo: valor" (TD com `rotulo`), para tabelas curtas de resumo em que a
+ * rolagem esconderia colunas importantes. Nenhuma informação é omitida.
+ * Paleta: divisórias em areia e cabeçalho creme (nova identidade visual).
  */
 
-export function Table({ className, children, ...props }) {
+export function Table({ empilhar = false, className, children, ...props }) {
   const area = useRef(null)
   const [rola, setRola] = useState(false)
 
@@ -33,6 +38,7 @@ export function Table({ className, children, ...props }) {
     <div
       ref={area}
       data-rolagem={rola || undefined}
+      data-empilhar={empilhar || undefined}
       tabIndex={rola ? 0 : undefined}
       className="tabela-lufus overflow-x-auto focus-visible:ring-2 focus-visible:ring-light-primary/40 focus-visible:outline-none"
     >
@@ -44,15 +50,11 @@ export function Table({ className, children, ...props }) {
 }
 
 export function THead({ children }) {
-  return (
-    <thead className="border-b border-light-outline-variant bg-light-surface-container-low">
-      {children}
-    </thead>
-  )
+  return <thead className="border-b border-lufus-sand bg-lufus-cream-low">{children}</thead>
 }
 
 export function TBody({ children }) {
-  return <tbody className="divide-y divide-light-outline-variant">{children}</tbody>
+  return <tbody className="divide-y divide-lufus-sand/80">{children}</tbody>
 }
 
 export function TR({ selected = false, className, children, ...props }) {
@@ -60,8 +62,8 @@ export function TR({ selected = false, className, children, ...props }) {
     <tr
       aria-selected={selected || undefined}
       className={cn(
-        'transition-colors hover:bg-light-surface-container-low/60',
-        selected && 'bg-light-surface-container-low',
+        'transition-colors hover:bg-lufus-cream-low/70',
+        selected && 'bg-lufus-cream-low',
         className,
       )}
       {...props}
@@ -79,7 +81,7 @@ export function TH({ align = 'left', acoes, className, children, ...props }) {
       scope="col"
       data-acoes={colunaAcoes || undefined}
       className={cn(
-        'px-4 py-3 font-label text-label-md whitespace-nowrap text-light-on-surface-variant',
+        'px-3 py-3 font-label text-label-md whitespace-nowrap text-light-on-surface-variant 2xl:px-4',
         align === 'right' && 'text-right',
         className,
       )}
@@ -90,12 +92,16 @@ export function TH({ align = 'left', acoes, className, children, ...props }) {
   )
 }
 
-/** Célula. `variant`: text (padrão) | title | mono (números e códigos). */
-export function TD({ align = 'left', variant = 'text', className, children, ...props }) {
+/**
+ * Célula. `variant`: text (padrão) | title | mono (números e códigos).
+ * `rotulo`: nome da coluna exibido antes do valor nas tabelas empilhadas.
+ */
+export function TD({ align = 'left', variant = 'text', rotulo, className, children, ...props }) {
   return (
     <td
+      data-rotulo={rotulo}
       className={cn(
-        'px-4 py-3',
+        'px-3 py-3 2xl:px-4',
         variant === 'text' && 'font-body text-body-sm text-light-on-surface',
         variant === 'title' && 'font-title text-title-md text-light-on-surface',
         variant === 'mono' &&

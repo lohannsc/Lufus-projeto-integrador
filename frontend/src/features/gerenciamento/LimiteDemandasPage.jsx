@@ -62,7 +62,7 @@ function Limites({ limites, departamentos }) {
           <CardHeader
             icon="tune"
             title="Limite ativo por atendente técnico"
-            subtitle="Aplicável ao assumir novas demandas na Fila Geral da Equipe."
+            subtitle="Aplicável ao assumir novas demandas na fila da equipe."
             action={
               <Badge tone="primary" className="font-mono">
                 {plural(equipe.limite_demandas_simultaneas, 'demanda')}

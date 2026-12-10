@@ -12,7 +12,7 @@ export function FilterChip({ selected = false, className, children, ...props }) 
         'focus-visible:ring-2 focus-visible:ring-light-primary/40 focus-visible:outline-none',
         selected
           ? 'bg-light-primary text-light-on-primary'
-          : 'border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low',
+          : 'border border-lufus-sand bg-light-surface-container-lowest text-light-on-surface hover:bg-lufus-cream-low',
         className,
       )}
       {...props}

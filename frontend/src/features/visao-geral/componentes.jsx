@@ -240,7 +240,7 @@ export function AguardarDados({ queries, children }) {
  */
 export function TabelaDistribuicao({ grupo, linhas }) {
   return (
-    <Table>
+    <Table empilhar>
       <THead>
         <tr>
           <TH>{grupo}</TH>
@@ -253,8 +253,11 @@ export function TabelaDistribuicao({ grupo, linhas }) {
         {linhas.map((linha) => (
           <TR key={linha.id}>
             <TD className="min-w-40 text-body-md">{linha.nome}</TD>
-            <TD className="tabular-nums">{linha.ativas}</TD>
+            <TD rotulo="Demandas ativas" className="tabular-nums">
+              {linha.ativas}
+            </TD>
             <TD
+              rotulo="Vencidas"
               className={cn(
                 'tabular-nums',
                 linha.emAtraso ? 'text-light-error' : 'text-light-on-surface-variant',
@@ -262,7 +265,7 @@ export function TabelaDistribuicao({ grupo, linhas }) {
             >
               {linha.emAtraso}
             </TD>
-            <TD>
+            <TD rotulo="SLA no prazo">
               <SlaBadge resumo={linha.sla} emAtraso={linha.emAtraso} emAlerta={linha.emAlerta} />
             </TD>
           </TR>

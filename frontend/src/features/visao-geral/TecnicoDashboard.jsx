@@ -168,8 +168,8 @@ function Conteudo({ equipe, minhas, daEquipe, finalizadoras }) {
               <>
                 <p className="font-body text-body-sm text-light-on-surface-variant">
                   {disponiveis.length
-                    ? `Há ${plural(disponiveis.length, 'demanda disponível', 'demandas disponíveis')} na fila geral da equipe aguardando técnico.`
-                    : 'Nenhuma demanda aguardando técnico na fila geral da equipe.'}
+                    ? `Há ${plural(disponiveis.length, 'demanda disponível', 'demandas disponíveis')} na fila da equipe aguardando técnico.`
+                    : 'Nenhuma demanda aguardando técnico na fila da equipe.'}
                 </p>
                 <Button
                   as={Link}
@@ -177,7 +177,7 @@ function Conteudo({ equipe, minhas, daEquipe, finalizadoras }) {
                   variant="secondary"
                   className="w-full"
                 >
-                  Ver Fila Geral da Equipe
+                  Ver fila da equipe
                 </Button>
               </>
             ) : (

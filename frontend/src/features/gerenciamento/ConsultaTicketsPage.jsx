@@ -122,6 +122,28 @@ function Consulta({ tickets, status }) {
   )
 }
 
+/**
+ * E-mail do solicitante em texto secundário (não mono, que é mais largo), com
+ * ponto de quebra antes do "@" para não alargar a coluna em telas de 1280px.
+ */
+function EmailQuebravel({ email }) {
+  if (!email) return null
+  const arroba = email.indexOf('@')
+  return (
+    <span className="block font-body text-body-sm text-light-on-surface-variant">
+      {arroba > 0 ? (
+        <>
+          {email.slice(0, arroba)}
+          <wbr />
+          {email.slice(arroba)}
+        </>
+      ) : (
+        email
+      )}
+    </span>
+  )
+}
+
 function TabelaTickets({ tickets }) {
   return (
     <Table>
@@ -142,7 +164,7 @@ function TabelaTickets({ tickets }) {
             <TD variant="mono" className="text-light-primary">
               {ticket.codigo}
             </TD>
-            <TD className="min-w-44 text-body-md">
+            <TD className="min-w-52 text-body-md">
               {ticket.assunto}
               <span className="block text-body-sm text-light-on-surface-variant">
                 {textoIdade('Aberto', ticket.data_abertura)}
@@ -150,9 +172,7 @@ function TabelaTickets({ tickets }) {
             </TD>
             <TD>
               <span className="block">{ticket.nome_solicitante}</span>
-              <span className="block font-mono text-mono-sm text-light-on-surface-variant">
-                {ticket.email_solicitante}
-              </span>
+              <EmailQuebravel email={ticket.email_solicitante} />
             </TD>
             <TD className="whitespace-nowrap">
               {ticket.total_demandas ? (

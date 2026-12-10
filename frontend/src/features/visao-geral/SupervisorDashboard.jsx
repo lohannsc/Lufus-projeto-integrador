@@ -206,12 +206,12 @@ function DistribuicaoMembros({ membros, limites, variasEquipes }) {
       subtitle={`Carga simultânea por atendente técnico${limiteTexto}.`}
       action={
         <Button as={Link} to={PATHS.demandasEquipe} size="sm">
-          Fila Geral da Equipe
+          Fila da equipe
         </Button>
       }
     >
       {membros.length ? (
-        <Table>
+        <Table empilhar>
           <THead>
             <tr>
               <TH>Atendente</TH>
@@ -227,12 +227,14 @@ function DistribuicaoMembros({ membros, limites, variasEquipes }) {
               return (
                 <TR key={m.id}>
                   <TD className="text-body-md">{m.nome}</TD>
-                  {variasEquipes && <TD>{m.equipe}</TD>}
-                  <TD variant="mono">
+                  {variasEquipes && <TD rotulo="Equipe">{m.equipe}</TD>}
+                  <TD variant="mono" rotulo="Ativas">
                     {m.limite == null ? m.ativas : `${m.ativas} / ${m.limite}`}
                   </TD>
-                  <TD variant="mono">{m.emRevisao}</TD>
-                  <TD>
+                  <TD variant="mono" rotulo="Em revisão">
+                    {m.emRevisao}
+                  </TD>
+                  <TD rotulo="Capacidade">
                     <Badge tone={lotado ? 'warning' : 'success'}>
                       {lotado ? 'Limite atingido' : 'Disponível'}
                     </Badge>

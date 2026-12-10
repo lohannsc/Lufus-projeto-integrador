@@ -107,6 +107,14 @@ describe('Visão Geral por função operacional', () => {
     expect(indicador('SLA da equipe')).toBe('100%7 de 7 demandas no prazo')
     expect(linha(membros, 'Camila Duarte')).toBe('Camila Duarte4 / 51Disponível')
     expect(screen.queryByRole('region', { name: 'Distribuição por equipe' })).toBeNull()
+    // Nomenclatura aprovada: "Fila da equipe" (antes "Fila Geral da Equipe").
+    expect(within(membros).getByRole('link', { name: 'Fila da equipe' })).toBeTruthy()
+    // No celular a tabela vira blocos "rótulo: valor", sem omitir colunas.
+    const tabela = within(membros).getByRole('table')
+    expect(tabela.parentElement.hasAttribute('data-empilhar')).toBe(true)
+    expect(
+      [...tabela.querySelectorAll('tbody td[data-rotulo]')].map((td) => td.dataset.rotulo),
+    ).toEqual(['Ativas', 'Em revisão', 'Capacidade'])
 
     const atencao = screen.getByRole('region', { name: 'Requerem atenção' })
     expect(
@@ -192,7 +200,7 @@ describe('Visão Geral por função operacional', () => {
       'DM-7815 · TK-2486Liberar acesso à VPN para pasta de projetosSLA: 10% consumido · 21h 30min restantesExecutar',
     ])
     expect(
-      screen.getByText('Há 2 demandas disponíveis na fila geral da equipe aguardando técnico.'),
+      screen.getByText('Há 2 demandas disponíveis na fila da equipe aguardando técnico.'),
     ).toBeTruthy()
 
     fireEvent.click(screen.getByRole('link', { name: 'Minha Fila' }))
@@ -217,7 +225,7 @@ describe('Visão Geral por função operacional', () => {
       await regiao('Próximos prazos')
 
       expect(screen.getByText('Você ainda não está vinculado a uma equipe.')).toBeTruthy()
-      expect(screen.queryByRole('link', { name: 'Ver Fila Geral da Equipe' })).toBeNull()
+      expect(screen.queryByRole('link', { name: 'Ver fila da equipe' })).toBeNull()
       // Só a fila pessoal é consultada: nenhuma consulta de Demandas sem escopo.
       expect(consultas.length).toBeGreaterThan(0)
       expect(consultas.every((q) => q.get('responsavel') === 'eu')).toBe(true)

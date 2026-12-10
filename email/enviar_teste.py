@@ -3,28 +3,17 @@ import smtplib
 from email.message import EmailMessage
 
 mensagem = EmailMessage()
+mensagem["In-Reply-To"] = "<7PVIKYvcfqnAyVs2K7uRNH@mailpit>"
+mensagem["References"] = "<7PVIKYvcfqnAyVs2K7uRNH@mailpit>"
 
 mensagem["From"] = "solicitante@teste.com"
 mensagem["To"] = "suporte@lufus.com"
-mensagem["Subject"] = "Teste de abertura de chamado"
-
-mensagem.set_content("""
-Olá, equipe de suporte!
-
-Esta é a versão em texto simples.
-""")
-
-mensagem.add_alternative("""
-<html>
-    <body>
-        <h2>Olá, equipe de suporte!</h2>
-        <p>Esta é a versão HTML do e-mail.</p>
-        <p>Estamos testando o recebimento pelo Lufus.</p>
-    </body>
-</html>
-""", subtype="html")
+mensagem["Cc"] = "coordenacao@lufus.com"
+mensagem["Reply-To"] = "contato@empresa.com"
+mensagem["Subject"] = ""
+mensagem.set_content("")
+mensagem.add_alternative("", subtype="html")
 
 with smtplib.SMTP("localhost", 1025) as servidor:
     servidor.send_message(mensagem)
-
 print("E-mail enviado com sucesso!")

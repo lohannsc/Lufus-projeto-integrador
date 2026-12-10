@@ -33,7 +33,7 @@ export default function Topbar({
 }) {
   return (
     <header className="relative z-10 flex flex-col">
-      <div className="flex min-h-14 flex-wrap items-center justify-between gap-gutter-lg border-b border-lufus-sand bg-lufus-offwhite px-6 py-2">
+      <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-gutter-lg gap-y-2 border-b border-lufus-sand bg-lufus-offwhite px-4 py-2 sm:px-6">
         <div className="flex min-w-0 items-center gap-gutter-md">
           <IconButton
             icon="menu"
@@ -48,7 +48,8 @@ export default function Topbar({
           <Localizacao area={area} pagina={title} />
         </div>
 
-        <div className="flex flex-wrap items-center gap-gutter-md">
+        {/* No celular, ocupa a segunda linha: o nome encurta em vez de empurrar "Sair". */}
+        <div className="flex min-w-0 items-center gap-gutter-md max-sm:w-full max-sm:justify-between">
           {showUser && (
             <UserChip
               as={Link}
@@ -57,7 +58,8 @@ export default function Topbar({
               name={user.name}
               subtitle={user.subtitle}
               avatarSrc={user.avatar}
-              className="focus-visible:ring-2 focus-visible:ring-light-primary/40 focus-visible:outline-none active:scale-[0.99]"
+              title={[user.name, user.subtitle].filter(Boolean).join(' — ')}
+              className="min-w-0 focus-visible:ring-2 focus-visible:ring-light-primary/40 focus-visible:outline-none active:scale-[0.99]"
             />
           )}
           <Button variant="secondary" size="sm" onClick={onSignOut}>
@@ -66,18 +68,18 @@ export default function Topbar({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-end justify-between gap-gutter-lg px-6 pt-5">
+      <div className="flex flex-wrap items-end justify-between gap-gutter-lg px-4 pt-5 sm:px-6">
         {Cabecalho ? (
           <Cabecalho />
         ) : (
-          <div className="flex min-w-0 flex-col gap-1">
+          <div className="flex max-w-full min-w-0 flex-col gap-1">
             {back && <Breadcrumb back={{ ...back, as: Link }} current={back.current} />}
             <h1 className="font-headline text-headline-md text-lufus-plum">{title}</h1>
             {subtitle && <p className="font-body text-body-sm text-lufus-muted">{subtitle}</p>}
           </div>
         )}
         {Acoes && (
-          <div className="flex flex-wrap items-center gap-gutter-md">
+          <div className="flex max-w-full flex-wrap items-center gap-gutter-md">
             <Acoes />
           </div>
         )}

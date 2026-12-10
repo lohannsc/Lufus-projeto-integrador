@@ -99,27 +99,30 @@ export default function Sidebar({ user, open, onClose }) {
 
 /**
  * Rodapé da barra lateral: avatar, nome e "perfil de acesso · função".
- * Quando o perfil e a função têm o mesmo nome (ex.: Administrador), exibe-o uma vez.
+ * Quando a função já começa pelo nome do perfil (ex.: Administrador, ou
+ * "Supervisor • Infraestrutura & Redes"), o perfil não é repetido.
+ * A descrição ocupa até duas linhas; o texto completo fica na dica.
  */
 function IdentificacaoUsuario({ user, ativo, onClick }) {
   const perfil = user.perfisNomes?.join(', ')
-  const descricao = [perfil, user.subtitle]
-    .filter(Boolean)
-    .filter((texto, i, lista) => lista.indexOf(texto) === i)
-    .join(' · ')
+  const repetido = perfil && user.subtitle?.startsWith(perfil)
+  const descricao = [repetido ? null : perfil, user.subtitle].filter(Boolean).join(' · ')
   return (
     <div className="mt-6 border-t border-lufus-plum-soft p-gutter-md">
       <Link
         to={PATHS.meuPerfil}
         aria-current={ativo ? 'page' : undefined}
         onClick={onClick}
+        title={descricao ? `${user.name} — ${descricao}` : user.name}
         className="flex items-center gap-gutter-md rounded-md px-2 py-1.5 transition-colors duration-state-change ease-state-change hover:bg-lufus-plum-soft focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none"
       >
         <Avatar name={user.name} src={user.avatar} size="sm" tone="dark" />
         <span className="flex min-w-0 flex-1 flex-col leading-tight">
           <span className="truncate font-label text-label-md text-lufus-offwhite">{user.name}</span>
           {descricao && (
-            <span className="truncate font-label text-label-sm text-lufus-sand">{descricao}</span>
+            <span className="line-clamp-2 font-label text-label-sm text-lufus-sand">
+              {descricao}
+            </span>
           )}
         </span>
       </Link>

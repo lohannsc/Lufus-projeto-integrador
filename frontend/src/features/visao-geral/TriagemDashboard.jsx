@@ -49,35 +49,36 @@ function Conteudo({ user, tickets, validacao }) {
 
   return (
     <DashboardGrid
+      topo={
+        <Indicadores label="Indicadores da Central">
+          <StatCard
+            label="Aguardando análise"
+            value={aguardandoAnalise.length}
+            valueTone="warning"
+            helper="Status: Na fila"
+          />
+          <StatCard
+            label="Em acompanhamento"
+            value={acompanhamento.length}
+            helper="Na minha fila de tickets"
+          />
+          <StatCard
+            label="Aguardando validação"
+            value={validacao.length}
+            valueTone={validacao.length ? 'primary' : 'default'}
+            helper="Prontas para revisão"
+            helperTone={validacao.length ? 'primary' : 'default'}
+          />
+          <StatCard
+            label="Encerrados (7 dias)"
+            value={encerrados.length}
+            valueTone="success"
+            helper="Tickets encerrados pela Central"
+          />
+        </Indicadores>
+      }
       main={
         <>
-          <Indicadores label="Indicadores da Central">
-            <StatCard
-              label="Aguardando análise"
-              value={aguardandoAnalise.length}
-              valueTone="warning"
-              helper="Status: Na fila"
-            />
-            <StatCard
-              label="Em acompanhamento"
-              value={acompanhamento.length}
-              helper="Na minha fila de tickets"
-            />
-            <StatCard
-              label="Aguardando validação"
-              value={validacao.length}
-              valueTone={validacao.length ? 'primary' : 'default'}
-              helper="Prontas para revisão"
-              helperTone={validacao.length ? 'primary' : 'default'}
-            />
-            <StatCard
-              label="Encerrados (7 dias)"
-              value={encerrados.length}
-              valueTone="success"
-              helper="Tickets encerrados pela Central"
-            />
-          </Indicadores>
-
           <Painel
             icon="inbox"
             title="Tickets aguardando análise"

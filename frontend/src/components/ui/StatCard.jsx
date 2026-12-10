@@ -22,6 +22,9 @@ const helperTones = {
 
 /**
  * Card de indicador: rótulo, valor em destaque e texto auxiliar.
+ * Ocupa toda a célula da grade (cards da mesma linha com a mesma altura) e
+ * mantém o texto auxiliar na base, como na padronização de StatCards das
+ * novas propostas.
  * `valueKind="text"`: valor textual (ex.: nome de um serviço) no tamanho de
  * título, para não competir com os números em destaque dos demais indicadores.
  */
@@ -35,8 +38,8 @@ export default function StatCard({
   className,
 }) {
   return (
-    <Card as="article" padding="md" className={cn('flex flex-col gap-1', className)}>
-      <span className="font-label text-label-sm text-light-on-surface-variant">{label}</span>
+    <Card as="article" padding="md" className={cn('flex h-full min-w-0 flex-col gap-1', className)}>
+      <span className="font-label text-label-md text-light-on-surface-variant">{label}</span>
       <span
         className={cn(
           valueKind === 'text'
@@ -48,7 +51,9 @@ export default function StatCard({
         {value}
       </span>
       {helper && (
-        <span className={cn('font-label text-label-sm', helperTones[helperTone])}>{helper}</span>
+        <span className={cn('mt-auto pt-1 font-label text-label-sm', helperTones[helperTone])}>
+          {helper}
+        </span>
       )}
     </Card>
   )

@@ -15,22 +15,36 @@ import { SEM_DADOS, plural } from './indicadores'
  * Reproduzem a estrutura dos protótipos usando os componentes do Design System.
  */
 
-/** Grade principal: conteúdo à esquerda (8/12) e painéis laterais (4/12) em telas largas. */
-export function DashboardGrid({ main, aside }) {
+/**
+ * Grade principal. `topo`: faixa de indicadores na largura toda (como no
+ * Dashboard do Administrador), para que os KPIs não fiquem espremidos ao lado
+ * dos painéis laterais. Abaixo: conteúdo à esquerda (8/12) e painéis laterais
+ * (4/12) em telas largas; empilhados nas demais.
+ */
+export function DashboardGrid({ topo, main, aside }) {
   return (
-    <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
-      <div className="flex min-w-0 flex-col gap-4 xl:col-span-8">{main}</div>
-      <div className="flex min-w-0 flex-col gap-4 xl:col-span-4">{aside}</div>
+    <div className="flex flex-col gap-gutter-xl">
+      {topo}
+      <div className="grid grid-cols-1 items-start gap-gutter-xl xl:grid-cols-12">
+        <div className="flex min-w-0 flex-col gap-gutter-xl xl:col-span-8">{main}</div>
+        <div className="flex min-w-0 flex-col gap-gutter-xl xl:col-span-4">{aside}</div>
+      </div>
     </div>
   )
 }
 
-/** Faixa dos quatro indicadores do topo. */
+/**
+ * Faixa dos quatro indicadores do topo: duas colunas no celular (em vez de
+ * empilhar quatro cards altos) e quatro a partir do tablet.
+ * Os cards da mesma linha têm a mesma altura (StatCard ocupa a célula toda)
+ * e o rótulo reserva duas linhas, para que os números fiquem alinhados mesmo
+ * quando algum rótulo quebra (padronização de StatCards das novas propostas).
+ */
 export function Indicadores({ label, children }) {
   return (
     <section
       aria-label={label}
-      className="grid grid-cols-1 gap-gutter-xl sm:grid-cols-2 lg:grid-cols-4"
+      className="grid grid-cols-2 gap-gutter-md sm:gap-gutter-xl md:grid-cols-4 [&>article>span:first-child]:min-h-[2lh]"
     >
       {children}
     </section>
@@ -60,7 +74,7 @@ const metricaTons = {
 export function Metrica({ label, value, tone = 'default' }) {
   const ausente = value == null
   return (
-    <div className="rounded bg-light-surface-container-low p-3">
+    <div className="flex min-w-0 flex-col gap-0.5 rounded bg-light-surface-container-low p-3">
       <span className="block font-label text-label-sm text-light-on-surface-variant">{label}</span>
       <span
         className={cn(
@@ -238,11 +252,13 @@ export function TabelaDistribuicao({ grupo, linhas }) {
       <TBody>
         {linhas.map((linha) => (
           <TR key={linha.id}>
-            <TD className="text-body-md">{linha.nome}</TD>
-            <TD variant="mono">{linha.ativas}</TD>
+            <TD className="min-w-40 text-body-md">{linha.nome}</TD>
+            <TD className="tabular-nums">{linha.ativas}</TD>
             <TD
-              variant="mono"
-              className={linha.emAtraso ? 'text-light-error' : 'text-light-on-surface-variant'}
+              className={cn(
+                'tabular-nums',
+                linha.emAtraso ? 'text-light-error' : 'text-light-on-surface-variant',
+              )}
             >
               {linha.emAtraso}
             </TD>

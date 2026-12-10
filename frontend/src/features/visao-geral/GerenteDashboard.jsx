@@ -66,40 +66,39 @@ function Conteudo({ tickets, demandas, departamentos, referencias }) {
 
   return (
     <DashboardGrid
+      topo={
+        <Indicadores label="Indicadores globais">
+          <StatCard
+            label="Tickets abertos"
+            value={ticketsAbertos.length}
+            helper={`${comStatus(ticketsAbertos, 'na-fila').length} na fila`}
+          />
+          <StatCard
+            label="Demandas em andamento"
+            value={ativas.length}
+            helper={`Em ${plural(
+              distintos(ativas, (d) => d.departamento?.id_departamento),
+              'departamento',
+            )}`}
+            helperTone="info"
+          />
+          <StatCard
+            label="Demandas vencidas"
+            value={atrasadas}
+            valueTone={atrasadas ? 'error' : 'default'}
+            helper={atrasadas ? 'Requer priorização' : 'Nenhuma demanda vencida'}
+            helperTone={atrasadas ? 'error' : 'default'}
+          />
+          <StatCard
+            label="SLA global"
+            value={textoPercentual(sla)}
+            valueTone={sla ? 'success' : 'default'}
+            helper={sla ? `${sla.noPrazo} de ${plural(sla.total, 'demanda')} no prazo` : undefined}
+          />
+        </Indicadores>
+      }
       main={
         <>
-          <Indicadores label="Indicadores globais">
-            <StatCard
-              label="Tickets abertos"
-              value={ticketsAbertos.length}
-              helper={`${comStatus(ticketsAbertos, 'na-fila').length} na fila`}
-            />
-            <StatCard
-              label="Demandas em andamento"
-              value={ativas.length}
-              helper={`Em ${plural(
-                distintos(ativas, (d) => d.departamento?.id_departamento),
-                'departamento',
-              )}`}
-              helperTone="info"
-            />
-            <StatCard
-              label="Demandas vencidas"
-              value={atrasadas}
-              valueTone={atrasadas ? 'error' : 'default'}
-              helper={atrasadas ? 'Requer priorização' : 'Nenhuma demanda vencida'}
-              helperTone={atrasadas ? 'error' : 'default'}
-            />
-            <StatCard
-              label="SLA global"
-              value={textoPercentual(sla)}
-              valueTone={sla ? 'success' : 'default'}
-              helper={
-                sla ? `${sla.noPrazo} de ${plural(sla.total, 'demanda')} no prazo` : undefined
-              }
-            />
-          </Indicadores>
-
           <Painel
             icon="domain"
             title="Distribuição operacional por departamento"

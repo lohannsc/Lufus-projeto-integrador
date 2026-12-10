@@ -84,42 +84,41 @@ function Conteudo({ user, demandas, equipes, limites, referencias }) {
 
   return (
     <DashboardGrid
+      topo={
+        <Indicadores
+          label={porDepartamento ? 'Indicadores do departamento' : 'Indicadores da equipe'}
+        >
+          <StatCard
+            label={porDepartamento ? 'Demandas do departamento' : 'Demandas da equipe'}
+            value={ativas.length}
+            helper={`${semResponsavel(ativas).length} não atribuídas`}
+          />
+          <StatCard
+            label="Em atendimento"
+            value={emAtendimento.length}
+            helper={`Distribuídas entre ${plural(
+              distintos(emAtendimento, (d) => d.responsavel?.id_usuario),
+              'técnico',
+            )}`}
+            helperTone="info"
+          />
+          <StatCard
+            label="Atenção urgente (SLA)"
+            value={urgentes.length}
+            valueTone={urgentes.length ? 'error' : 'default'}
+            helper="Próximas do vencimento ou vencidas"
+            helperTone={urgentes.length ? 'error' : 'default'}
+          />
+          <StatCard
+            label={porDepartamento ? 'SLA do departamento' : 'SLA da equipe'}
+            value={textoPercentual(sla)}
+            valueTone={sla ? 'success' : 'default'}
+            helper={sla ? `${sla.noPrazo} de ${plural(sla.total, 'demanda')} no prazo` : undefined}
+          />
+        </Indicadores>
+      }
       main={
         <>
-          <Indicadores
-            label={porDepartamento ? 'Indicadores do departamento' : 'Indicadores da equipe'}
-          >
-            <StatCard
-              label={porDepartamento ? 'Demandas do departamento' : 'Demandas da equipe'}
-              value={ativas.length}
-              helper={`${semResponsavel(ativas).length} não atribuídas`}
-            />
-            <StatCard
-              label="Em atendimento"
-              value={emAtendimento.length}
-              helper={`Distribuídas entre ${plural(
-                distintos(emAtendimento, (d) => d.responsavel?.id_usuario),
-                'técnico',
-              )}`}
-              helperTone="info"
-            />
-            <StatCard
-              label="Atenção urgente (SLA)"
-              value={urgentes.length}
-              valueTone={urgentes.length ? 'error' : 'default'}
-              helper="Próximas do vencimento ou vencidas"
-              helperTone={urgentes.length ? 'error' : 'default'}
-            />
-            <StatCard
-              label={porDepartamento ? 'SLA do departamento' : 'SLA da equipe'}
-              value={textoPercentual(sla)}
-              valueTone={sla ? 'success' : 'default'}
-              helper={
-                sla ? `${sla.noPrazo} de ${plural(sla.total, 'demanda')} no prazo` : undefined
-              }
-            />
-          </Indicadores>
-
           {porDepartamento && (
             <Painel
               icon="domain"

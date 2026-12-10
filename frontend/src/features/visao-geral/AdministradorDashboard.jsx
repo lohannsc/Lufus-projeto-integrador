@@ -63,7 +63,7 @@ function Conteudo({ usuarios, departamentos, equipes, perfis, funcoes }) {
             Contas, departamentos, equipes e perfis de acesso cadastrados.
           </p>
         </div>
-        <div className="grid grid-cols-1 items-stretch gap-gutter-md sm:grid-cols-2 xl:grid-cols-5">
+        <div className="grid grid-cols-2 items-stretch gap-gutter-md xl:grid-cols-5">
           <Indicador
             label="Usuários cadastrados"
             value={usuarios.length}
@@ -223,7 +223,9 @@ const BOLHAS = {
 function Indicador({ label, value, helper, tone = 'muted' }) {
   return (
     <article className="grid h-full grid-rows-[auto_auto_1fr] gap-1 rounded-md border border-lufus-sand bg-lufus-offwhite/90 p-gutter-lg">
-      <span className="font-body text-body-sm text-lufus-muted">{label}</span>
+      <span className="min-h-[2lh] font-body text-body-sm text-lufus-muted sm:min-h-0">
+        {label}
+      </span>
       <span className="font-headline text-headline-lg text-lufus-plum tabular-nums">{value}</span>
       {helper && (
         <span className={cn('self-end font-label text-label-sm', TONS[tone])}>{helper}</span>

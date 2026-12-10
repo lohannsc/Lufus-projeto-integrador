@@ -27,10 +27,12 @@ export default function UserChip({
       {...props}
     >
       <Avatar name={name} src={avatarSrc} />
-      <span className="flex flex-col text-left leading-tight">
-        <span className="font-label text-label-md text-light-on-surface">{name}</span>
+      <span className="flex min-w-0 flex-col text-left leading-tight">
+        <span className="truncate font-label text-label-md text-light-on-surface">{name}</span>
         {subtitle && (
-          <span className="font-label text-label-sm text-light-on-surface-variant">{subtitle}</span>
+          <span className="truncate font-label text-label-sm text-light-on-surface-variant">
+            {subtitle}
+          </span>
         )}
       </span>
     </Component>

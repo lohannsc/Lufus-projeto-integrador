@@ -77,7 +77,7 @@ export default function AppShell() {
             onOpenNav={openNav}
             onSignOut={handleSignOut}
           />
-          <main className="flex-1 px-6 pt-4 pb-5">
+          <main className="flex-1 px-4 pt-4 pb-5 sm:px-6">
             <PostgrestStatus />
             <Outlet />
           </main>
@@ -93,12 +93,13 @@ export default function AppShell() {
 
 /**
  * Rodapé das páginas claras: horário comercial usado no cálculo do SLA.
- * À direita, com recuo para não ficar sob o atalho fixo de Configurações.
+ * Sempre com recuo à direita para não ficar sob o atalho fixo de
+ * Configurações (no celular, alinhado à esquerda e quebrando em duas linhas).
  */
 function RodapeSla() {
   return (
-    <footer className="flex justify-end px-6 pt-0 pb-5 sm:pr-20">
-      <p className="inline-flex flex-wrap items-center gap-gutter-sm rounded-full border border-lufus-sand bg-lufus-offwhite px-3 py-1 shadow-sm">
+    <footer className="flex justify-start py-0 pr-20 pb-5 pl-4 sm:justify-end sm:pl-6">
+      <p className="inline-flex flex-wrap items-center gap-x-gutter-sm gap-y-0.5 rounded-2xl border border-lufus-sand bg-lufus-offwhite px-3 py-1 shadow-sm sm:rounded-full">
         <Icon name="schedule" size={16} className="text-lufus-violet" />
         <span className="font-label text-label-sm text-lufus-muted">Horário comercial SLA</span>
         <span className="font-mono text-mono-sm text-lufus-plum">Seg–Sex • 08h às 18h</span>

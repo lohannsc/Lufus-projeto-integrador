@@ -85,40 +85,41 @@ function Conteudo({ equipe, minhas, daEquipe, finalizadoras }) {
 
   return (
     <DashboardGrid
+      topo={
+        <Indicadores label="Minhas demandas">
+          <StatCard
+            label="Em atendimento"
+            value={emAtendimento.length}
+            helper={
+              limite == null
+                ? `${plural(ativas.length, 'demanda ativa', 'demandas ativas')}`
+                : `Limite simultâneo: ${ativas.length} / ${limite}`
+            }
+          />
+          <StatCard
+            label="Aguardando validação"
+            value={aguardandoValidacao.length}
+            valueTone="info"
+            helper="Com a Central de Atendimento"
+          />
+          <StatCard
+            label="Em revisão"
+            value={emRevisao.length}
+            valueTone="warning"
+            helper={
+              emRevisao.length ? 'Devolvidas pela Central de Atendimento' : 'Nenhuma devolvida'
+            }
+          />
+          <StatCard
+            label="Meu SLA"
+            value={textoPercentual(meuSla)}
+            valueTone={meuSla ? 'success' : 'default'}
+            helper="Encerradas nos últimos 30 dias"
+          />
+        </Indicadores>
+      }
       main={
         <>
-          <Indicadores label="Minhas demandas">
-            <StatCard
-              label="Em atendimento"
-              value={emAtendimento.length}
-              helper={
-                limite == null
-                  ? `${plural(ativas.length, 'demanda ativa', 'demandas ativas')}`
-                  : `Limite simultâneo: ${ativas.length} / ${limite}`
-              }
-            />
-            <StatCard
-              label="Aguardando validação"
-              value={aguardandoValidacao.length}
-              valueTone="info"
-              helper="Com a Central de Atendimento"
-            />
-            <StatCard
-              label="Em revisão"
-              value={emRevisao.length}
-              valueTone="warning"
-              helper={
-                emRevisao.length ? 'Devolvidas pela Central de Atendimento' : 'Nenhuma devolvida'
-              }
-            />
-            <StatCard
-              label="Meu SLA"
-              value={textoPercentual(meuSla)}
-              valueTone={meuSla ? 'success' : 'default'}
-              helper="Encerradas nos últimos 30 dias"
-            />
-          </Indicadores>
-
           <Painel
             icon="schedule"
             title="Próximos prazos"

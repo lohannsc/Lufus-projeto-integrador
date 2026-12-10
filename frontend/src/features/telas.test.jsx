@@ -154,8 +154,8 @@ describe('Meu Perfil e alteração de senha', () => {
     type('Nome completo (editável)', 'Camila Duarte Lima')
     click('Salvar alterações')
     expect(await screen.findByText('Alterações do perfil salvas com sucesso.')).toBeTruthy()
-    // Cabeçalho (identificação do usuário) e cartão do perfil.
-    await waitFor(() => expect(screen.getAllByText('Camila Duarte Lima')).toHaveLength(2))
+    // Cabeçalho (identificação do usuário), rodapé da barra lateral e cartão do perfil.
+    await waitFor(() => expect(screen.getAllByText('Camila Duarte Lima')).toHaveLength(3))
   })
 
   it('abre Alterar senha pelo cartão Segurança e volta pelo breadcrumb', async () => {

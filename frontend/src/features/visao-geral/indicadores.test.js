@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  contasPorFuncao,
   contasPorPerfil,
   dataRelativa,
   duracao,
@@ -59,7 +60,27 @@ describe('indicadores da Visão Geral', () => {
     ]
     expect(contasPorPerfil(perfis, usuarios)).toEqual([
       { id: 'gerente', nome: 'Gerente', ativos: 1, inativos: 0 },
-      { id: 'nao-atribuido', nome: 'Usuário Não Alocado', ativos: 0, inativos: 1 },
+      { id: 'nao-alocado', nome: 'Usuário não alocado', ativos: 0, inativos: 1 },
+    ])
+  })
+
+  it('conta contas por função operacional, com as sem função como Usuário não alocado', () => {
+    const funcoes = [
+      { codigo: 'gerente', nome: 'Gerente' },
+      { codigo: 'tecnico', nome: 'Atendente Técnico' },
+      { codigo: 'triagem', nome: 'Atendente de Triagem' },
+    ]
+    const usuarios = [
+      { ativo: true, funcao: { codigo: 'tecnico' } },
+      { ativo: false, funcao: { codigo: 'tecnico' } },
+      { ativo: true, funcao: { codigo: 'gerente' } },
+      { ativo: true, funcao: null },
+    ]
+    // Grupos vazios (Atendente de Triagem) não entram; inativas contam.
+    expect(contasPorFuncao(funcoes, usuarios)).toEqual([
+      { id: 'gerente', nome: 'Gerente', total: 1 },
+      { id: 'tecnico', nome: 'Atendente Técnico', total: 2 },
+      { id: 'nao-alocado', nome: 'Usuário não alocado', total: 1 },
     ])
   })
 

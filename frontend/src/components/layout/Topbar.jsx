@@ -2,18 +2,24 @@ import { Link } from 'react-router'
 import UserChip from '@/components/navigation/UserChip'
 import Breadcrumb from '@/components/ui/Breadcrumb'
 import Button from '@/components/ui/Button'
+import Icon from '@/components/ui/Icon'
 import IconButton from '@/components/ui/IconButton'
 import { PATHS } from '@/app/paths'
 
 /**
- * Cabeçalho das telas internas: botão do menu (abaixo de `lg`), título e
- * subtítulo da página, identificação do usuário (leva a Meu Perfil) e "Sair".
+ * Cabeçalho das telas internas (nova proposta visual), em duas faixas:
+ * 1. Barra superior clara: botão do menu (abaixo de `lg`), localização
+ *    ("Área › Página"), identificação do usuário (leva a Meu Perfil) e "Sair".
+ * 2. Título da página sobre o fundo creme: trilha de retorno, título,
+ *    subtítulo e ações da página.
+ * `area`: nome da área do menu em que a página está (pode faltar, ex.: Conta).
  * `back`: { label, to } — trilha de retorno acima do título (ex.: Alterar senha).
  * `showUser`: o protótipo de Alteração de senha não exibe a identificação.
  * `Cabecalho`: substitui o bloco de título quando ele depende dos dados da
- * página (Detalhes do Ticket); `Acoes`: botões da página antes da identificação.
+ * página (Detalhes do Ticket); `Acoes`: botões da página, à direita do título.
  */
 export default function Topbar({
+  area,
   title,
   subtitle,
   back,
@@ -26,48 +32,72 @@ export default function Topbar({
   onSignOut,
 }) {
   return (
-    <header className="relative z-10 flex flex-wrap items-center justify-between gap-gutter-lg border-b border-light-outline-variant bg-light-surface-container-lowest px-6 py-3.5 shadow-header">
-      <div className="flex items-center gap-gutter-md">
-        <IconButton
-          icon="menu"
-          label="Abrir menu de navegação"
-          variant="outline"
-          size="md"
-          aria-controls="app-sidebar"
-          aria-expanded={navOpen}
-          onClick={onOpenNav}
-          className="lg:hidden"
-        />
+    <header className="relative z-10 flex flex-col">
+      <div className="flex min-h-14 flex-wrap items-center justify-between gap-gutter-lg border-b border-lufus-sand bg-lufus-offwhite px-6 py-2">
+        <div className="flex min-w-0 items-center gap-gutter-md">
+          <IconButton
+            icon="menu"
+            label="Abrir menu de navegação"
+            variant="outline"
+            size="md"
+            aria-controls="app-sidebar"
+            aria-expanded={navOpen}
+            onClick={onOpenNav}
+            className="lg:hidden"
+          />
+          <Localizacao area={area} pagina={title} />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-gutter-md">
+          {showUser && (
+            <UserChip
+              as={Link}
+              to={PATHS.meuPerfil}
+              variant="outlined"
+              name={user.name}
+              subtitle={user.subtitle}
+              avatarSrc={user.avatar}
+              className="focus-visible:ring-2 focus-visible:ring-light-primary/40 focus-visible:outline-none active:scale-[0.99]"
+            />
+          )}
+          <Button variant="secondary" size="sm" onClick={onSignOut}>
+            Sair
+          </Button>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-end justify-between gap-gutter-lg px-6 pt-5">
         {Cabecalho ? (
           <Cabecalho />
         ) : (
-          <div className={back ? 'flex flex-col gap-1' : undefined}>
+          <div className="flex min-w-0 flex-col gap-1">
             {back && <Breadcrumb back={{ ...back, as: Link }} current={back.current} />}
-            <h1 className="font-headline text-headline-md text-light-on-surface">{title}</h1>
-            {subtitle && (
-              <p className="font-body text-body-sm text-light-on-surface-variant">{subtitle}</p>
-            )}
+            <h1 className="font-headline text-headline-md text-lufus-plum">{title}</h1>
+            {subtitle && <p className="font-body text-body-sm text-lufus-muted">{subtitle}</p>}
+          </div>
+        )}
+        {Acoes && (
+          <div className="flex flex-wrap items-center gap-gutter-md">
+            <Acoes />
           </div>
         )}
       </div>
-
-      <div className="flex flex-wrap items-center gap-gutter-md">
-        {Acoes && <Acoes />}
-        {showUser && (
-          <UserChip
-            as={Link}
-            to={PATHS.meuPerfil}
-            variant="outlined"
-            name={user.name}
-            subtitle={user.subtitle}
-            avatarSrc={user.avatar}
-            className="focus-visible:ring-2 focus-visible:ring-light-primary/40 focus-visible:outline-none active:scale-[0.99]"
-          />
-        )}
-        <Button variant="secondary" size="sm" onClick={onSignOut}>
-          Sair
-        </Button>
-      </div>
     </header>
+  )
+}
+
+/** Localização da página na barra superior: "Área › Página" (texto, sem links). */
+function Localizacao({ area, pagina }) {
+  if (!pagina) return null
+  return (
+    <p className="flex min-w-0 items-center gap-gutter-xs font-body text-body-sm text-lufus-muted">
+      {area && area !== pagina && (
+        <>
+          <span className="truncate">{area}</span>
+          <Icon name="chevron_right" size={16} />
+        </>
+      )}
+      <span className="truncate font-label text-label-md text-lufus-plum">{pagina}</span>
+    </p>
   )
 }

@@ -58,11 +58,11 @@ describe('Visão Geral por função operacional', () => {
     await heading('Visão Geral — Administrador')
     const tabela = await regiao('Contas por perfil de acesso')
 
-    expect(indicador('Usuários cadastrados')).toBe('1211 ativos · 1 inativo')
+    expect(indicador('Usuários cadastrados')).toBe('1211 contas ativas · 1 inativa')
     expect(indicador('Departamentos')).toBe('3Inclui Central de Atendimento')
     expect(indicador('Equipes técnicas')).toBe('55 ativas · 0 inativas')
     expect(linha(tabela, 'Atendente Técnico')).toBe('Atendente Técnico41Ver contas')
-    expect(linha(tabela, 'Usuário Não Alocado')).toBe('Usuário Não Alocado11Ver contas')
+    expect(linha(tabela, 'Usuário não alocado')).toBe('Usuário não alocado11Ver contas')
     expect(screen.queryByRole('region', { name: /desempenho/i })).toBeNull()
     expect(screen.getByText('Nenhum registro de auditoria disponível.')).toBeTruthy()
 

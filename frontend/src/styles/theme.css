@@ -20,6 +20,36 @@
   --color-eclipse-amber: #ffb067;
   --color-eclipse-alabaster: #efece8;
 
+  /*
+   * ---------- Nova proposta visual (references/novas-propostas/) ----------
+   * Paleta das propostas de 10/12/2026: ameixa profunda, creme quente e
+   * acentos turquesa, violeta, âmbar e coral. Aplicada por enquanto à
+   * estrutura das telas internas (barra lateral, cabeçalho, rodapé) e aos
+   * dashboards já adaptados; o tema claro abaixo continua valendo nas demais.
+   */
+  --color-lufus-plum: #280c1a;
+  --color-lufus-plum-soft: #34232d;
+  --color-lufus-cream: #f3e9dc;
+  --color-lufus-cream-low: #faf2e7;
+  --color-lufus-offwhite: #fff9f1;
+  --color-lufus-sand: #e5d6c5;
+  --color-lufus-muted: #5b4752;
+  --color-lufus-outline: #8c7682;
+  --color-lufus-turquoise: #10bdb5;
+  --color-lufus-turquoise-bg: #ccfbf1;
+  --color-lufus-turquoise-ink: #0f766e;
+  --color-lufus-violet: #593b83;
+  --color-lufus-violet-bg: #ede9fe;
+  --color-lufus-violet-ink: #4c1d95;
+  --color-lufus-amber: #f5a000;
+  --color-lufus-amber-bg: #fef3c7;
+  --color-lufus-amber-ink: #92400e;
+  --color-lufus-coral: #e7473f;
+  --color-lufus-coral-ink: #991b1b;
+  --color-lufus-blue: #1769b0;
+  --color-lufus-success: #15803d;
+  --color-lufus-success-bg: #dcfce7;
+
   /* ---------- Tema claro (em uso) ---------- */
   --color-light-primary: #9c2800;
   --color-light-on-primary: #ffffff;

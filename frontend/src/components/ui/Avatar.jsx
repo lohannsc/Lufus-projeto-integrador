@@ -15,12 +15,22 @@ function initials(name = '') {
   return (first + last).toUpperCase()
 }
 
-/** Avatar circular com foto ou iniciais sobre a cor primária, como nos protótipos. */
-export default function Avatar({ name, src, size = 'sm', className }) {
+const tones = {
+  primary: 'bg-light-primary text-light-on-primary',
+  // Fundo escuro da barra lateral (nova proposta visual).
+  dark: 'border border-lufus-turquoise/40 bg-lufus-plum-soft text-lufus-offwhite',
+}
+
+/**
+ * Avatar circular com foto ou iniciais sobre a cor primária, como nos protótipos.
+ * `tone="dark"`: iniciais claras sobre ameixa, para a barra lateral.
+ */
+export default function Avatar({ name, src, size = 'sm', tone = 'primary', className }) {
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-light-primary font-label text-light-on-primary',
+        'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-label',
+        tones[tone],
         sizes[size],
         className,
       )}

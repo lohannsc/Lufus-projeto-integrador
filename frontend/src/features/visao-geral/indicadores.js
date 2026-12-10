@@ -102,8 +102,8 @@ export function resumoPorGrupo(grupos, demandas, finalizadores, campo) {
 
 /**
  * Contas por perfil de acesso (Administração), separando ativas e inativas.
- * A última linha conta as contas sem função operacional (Não Atribuído), que
- * os protótipos listam junto aos perfis.
+ * A última linha conta as contas sem função operacional (Usuário não alocado,
+ * conforme as decisões de nomenclatura), que os protótipos listam junto aos perfis.
  */
 export function contasPorPerfil(perfis, usuarios) {
   const contar = (lista) => ({
@@ -117,11 +117,32 @@ export function contasPorPerfil(perfis, usuarios) {
       ...contar(usuarios.filter((u) => u.perfis.some((p) => p.codigo === perfil.codigo))),
     })),
     {
-      id: 'nao-atribuido',
-      nome: 'Usuário Não Alocado',
+      id: 'nao-alocado',
+      nome: 'Usuário não alocado',
       ...contar(usuarios.filter((u) => u.funcao == null)),
     },
   ]
+}
+
+/**
+ * Contas por função operacional (Administração). Cada conta tem no máximo uma
+ * função; as sem função formam o grupo "Usuário não alocado". Considera todas
+ * as contas cadastradas (ativas e inativas). Grupos vazios são omitidos.
+ */
+export function contasPorFuncao(funcoes, usuarios) {
+  const grupos = [
+    ...funcoes.map((funcao) => ({
+      id: funcao.codigo,
+      nome: funcao.nome,
+      total: usuarios.filter((u) => u.funcao?.codigo === funcao.codigo).length,
+    })),
+    {
+      id: 'nao-alocado',
+      nome: 'Usuário não alocado',
+      total: usuarios.filter((u) => u.funcao == null).length,
+    },
+  ]
+  return grupos.filter((grupo) => grupo.total > 0)
 }
 
 /**

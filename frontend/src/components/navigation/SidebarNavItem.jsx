@@ -3,7 +3,7 @@ import { cn } from '@/lib/cn'
 
 /**
  * Item da navegação principal (barra lateral escura).
- * Estados dos protótipos: ativo (pílula clara + ícone com brilho), padrão e
+ * Estados: ativo (fundo ameixa com filete turquesa + ícone com brilho), padrão e
  * bloqueado (cadeado, cursor de bloqueio e, quando houver, dica nativa `title`).
  *
  * `IconComponent` recebe `active` (ex.: VisaoGeralIcon).
@@ -45,12 +45,13 @@ export default function SidebarNavItem({
     <Component
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'flex items-center gap-gutter-md rounded-full border px-2 py-2',
+        'flex items-center gap-gutter-md rounded-md border px-2 py-1.5',
         'transition-colors duration-state-change ease-state-change',
         'focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none',
         active
-          ? 'border-white/15 bg-white/15 text-white'
-          : 'border-transparent text-white/80 hover:bg-white/10 hover:text-white',
+          ? // Ativo (nova proposta): fundo ameixa claro e filete turquesa à esquerda.
+            'border-transparent bg-lufus-plum-soft text-white shadow-[inset_2px_0_0_var(--color-lufus-turquoise)]'
+          : 'border-transparent text-lufus-sand hover:bg-lufus-plum-soft/70 hover:text-white',
         className,
       )}
       {...props}

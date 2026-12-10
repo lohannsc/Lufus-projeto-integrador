@@ -1,10 +1,12 @@
 import { useCallback, useState } from 'react'
 import { Link, Outlet, useLocation, useMatches, useNavigate } from 'react-router'
 import { AdministracaoIcon, BrandGradientDefs } from '@/components/brand/NavIcons'
+import { MAIN_NAV, RECURSOS_NAV, isNavItemActive } from '@/app/navigation'
 import { PATHS } from '@/app/paths'
 import { AplicarPaginaInicial } from '@/app/preferencias/AplicarPreferencias'
 import { encerrarEntrada } from '@/app/preferencias/preferencias'
 import { useSession } from '@/app/session/session-context'
+import Icon from '@/components/ui/Icon'
 import EclipseCanvas from './EclipseCanvas'
 import Sidebar from './Sidebar'
 import Topbar from './Topbar'
@@ -23,6 +25,8 @@ import PostgrestStatus from './PostgrestStatus'
  * dependem dos dados da página (ex.: código, assunto e status do Ticket).
  * No canto inferior direito, o acesso às Configurações pessoais, com o ícone
  * de engrenagem já usado na barra lateral.
+ * Nova proposta visual: área de trabalho em creme, cabeçalho em duas faixas
+ * (localização + título) e, no rodapé, o horário comercial do SLA.
  */
 export default function AppShell() {
   const { user, signOut } = useSession()
@@ -41,6 +45,8 @@ export default function AppShell() {
   const subtitle = typeof handle.subtitle === 'function' ? handle.subtitle(user) : handle.subtitle
   // `back` também pode depender da navegação (ex.: retorno de Alterar senha).
   const back = typeof handle.back === 'function' ? handle.back(user, location) : handle.back
+  // Área do menu em que a página está, para a localização no cabeçalho.
+  const area = [...MAIN_NAV, ...RECURSOS_NAV].find((item) => isNavItemActive(item, pathname))?.label
 
   async function handleSignOut() {
     encerrarEntrada()
@@ -55,8 +61,9 @@ export default function AppShell() {
       <BrandGradientDefs />
       <div className="relative z-10 flex min-h-[calc(100vh-1rem)] w-full max-w-[1680px] overflow-hidden rounded-xl luminous-ring-frame shadow-2xl sm:min-h-[calc(100vh-2rem)] lg:min-h-[calc(100vh-2.5rem)]">
         <Sidebar user={user} open={navOpen} onClose={closeNav} />
-        <div className="flex min-w-0 flex-1 workspace-scale flex-col overflow-hidden rounded-xl bg-light-surface">
+        <div className="flex min-w-0 flex-1 workspace-scale flex-col overflow-hidden rounded-xl bg-lufus-cream">
           <Topbar
+            area={area}
             title={title}
             subtitle={subtitle}
             back={back}
@@ -68,16 +75,33 @@ export default function AppShell() {
             onOpenNav={openNav}
             onSignOut={handleSignOut}
           />
-          <main className="flex-1 p-5">
+          <main className="flex-1 px-6 pt-4 pb-5">
             <PostgrestStatus />
             <Outlet />
           </main>
+          <RodapeSla />
         </div>
         {/* Dentro da janela: mesmo contexto de empilhamento do menu em gaveta. */}
         <AcessoConfiguracoes ativo={pathname === PATHS.configuracoes} />
       </div>
       <AplicarPaginaInicial />
     </EclipseCanvas>
+  )
+}
+
+/**
+ * Rodapé das páginas claras: horário comercial usado no cálculo do SLA.
+ * À direita, com recuo para não ficar sob o atalho fixo de Configurações.
+ */
+function RodapeSla() {
+  return (
+    <footer className="flex justify-end px-6 pt-0 pb-5 sm:pr-20">
+      <p className="inline-flex flex-wrap items-center gap-gutter-sm rounded-full border border-lufus-sand bg-lufus-offwhite px-3 py-1 shadow-sm">
+        <Icon name="schedule" size={16} className="text-lufus-violet" />
+        <span className="font-label text-label-sm text-lufus-muted">Horário comercial SLA</span>
+        <span className="font-mono text-mono-sm text-lufus-plum">Seg–Sex • 08h às 18h</span>
+      </p>
+    </footer>
   )
 }
 

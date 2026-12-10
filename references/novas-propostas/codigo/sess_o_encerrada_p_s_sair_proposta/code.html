@@ -1,0 +1,178 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sessão Encerrada — Lufus Helpdesk</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-plum': '#280C1A',
+        'dark-plum': '#34232D',
+        'warm-cream': '#F3E9DC',
+        'warm-off-white': '#FFF9F1',
+        'sand': '#E5D6C5',
+        'amber': '#F5A000',
+        'coral': '#E7473F',
+        'turquoise': '#10BDB5',
+        'blue': '#1769B0',
+        'violet': '#593B83',
+        'success': '#15803D',
+        'success-bg': '#DCFCE7',
+        'amber-bg': '#FEF3C7',
+        'amber-ink': '#92400E',
+        'coral-bg': '#FEE2E2',
+        'coral-ink': '#991B1B',
+        'turquoise-bg': '#CCFBF1',
+        'turquoise-ink': '#0F766E',
+        'blue-bg': '#DBEAFE',
+        'blue-ink': '#1E40AF',
+        'violet-bg': '#EDE9FE',
+        'violet-ink': '#4C1D95',
+        'light-primary': '#280C1A',
+        'light-on-primary': '#FFF9F1',
+        'light-primary-container': '#34232D',
+        'light-on-primary-container': '#FFF9F1',
+        'light-secondary': '#593B83',
+        'light-on-secondary': '#FFFFFF',
+        'light-tertiary': '#0F766E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#E7473F',
+        'light-on-error': '#181818',
+        'light-background': '#F3E9DC',
+        'light-on-background': '#280C1A',
+        'light-surface': '#F3E9DC',
+        'light-surface-container-lowest': '#FFF9F1',
+        'light-surface-container-low': '#FAF2E7',
+        'light-surface-container': '#F3E9DC',
+        'light-surface-container-high': '#EADDCB',
+        'light-on-surface': '#280C1A',
+        'light-on-surface-variant': '#5B4752',
+        'light-outline': '#8C7682',
+        'light-outline-variant': '#E5D6C5',
+        'dark-primary': '#10BDB5',
+        'dark-on-primary': '#002B29',
+        'dark-background': '#280C1A',
+        'dark-on-background': '#FFF9F1',
+        'dark-surface': '#280C1A',
+        'dark-surface-container-lowest': '#1D0812',
+        'dark-surface-container-low': '#34232D',
+        'dark-surface-container': '#3E2B36',
+        'dark-on-surface': '#FFF9F1',
+        'dark-on-surface-variant': '#E5D6C5',
+        'dark-outline': '#A8929E',
+        'dark-outline-variant': '#4D3744',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'display-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '29px', letterSpacing: '-0.33px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['13.5px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-xs': ['11px', { lineHeight: '13px', letterSpacing: '0.33px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-deep-plum text-deep-plum font-body antialiased">
+  <main class="min-h-[1024px] flex items-center justify-center p-gutter-xl bg-gradient-to-br from-deep-plum via-dark-plum to-deep-plum" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <section class="w-full max-w-4xl rounded-xl overflow-hidden border border-dark-outline-variant shadow-2xl grid grid-cols-1 md:grid-cols-12 min-h-[480px]">
+      <!-- Left Dark Panel -->
+      <div class="md:col-span-6 bg-deep-plum/95 p-gutter-xl flex flex-col justify-center items-center text-center gap-gutter-sm border-b md:border-b-0 md:border-r border-dark-outline-variant">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase tracking-widest text-turquoise">LOGOUT REALIZADO</span>
+        <h1 data-design-text-token="display-lg" class="font-headline text-display-lg text-warm-off-white text-balance">Você saiu do Lufus Helpdesk</h1>
+      </div>
+
+      <!-- Right Warm Off-White Panel -->
+      <div class="md:col-span-6 bg-warm-off-white p-gutter-xl flex flex-col justify-between items-center text-center gap-gutter-lg">
+        <!-- Brand Header -->
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-7 h-7 rounded-full bg-deep-plum text-turquoise flex items-center justify-center font-headline text-title-md shrink-0">L</div>
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-deep-plum">Lufus Helpdesk</span>
+        </div>
+
+        <!-- Center Content -->
+        <div class="flex flex-col items-center gap-gutter-md my-auto">
+          <div class="w-16 h-16 rounded-full bg-turquoise-bg text-turquoise-ink flex items-center justify-center">
+            <span class="material-symbols-outlined text-display-lg" aria-hidden="true">logout</span>
+          </div>
+          <div class="flex flex-col items-center gap-gutter-xs">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-deep-plum">Sessão encerrada com segurança</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant max-w-xs text-pretty">
+              Sua conta foi desconectada deste navegador. Para retomar seus atendimentos, faça login novamente.
+            </p>
+          </div>
+          <div class="flex flex-col items-center gap-gutter-sm pt-gutter-xs">
+            <a href="../auth-login/Login.html" class="inline-flex items-center gap-gutter-sm px-gutter-xl py-gutter-sm rounded-full bg-amber-ink text-warm-off-white hover:bg-deep-plum transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">login</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Entrar novamente</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">lufus.com.br</span>
+      </div>
+    </section>
+  </main>
+
+
+</body></html>

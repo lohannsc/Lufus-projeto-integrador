@@ -1,0 +1,344 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard do Supervisor de Departamento — Lufus Helpdesk</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-plum': '#280C1A',
+        'dark-plum': '#34232D',
+        'warm-cream': '#F3E9DC',
+        'warm-off-white': '#FFF9F1',
+        'sand': '#E5D6C5',
+        'amber': '#F5A000',
+        'coral': '#E7473F',
+        'turquoise': '#10BDB5',
+        'blue': '#1769B0',
+        'violet': '#593B83',
+        'success': '#15803D',
+        'success-bg': '#DCFCE7',
+        'amber-bg': '#FEF3C7',
+        'amber-ink': '#92400E',
+        'coral-bg': '#FEE2E2',
+        'coral-ink': '#991B1B',
+        'turquoise-bg': '#CCFBF1',
+        'turquoise-ink': '#0F766E',
+        'blue-bg': '#DBEAFE',
+        'blue-ink': '#1E40AF',
+        'violet-bg': '#EDE9FE',
+        'violet-ink': '#4C1D95',
+        'light-primary': '#280C1A',
+        'light-on-primary': '#FFF9F1',
+        'light-primary-container': '#34232D',
+        'light-on-primary-container': '#FFF9F1',
+        'light-secondary': '#593B83',
+        'light-on-secondary': '#FFFFFF',
+        'light-tertiary': '#0F766E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#E7473F',
+        'light-on-error': '#181818',
+        'light-background': '#F3E9DC',
+        'light-on-background': '#280C1A',
+        'light-surface': '#F3E9DC',
+        'light-surface-container-lowest': '#FFF9F1',
+        'light-surface-container-low': '#FAF2E7',
+        'light-surface-container': '#F3E9DC',
+        'light-surface-container-high': '#EADDCB',
+        'light-on-surface': '#280C1A',
+        'light-on-surface-variant': '#5B4752',
+        'light-outline': '#8C7682',
+        'light-outline-variant': '#E5D6C5',
+        'dark-primary': '#10BDB5',
+        'dark-on-primary': '#002B29',
+        'dark-background': '#280C1A',
+        'dark-on-background': '#FFF9F1',
+        'dark-surface': '#280C1A',
+        'dark-surface-container-lowest': '#1D0812',
+        'dark-surface-container-low': '#34232D',
+        'dark-surface-container': '#3E2B36',
+        'dark-on-surface': '#FFF9F1',
+        'dark-on-surface-variant': '#E5D6C5',
+        'dark-outline': '#A8929E',
+        'dark-outline-variant': '#4D3744',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'display-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '29px', letterSpacing: '-0.33px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['13.5px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-xs': ['11px', { lineHeight: '13px', letterSpacing: '0.33px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-warm-cream text-deep-plum font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-64 shrink-0 bg-deep-plum text-warm-off-white flex flex-col justify-between border-r border-dark-plum">
+      <div class="p-gutter-lg flex flex-col gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm px-gutter-sm">
+          <div class="w-8 h-8 rounded bg-turquoise text-deep-plum flex items-center justify-center font-headline text-title-lg">L</div>
+          <div><p class="font-headline text-title-md text-warm-off-white">Lufus Helpdesk</p><p class="font-label text-label-sm text-sand">Departamento · TI</p></div>
+        </div>
+        <nav aria-label="Navegação principal">
+          <ul class="flex flex-col gap-gutter-xs">
+            <li><a href="../dash-supervisor-departamento/DashSupervisorDepartamento.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-dark-plum text-warm-off-white font-label text-label-lg border-l-2 border-turquoise transition-colors duration-state-change"><span class="material-symbols-outlined text-turquoise text-title-lg" aria-hidden="true">dashboard</span><span>Área de Trabalho</span></a></li>
+            <li><a href="../tickets-list/TicketsList.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-sand hover:bg-dark-plum/70 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span><span>Pesquisa</span></a></li>
+            <li><a href="../operation-overview/OperationOverview.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-sand hover:bg-dark-plum/70 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">tune</span><span>Gerenciamento</span></a></li>
+            <li><a href="../admin-user-accounts/AdminUserAccounts.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-sand hover:bg-dark-plum/70 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">admin_panel_settings</span><span>Administração</span></a></li>
+            <li><a href="../my-profile/MyProfile.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-sand hover:bg-dark-plum/70 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span><span>Minha Conta</span></a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="mt-auto flex flex-col">
+        <div class="p-gutter-md border-t border-dark-plum">
+        <a href="../my-profile/MyProfile.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded hover:bg-dark-plum/70 transition-colors duration-state-change">
+          <div class="w-9 h-9 rounded-full bg-dark-plum border border-turquoise/40 text-warm-off-white flex items-center justify-center font-label text-label-sm shrink-0">HB</div>
+          <div class="min-w-0 flex-1"><p class="font-label text-label-lg text-warm-off-white truncate">Henrique Bastos</p><p class="font-body text-label-sm text-sand truncate">Supervisor · Depto TI</p></div>
+          <span class="material-symbols-outlined text-sand text-title-lg shrink-0" aria-hidden="true">unfold_more</span>
+        </a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-16 bg-warm-off-white border-b border-sand px-gutter-xl flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+          <span>Departamento de TI</span><span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_right</span><span class="font-label text-label-lg text-deep-plum">Dashboard do Supervisor</span>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm bg-warm-cream border border-sand rounded px-gutter-md py-gutter-xs w-72"><span class="material-symbols-outlined text-light-on-surface-variant text-title-lg" aria-hidden="true">search</span><input type="search" placeholder="Busca global no sistema..." aria-label="Busca global" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-deep-plum placeholder:text-light-outline focus:ring-0"></div>
+          <button type="button" aria-label="Notificações" class="relative w-9 h-9 rounded bg-warm-cream border border-sand flex items-center justify-center text-deep-plum"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-coral"></span></button>
+          <a href="../my-profile/MyProfile.html" class="flex items-center gap-gutter-sm pl-gutter-sm border-l border-sand"><div class="w-8 h-8 rounded-full bg-deep-plum text-warm-off-white flex items-center justify-center font-label text-label-sm">HB</div><div class="hidden sm:block"><p class="font-label text-label-lg text-deep-plum leading-tight">Henrique Bastos</p><p class="font-body text-label-sm text-light-on-surface-variant leading-tight">Supervisor · Depto TI</p></div></a>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <h1 class="font-headline text-headline-lg text-deep-plum">Visão do Departamento — Tecnologia da Informação</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant">Estatísticas consolidadas e acompanhamento de todas as equipes do departamento.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <select aria-label="Período" class="bg-warm-off-white border border-sand rounded-full px-gutter-md py-gutter-xs font-label text-label-sm text-deep-plum focus:ring-0"><option>Últimos 30 dias</option><option>Hoje</option><option>Últimos 7 dias</option></select>
+            <select aria-label="Filtrar equipe" class="bg-warm-off-white border border-sand rounded-full px-gutter-md py-gutter-xs font-label text-label-sm text-deep-plum focus:ring-0"><option>Todas as equipes (4)</option><option>Infraestrutura &amp; Redes</option><option>Suporte N2</option><option>Sistemas Corporativos</option><option>Segurança &amp; Acessos</option></select>
+          </div>
+        </div>
+
+        <!-- Visão Rápida -->
+        <section class="rounded-lg border border-sand bg-gradient-to-r from-turquoise-bg/60 via-warm-off-white to-violet-bg/60 p-gutter-lg flex flex-col gap-gutter-md">
+          <div>
+            <h2 class="font-headline text-title-lg text-deep-plum">Visão Rápida do Departamento</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">Consolidado das 4 equipes sob sua supervisão</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-gutter-md items-stretch">
+            <div class="h-full rounded-md bg-warm-off-white/90 border border-sand p-gutter-md grid grid-rows-[2.25rem_auto_1fr] gap-gutter-xs items-start">
+              <span class="font-body text-body-md text-light-on-surface-variant">Equipes no Depto</span>
+              <span class="font-headline text-headline-lg text-deep-plum tabular-nums">4</span>
+              <span class="font-label text-label-sm text-turquoise-ink self-end">Ativas</span>
+            </div>
+            <div class="h-full rounded-md bg-warm-off-white/90 border border-sand p-gutter-md grid grid-rows-[2.25rem_auto_1fr] gap-gutter-xs items-start">
+              <span class="font-body text-body-md text-light-on-surface-variant">Demandas Abertas</span>
+              <span class="font-headline text-headline-lg text-deep-plum tabular-nums">38</span>
+              <span class="font-label text-label-sm text-amber-ink tabular-nums self-end">14 na fila</span>
+            </div>
+            <div class="h-full rounded-md bg-warm-off-white/90 border border-sand p-gutter-md grid grid-rows-[2.25rem_auto_1fr] gap-gutter-xs items-start">
+              <span class="font-body text-body-md text-light-on-surface-variant">Em Atendimento</span>
+              <span class="font-headline text-headline-lg text-deep-plum tabular-nums">24</span>
+              <span class="font-label text-label-sm text-violet-ink tabular-nums self-end">Em curso</span>
+            </div>
+            <div class="h-full rounded-md bg-warm-off-white/90 border border-sand p-gutter-md grid grid-rows-[2.25rem_auto_1fr] gap-gutter-xs items-start">
+              <span class="font-body text-body-md text-light-on-surface-variant">SLA do Depto</span>
+              <span class="font-headline text-headline-lg text-deep-plum tabular-nums">93,4%</span>
+              <span class="font-label text-label-sm text-success tabular-nums self-end">+2,1%</span>
+            </div>
+            <div class="h-full rounded-md bg-warm-off-white/90 border border-sand p-gutter-md grid grid-rows-[2.25rem_auto_1fr] gap-gutter-xs items-start">
+              <span class="font-body text-body-md text-light-on-surface-variant">Tempo Médio</span>
+              <span class="font-headline text-headline-lg text-deep-plum tabular-nums">3h 40m</span>
+              <span class="font-label text-label-sm text-success tabular-nums self-end">-15m</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Row 2: Donut por Equipe + 2x2 KPIs -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-stretch">
+          <div class="xl:col-span-5 bg-warm-off-white border border-sand rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-title-lg text-deep-plum">Volume por Equipe</h2>
+            <div class="flex-1 flex items-center justify-between gap-gutter-md my-auto">
+              <svg viewBox="0 0 120 120" class="w-40 h-40 shrink-0" role="img" aria-label="Distribuição de demandas por equipe">
+                <circle cx="60" cy="60" r="44" fill="none" stroke="#10BDB5" stroke-width="18" stroke-dasharray="104 276" stroke-dashoffset="0" stroke-linecap="round"></circle>
+                <circle cx="60" cy="60" r="44" fill="none" stroke="#593B83" stroke-width="18" stroke-dasharray="78 276" stroke-dashoffset="-112" stroke-linecap="round"></circle>
+                <circle cx="60" cy="60" r="44" fill="none" stroke="#F5A000" stroke-width="18" stroke-dasharray="52 276" stroke-dashoffset="-198" stroke-linecap="round"></circle>
+                <circle cx="60" cy="60" r="44" fill="none" stroke="#1769B0" stroke-width="18" stroke-dasharray="28 276" stroke-dashoffset="-256" stroke-linecap="round"></circle>
+              </svg>
+              <div class="flex flex-col gap-gutter-sm flex-1">
+                <div class="flex items-center justify-between gap-gutter-sm"><span class="flex items-center gap-gutter-xs font-body text-body-md text-deep-plum"><span class="w-2.5 h-2.5 rounded-full bg-turquoise"></span>Infraestrutura &amp; Redes</span><span class="font-mono text-mono-sm text-turquoise-ink tabular-nums">38%</span></div>
+                <div class="flex items-center justify-between gap-gutter-sm"><span class="flex items-center gap-gutter-xs font-body text-body-md text-deep-plum"><span class="w-2.5 h-2.5 rounded-full bg-violet"></span>Suporte N2</span><span class="font-mono text-mono-sm text-violet-ink tabular-nums">28%</span></div>
+                <div class="flex items-center justify-between gap-gutter-sm"><span class="flex items-center gap-gutter-xs font-body text-body-md text-deep-plum"><span class="w-2.5 h-2.5 rounded-full bg-amber"></span>Sistemas Corporativos</span><span class="font-mono text-mono-sm text-amber-ink tabular-nums">21%</span></div>
+                <div class="flex items-center justify-between gap-gutter-sm"><span class="flex items-center gap-gutter-xs font-body text-body-md text-deep-plum"><span class="w-2.5 h-2.5 rounded-full bg-blue"></span>Segurança &amp; Acessos</span><span class="font-mono text-mono-sm text-blue-ink tabular-nums">13%</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="xl:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-gutter-md items-stretch">
+            <div class="h-full bg-warm-off-white border border-sand rounded-lg p-gutter-lg grid grid-rows-[2.25rem_auto_1fr] gap-gutter-sm items-start">
+              <div class="w-full flex items-center justify-between gap-gutter-sm">
+                <p class="font-title text-title-md text-deep-plum">Total do Departamento</p>
+                <span class="font-label text-label-sm text-success tabular-nums">9% ↑</span>
+              </div>
+              <span class="font-headline text-headline-lg text-deep-plum tabular-nums">412</span>
+              <div class="w-full flex items-center justify-between self-end"><span class="font-body text-body-md text-light-on-surface-variant">Últimos 30 dias</span><span class="w-7 h-7 rounded-full bg-success-bg text-success flex items-center justify-center"><span class="material-symbols-outlined text-title-md">north_east</span></span></div>
+            </div>
+            <div class="h-full bg-warm-off-white border border-sand rounded-lg p-gutter-lg grid grid-rows-[2.25rem_auto_1fr] gap-gutter-sm items-start">
+              <div class="w-full flex items-center justify-between gap-gutter-sm">
+                <p class="font-title text-title-md text-deep-plum">Na Fila sem Atendente</p>
+                <span class="font-label text-label-sm text-amber-ink tabular-nums">3% ↓</span>
+              </div>
+              <span class="font-headline text-headline-lg text-deep-plum tabular-nums">14</span>
+              <div class="w-full flex items-center justify-between self-end"><span class="font-body text-body-md text-light-on-surface-variant">Aguardando alocação</span><span class="w-7 h-7 rounded-full bg-amber-bg text-amber-ink flex items-center justify-center"><span class="material-symbols-outlined text-title-md">north_east</span></span></div>
+            </div>
+            <div class="h-full bg-warm-off-white border border-sand rounded-lg p-gutter-lg grid grid-rows-[2.25rem_auto_1fr] gap-gutter-sm items-start">
+              <div class="w-full flex items-center justify-between gap-gutter-sm">
+                <p class="font-title text-title-md text-deep-plum">Concluídas no Prazo</p>
+                <span class="font-label text-label-sm text-success tabular-nums">12% ↑</span>
+              </div>
+              <span class="font-headline text-headline-lg text-deep-plum tabular-nums">374</span>
+              <div class="w-full flex items-center justify-between self-end"><span class="font-body text-body-md text-light-on-surface-variant">Meta: 90%</span><span class="w-7 h-7 rounded-full bg-success-bg text-success flex items-center justify-center"><span class="material-symbols-outlined text-title-md">north_east</span></span></div>
+            </div>
+            <div class="h-full bg-warm-off-white border border-sand rounded-lg p-gutter-lg grid grid-rows-[2.25rem_auto_1fr] gap-gutter-sm items-start">
+              <div class="w-full flex items-center justify-between gap-gutter-sm">
+                <p class="font-title text-title-md text-deep-plum">SLA Vencido</p>
+                <span class="font-label text-label-sm text-coral-ink tabular-nums">Crítico</span>
+              </div>
+              <span class="font-headline text-headline-lg text-deep-plum tabular-nums">6</span>
+              <div class="w-full flex items-center justify-between self-end"><span class="font-body text-body-md text-light-on-surface-variant">Distribuído nas 4 equipes</span><span class="w-7 h-7 rounded-full bg-coral-bg text-coral-ink flex items-center justify-center"><span class="material-symbols-outlined text-title-md">north_east</span></span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Row 3: Tabela de Todas as Equipes do Departamento -->
+        <section class="bg-warm-off-white border border-sand rounded-lg overflow-hidden">
+          <div class="px-gutter-lg py-gutter-md border-b border-sand flex items-center justify-between gap-gutter-md">
+            <h2 class="font-headline text-title-lg text-deep-plum">Equipes do Departamento</h2>
+            <a href="../teams-list/TeamsList.html" class="font-label text-label-sm text-amber-ink hover:underline">Gerenciar equipes</a>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-sand bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant uppercase">
+                  <th class="px-gutter-lg py-gutter-sm">Equipe</th>
+                  <th class="px-gutter-lg py-gutter-sm">Supervisor da Equipe</th>
+                  <th class="px-gutter-lg py-gutter-sm">Na Fila</th>
+                  <th class="px-gutter-lg py-gutter-sm">Em Atendimento</th>
+                  <th class="px-gutter-lg py-gutter-sm">SLA Atual</th>
+                  <th class="px-gutter-lg py-gutter-sm text-right">Detalhes</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-sand font-body text-body-md">
+                <tr>
+                  <td class="px-gutter-lg py-gutter-sm font-title text-title-md text-deep-plum">Infraestrutura &amp; Redes</td>
+                  <td class="px-gutter-lg py-gutter-sm">Camila Duarte</td>
+                  <td class="px-gutter-lg py-gutter-sm font-mono text-mono-sm tabular-nums">5</td>
+                  <td class="px-gutter-lg py-gutter-sm font-mono text-mono-sm tabular-nums">8</td>
+                  <td class="px-gutter-lg py-gutter-sm"><span class="px-gutter-sm py-0.5 rounded-full bg-success-bg text-success font-mono text-mono-sm tabular-nums">94,8%</span></td>
+                  <td class="px-gutter-lg py-gutter-sm text-right"><a href="../dash-supervisor-equipe/DashSupervisorEquipe.html" class="font-label text-label-sm text-blue-ink hover:underline">Abrir painel</a></td>
+                </tr>
+                <tr>
+                  <td class="px-gutter-lg py-gutter-sm font-title text-title-md text-deep-plum">Suporte N2 — Estações</td>
+                  <td class="px-gutter-lg py-gutter-sm">Rafael Mendes</td>
+                  <td class="px-gutter-lg py-gutter-sm font-mono text-mono-sm tabular-nums">4</td>
+                  <td class="px-gutter-lg py-gutter-sm font-mono text-mono-sm tabular-nums">7</td>
+                  <td class="px-gutter-lg py-gutter-sm"><span class="px-gutter-sm py-0.5 rounded-full bg-success-bg text-success font-mono text-mono-sm tabular-nums">92,1%</span></td>
+                  <td class="px-gutter-lg py-gutter-sm text-right"><a href="../team-details/TeamDetails.html" class="font-label text-label-sm text-blue-ink hover:underline">Abrir painel</a></td>
+                </tr>
+                <tr>
+                  <td class="px-gutter-lg py-gutter-sm font-title text-title-md text-deep-plum">Sistemas Corporativos</td>
+                  <td class="px-gutter-lg py-gutter-sm">Marina Santos</td>
+                  <td class="px-gutter-lg py-gutter-sm font-mono text-mono-sm tabular-nums">3</td>
+                  <td class="px-gutter-lg py-gutter-sm font-mono text-mono-sm tabular-nums">6</td>
+                  <td class="px-gutter-lg py-gutter-sm"><span class="px-gutter-sm py-0.5 rounded-full bg-amber-bg text-amber-ink font-mono text-mono-sm tabular-nums">88,5%</span></td>
+                  <td class="px-gutter-lg py-gutter-sm text-right"><a href="../team-details/TeamDetails.html" class="font-label text-label-sm text-blue-ink hover:underline">Abrir painel</a></td>
+                </tr>
+                <tr>
+                  <td class="px-gutter-lg py-gutter-sm font-title text-title-md text-deep-plum">Segurança &amp; Acessos</td>
+                  <td class="px-gutter-lg py-gutter-sm">Lucas Nogueira</td>
+                  <td class="px-gutter-lg py-gutter-sm font-mono text-mono-sm tabular-nums">2</td>
+                  <td class="px-gutter-lg py-gutter-sm font-mono text-mono-sm tabular-nums">3</td>
+                  <td class="px-gutter-lg py-gutter-sm"><span class="px-gutter-sm py-0.5 rounded-full bg-success-bg text-success font-mono text-mono-sm tabular-nums">96,2%</span></td>
+                  <td class="px-gutter-lg py-gutter-sm text-right"><a href="../team-details/TeamDetails.html" class="font-label text-label-sm text-blue-ink hover:underline">Abrir painel</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+      <footer class="px-gutter-xl pb-gutter-lg pt-0 flex justify-end">
+        <div class="inline-flex items-center gap-gutter-sm rounded-full bg-warm-off-white border border-sand px-gutter-md py-gutter-xs shadow-sm">
+          <span class="material-symbols-outlined text-body-lg text-violet" aria-hidden="true">schedule</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant">Horário comercial SLA</span>
+          <span class="font-mono text-mono-sm text-deep-plum tabular-nums">Seg–Sex • 08h às 18h</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+
+</body></html>

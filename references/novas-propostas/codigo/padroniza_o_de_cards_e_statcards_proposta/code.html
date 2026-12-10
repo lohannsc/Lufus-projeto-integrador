@@ -1,0 +1,424 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lufus Helpdesk — Padronização de Cards e StatCards (Proposta)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-plum': '#280C1A',
+        'dark-plum': '#34232D',
+        'warm-cream': '#F3E9DC',
+        'warm-off-white': '#FFF9F1',
+        'sand': '#E5D6C5',
+        'amber': '#F5A000',
+        'coral': '#E7473F',
+        'turquoise': '#10BDB5',
+        'blue': '#1769B0',
+        'violet': '#593B83',
+        'success': '#15803D',
+        'success-bg': '#DCFCE7',
+        'amber-bg': '#FEF3C7',
+        'amber-ink': '#92400E',
+        'coral-bg': '#FEE2E2',
+        'coral-ink': '#991B1B',
+        'turquoise-bg': '#CCFBF1',
+        'turquoise-ink': '#0F766E',
+        'blue-bg': '#DBEAFE',
+        'blue-ink': '#1E40AF',
+        'violet-bg': '#EDE9FE',
+        'violet-ink': '#4C1D95',
+        'light-primary': '#280C1A',
+        'light-on-primary': '#FFF9F1',
+        'light-primary-container': '#34232D',
+        'light-on-primary-container': '#FFF9F1',
+        'light-secondary': '#593B83',
+        'light-on-secondary': '#FFFFFF',
+        'light-tertiary': '#0F766E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#E7473F',
+        'light-on-error': '#181818',
+        'light-background': '#F3E9DC',
+        'light-on-background': '#280C1A',
+        'light-surface': '#F3E9DC',
+        'light-surface-container-lowest': '#FFF9F1',
+        'light-surface-container-low': '#FAF2E7',
+        'light-surface-container': '#F3E9DC',
+        'light-surface-container-high': '#EADDCB',
+        'light-on-surface': '#280C1A',
+        'light-on-surface-variant': '#5B4752',
+        'light-outline': '#8C7682',
+        'light-outline-variant': '#E5D6C5',
+        'dark-primary': '#10BDB5',
+        'dark-on-primary': '#002B29',
+        'dark-background': '#280C1A',
+        'dark-on-background': '#FFF9F1',
+        'dark-surface': '#280C1A',
+        'dark-surface-container-lowest': '#1D0812',
+        'dark-surface-container-low': '#34232D',
+        'dark-surface-container': '#3E2B36',
+        'dark-on-surface': '#FFF9F1',
+        'dark-on-surface-variant': '#E5D6C5',
+        'dark-outline': '#A8929E',
+        'dark-outline-variant': '#4D3744',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'display-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '29px', letterSpacing: '-0.33px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['13.5px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-xs': ['11px', { lineHeight: '13px', letterSpacing: '0.33px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-dark-surface-container-lowest p-gutter-md gap-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Sidebar -->
+    <aside class="w-60 shrink-0 flex flex-col justify-between py-gutter-md px-gutter-sm text-dark-on-surface">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center gap-gutter-md px-gutter-sm">
+          <div class="w-9 h-9 rounded-full bg-light-surface-container-lowest flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-amber-ink text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">cyclone</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-dark-on-surface leading-tight">Lufus</span>
+            <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant">Helpdesk</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-md font-label text-label-sm uppercase tracking-wider text-dark-outline">Navegação</span>
+            <nav class="flex flex-col gap-gutter-xs">
+              <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg text-amber" style="font-variation-settings: &#39;FILL&#39; 1;">grid_view</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Visão Geral</span>
+              </a>
+              <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-dark-on-surface-variant hover:bg-dark-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg">inbox</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Triagem</span>
+              </a>
+              <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-dark-on-surface-variant hover:bg-dark-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg">confirmation_number</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Demandas</span>
+              </a>
+              <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-dark-on-surface-variant hover:bg-dark-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg">tune</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Gerenciamento</span>
+              </a>
+            </nav>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-md font-label text-label-sm uppercase tracking-wider text-dark-outline">Recursos</span>
+            <nav class="flex flex-col gap-gutter-xs">
+              <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-dark-on-surface-variant hover:bg-dark-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg">menu_book</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Wiki</span>
+              </a>
+              <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-dark-on-surface-variant hover:bg-dark-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg">help</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Ajuda</span>
+              </a>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main White Interior Canvas -->
+    <main class="flex-1 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-xl flex flex-col justify-between gap-gutter-lg min-w-0">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Top Header -->
+        <header class="flex items-center justify-between gap-gutter-lg border-b border-light-outline-variant pb-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">
+              Padronização de Cards &amp; Indicadores
+            </h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              Alinhamento em grade fixa para StatCards e cards grandes operacionais
+            </p>
+          </div>
+
+          <div class="flex items-center gap-gutter-md shrink-0">
+            <div class="flex items-center gap-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container-low pl-gutter-xs pr-gutter-md py-gutter-xs">
+              <span class="w-8 h-8 rounded-full bg-amber-ink text-light-on-primary flex items-center justify-center shrink-0">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">CD</span>
+              </span>
+              <div class="flex flex-col">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface leading-tight">Camila Duarte</span>
+                <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant leading-tight">Gerente de Operações</span>
+              </div>
+            </div>
+            <a href="../proposta-sessao-encerrada/SessaoEncerradaProposta.html" class="px-gutter-md py-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Sair</span>
+            </a>
+          </div>
+        </header>
+
+        <!-- Section 1: Cards de Indicador (StatCard) — 4 tons padronizados -->
+        <section class="rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">
+                Cards de indicador (StatCard)
+              </h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Três faixas alinhadas em grade (rótulo superior com altura reservada, métrica em destaque e texto auxiliar na base).
+              </p>
+            </div>
+            <span class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">4 tons semânticos</span>
+            </span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-gutter-md items-stretch">
+            <!-- Neutro -->
+            <article class="h-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg grid grid-rows-[2.25rem_auto_1fr] gap-gutter-xs items-start">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Indicador neutro</span>
+              <span data-design-text-token="display-lg" class="font-headline text-display-lg text-light-on-surface tabular-nums">148</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant self-end">Texto auxiliar padrão</span>
+            </article>
+
+            <!-- Sucesso -->
+            <article class="h-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg grid grid-rows-[2.25rem_auto_1fr] gap-gutter-xs items-start">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Indicador positivo</span>
+              <span data-design-text-token="display-lg" class="font-headline text-display-lg text-success tabular-nums">136</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-success self-end">Tom success</span>
+            </article>
+
+            <!-- Atenção -->
+            <article class="h-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg grid grid-rows-[2.25rem_auto_1fr] gap-gutter-xs items-start">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Indicador de alerta</span>
+              <span data-design-text-token="display-lg" class="font-headline text-display-lg text-amber-ink tabular-nums">12</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-amber-ink self-end">Tom warning</span>
+            </article>
+
+            <!-- Primário -->
+            <article class="h-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg grid grid-rows-[2.25rem_auto_1fr] gap-gutter-xs items-start">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Indicador primário</span>
+              <span data-design-text-token="display-lg" class="font-headline text-display-lg text-coral-ink tabular-nums">94%</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant self-end">Tom primary</span>
+            </article>
+          </div>
+        </section>
+
+        <!-- Section 2: Aplicação no Dashboard do Gerente (Alinhamento Corrigido) -->
+        <section class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+                StatCards no Dashboard do Gerente (alinhamento corrigido)
+              </h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Mesmo com títulos de 1 ou 2 linhas, todos os números e rodapés permanecem na mesma linha horizontal.
+              </p>
+            </div>
+            <span class="px-gutter-md py-gutter-xs rounded-full bg-success-bg text-success">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Base alinhada</span>
+            </span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-gutter-md items-stretch">
+            <article class="h-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg grid grid-rows-[2.5rem_auto_1fr] gap-gutter-xs items-start">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface-variant">Tickets abertos</span>
+              <span data-design-text-token="display-lg" class="font-headline text-display-lg text-light-on-surface tabular-nums">11</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant self-end">1 em análise inicial</span>
+            </article>
+
+            <article class="h-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg grid grid-rows-[2.5rem_auto_1fr] gap-gutter-xs items-start">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface-variant leading-snug">Demandas em andamento</span>
+              <span data-design-text-token="display-lg" class="font-headline text-display-lg text-light-on-surface tabular-nums">9</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-blue-ink self-end">Em 2 departamentos</span>
+            </article>
+
+            <article class="h-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg grid grid-rows-[2.5rem_auto_1fr] gap-gutter-xs items-start">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface-variant">Demandas em atraso</span>
+              <span data-design-text-token="display-lg" class="font-headline text-display-lg text-coral-ink tabular-nums">1</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-coral-ink self-end">Requer priorização</span>
+            </article>
+
+            <article class="h-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg grid grid-rows-[2.5rem_auto_1fr] gap-gutter-xs items-start">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface-variant">SLA global</span>
+              <span data-design-text-token="display-lg" class="font-headline text-display-lg text-success tabular-nums">91%</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant self-end">10 de 11 no prazo</span>
+            </article>
+          </div>
+        </section>
+
+        <!-- Section 3: Padronização dos Cards Grandes -->
+        <section class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+                Cards grandes padronizados (cabeçalho, grade de dados e rodapé)
+              </h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Estrutura fixa em três zonas com divisores uniformes e metadados sempre na mesma posição.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-lg items-stretch">
+            <!-- Large Card 1 -->
+            <article class="h-full rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-lg grid grid-rows-[auto_1fr_auto] gap-gutter-md">
+              <div class="flex items-start justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-sm">
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Infraestrutura &amp; Redes</h3>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Tecnologia da Informação</span>
+                </div>
+                <span class="px-gutter-md py-gutter-xs rounded-full bg-success-bg text-success shrink-0">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">SLA 94%</span>
+                </span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-gutter-md py-gutter-xs">
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Na fila</span>
+                  <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">12</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Em andamento</span>
+                  <span data-design-text-token="headline-md" class="font-headline text-headline-md text-blue-ink tabular-nums">8</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Em atraso</span>
+                  <span data-design-text-token="headline-md" class="font-headline text-headline-md text-coral-ink tabular-nums">0</span>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-gutter-md border-t border-light-outline-variant pt-gutter-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Supervisor: Lucas Ferreira</span>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary hover:bg-amber-ink transition-colors duration-state-change">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Abrir fila</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Large Card 2 -->
+            <article class="h-full rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-lg grid grid-rows-[auto_1fr_auto] gap-gutter-md">
+              <div class="flex items-start justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-sm">
+                <div class="flex flex-col gap-gutter-xs">
+                  <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Sistemas Corporativos</h3>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Tecnologia da Informação</span>
+                </div>
+                <span class="px-gutter-md py-gutter-xs rounded-full bg-amber-bg text-amber-ink shrink-0">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">SLA 86%</span>
+                </span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-gutter-md py-gutter-xs">
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Na fila</span>
+                  <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">7</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Em andamento</span>
+                  <span data-design-text-token="headline-md" class="font-headline text-headline-md text-blue-ink tabular-nums">5</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Em atraso</span>
+                  <span data-design-text-token="headline-md" class="font-headline text-headline-md text-coral-ink tabular-nums">1</span>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-gutter-md border-t border-light-outline-variant pt-gutter-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Supervisor: Rafael Mendes</span>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary hover:bg-amber-ink transition-colors duration-state-change">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Abrir fila</span>
+                </button>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <!-- Footer with SLA Pill -->
+      <footer class="flex items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">
+          Lufus Helpdesk · Padrão visual de cards
+        </span>
+        <div class="inline-flex items-center gap-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-xs">
+          <span class="w-2 h-2 rounded-full bg-turquoise shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Horário comercial SLA</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">08:00–18:00</span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+
+</body></html>

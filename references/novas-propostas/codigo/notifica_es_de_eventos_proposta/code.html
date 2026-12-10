@@ -1,0 +1,519 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lufus Helpdesk — Notificações de Eventos (Proposta)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-plum': '#280C1A',
+        'dark-plum': '#34232D',
+        'warm-cream': '#F3E9DC',
+        'warm-off-white': '#FFF9F1',
+        'sand': '#E5D6C5',
+        'amber': '#F5A000',
+        'coral': '#E7473F',
+        'turquoise': '#10BDB5',
+        'blue': '#1769B0',
+        'violet': '#593B83',
+        'success': '#15803D',
+        'success-bg': '#DCFCE7',
+        'amber-bg': '#FEF3C7',
+        'amber-ink': '#92400E',
+        'coral-bg': '#FEE2E2',
+        'coral-ink': '#991B1B',
+        'turquoise-bg': '#CCFBF1',
+        'turquoise-ink': '#0F766E',
+        'blue-bg': '#DBEAFE',
+        'blue-ink': '#1E40AF',
+        'violet-bg': '#EDE9FE',
+        'violet-ink': '#4C1D95',
+        'light-primary': '#280C1A',
+        'light-on-primary': '#FFF9F1',
+        'light-primary-container': '#34232D',
+        'light-on-primary-container': '#FFF9F1',
+        'light-secondary': '#593B83',
+        'light-on-secondary': '#FFFFFF',
+        'light-tertiary': '#0F766E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#E7473F',
+        'light-on-error': '#181818',
+        'light-background': '#F3E9DC',
+        'light-on-background': '#280C1A',
+        'light-surface': '#F3E9DC',
+        'light-surface-container-lowest': '#FFF9F1',
+        'light-surface-container-low': '#FAF2E7',
+        'light-surface-container': '#F3E9DC',
+        'light-surface-container-high': '#EADDCB',
+        'light-on-surface': '#280C1A',
+        'light-on-surface-variant': '#5B4752',
+        'light-outline': '#8C7682',
+        'light-outline-variant': '#E5D6C5',
+        'dark-primary': '#10BDB5',
+        'dark-on-primary': '#002B29',
+        'dark-background': '#280C1A',
+        'dark-on-background': '#FFF9F1',
+        'dark-surface': '#280C1A',
+        'dark-surface-container-lowest': '#1D0812',
+        'dark-surface-container-low': '#34232D',
+        'dark-surface-container': '#3E2B36',
+        'dark-on-surface': '#FFF9F1',
+        'dark-on-surface-variant': '#E5D6C5',
+        'dark-outline': '#A8929E',
+        'dark-outline-variant': '#4D3744',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'display-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '29px', letterSpacing: '-0.33px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['13.5px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-xs': ['11px', { lineHeight: '13px', letterSpacing: '0.33px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-dark-surface-container-lowest p-gutter-md gap-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Sidebar -->
+    <aside class="w-60 shrink-0 flex flex-col justify-between py-gutter-md px-gutter-sm text-dark-on-surface">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center gap-gutter-md px-gutter-sm">
+          <div class="w-9 h-9 rounded-full bg-light-surface-container-lowest flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-amber-ink text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">cyclone</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-dark-on-surface leading-tight">Lufus</span>
+            <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant">Helpdesk</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-md font-label text-label-sm uppercase tracking-wider text-dark-outline">Navegação</span>
+            <nav class="flex flex-col gap-gutter-xs">
+              <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-dark-on-surface-variant hover:bg-dark-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg">grid_view</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Visão Geral</span>
+              </a>
+              <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-dark-on-surface-variant hover:bg-dark-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg">inbox</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Triagem</span>
+              </a>
+              <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-dark-on-surface-variant hover:bg-dark-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg">confirmation_number</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Demandas</span>
+              </a>
+              <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg text-amber" style="font-variation-settings: &#39;FILL&#39; 1;">notifications_active</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Notificações</span>
+              </a>
+              <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-dark-on-surface-variant hover:bg-dark-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg">tune</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Gerenciamento</span>
+              </a>
+            </nav>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-md font-label text-label-sm uppercase tracking-wider text-dark-outline">Recursos</span>
+            <nav class="flex flex-col gap-gutter-xs">
+              <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-dark-on-surface-variant hover:bg-dark-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg">menu_book</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Wiki</span>
+              </a>
+              <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-dark-on-surface-variant hover:bg-dark-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg">help</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Ajuda</span>
+              </a>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main White Interior Canvas -->
+    <main class="flex-1 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-xl flex flex-col justify-between gap-gutter-lg min-w-0">
+      <div class="flex flex-col gap-gutter-lg">
+        <!-- Top Header -->
+        <header class="flex items-center justify-between gap-gutter-lg border-b border-light-outline-variant pb-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">
+              Notificações de Eventos &amp; Alertas
+            </h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              Catálogo de toasts em tempo real por fila operacional, perfil e evento do sistema
+            </p>
+          </div>
+
+          <div class="flex items-center gap-gutter-md shrink-0">
+            <div class="flex items-center gap-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container-low pl-gutter-xs pr-gutter-md py-gutter-xs">
+              <span class="w-8 h-8 rounded-full bg-amber-ink text-light-on-primary flex items-center justify-center shrink-0">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">CD</span>
+              </span>
+              <div class="flex flex-col">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface leading-tight">Camila Duarte</span>
+                <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant leading-tight">Atendente Técnico</span>
+              </div>
+            </div>
+            <button type="button" class="px-gutter-md py-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Sair</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Section 1: Simulador rápido (referência visual do Design System) -->
+        <section class="rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md flex-wrap">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">
+                Carregamento e disparo de notificações
+              </h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Clique em qualquer evento abaixo para testar o toast flutuante no padrão escuro em pílula.
+              </p>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-5 h-5 rounded-full border-2 border-light-on-surface border-t-transparent animate-spin inline-block" aria-hidden="true"></span>
+              <span class="w-6 h-6 rounded-full border-2 border-amber-ink border-t-transparent animate-spin inline-block" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm flex-wrap">
+            <button type="button" onclick="showToast(&#39;Ação concluída com sucesso.&#39;, &#39;success&#39;)" class="px-gutter-lg py-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Notificação de sucesso</span>
+            </button>
+            <button type="button" onclick="showToast(&#39;Não foi possível concluir a ação.&#39;, &#39;error&#39;)" class="px-gutter-lg py-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Notificação de erro</span>
+            </button>
+            <button type="button" onclick="showToast(&#39;Dados atualizados em tempo real.&#39;, &#39;info&#39;)" class="px-gutter-lg py-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Notificação informativa</span>
+            </button>
+            <button type="button" onclick="showToast(&#39;Nova movimentação na demanda DM-7814.&#39;, &#39;movement&#39;)" class="px-gutter-lg py-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Movimentação (Técnico)</span>
+            </button>
+            <button type="button" onclick="showToast(&#39;Novo ticket TK-2504 aguardando triagem.&#39;, &#39;triage&#39;)" class="px-gutter-lg py-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Ticket (Triagem)</span>
+            </button>
+            <button type="button" onclick="showToast(&#39;Demanda DM-7808 enviada para validação.&#39;, &#39;validation&#39;)" class="px-gutter-lg py-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Demanda (Validação)</span>
+            </button>
+            <button type="button" onclick="showToast(&#39;Demanda DM-7792 com SLA vencido.&#39;, &#39;error&#39;)" class="px-gutter-lg py-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Demanda vencida</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Section 2: Notificações por Central e Perfil -->
+        <section class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+              Notificações por perfil e central operacional
+            </h2>
+            <span class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">4 fluxos prioritários</span>
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-lg items-stretch">
+            <!-- Card 1: Atendente Técnico -->
+            <article class="h-full rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="px-gutter-md py-gutter-xs rounded-full bg-blue-bg text-blue-ink">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Atendente Técnico</span>
+                  </span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">EVENTO: MOVIMENTAÇÃO</span>
+                </div>
+                <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">
+                  Nova movimentação de demandas
+                </h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  Disparada quando há novo comentário, troca de etapa ou atribuição direta em demandas sob responsabilidade do técnico.
+                </p>
+              </div>
+
+              <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+                <div class="inline-flex items-center gap-gutter-md self-start rounded-full bg-dark-surface-container-lowest text-dark-on-surface px-gutter-lg py-gutter-sm">
+                  <span class="material-symbols-outlined text-title-lg text-blue-bg shrink-0">swap_horiz</span>
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Nova movimentação na demanda DM-7814.</span>
+                </div>
+                <div class="inline-flex items-center gap-gutter-md self-start rounded-full bg-dark-surface-container-lowest text-dark-on-surface px-gutter-lg py-gutter-sm">
+                  <span class="material-symbols-outlined text-title-lg text-turquoise shrink-0">assignment_ind</span>
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Demanda DM-7819 atribuída para você.</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 2: Central de Triagem -->
+            <article class="h-full rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="px-gutter-md py-gutter-xs rounded-full bg-turquoise-bg text-turquoise-ink">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Central de Triagem</span>
+                  </span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">EVENTO: NOVO TICKET</span>
+                </div>
+                <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">
+                  Entrada e retorno de tickets
+                </h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  Alerta a central assim que um novo ticket entra na fila inicial ou é reaberto pelo solicitante após resposta.
+                </p>
+              </div>
+
+              <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+                <div class="inline-flex items-center gap-gutter-md self-start rounded-full bg-dark-surface-container-lowest text-dark-on-surface px-gutter-lg py-gutter-sm">
+                  <span class="material-symbols-outlined text-title-lg text-turquoise shrink-0">inbox</span>
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Novo ticket TK-2504 aguardando triagem.</span>
+                </div>
+                <div class="inline-flex items-center gap-gutter-md self-start rounded-full bg-dark-surface-container-lowest text-dark-on-surface px-gutter-lg py-gutter-sm">
+                  <span class="material-symbols-outlined text-title-lg text-amber shrink-0">mark_chat_unread</span>
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Ticket TK-2501 reaberto pelo solicitante.</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 3: Central de Validação -->
+            <article class="h-full rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="px-gutter-md py-gutter-xs rounded-full bg-violet-bg text-violet-ink">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Central de Validação</span>
+                  </span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">EVENTO: VALIDAÇÃO</span>
+                </div>
+                <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">
+                  Demandas prontas para aceite
+                </h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  Notifica a equipe validadora quando a execução técnica é concluída e aguarda conferência ou aprovação final.
+                </p>
+              </div>
+
+              <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+                <div class="inline-flex items-center gap-gutter-md self-start rounded-full bg-dark-surface-container-lowest text-dark-on-surface px-gutter-lg py-gutter-sm">
+                  <span class="material-symbols-outlined text-title-lg text-violet-bg shrink-0">verified</span>
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Demanda DM-7808 enviada para validação.</span>
+                </div>
+                <div class="inline-flex items-center gap-gutter-md self-start rounded-full bg-dark-surface-container-lowest text-dark-on-surface px-gutter-lg py-gutter-sm">
+                  <span class="material-symbols-outlined text-title-lg text-turquoise shrink-0">task_alt</span>
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">3 demandas aguardando validação técnica.</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 4: Central Vencida -->
+            <article class="h-full rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="px-gutter-md py-gutter-xs rounded-full bg-coral-bg text-coral-ink">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Central Vencida</span>
+                  </span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">EVENTO: SLA VENCIDO</span>
+                </div>
+                <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">
+                  Demandas com prazo expirado
+                </h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  Disparo crítico imediato para priorização de chamados que ultrapassaram o SLA definido para o atendimento.
+                </p>
+              </div>
+
+              <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+                <div class="inline-flex items-center gap-gutter-md self-start rounded-full bg-dark-surface-container-lowest text-dark-on-surface px-gutter-lg py-gutter-sm">
+                  <span class="material-symbols-outlined text-title-lg text-coral shrink-0">error</span>
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Demanda DM-7792 com SLA vencido.</span>
+                </div>
+                <div class="inline-flex items-center gap-gutter-md self-start rounded-full bg-dark-surface-container-lowest text-dark-on-surface px-gutter-lg py-gutter-sm">
+                  <span class="material-symbols-outlined text-title-lg text-amber shrink-0">warning</span>
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Atenção: 2 demandas entraram em atraso.</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Section 3: Mais eventos do sistema -->
+        <section class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+              Outros eventos do sistema
+            </h2>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              Alertas preventivos de SLA, transferências, aprovações e falhas operacionais
+            </span>
+          </div>
+
+          <div class="rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-lg grid grid-cols-3 gap-gutter-md items-stretch">
+            <div class="h-full flex flex-col justify-between gap-gutter-sm rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-amber-ink">SLA preventivo</span>
+              <div class="inline-flex items-center gap-gutter-sm self-start rounded-full bg-dark-surface-container-lowest text-dark-on-surface px-gutter-md py-gutter-sm">
+                <span class="material-symbols-outlined text-title-md text-amber shrink-0">schedule</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">DM-7816 vence em 30 min.</span>
+              </div>
+            </div>
+
+            <div class="h-full flex flex-col justify-between gap-gutter-sm rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-blue-ink">Transferência de equipe</span>
+              <div class="inline-flex items-center gap-gutter-sm self-start rounded-full bg-dark-surface-container-lowest text-dark-on-surface px-gutter-md py-gutter-sm">
+                <span class="material-symbols-outlined text-title-md text-blue-bg shrink-0">drive_file_move</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">DM-7811 movida para Redes.</span>
+              </div>
+            </div>
+
+            <div class="h-full flex flex-col justify-between gap-gutter-sm rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-turquoise-ink">Validação aprovada</span>
+              <div class="inline-flex items-center gap-gutter-sm self-start rounded-full bg-dark-surface-container-lowest text-dark-on-surface px-gutter-md py-gutter-sm">
+                <span class="material-symbols-outlined text-title-md text-turquoise shrink-0">check_circle</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">Validação de DM-7802 aprovada.</span>
+              </div>
+            </div>
+
+            <div class="h-full flex flex-col justify-between gap-gutter-sm rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-coral-ink">Devolução para ajustes</span>
+              <div class="inline-flex items-center gap-gutter-sm self-start rounded-full bg-dark-surface-container-lowest text-dark-on-surface px-gutter-md py-gutter-sm">
+                <span class="material-symbols-outlined text-title-md text-coral shrink-0">reply</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">DM-7805 devolvida pela validação.</span>
+              </div>
+            </div>
+
+            <div class="h-full flex flex-col justify-between gap-gutter-sm rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-coral-ink">Erro de anexo</span>
+              <div class="inline-flex items-center gap-gutter-sm self-start rounded-full bg-dark-surface-container-lowest text-dark-on-surface px-gutter-md py-gutter-sm">
+                <span class="material-symbols-outlined text-title-md text-coral shrink-0">attach_file</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">Falha ao enviar anexo.</span>
+              </div>
+            </div>
+
+            <div class="h-full flex flex-col justify-between gap-gutter-sm rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-amber-ink">Sincronização de fila</span>
+              <div class="inline-flex items-center gap-gutter-sm self-start rounded-full bg-dark-surface-container-lowest text-dark-on-surface px-gutter-md py-gutter-sm">
+                <span class="material-symbols-outlined text-title-md text-amber shrink-0">info</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">Fila atualizada com 4 eventos.</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Footer with SLA Pill -->
+      <footer class="flex items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">
+          Lufus Helpdesk · Sistema de notificações em pílula
+        </span>
+        <div class="inline-flex items-center gap-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-xs">
+          <span class="w-2 h-2 rounded-full bg-turquoise shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Horário comercial SLA</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">08:00–18:00</span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Live Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-gutter-sm pointer-events-none">
+    <div id="live-toast" class="pointer-events-auto inline-flex items-center gap-gutter-md rounded-full bg-dark-surface-container-lowest text-dark-on-surface px-gutter-lg py-gutter-sm border border-dark-outline-variant shadow-lg transition-opacity duration-surface-enter">
+      <span id="live-toast-icon" class="material-symbols-outlined text-title-lg text-turquoise shrink-0">check_circle</span>
+      <span id="live-toast-text" data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Ação concluída com sucesso.</span>
+    </div>
+  </div>
+
+  <script>
+    function showToast(message, variant) {
+      var iconEl = document.getElementById('live-toast-icon');
+      var textEl = document.getElementById('live-toast-text');
+      var toastEl = document.getElementById('live-toast');
+      if (!iconEl || !textEl || !toastEl) return;
+
+      var config = {
+        success: { icon: 'check_circle', cls: 'material-symbols-outlined text-title-lg text-turquoise shrink-0' },
+        error: { icon: 'error', cls: 'material-symbols-outlined text-title-lg text-coral shrink-0' },
+        info: { icon: 'info', cls: 'material-symbols-outlined text-title-lg text-amber shrink-0' },
+        movement: { icon: 'swap_horiz', cls: 'material-symbols-outlined text-title-lg text-blue-bg shrink-0' },
+        triage: { icon: 'inbox', cls: 'material-symbols-outlined text-title-lg text-turquoise shrink-0' },
+        validation: { icon: 'verified', cls: 'material-symbols-outlined text-title-lg text-violet-bg shrink-0' }
+      };
+
+      var chosen = config[variant] || config.info;
+      iconEl.textContent = chosen.icon;
+      iconEl.className = chosen.cls;
+      textEl.textContent = message;
+      toastEl.classList.remove('opacity-0');
+      toastEl.classList.add('opacity-100');
+    }
+  </script>
+
+
+</body></html>

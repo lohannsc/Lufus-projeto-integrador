@@ -1,0 +1,118 @@
+Aqui está a escala tipográfica completa para o **Lufus**, ancorada no seu **título principal de página em `22px` (`1.375rem`)**, combinando **Plus Jakarta Sans** (display/títulos) com **Inter** ou a **system font stack** (corpo e dados densos de atendimento).
+
+Como se trata de um sistema de *helpdesk* e gestão de chamados (onde há listas de tickets, tabelas, formulários e histórico de mensagens), a escala foi calibrada para ser compacta, funcional e sem desperdício de espaço vertical.
+
+---
+
+### 1. Famílias Tipográficas
+
+* **Display / Títulos (`--font-display`):** `Plus Jakarta Sans` — traz personalidade geométrica moderna para títulos de página, cabeçalhos de modais, cards e indicadores (KPIs).
+* **Interface / Corpo (`--font-sans`):** `Inter` ou `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif` — máxima nitidez em tamanhos pequenos (`12px` a `14px`), números alinhados e ótimo desempenho.
+* **Código / Protocolos (`--font-mono`):** `JetBrains Mono, ui-monospace, SFMono-Regular, Consolas, monospace` — ideal para IDs de chamados (`#LF-1042`), timestamps ou logs.
+
+---
+
+### 2. Escala e Hierarquia Tipográfica (Base `22px` no Título Principal)
+
+| Nível / Papel na Interface | Fonte | Tamanho (`px` / `rem`) | Peso (`font-weight`) | Altura de Linha (`line-height`) | Espaçamento (`letter-spacing`) | Onde usar no Lufus |
+| --- | --- | --- | --- | --- | --- | --- |
+| **KPI / Destaque numérico** | Plus Jakarta Sans | `28px` (`1.75rem`) | `700` (Bold) | `1.2` (`34px`) | `-0.02em` | Números grandes nos cards do Dashboard |
+| **Título Principal (H1)** | **Plus Jakarta Sans** | **`22px` (`1.375rem`)** | **`700` (Bold)** | **`1.3` (`28px`)** | **`-0.015em`** | **Título principal da página (ex: "Demandas", "Catálogo de serviços")** |
+| **Título de Seção / Modal (H2)** | Plus Jakarta Sans | `18px` (`1.125rem`) | `600` (SemiBold) | `1.35` (`24px`) | `-0.01em` | Título do ticket aberto, cabeçalho de modais e drawers |
+| **Subtítulo / Card Title (H3)** | Plus Jakarta Sans | `16px` (`1rem`) | `600` (SemiBold) | `1.4` (`22px`) | `-0.005em` | Título de blocos internos, seções de formulário, nome do solicitante |
+| **Subtítulo Menor (H4)** | Inter / System | `14px` (`0.875rem`) | `600` (SemiBold) | `1.4` (`20px`) | `0` | Assunto do ticket na listagem, título de acordeão |
+| **Corpo Principal (Body)** | Inter / System | `14px` (`0.875rem`) | `400` (Regular) | `1.5` (`21px`) | `0` | Descrição da ocorrência, mensagens do chat/atendimento, inputs |
+| **Corpo Secundário / Tabela** | Inter / System | `13px` (`0.8125rem`) | `400` / `500` | `1.45` (`19px`) | `0` | Células de tabela, itens do menu lateral, botões padrão |
+| **Label / Rótulo de Campo** | Inter / System | `12px` (`0.75rem`) | `600` (SemiBold) | `1.3` (`16px`) | `0.01em` | Rótulos acima de inputs (`Situação cadastral`, `Tipo de ocorrência`) |
+| **Badge / Metadado / Legenda** | Inter / System | `11px` (`0.6875rem`) | `600` (SemiBold) | `1.2` (`14px`) | `0.03em` | Tags de status (`Em andamento`, `Incidente`), datas, ajuda de campo |
+
+---
+
+### 3. Tokens CSS Prontos para Copiar
+
+Se estiver usando CSS puro, variáveis CSS ou integrando com Tailwind, pode estruturar o arquivo base (`typography.css`) assim:
+
+```css
+/* Importação via Google Fonts (apenas os pesos necessários para manter leve) */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap');
+
+:root {
+  /* Famílias */
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Tamanhos */
+  --text-kpi: 1.75rem;      /* 28px */
+  --text-h1: 1.375rem;      /* 22px - Título principal da página */
+  --text-h2: 1.125rem;      /* 18px */
+  --text-h3: 1rem;          /* 16px */
+  --text-body: 0.875rem;    /* 14px */
+  --text-ui: 0.8125rem;     /* 13px */
+  --text-label: 0.75rem;    /* 12px */
+  --text-badge: 0.6875rem;  /* 11px */
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Hierarquia de Títulos */
+.page-title, h1 {
+  font-family: var(--font-display);
+  font-size: var(--text-h1); /* 22px */
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.section-title, h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-h2); /* 18px */
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.card-title, h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-h3); /* 16px */
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+}
+
+/* Elementos de Formulário e UI */
+.form-label {
+  font-family: var(--font-sans);
+  font-size: var(--text-label); /* 12px */
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+
+.badge-status {
+  font-family: var(--font-sans);
+  font-size: var(--text-badge); /* 11px */
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  text-transform: uppercase; /* Opcional para status curtos */
+}
+
+.ticket-id {
+  font-family: var(--font-mono);
+  font-size: var(--text-label); /* 12px */
+  font-variant-numeric: tabular-nums;
+}
+
+```
+
+### Dicas rápidas de aplicação no layout:
+
+1. **Números tabulares em tabelas:** Em colunas de protocolo, datas, prazos (SLA) e contadores, aplique `font-variant-numeric: tabular-nums;` para que todos os números tenham a mesma largura e fiquem perfeitamente alinhados na vertical.
+2. **Inputs em `14px`:** Manter campos de formulário e textos de descrição em `14px` (em vez de `16px` de sites editoriais) dá exatamente a sensação compacta e profissional do Zendesk sem cansar a vista.
+3. **Performance:** Carregando apenas os pesos `600` e `700` da *Plus Jakarta Sans* (e usando a *system font stack* ou apenas `400`, `500` e `600` da *Inter*), o impacto no carregamento da página é mínimo.

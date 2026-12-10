@@ -1,0 +1,292 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contas de Usuário (Admin) — Lufus Helpdesk</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-plum': '#280C1A',
+        'dark-plum': '#34232D',
+        'warm-cream': '#F3E9DC',
+        'warm-off-white': '#FFF9F1',
+        'sand': '#E5D6C5',
+        'amber': '#F5A000',
+        'coral': '#E7473F',
+        'turquoise': '#10BDB5',
+        'blue': '#1769B0',
+        'violet': '#593B83',
+        'success': '#15803D',
+        'success-bg': '#DCFCE7',
+        'amber-bg': '#FEF3C7',
+        'amber-ink': '#92400E',
+        'coral-bg': '#FEE2E2',
+        'coral-ink': '#991B1B',
+        'turquoise-bg': '#CCFBF1',
+        'turquoise-ink': '#0F766E',
+        'blue-bg': '#DBEAFE',
+        'blue-ink': '#1E40AF',
+        'violet-bg': '#EDE9FE',
+        'violet-ink': '#4C1D95',
+        'light-primary': '#280C1A',
+        'light-on-primary': '#FFF9F1',
+        'light-primary-container': '#34232D',
+        'light-on-primary-container': '#FFF9F1',
+        'light-secondary': '#593B83',
+        'light-on-secondary': '#FFFFFF',
+        'light-tertiary': '#0F766E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#E7473F',
+        'light-on-error': '#181818',
+        'light-background': '#F3E9DC',
+        'light-on-background': '#280C1A',
+        'light-surface': '#F3E9DC',
+        'light-surface-container-lowest': '#FFF9F1',
+        'light-surface-container-low': '#FAF2E7',
+        'light-surface-container': '#F3E9DC',
+        'light-surface-container-high': '#EADDCB',
+        'light-on-surface': '#280C1A',
+        'light-on-surface-variant': '#5B4752',
+        'light-outline': '#8C7682',
+        'light-outline-variant': '#E5D6C5',
+        'dark-primary': '#10BDB5',
+        'dark-on-primary': '#002B29',
+        'dark-background': '#280C1A',
+        'dark-on-background': '#FFF9F1',
+        'dark-surface': '#280C1A',
+        'dark-surface-container-lowest': '#1D0812',
+        'dark-surface-container-low': '#34232D',
+        'dark-surface-container': '#3E2B36',
+        'dark-on-surface': '#FFF9F1',
+        'dark-on-surface-variant': '#E5D6C5',
+        'dark-outline': '#A8929E',
+        'dark-outline-variant': '#4D3744',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'display-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '29px', letterSpacing: '-0.33px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['13.5px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-xs': ['11px', { lineHeight: '13px', letterSpacing: '0.33px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-warm-cream text-deep-plum font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-64 shrink-0 bg-deep-plum text-warm-off-white flex flex-col justify-between border-r border-dark-plum">
+      <div class="p-gutter-lg flex flex-col gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm px-gutter-sm">
+          <div class="w-8 h-8 rounded bg-turquoise text-deep-plum flex items-center justify-center font-headline text-title-lg">L</div>
+          <div><p class="font-headline text-title-md text-warm-off-white">Lufus Helpdesk</p><p class="font-label text-label-sm text-sand">Administração</p></div>
+        </div>
+        <nav aria-label="Navegação principal">
+          <ul class="flex flex-col gap-gutter-xs">
+            <li><a href="../area-de-trabalho/AreaDeTrabalho.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-sand hover:bg-dark-plum/70 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span><span>Área de Trabalho</span></a></li>
+            <li><a href="../global-search/GlobalSearch.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-sand hover:bg-dark-plum/70 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span><span>Pesquisa</span></a></li>
+            <li><a href="../operation-overview/OperationOverview.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-sand hover:bg-dark-plum/70 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">tune</span><span>Gerenciamento</span></a></li>
+            <li><a href="../admin-user-accounts/AdminUserAccounts.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-dark-plum text-warm-off-white font-label text-label-lg border-l-2 border-turquoise transition-colors duration-state-change"><span class="material-symbols-outlined text-turquoise text-title-lg" aria-hidden="true">admin_panel_settings</span><span>Administração</span></a></li>
+            <li><a href="../my-profile/MyProfile.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-sand hover:bg-dark-plum/70 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span><span>Minha Conta</span></a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="mt-auto flex flex-col">
+        <div class="p-gutter-md border-t border-dark-plum">
+        <a href="../my-profile/MyProfile.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded hover:bg-dark-plum/70 transition-colors duration-state-change">
+          <div class="w-9 h-9 rounded-full bg-dark-plum border border-turquoise/40 text-warm-off-white flex items-center justify-center font-label text-label-sm shrink-0">CD</div>
+          <div class="min-w-0 flex-1"><p class="font-label text-label-lg text-warm-off-white truncate">Camila Duarte</p><p class="font-body text-label-sm text-sand truncate">Supervisora · Central</p></div>
+          <span class="material-symbols-outlined text-sand text-title-lg shrink-0" aria-hidden="true">unfold_more</span>
+        </a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-16 bg-warm-off-white border-b border-sand px-gutter-xl flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+          <span>Administração</span><span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_right</span><span class="font-label text-label-lg text-deep-plum">Contas de Usuário</span>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm bg-warm-cream border border-sand rounded px-gutter-md py-gutter-xs w-72"><span class="material-symbols-outlined text-light-on-surface-variant text-title-lg" aria-hidden="true">search</span><input type="search" placeholder="Busca global no sistema..." aria-label="Busca global" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-deep-plum placeholder:text-light-outline focus:ring-0"></div>
+          <button type="button" aria-label="Notificações" class="relative w-9 h-9 rounded bg-warm-cream border border-sand flex items-center justify-center text-deep-plum"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-coral"></span></button>
+          <a href="../my-profile/MyProfile.html" class="flex items-center gap-gutter-sm pl-gutter-sm border-l border-sand"><div class="w-8 h-8 rounded-full bg-deep-plum text-warm-off-white flex items-center justify-center font-label text-label-sm">CD</div><div class="hidden sm:block"><p class="font-label text-label-lg text-deep-plum leading-tight">Camila Duarte</p><p class="font-body text-label-sm text-light-on-surface-variant leading-tight">Supervisora · Central</p></div></a>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <h1 class="font-headline text-headline-lg text-deep-plum">Contas de Usuário</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant">Criação, ativação, desativação e redefinição de senhas de acesso.</p>
+          </div>
+          <a href="../user-form/CreateEditUser.html" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-deep-plum text-warm-off-white hover:bg-dark-plum font-label text-label-lg">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">add</span><span>Adicionar Conta</span>
+          </a>
+        </div>
+
+        <!-- Admin Navigation Pills -->
+        <div class="flex flex-wrap items-center gap-gutter-sm border-b border-sand pb-gutter-sm font-label text-label-sm">
+          <a href="../admin-user-accounts/AdminUserAccounts.html" class="px-gutter-md py-gutter-xs rounded-full bg-deep-plum text-warm-off-white">Contas</a>
+          <a href="../admin-access-profiles/AdminAccessProfiles.html" class="px-gutter-md py-gutter-xs rounded-full bg-warm-off-white border border-sand text-deep-plum">Perfis de Acesso</a>
+          <a href="../admin-org-structure/AdminOrgStructure.html" class="px-gutter-md py-gutter-xs rounded-full bg-warm-off-white border border-sand text-deep-plum">Estrutura Org.</a>
+          <a href="../admin-sla-config/AdminSlaConfig.html" class="px-gutter-md py-gutter-xs rounded-full bg-warm-off-white border border-sand text-deep-plum">SLA</a>
+          <a href="../admin-concurrency-limits/AdminConcurrencyLimits.html" class="px-gutter-md py-gutter-xs rounded-full bg-warm-off-white border border-sand text-deep-plum">Limites Simultâneos</a>
+          <a href="../admin-audit-logs/AdminAuditLogs.html" class="px-gutter-md py-gutter-xs rounded-full bg-warm-off-white border border-sand text-deep-plum">Auditoria</a>
+          <a href="../admin-system-settings/AdminSystemSettings.html" class="px-gutter-md py-gutter-xs rounded-full bg-warm-off-white border border-sand text-deep-plum">Sistema</a>
+        </div>
+
+        <!-- Unified List Card (Stratify-inspired) -->
+        <section class="bg-warm-off-white border border-sand rounded-lg overflow-hidden">
+          <div class="px-gutter-lg py-gutter-md border-b border-sand flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-lg flex-wrap">
+              <h2 class="font-headline text-title-lg text-deep-plum">Lista de Contas</h2>
+              <div class="flex items-center gap-gutter-sm bg-light-surface-container-low border border-sand rounded-full px-gutter-md py-gutter-xs w-64">
+                <span class="material-symbols-outlined text-light-outline text-title-md" aria-hidden="true">search</span>
+                <input type="search" placeholder="Buscar conta ou e-mail..." aria-label="Buscar conta" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-deep-plum placeholder:text-light-outline focus:ring-0">
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border border-sand bg-light-surface-container-low text-deep-plum hover:bg-light-surface-container font-label text-label-sm">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">filter_list</span>
+                <span>Filtrar</span>
+              </button>
+              <button type="button" aria-label="Exportar contas" class="w-8 h-8 rounded-full border border-sand bg-light-surface-container-low text-deep-plum hover:bg-light-surface-container flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">north_east</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-sand text-light-on-surface-variant font-label text-label-sm">
+                  <th class="py-gutter-md pl-gutter-lg pr-gutter-sm w-10"><input type="checkbox" aria-label="Selecionar todas" class="rounded-sm border-light-outline text-deep-plum focus:ring-0"></th>
+                  <th class="py-gutter-md px-gutter-md">Nome</th>
+                  <th class="py-gutter-md px-gutter-md">E-mail</th>
+                  <th class="py-gutter-md px-gutter-md">Perfil</th>
+                  <th class="py-gutter-md px-gutter-md">Último acesso</th>
+                  <th class="py-gutter-md px-gutter-md">Status</th>
+                  <th class="py-gutter-md px-gutter-lg text-right">Ação</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-sand font-body text-body-md">
+                <tr class="hover:bg-light-surface-container-low/70">
+                  <td class="py-gutter-md pl-gutter-lg pr-gutter-sm"><input type="checkbox" aria-label="Selecionar Rafael Mendes" class="rounded-sm border-light-outline text-deep-plum focus:ring-0"></td>
+                  <td class="py-gutter-md px-gutter-md"><div class="flex items-center gap-gutter-sm"><span class="w-8 h-8 rounded-full bg-amber-bg text-amber-ink flex items-center justify-center font-label text-label-sm shrink-0">RM</span><span class="font-title text-title-md text-deep-plum">Rafael Mendes</span></div></td>
+                  <td class="py-gutter-md px-gutter-md text-light-on-surface-variant">rafael.mendes@lufus.com.br</td>
+                  <td class="py-gutter-md px-gutter-md text-deep-plum">Atendente Técnico</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-mono-sm text-light-on-surface-variant tabular-nums">09/12/2026 11:42</td>
+                  <td class="py-gutter-md px-gutter-md"><span class="px-gutter-sm py-0.5 rounded-full bg-success-bg text-success font-label text-label-sm">Ativa</span></td>
+                  <td class="py-gutter-md px-gutter-lg text-right"><button type="button" aria-label="Ações para Rafael Mendes" class="p-1 rounded hover:bg-light-surface-container text-light-on-surface-variant"><span class="material-symbols-outlined text-title-lg">more_horiz</span></button></td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low/70">
+                  <td class="py-gutter-md pl-gutter-lg pr-gutter-sm"><input type="checkbox" aria-label="Selecionar Camila Duarte" class="rounded-sm border-light-outline text-deep-plum focus:ring-0"></td>
+                  <td class="py-gutter-md px-gutter-md"><div class="flex items-center gap-gutter-sm"><span class="w-8 h-8 rounded-full bg-deep-plum text-warm-off-white flex items-center justify-center font-label text-label-sm shrink-0">CD</span><span class="font-title text-title-md text-deep-plum">Camila Duarte</span></div></td>
+                  <td class="py-gutter-md px-gutter-md text-light-on-surface-variant">camila.duarte@lufus.com.br</td>
+                  <td class="py-gutter-md px-gutter-md text-deep-plum">Supervisor</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-mono-sm text-light-on-surface-variant tabular-nums">09/12/2026 08:15</td>
+                  <td class="py-gutter-md px-gutter-md"><span class="px-gutter-sm py-0.5 rounded-full bg-success-bg text-success font-label text-label-sm">Ativa</span></td>
+                  <td class="py-gutter-md px-gutter-lg text-right"><button type="button" aria-label="Ações para Camila Duarte" class="p-1 rounded hover:bg-light-surface-container text-light-on-surface-variant"><span class="material-symbols-outlined text-title-lg">more_horiz</span></button></td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low/70">
+                  <td class="py-gutter-md pl-gutter-lg pr-gutter-sm"><input type="checkbox" aria-label="Selecionar Ricardo Almeida" class="rounded-sm border-light-outline text-deep-plum focus:ring-0"></td>
+                  <td class="py-gutter-md px-gutter-md"><div class="flex items-center gap-gutter-sm"><span class="w-8 h-8 rounded-full bg-violet-bg text-violet-ink flex items-center justify-center font-label text-label-sm shrink-0">RA</span><span class="font-title text-title-md text-deep-plum">Ricardo Almeida</span></div></td>
+                  <td class="py-gutter-md px-gutter-md text-light-on-surface-variant">ricardo.almeida@lufus.com.br</td>
+                  <td class="py-gutter-md px-gutter-md text-deep-plum">Administrador</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-mono-sm text-light-on-surface-variant tabular-nums">08/12/2026 17:04</td>
+                  <td class="py-gutter-md px-gutter-md"><span class="px-gutter-sm py-0.5 rounded-full bg-success-bg text-success font-label text-label-sm">Ativa</span></td>
+                  <td class="py-gutter-md px-gutter-lg text-right"><button type="button" aria-label="Ações para Ricardo Almeida" class="p-1 rounded hover:bg-light-surface-container text-light-on-surface-variant"><span class="material-symbols-outlined text-title-lg">more_horiz</span></button></td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low/70">
+                  <td class="py-gutter-md pl-gutter-lg pr-gutter-sm"><input type="checkbox" aria-label="Selecionar Lucas Ferreira" class="rounded-sm border-light-outline text-deep-plum focus:ring-0"></td>
+                  <td class="py-gutter-md px-gutter-md"><div class="flex items-center gap-gutter-sm"><span class="w-8 h-8 rounded-full bg-turquoise-bg text-turquoise-ink flex items-center justify-center font-label text-label-sm shrink-0">LF</span><span class="font-title text-title-md text-deep-plum">Lucas Ferreira</span></div></td>
+                  <td class="py-gutter-md px-gutter-md text-light-on-surface-variant">lucas.ferreira@lufus.com.br</td>
+                  <td class="py-gutter-md px-gutter-md text-deep-plum">Atendente Técnico</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-mono-sm text-light-on-surface-variant tabular-nums">08/12/2026 14:30</td>
+                  <td class="py-gutter-md px-gutter-md"><span class="px-gutter-sm py-0.5 rounded-full bg-success-bg text-success font-label text-label-sm">Ativa</span></td>
+                  <td class="py-gutter-md px-gutter-lg text-right"><button type="button" aria-label="Ações para Lucas Ferreira" class="p-1 rounded hover:bg-light-surface-container text-light-on-surface-variant"><span class="material-symbols-outlined text-title-lg">more_horiz</span></button></td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low/70">
+                  <td class="py-gutter-md pl-gutter-lg pr-gutter-sm"><input type="checkbox" aria-label="Selecionar Paulo Nogueira" class="rounded-sm border-light-outline text-deep-plum focus:ring-0"></td>
+                  <td class="py-gutter-md px-gutter-md"><div class="flex items-center gap-gutter-sm"><span class="w-8 h-8 rounded-full bg-light-surface-container-high text-light-on-surface-variant flex items-center justify-center font-label text-label-sm shrink-0">PN</span><span class="font-title text-title-md text-light-on-surface-variant">Paulo Nogueira</span></div></td>
+                  <td class="py-gutter-md px-gutter-md text-light-on-surface-variant">paulo.nogueira@lufus.com.br</td>
+                  <td class="py-gutter-md px-gutter-md text-light-on-surface-variant">Sem Função</td>
+                  <td class="py-gutter-md px-gutter-md font-mono text-mono-sm text-light-on-surface-variant tabular-nums">15/10/2026 09:10</td>
+                  <td class="py-gutter-md px-gutter-md"><span class="px-gutter-sm py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">Inativa</span></td>
+                  <td class="py-gutter-md px-gutter-lg text-right"><button type="button" aria-label="Ações para Paulo Nogueira" class="p-1 rounded hover:bg-light-surface-container text-light-on-surface-variant"><span class="material-symbols-outlined text-title-lg">more_horiz</span></button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+      <footer class="px-gutter-xl pb-gutter-lg pt-0 flex justify-end">
+        <div class="inline-flex items-center gap-gutter-sm rounded-full bg-warm-off-white border border-sand px-gutter-md py-gutter-xs shadow-sm">
+          <span class="material-symbols-outlined text-body-lg text-violet" aria-hidden="true">schedule</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant">Horário comercial SLA</span>
+          <span class="font-mono text-mono-sm text-deep-plum tabular-nums">Seg–Sex • 08h às 18h</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+
+</body></html>

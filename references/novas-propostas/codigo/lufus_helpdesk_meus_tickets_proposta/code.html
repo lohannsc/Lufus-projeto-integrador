@@ -1,0 +1,548 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lufus Helpdesk — Meus Tickets (Proposta)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-plum': '#280C1A',
+        'dark-plum': '#34232D',
+        'warm-cream': '#F3E9DC',
+        'warm-off-white': '#FFF9F1',
+        'sand': '#E5D6C5',
+        'amber': '#F5A000',
+        'coral': '#E7473F',
+        'turquoise': '#10BDB5',
+        'blue': '#1769B0',
+        'violet': '#593B83',
+        'success': '#15803D',
+        'success-bg': '#DCFCE7',
+        'amber-bg': '#FEF3C7',
+        'amber-ink': '#92400E',
+        'coral-bg': '#FEE2E2',
+        'coral-ink': '#991B1B',
+        'turquoise-bg': '#CCFBF1',
+        'turquoise-ink': '#0F766E',
+        'blue-bg': '#DBEAFE',
+        'blue-ink': '#1E40AF',
+        'violet-bg': '#EDE9FE',
+        'violet-ink': '#4C1D95',
+        'light-primary': '#280C1A',
+        'light-on-primary': '#FFF9F1',
+        'light-primary-container': '#34232D',
+        'light-on-primary-container': '#FFF9F1',
+        'light-secondary': '#593B83',
+        'light-on-secondary': '#FFFFFF',
+        'light-tertiary': '#0F766E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#E7473F',
+        'light-on-error': '#181818',
+        'light-background': '#F3E9DC',
+        'light-on-background': '#280C1A',
+        'light-surface': '#F3E9DC',
+        'light-surface-container-lowest': '#FFF9F1',
+        'light-surface-container-low': '#FAF2E7',
+        'light-surface-container': '#F3E9DC',
+        'light-surface-container-high': '#EADDCB',
+        'light-on-surface': '#280C1A',
+        'light-on-surface-variant': '#5B4752',
+        'light-outline': '#8C7682',
+        'light-outline-variant': '#E5D6C5',
+        'dark-primary': '#10BDB5',
+        'dark-on-primary': '#002B29',
+        'dark-background': '#280C1A',
+        'dark-on-background': '#FFF9F1',
+        'dark-surface': '#280C1A',
+        'dark-surface-container-lowest': '#1D0812',
+        'dark-surface-container-low': '#34232D',
+        'dark-surface-container': '#3E2B36',
+        'dark-on-surface': '#FFF9F1',
+        'dark-on-surface-variant': '#E5D6C5',
+        'dark-outline': '#A8929E',
+        'dark-outline-variant': '#4D3744',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'display-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '29px', letterSpacing: '-0.33px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['13.5px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-xs': ['11px', { lineHeight: '13px', letterSpacing: '0.33px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-dark-surface-container-lowest p-gutter-md gap-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Sidebar -->
+    <aside class="w-60 shrink-0 flex flex-col justify-between py-gutter-md px-gutter-sm text-dark-on-surface">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center gap-gutter-md px-gutter-sm">
+          <div class="w-9 h-9 rounded-full bg-light-surface-container-lowest flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-amber-ink text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">cyclone</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-dark-on-surface leading-tight">Lufus</span>
+            <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant">Helpdesk</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-md font-label text-label-sm uppercase tracking-wider text-dark-outline">Navegação</span>
+            <nav class="flex flex-col gap-gutter-xs">
+              <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-dark-on-surface-variant hover:bg-dark-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg">grid_view</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Visão Geral</span>
+              </a>
+              <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg text-amber" style="font-variation-settings: &#39;FILL&#39; 1;">inbox</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Triagem</span>
+              </a>
+              <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-dark-on-surface-variant hover:bg-dark-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg">confirmation_number</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Demandas</span>
+              </a>
+              <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-dark-on-surface-variant hover:bg-dark-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg">tune</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Gerenciamento</span>
+              </a>
+            </nav>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-md font-label text-label-sm uppercase tracking-wider text-dark-outline">Recursos</span>
+            <nav class="flex flex-col gap-gutter-xs">
+              <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-dark-on-surface-variant hover:bg-dark-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg">menu_book</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Wiki</span>
+              </a>
+              <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-dark-on-surface-variant hover:bg-dark-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg">help</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Ajuda</span>
+              </a>
+            </nav>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- Main White Interior Canvas -->
+    <main class="flex-1 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-xl flex flex-col gap-gutter-lg min-w-0">
+      <!-- Top Header -->
+      <header class="flex items-center justify-between gap-gutter-lg border-b border-light-outline-variant pb-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">
+            Meus tickets
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+            Triagem e Monitoramento
+          </p>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <div class="flex items-center gap-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container-low pl-gutter-xs pr-gutter-md py-gutter-xs">
+            <span class="w-8 h-8 rounded-full bg-amber-ink text-light-on-primary flex items-center justify-center shrink-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">CD</span>
+            </span>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface leading-tight">Camila Duarte</span>
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant leading-tight">Atendente Técnico</span>
+            </div>
+          </div>
+          <button type="button" class="px-gutter-md py-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Sair</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Tabs + Search + Status Filter + Table -->
+      <section class="rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-lg flex flex-col gap-gutter-md">
+        <!-- Tabs + Search Bar -->
+        <div class="flex items-center justify-between gap-gutter-lg flex-wrap">
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" class="px-gutter-lg py-gutter-sm rounded-t-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface">
+              <span data-design-text-token="title-md" class="font-title text-title-md">Minha Fila</span>
+            </button>
+            <button type="button" class="px-gutter-lg py-gutter-sm rounded-t-md text-light-on-surface-variant hover:text-light-on-surface">
+              <span data-design-text-token="title-md" class="font-title text-title-md">Triagem</span>
+            </button>
+            <button type="button" class="px-gutter-lg py-gutter-sm rounded-t-md text-light-on-surface-variant hover:text-light-on-surface">
+              <span data-design-text-token="title-md" class="font-title text-title-md">Validação</span>
+            </button>
+            <button type="button" class="px-gutter-lg py-gutter-sm rounded-t-md text-light-on-surface-variant hover:text-light-on-surface">
+              <span data-design-text-token="title-md" class="font-title text-title-md">Tickets Vencidos</span>
+            </button>
+          </div>
+
+          <div class="relative w-64">
+            <span class="material-symbols-outlined text-title-md text-light-outline absolute left-3 top-1/2 -translate-y-1/2">search</span>
+            <input type="text" placeholder="Buscar ticket" class="w-full rounded-full border border-light-outline-variant bg-light-surface-container-lowest pl-9 pr-gutter-md py-gutter-xs text-body-md text-light-on-surface placeholder:text-light-outline focus:border-amber-ink focus:ring-0">
+          </div>
+        </div>
+
+        <!-- Status Pills Row -->
+        <div class="flex items-center gap-gutter-sm flex-wrap">
+          <button type="button" class="px-gutter-lg py-gutter-xs rounded-full bg-amber-ink text-light-on-primary">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Todos</span>
+          </button>
+          <button type="button" class="px-gutter-lg py-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:text-light-on-surface">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Novo</span>
+          </button>
+          <button type="button" class="px-gutter-lg py-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:text-light-on-surface">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Em triagem</span>
+          </button>
+          <button type="button" class="px-gutter-lg py-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:text-light-on-surface">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Em andamento</span>
+          </button>
+          <button type="button" class="px-gutter-lg py-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:text-light-on-surface">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Aguardando validação</span>
+          </button>
+          <button type="button" class="px-gutter-lg py-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:text-light-on-surface">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Concluído</span>
+          </button>
+        </div>
+
+        <!-- Tickets Table -->
+        <div class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-light-outline-variant bg-light-surface-container-low">
+                <th class="px-gutter-lg py-gutter-sm"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Ticket</span></th>
+                <th class="px-gutter-lg py-gutter-sm"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Assunto</span></th>
+                <th class="px-gutter-lg py-gutter-sm"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Demandas</span></th>
+                <th class="px-gutter-lg py-gutter-sm"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Prioridade</span></th>
+                <th class="px-gutter-lg py-gutter-sm"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Responsável</span></th>
+                <th class="px-gutter-lg py-gutter-sm text-right"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant">
+              <tr class="bg-light-surface-container-low/60">
+                <td class="px-gutter-lg py-gutter-sm"><span data-design-text-token="mono-md" class="font-mono text-mono-md text-amber-ink">TK-2493</span></td>
+                <td class="px-gutter-lg py-gutter-sm"><span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Falha de autenticação no Wi-Fi corporativo</span></td>
+                <td class="px-gutter-lg py-gutter-sm"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant tabular-nums">1 criada</span></td>
+                <td class="px-gutter-lg py-gutter-sm">
+                  <span class="px-gutter-sm py-gutter-xs rounded-full bg-amber-bg text-amber-ink">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Média</span>
+                  </span>
+                </td>
+                <td class="px-gutter-lg py-gutter-sm"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Camila Duarte</span></td>
+                <td class="px-gutter-lg py-gutter-sm text-right">
+                  <div class="inline-flex items-center gap-gutter-xs">
+                    <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Assumir</span>
+                    </button>
+                    <button type="button" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Analisar</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="px-gutter-lg py-gutter-sm"><span data-design-text-token="mono-md" class="font-mono text-mono-md text-amber-ink">TK-2494</span></td>
+                <td class="px-gutter-lg py-gutter-sm"><span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Instabilidade de rede na sala de reuniões 12</span></td>
+                <td class="px-gutter-lg py-gutter-sm"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant tabular-nums">2 criadas</span></td>
+                <td class="px-gutter-lg py-gutter-sm">
+                  <span class="px-gutter-sm py-gutter-xs rounded-full bg-coral-bg text-coral-ink">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Alta</span>
+                  </span>
+                </td>
+                <td class="px-gutter-lg py-gutter-sm"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Não alocado</span></td>
+                <td class="px-gutter-lg py-gutter-sm text-right">
+                  <div class="inline-flex items-center gap-gutter-xs">
+                    <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Assumir</span>
+                    </button>
+                    <button type="button" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Analisar</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="px-gutter-lg py-gutter-sm"><span data-design-text-token="mono-md" class="font-mono text-mono-md text-amber-ink">TK-2495</span></td>
+                <td class="px-gutter-lg py-gutter-sm"><span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Acesso à pasta compartilhada do financeiro</span></td>
+                <td class="px-gutter-lg py-gutter-sm"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant tabular-nums">0 criadas</span></td>
+                <td class="px-gutter-lg py-gutter-sm">
+                  <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Sem prioridade</span>
+                  </span>
+                </td>
+                <td class="px-gutter-lg py-gutter-sm"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Não alocado</span></td>
+                <td class="px-gutter-lg py-gutter-sm text-right">
+                  <div class="inline-flex items-center gap-gutter-xs">
+                    <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Assumir</span>
+                    </button>
+                    <button type="button" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Analisar</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="px-gutter-lg py-gutter-sm"><span data-design-text-token="mono-md" class="font-mono text-mono-md text-amber-ink">TK-2496</span></td>
+                <td class="px-gutter-lg py-gutter-sm"><span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Configuração de impressora multifuncional 3º andar</span></td>
+                <td class="px-gutter-lg py-gutter-sm"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant tabular-nums">1 criada</span></td>
+                <td class="px-gutter-lg py-gutter-sm">
+                  <span class="px-gutter-sm py-gutter-xs rounded-full bg-success-bg text-success">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Baixa</span>
+                  </span>
+                </td>
+                <td class="px-gutter-lg py-gutter-sm"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Rafael Mendes</span></td>
+                <td class="px-gutter-lg py-gutter-sm text-right">
+                  <div class="inline-flex items-center gap-gutter-xs">
+                    <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Assumir</span>
+                    </button>
+                    <button type="button" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Analisar</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Bottom Full-Width Selected Ticket Workspace -->
+      <section class="rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-lg flex flex-col gap-gutter-lg">
+        <!-- Selected Ticket Header -->
+        <div class="flex items-start justify-between gap-gutter-lg border-b border-light-outline-variant pb-gutter-md">
+          <div class="flex items-start gap-gutter-md">
+            <div class="w-11 h-11 rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg text-amber-ink">inbox</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-blue-bg text-blue-ink">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Atendimento</span>
+                </span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Data de criação: 09/12/2026 17:59</span>
+              </div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+                TK-2493 — Falha de autenticação no Wi-Fi corporativo
+              </h2>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-end gap-gutter-sm shrink-0">
+            <button type="button" class="px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-amber-ink transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Atender/Encerrar</span>
+            </button>
+            <div class="flex items-center gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Prioridade</span>
+              <span class="px-gutter-md py-gutter-xs rounded-full bg-amber-bg text-amber-ink">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Média</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-Column Workspace -->
+        <div class="grid grid-cols-12 gap-gutter-lg items-start">
+          <!-- Left 8 Cols: Atividade / Detalhes + Histórico -->
+          <div class="col-span-8 flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-gutter-lg border-b border-light-outline-variant">
+              <button type="button" class="pb-gutter-sm border-b-2 border-amber-ink text-light-on-surface">
+                <span data-design-text-token="title-md" class="font-title text-title-md">Atividade</span>
+              </button>
+              <button type="button" class="pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant">
+                <span data-design-text-token="title-md" class="font-title text-title-md">Detalhes</span>
+              </button>
+            </div>
+
+            <div class="flex items-start gap-gutter-md">
+              <div class="flex flex-col items-center gap-gutter-xs shrink-0 w-20">
+                <div class="w-11 h-11 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center">
+                  <span data-design-text-token="title-md" class="font-title text-title-md">CD</span>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant text-center">Camila Duarte</span>
+              </div>
+              <div class="flex-1 flex flex-col gap-gutter-sm">
+                <textarea rows="2" placeholder="Registre seu atendimento" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm text-body-md text-light-on-surface placeholder:text-light-outline focus:border-amber-ink focus:ring-0"></textarea>
+                <div class="flex justify-end">
+                  <button type="button" class="px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg">Enviar</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-md pt-gutter-sm border-t border-light-outline-variant">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Histórico</h3>
+
+              <div class="flex items-start gap-gutter-md">
+                <div class="flex flex-col items-center gap-gutter-xs shrink-0 w-20">
+                  <div class="w-10 h-10 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface flex items-center justify-center">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg">CD</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant text-center">Camila Duarte</span>
+                </div>
+                <div class="flex-1 flex flex-col gap-gutter-xs">
+                  <div class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest px-gutter-lg py-gutter-md">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">
+                      Triagem concluída. Demanda DM-7814 aberta para reinstalação do certificado Wi-Fi corporativo na estação da solicitante.
+                    </p>
+                  </div>
+                  <div class="flex items-center justify-between px-gutter-xs text-light-on-surface-variant">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Infraestrutura &amp; Redes • Tecnologia da Informação</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">09/12/2026, 18:04</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-gutter-md">
+                <div class="flex-1 flex flex-col gap-gutter-xs">
+                  <div class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest px-gutter-lg py-gutter-md">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                      Ticket TK-2493 aberto por Vanessa Ribeiro e encaminhado para triagem.
+                    </p>
+                  </div>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant px-gutter-xs tabular-nums">09/12/2026, 17:59</span>
+                </div>
+                <div class="w-14 h-14 rounded-full border border-light-outline-variant bg-light-surface-container-lowest flex items-center justify-center shrink-0 text-center">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Sistema</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right 4 Cols: Demandas criadas (1) + Add (+) slots -->
+          <div class="col-span-4 rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md">
+            <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Demandas criadas (1)</h3>
+
+            <div class="flex flex-col gap-gutter-sm">
+              <!-- Active Demand Row -->
+              <div class="flex items-center gap-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-sm">
+                <span class="w-6 h-6 rounded-full border-2 border-amber-ink bg-light-surface-container-lowest shrink-0"></span>
+                <div class="flex-1 min-w-0 flex flex-col">
+                  <div class="flex items-center justify-between gap-gutter-xs">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-amber-ink">DM-7814</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface truncate">Certificado Wi-Fi</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-xs">
+                    <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">Camila Duarte</span>
+                    <div class="w-14 h-1.5 rounded-full bg-light-surface-container-high overflow-hidden">
+                      <div class="h-full w-1/3 rounded-full bg-success"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Empty Add Slots -->
+              <button type="button" class="flex items-center gap-gutter-sm rounded-full border border-dashed border-light-outline bg-light-surface-container-low px-gutter-md py-gutter-sm text-light-on-surface-variant hover:border-amber-ink hover:text-amber-ink transition-colors duration-state-change">
+                <span class="w-6 h-6 rounded-full border border-light-outline-variant bg-light-surface-container-lowest shrink-0"></span>
+                <span class="flex-1 flex items-center justify-center">
+                  <span class="material-symbols-outlined text-title-md">add</span>
+                </span>
+              </button>
+              <button type="button" class="flex items-center gap-gutter-sm rounded-full border border-dashed border-light-outline bg-light-surface-container-low px-gutter-md py-gutter-sm text-light-on-surface-variant hover:border-amber-ink hover:text-amber-ink transition-colors duration-state-change">
+                <span class="w-6 h-6 rounded-full border border-light-outline-variant bg-light-surface-container-lowest shrink-0"></span>
+                <span class="flex-1 flex items-center justify-center">
+                  <span class="material-symbols-outlined text-title-md">add</span>
+                </span>
+              </button>
+              <button type="button" class="flex items-center gap-gutter-sm rounded-full border border-dashed border-light-outline bg-light-surface-container-low px-gutter-md py-gutter-sm text-light-on-surface-variant hover:border-amber-ink hover:text-amber-ink transition-colors duration-state-change">
+                <span class="w-6 h-6 rounded-full border border-light-outline-variant bg-light-surface-container-lowest shrink-0"></span>
+                <span class="flex-1 flex items-center justify-center">
+                  <span class="material-symbols-outlined text-title-md">add</span>
+                </span>
+              </button>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs pt-gutter-sm">
+              <div class="w-full h-2.5 rounded-full bg-light-surface-container-low border border-light-outline-variant overflow-hidden">
+                <div class="h-full w-1/4 rounded-full bg-success"></div>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant text-center">Progresso do atendimento</span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <footer class="pt-gutter-sm flex justify-end">
+        <div class="inline-flex items-center gap-gutter-sm rounded-full bg-light-surface-container-low border border-sand px-gutter-md py-gutter-xs shadow-sm">
+          <span class="material-symbols-outlined text-body-lg text-violet" aria-hidden="true">schedule</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant">Horário comercial SLA</span>
+          <span class="font-mono text-mono-sm text-deep-plum tabular-nums">Seg–Sex • 08h às 18h</span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+
+</body></html>

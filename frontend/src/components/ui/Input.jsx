@@ -3,15 +3,15 @@ import { cn } from '@/lib/cn'
 
 /*
  * Aparência fiel às capturas:
- * - `default`: campos das telas internas. Nos HTMLs a classe de raio vem com
- *   erro de exportação (`rounded-full-full`), por isso as capturas mostram
- *   cantos retos; mantido assim.
+ * - `default`: campos das telas internas, com cantos arredondados (8px) como
+ *   nas novas propostas visuais. Os protótipos antigos mostravam cantos retos
+ *   por um erro de exportação da classe de raio (`rounded-full-full`).
  * - `dark`: campos em pílula sobre o fundo Eclipse (login, senha). A borda
  *   cinza reproduz o padrão do plugin de formulários, que prevalece nas capturas.
  */
 const variants = {
   default:
-    'rounded-none border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface ' +
+    'rounded-sm border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface ' +
     'focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 ' +
     'disabled:bg-light-surface-container-low disabled:text-light-on-surface-variant ' +
     'aria-invalid:border-light-error aria-invalid:focus:ring-light-error/20',

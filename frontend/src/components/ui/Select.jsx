@@ -17,7 +17,7 @@ export default function Select({
     <select
       aria-invalid={invalid || undefined}
       className={cn(
-        'w-full rounded-none border border-light-outline-variant bg-light-surface-container-lowest pl-3.5 text-light-on-surface',
+        'w-full rounded-sm border border-light-outline-variant bg-light-surface-container-lowest pl-3.5 text-light-on-surface',
         'transition-colors duration-state-change ease-state-change',
         'focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none',
         'disabled:cursor-not-allowed disabled:bg-light-surface-container-low disabled:text-light-on-surface-variant',

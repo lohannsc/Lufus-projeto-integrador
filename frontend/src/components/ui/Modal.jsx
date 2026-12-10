@@ -88,13 +88,14 @@ export default function Modal({
         tabIndex={-1}
         className={cn(
           'flex max-h-[calc(100vh-2rem)] w-full flex-col gap-4 overflow-y-auto rounded-xl border border-light-outline-variant',
-          'bg-light-surface-container-lowest p-6 shadow-2xl focus:outline-none',
+          'bg-light-surface-container-lowest p-5 shadow-2xl focus:outline-none sm:p-6',
           widths[size],
         )}
       >
         <div data-modal-header className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 id={titleId} className="font-title text-title-lg text-light-on-surface">
+            {/* Título de modal = H2 (18px) na escala tipográfica aprovada. */}
+            <h2 id={titleId} className="font-headline text-headline-sm text-lufus-plum">
               {title}
             </h2>
             {description && (
@@ -107,7 +108,9 @@ export default function Modal({
         </div>
         {children}
         {footer && (
-          <div className="flex flex-wrap items-center justify-end gap-2 pt-2">{footer}</div>
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-lufus-sand pt-4">
+            {footer}
+          </div>
         )}
       </div>
     </div>,

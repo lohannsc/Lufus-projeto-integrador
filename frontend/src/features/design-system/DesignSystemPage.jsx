@@ -60,7 +60,7 @@ export default function DesignSystemPage() {
               onChange={(event) => setScaled(event.target.checked)}
               className="h-4 w-4 rounded border-light-outline text-light-primary focus:ring-light-primary"
             />
-            Escala da área de trabalho (85%)
+            Escala anterior da área de trabalho (85%)
           </label>
         </div>
         <nav

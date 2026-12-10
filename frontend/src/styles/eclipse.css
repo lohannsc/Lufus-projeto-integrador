@@ -180,7 +180,9 @@
 /*
  * Escala da área de trabalho.
  * As telas internas dos protótipos aplicam `zoom: 0.85` ao conteúdo à direita
- * da barra lateral; as capturas refletem essa escala. Mantido para fidelidade.
+ * da barra lateral. Desde 10/12/2026 a aplicação não usa mais esta escala
+ * (tipografia aprovada em tamanho real); fica disponível só para a
+ * comparação no catálogo do Design System.
  */
 @utility workspace-scale {
   zoom: 0.85;

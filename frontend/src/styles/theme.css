@@ -187,7 +187,7 @@
    *   headline-lg → KPI · headline-md → H1 · headline-sm → H2 · title-lg → H3
    *   title-md → H4 · body-md e body-sm → Corpo/inputs · label-lg → H4 (UI)
    *   label-md → Tabelas/menus/botões · label-sm → Labels · badge → Badges
-   *   display-lg e mono-sm: fora da tabela; apenas +3% sobre o valor anterior.
+   *   display-lg: fora da tabela aprovada (mantido). mono-sm: IDs (12px).
    */
   --text-display-lg: var(--type-display-size);
   --text-display-lg--line-height: var(--type-kpi-line-height);
@@ -266,62 +266,65 @@
 }
 
 /*
- * Design System tipográfico global: escala centralizada (+~3% sobre a base).
+ * Design System tipográfico global: escala aprovada em
+ * references/novas-propostas/decisoes-tipografia.txt (10/12/2026), com o
+ * título principal da página em 22px. Os valores são os tamanhos reais na
+ * tela: a área de trabalho não usa mais o zoom de 85% (ver AppShell).
  * Tamanho · peso · altura de linha · espaçamento entre letras.
  * --escala-texto: preferência de tamanho do texto (Configurações →
  * Acessibilidade; ver preferencias.css). Vale 1 por padrão, sem alterar a escala.
  */
 :root {
   --escala-texto: 1;
-  /* KPI / números de destaque — base 28px */
-  --type-kpi-size: calc(28.8px * var(--escala-texto));
+  /* KPI / números de destaque — 28px */
+  --type-kpi-size: calc(28px * var(--escala-texto));
   --type-kpi-weight: 700;
   --type-kpi-line-height: 1.2;
   --type-kpi-letter-spacing: -0.02em;
-  /* Números de destaque do catálogo (36px + 3%) */
+  /* Números de destaque do catálogo (36px + 3%): sem equivalente no documento; mantido. */
   --type-display-size: calc(37px * var(--escala-texto));
-  /* H1 — base 22px */
-  --type-h1-size: calc(22.7px * var(--escala-texto));
+  /* H1, título principal da página — 22px */
+  --type-h1-size: calc(22px * var(--escala-texto));
   --type-h1-weight: 700;
   --type-h1-line-height: 1.3;
   --type-h1-letter-spacing: -0.015em;
-  /* H2 — base 18px */
-  --type-h2-size: calc(18.5px * var(--escala-texto));
+  /* H2, título de seção / modal — 18px */
+  --type-h2-size: calc(18px * var(--escala-texto));
   --type-h2-weight: 600;
   --type-h2-line-height: 1.35;
   --type-h2-letter-spacing: -0.01em;
-  /* H3 — base 16px */
-  --type-h3-size: calc(16.5px * var(--escala-texto));
+  /* H3, título de card — 16px */
+  --type-h3-size: calc(16px * var(--escala-texto));
   --type-h3-weight: 600;
   --type-h3-line-height: 1.4;
   --type-h3-letter-spacing: -0.005em;
-  /* H4 — base 14px */
-  --type-h4-size: calc(14.4px * var(--escala-texto));
+  /* H4, subtítulo menor — 14px */
+  --type-h4-size: calc(14px * var(--escala-texto));
   --type-h4-weight: 600;
   --type-h4-line-height: 1.4;
   --type-h4-letter-spacing: 0em;
-  /* Corpo / inputs — base 13,5px */
-  --type-body-size: calc(13.9px * var(--escala-texto));
+  /* Corpo principal / inputs — 14px */
+  --type-body-size: calc(14px * var(--escala-texto));
   --type-body-weight: 400;
   --type-body-line-height: 1.5;
   --type-body-letter-spacing: 0em;
-  /* Tabelas / menus / botões — base 13px */
-  --type-ui-size: calc(13.4px * var(--escala-texto));
+  /* Corpo secundário: tabelas / menus / botões — 13px */
+  --type-ui-size: calc(13px * var(--escala-texto));
   --type-ui-weight: 500;
   --type-ui-line-height: 1.45;
   --type-ui-letter-spacing: 0em;
-  /* Labels — base 12px */
-  --type-label-size: calc(12.4px * var(--escala-texto));
+  /* Rótulos de campo — 12px */
+  --type-label-size: calc(12px * var(--escala-texto));
   --type-label-weight: 600;
   --type-label-line-height: 1.3;
   --type-label-letter-spacing: 0.01em;
-  /* Badges / metadados / datas — base 11px */
-  --type-badge-size: calc(11.3px * var(--escala-texto));
+  /* Badges / metadados / datas — 11px */
+  --type-badge-size: calc(11px * var(--escala-texto));
   --type-badge-weight: 600;
   --type-badge-line-height: 1.2;
   --type-badge-letter-spacing: 0.03em;
-  /* IDs, códigos e protocolos (12,5px + 3%) */
-  --type-mono-size: calc(12.9px * var(--escala-texto));
+  /* IDs, códigos e protocolos — 12px (fonte mono do sistema; sem JetBrains Mono) */
+  --type-mono-size: calc(12px * var(--escala-texto));
   --type-mono-weight: 500;
   --type-mono-line-height: 1.4;
 }

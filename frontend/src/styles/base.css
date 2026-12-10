@@ -66,3 +66,33 @@
     'GRAD' 0,
     'opsz' 24;
 }
+
+/*
+ * Tabelas (components/ui/Table.jsx): coluna de ações fixa à direita.
+ * A última coluna fica fixa quando o cabeçalho dela é a coluna de ações;
+ * com rolagem horizontal, ganha uma sombra à esquerda que indica o conteúdo
+ * escondido por baixo. O fundo acompanha o card (padrão: branco) e o
+ * destaque da linha ao passar o mouse.
+ */
+.tabela-lufus {
+  --tabela-fundo: var(--color-light-surface-container-lowest);
+}
+.tabela-lufus table:has(thead th[data-acoes]:last-child) :is(th, td):last-child {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  background-color: var(--tabela-fundo);
+  background-clip: padding-box;
+}
+.tabela-lufus table:has(thead th[data-acoes]:last-child) thead th:last-child {
+  background-color: var(--color-light-surface-container-low);
+}
+.tabela-lufus table:has(thead th[data-acoes]:last-child) tbody tr:hover td:last-child {
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--color-light-surface-container-low) 60%, transparent),
+    color-mix(in srgb, var(--color-light-surface-container-low) 60%, transparent)
+  );
+}
+.tabela-lufus[data-rolagem] table:has(thead th[data-acoes]:last-child) :is(th, td):last-child {
+  box-shadow: -10px 0 12px -10px rgb(20 16 22 / 0.28);
+}

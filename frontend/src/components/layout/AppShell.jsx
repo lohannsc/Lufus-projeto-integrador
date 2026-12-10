@@ -14,7 +14,9 @@ import PostgrestStatus from './PostgrestStatus'
 
 /**
  * Estrutura das telas internas: fundo Eclipse, janela com moldura luminosa,
- * barra lateral e área de trabalho clara (com a escala de 85% dos protótipos).
+ * barra lateral e área de trabalho clara. A área de trabalho não usa mais o
+ * zoom de 85% dos protótipos antigos: a escala tipográfica aprovada
+ * (decisoes-tipografia.txt) vale em tamanho real.
  * A janela ocupa quase toda a largura disponível (até 1680 px), com margem
  * externa reduzida, para aproveitar a área útil das telas operacionais (VIS-02).
  *
@@ -61,7 +63,7 @@ export default function AppShell() {
       <BrandGradientDefs />
       <div className="relative z-10 flex min-h-[calc(100vh-1rem)] w-full max-w-[1680px] overflow-hidden rounded-xl luminous-ring-frame shadow-2xl sm:min-h-[calc(100vh-2rem)] lg:min-h-[calc(100vh-2.5rem)]">
         <Sidebar user={user} open={navOpen} onClose={closeNav} />
-        <div className="flex min-w-0 flex-1 workspace-scale flex-col overflow-hidden rounded-xl bg-lufus-cream">
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl bg-lufus-cream">
           <Topbar
             area={area}
             title={title}

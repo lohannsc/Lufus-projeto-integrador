@@ -8,7 +8,7 @@ import StatCard from '@/components/ui/StatCard'
 import StatusBadge from '@/components/ui/StatusBadge'
 import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/Table'
 import { caminhoTicket } from '@/app/paths'
-import { useReferencias, useTickets } from '@/services/queries'
+import { useStatusTickets, useTickets } from '@/services/queries'
 import { comStatus, noMesCorrente, plural, textoIdade } from '@/features/visao-geral/indicadores'
 import { AguardarConsultas, PrioridadeTicket } from '@/features/triagem/componentes'
 import { BarraLista, Busca, PaginaGerenciamento } from './componentes'
@@ -26,15 +26,15 @@ const TODOS = ''
 
 export default function ConsultaTicketsPage() {
   const tickets = useTickets()
-  const referencias = useReferencias()
+  const status = useStatusTickets()
   return (
     <PaginaGerenciamento>
       <AguardarConsultas
-        queries={[tickets, referencias]}
+        queries={[tickets, status]}
         titulo="Não foi possível carregar os tickets"
         carregando="Carregando os tickets"
       >
-        {() => <Consulta tickets={tickets.data} status={referencias.data.status_ticket} />}
+        {() => <Consulta tickets={tickets.data} status={status.data} />}
       </AguardarConsultas>
     </PaginaGerenciamento>
   )

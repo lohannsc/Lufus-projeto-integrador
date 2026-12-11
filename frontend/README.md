@@ -1,3 +1,5 @@
+> Atualização Mailpit: veja [LEIA-PRIMEIRO.md](LEIA-PRIMEIRO.md) antes de seguir a documentação histórica abaixo.
+
 > **Atualização JWT:** veja [README-INTEGRACAO-JWT.md](README-INTEGRACAO-JWT.md) para a configuração atual. As notas abaixo documentam a versão original.
 
 # Lufus Helpdesk — Frontend

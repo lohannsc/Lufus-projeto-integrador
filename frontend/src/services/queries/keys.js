@@ -17,7 +17,7 @@ export const queryKeys = {
   equipes: (filtros = {}) => ['organizacao', 'equipes', filtros],
   equipe: (id) => ['organizacao', 'equipe', Number(id)],
   tickets: (filtros = {}) => ['tickets', 'lista', filtros],
-  ticket: (id) => ['tickets', 'detalhe', Number(id)],
+  ticket: (id) => ['tickets', 'detalhe', id],
   demandas: (filtros = {}) => ['demandas', 'lista', filtros],
   demanda: (id) => ['demandas', 'detalhe', Number(id)],
   sla: ['configuracoes', 'sla'],

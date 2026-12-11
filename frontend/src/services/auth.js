@@ -38,3 +38,10 @@ export const probePostgrest = (token) => {
 export const getOperationalFunction = (token, id) => send(POSTGREST_URL, `/funcao_operacional?select=nome&id_funcao_operacional=eq.${encodeURIComponent(id)}`, { token })
 
 export const listDevAccounts = (token) => send(POSTGREST_URL, '/usuario?select=id_usuario,username,nome_completo,id_funcao_operacional&ativo=eq.true&order=nome_completo.asc', { token })
+
+// Consultas de tickets reais (todas as origens), com JWT.
+export const ticketsReais = {
+  listar: (token) => send(AUTH_URL, '/tickets', { token }),
+  status: (token) => send(AUTH_URL, '/tickets/status', { token }),
+  detalhes: (token, id) => send(AUTH_URL, `/tickets/${encodeURIComponent(id)}`, { token }),
+}

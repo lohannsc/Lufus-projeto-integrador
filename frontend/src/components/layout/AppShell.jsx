@@ -8,7 +8,6 @@ import { useSession } from '@/app/session/session-context'
 import EclipseCanvas from './EclipseCanvas'
 import Sidebar from './Sidebar'
 import Topbar from './Topbar'
-import PostgrestStatus from './PostgrestStatus'
 
 /**
  * Estrutura das telas internas: fundo Eclipse, janela com moldura luminosa,
@@ -69,7 +68,6 @@ export default function AppShell() {
             onSignOut={handleSignOut}
           />
           <main className="flex-1 p-5">
-            <PostgrestStatus />
             <Outlet />
           </main>
         </div>

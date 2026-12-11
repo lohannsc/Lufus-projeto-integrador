@@ -9,7 +9,7 @@ import StatusBadge from '@/components/ui/StatusBadge'
 import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/Table'
 import { caminhoTicket } from '@/app/paths'
 import { useSession } from '@/app/session/session-context'
-import { useReferencias, useTickets } from '@/services/queries'
+import { useStatusTickets, useTickets } from '@/services/queries'
 import { textoIdade } from '@/features/visao-geral/indicadores'
 import { cn } from '@/lib/cn'
 import {
@@ -63,16 +63,16 @@ const CONSULTAR = { label: 'Consultar', variant: 'secondary' }
 
 export default function TriagemMonitoramentoPage() {
   const tickets = useTickets()
-  const referencias = useReferencias()
+  const status = useStatusTickets()
 
   return (
     <PaginaTriagem>
       <AguardarConsultas
-        queries={[tickets, referencias]}
+        queries={[tickets, status]}
         titulo="Não foi possível carregar os tickets"
         carregando="Carregando tickets"
       >
-        {() => <Conteudo tickets={tickets.data} statusTicket={referencias.data.status_ticket} />}
+        {() => <Conteudo tickets={tickets.data} statusTicket={status.data} />}
       </AguardarConsultas>
     </PaginaTriagem>
   )
@@ -158,7 +158,7 @@ function Conteudo({ tickets, statusTicket }) {
 function LinhaTicket({ ticket, operador }) {
   const finalizado = ticketFinalizado(ticket)
   const acao =
-    operador && !finalizado ? (ACAO_POR_STATUS[ticket.status?.codigo] ?? VER_DETALHES) : CONSULTAR
+    operador && !ticket.real && !finalizado ? (ACAO_POR_STATUS[ticket.status?.codigo] ?? VER_DETALHES) : CONSULTAR
 
   return (
     <TR>

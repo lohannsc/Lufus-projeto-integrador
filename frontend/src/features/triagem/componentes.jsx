@@ -28,15 +28,16 @@ export function TriagemNav() {
   const validacao = useDemandas({ status: ['aguardando-validacao'] })
   const vencidas = useDemandas({ status: ['vencida'] })
 
+  const temSimulacao = !user.real || user.mockAvailable
   const abas = [
     { to: PATHS.triagem, label: 'Triagem e Monitoramento', total: todos.data?.length },
-    operador && {
+    operador && temSimulacao && {
       to: PATHS.triagemMinhaFila,
       label: 'Minha Fila de Tickets',
       total: meus.data?.filter((t) => !ticketFinalizado(t)).length,
     },
-    { to: PATHS.triagemValidacao, label: 'Validação de Demandas', total: validacao.data?.length },
-    { to: PATHS.triagemVencida, label: 'Fila Vencida', total: vencidas.data?.length },
+    temSimulacao && { to: PATHS.triagemValidacao, label: 'Validação de Demandas', total: validacao.data?.length },
+    temSimulacao && { to: PATHS.triagemVencida, label: 'Fila Vencida', total: vencidas.data?.length },
   ].filter(Boolean)
 
   return (

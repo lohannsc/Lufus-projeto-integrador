@@ -10,7 +10,7 @@ export const podeOperarTriagem = (user) => user?.funcao === 'triagem'
 
 /** Status finais do Ticket (não reabrem; RN §3.6). */
 export const ticketFinalizado = (ticket) =>
-  ['encerrado', 'cancelado'].includes(ticket.status?.codigo)
+  Boolean(ticket.status?.finalizador) || ['encerrado', 'cancelado'].includes(ticket.status?.codigo)
 
 /** Ticket ainda sem status (NULL): exibido como "Sem status" (Documento Mestre §7.3). */
 export const SEM_STATUS = 'Sem status'
@@ -26,6 +26,7 @@ export const codigoFiltroTicket = (ticket) => ticket.status?.codigo ?? FILTRO_SE
  */
 export const podeAssumirTicket = (user, ticket) =>
   podeOperarTriagem(user) &&
+  !ticket.real &&
   !ticketFinalizado(ticket) &&
   ticket.responsavel_triagem?.id_usuario !== user.id
 

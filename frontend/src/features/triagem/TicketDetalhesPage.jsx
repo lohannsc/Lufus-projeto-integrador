@@ -39,7 +39,7 @@ import { CancelarTicketModal, EncerrarTicketModal } from './TicketAcoesModais'
  * TicketAcoes), como no protótipo.
  */
 
-const idDaRota = (params) => Number(params.idTicket)
+const idDaRota = (params) => /^real-\d+$/.test(params.idTicket ?? '') ? params.idTicket : Number(params.idTicket)
 
 // Cabeçalho -----------------------------------------------------------------
 
@@ -66,7 +66,7 @@ export function TicketAcoes() {
   const { user } = useSession()
   const ticket = useTicket(idDaRota(useParams())).data
   const [aberto, setAberto] = useState(null)
-  if (!ticket || !podeOperarTriagem(user) || ticketFinalizado(ticket)) return null
+  if (!ticket || ticket.real || !podeOperarTriagem(user) || ticketFinalizado(ticket)) return null
 
   const comDemandas = ticket.total_demandas > 0
   // Demandas encerradas ou canceladas contam como finalizadas.
@@ -126,19 +126,24 @@ export default function TicketDetalhesPage() {
 
 function Conteudo({ ticket }) {
   const { user } = useSession()
-  const operador = podeOperarTriagem(user) && !ticketFinalizado(ticket)
+  const operador = !ticket.real && podeOperarTriagem(user) && !ticketFinalizado(ticket)
 
   return (
     <div className="grid grid-cols-1 items-start gap-section xl:grid-cols-12">
       <div className="flex flex-col gap-section xl:col-span-8">
+        {ticket.real && <Card><p className="font-body text-body-sm">Ticket real do PostgreSQL. Nesta etapa, recebimento e consulta estão integrados. Assumir, classificar e distribuir ainda não estão integrados ao banco.</p></Card>}
+        {user.real && !ticket.real && <Card><p>Ticket de demonstração (MSW); alterações não são gravadas no PostgreSQL.</p></Card>}
         <EmailSolicitante ticket={ticket} />
-        <DemandasDerivadas ticket={ticket} operador={operador} />
+        {ticket.real ? <Card><CardHeader title={`Demandas derivadas (${ticket.total_demandas})`} />
+          {ticket.demandas.length ? <ul>{ticket.demandas.map((d) => <li key={d.id_demanda} className="py-2">{d.titulo} — {d.status}</li>)}</ul> : <p>Nenhuma demanda criada para este ticket.</p>}
+        </Card> : <DemandasDerivadas ticket={ticket} operador={operador} />}
         <Assentamentos ticket={ticket} operador={operador} />
       </div>
       <div className="flex flex-col gap-section xl:col-span-4">
         <ResumoTicket ticket={ticket} />
-        <HistoricoResponsaveis ticket={ticket} />
-        <RegrasTicket ticket={ticket} />
+        {ticket.real ? <Card><CardHeader title="Histórico do ticket" />
+          {ticket.historico.length ? <ul>{ticket.historico.map((h) => <li key={h.id_historico_fluxo} className="py-2"><p>{h.descricao ?? h.evento}</p><p className="text-light-on-surface-variant text-body-sm">{dataHora(h.data_hora)}</p></li>)}</ul> : <p>Nenhum evento registrado.</p>}
+        </Card> : <><HistoricoResponsaveis ticket={ticket} /><RegrasTicket ticket={ticket} /></>}
       </div>
     </div>
   )
@@ -159,7 +164,7 @@ function EmailSolicitante({ ticket }) {
             {dataRelativa(ticket.data_abertura)}
           </p>
         </div>
-        <Badge tone="neutral">Canal: E-mail</Badge>
+        <Badge tone="neutral">Canal: {ticket.origem === 'MANUAL' ? 'Manual' : 'E-mail'}</Badge>
       </div>
       <p className="font-body text-body-md whitespace-pre-line text-light-on-surface">
         {original?.conteudo ?? ticket.descricao_inicial}

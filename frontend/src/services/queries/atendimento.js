@@ -2,6 +2,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as demandas from '../demandas'
 import * as tickets from '../tickets'
 import { queryKeys } from './keys'
+import { useSession } from '@/app/session/session-context'
+import { ticketsReais } from '../auth'
+import { identificarTicketReal, ehTicketReal, filtrarTicketsReais } from '../ticketsReal'
+import { useReferencias } from './referencias'
 
 /*
  * Tickets e Demandas. Toda alteração invalida Tickets, Demandas e a ocupação
@@ -10,15 +14,39 @@ import { queryKeys } from './keys'
  * o Ticket de origem e a ocupação do atendente).
  */
 
-export const useTickets = (filtros = {}) =>
-  useQuery({ queryKey: queryKeys.tickets(filtros), queryFn: () => tickets.listarTickets(filtros) })
-
-export const useTicket = (id) =>
-  useQuery({
-    queryKey: queryKeys.ticket(id),
-    queryFn: () => tickets.obterTicket(id),
-    enabled: id != null,
+export function useTickets(filtros = {}, { simulado = false } = {}) {
+  const { user, token } = useSession()
+  const real = Boolean(user?.real && !simulado)
+  // Uma única consulta real compartilhada entre a fila e os contadores.
+  return useQuery({
+    queryKey: real ? ['tickets', 'reais', 'lista', user.realId] : queryKeys.tickets(filtros),
+    queryFn: () => real ? ticketsReais.listar(token) : tickets.listarTickets(filtros),
+    select: real ? (rows) => filtrarTicketsReais(rows.map(identificarTicketReal), filtros, user.realId) : undefined,
+    refetchInterval: real ? 5000 : false,
   })
+}
+
+export function useStatusTickets() {
+  const { user, token } = useSession()
+  const real = Boolean(user?.real)
+  const simulados = useReferencias({ enabled: !real })
+  const reais = useQuery({
+    queryKey: ['tickets', 'reais', 'status', user?.realId],
+    queryFn: () => ticketsReais.status(token), enabled: real,
+  })
+  return real ? reais : { ...simulados, data: simulados.data?.status_ticket }
+}
+
+export function useTicket(id) {
+  const { user, token } = useSession()
+  const real = ehTicketReal(id)
+  return useQuery({
+    queryKey: queryKeys.ticket(id),
+    queryFn: () => real ? ticketsReais.detalhes(token, id.slice(5)).then(identificarTicketReal) : tickets.obterTicket(id),
+    enabled: id != null && (!real || Boolean(user?.real && token)),
+    refetchInterval: real ? 5000 : false,
+  })
+}
 
 export const useDemandas = (filtros = {}) =>
   useQuery({

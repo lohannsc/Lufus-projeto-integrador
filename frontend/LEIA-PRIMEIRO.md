@@ -1,3 +1,12 @@
-# Correção de atribuições JWT
-Atualize também app/auth.py e app/config.py da FastAPI usando o ZIP de backend. Preserve o .env local, o JWT_SECRET e o banco lohanne. Não execute novamente o seeder.
-Reinicie FastAPI e Vite; faça logout/login. /auth/me retorna funcao, equipes e supervisao reais. O frontend usa username e cargos compatíveis para vincular a conta real à conta MSW, com IDs separados. O cache de dados simulados é reinicializado uma vez nesta versão. Os módulos de negócio ainda são simulados, não persistem no PostgreSQL. Não há autorização granular no PostgREST. Contas sem correspondência simulada continuam sem acesso aos módulos legados. Beatriz permanece não alocada; Thiago permanece inativo.
+# Lufus — tickets reais na Triagem existente (v2)
+
+Preserve seu `.env` e o backend atualizado. Substitua o frontend (não copie node_modules); se extrair sobre a versão antiga, apague `src/features/triagem/TicketsEmailPage.jsx`.
+
+```powershell
+npm ci
+npm run dev
+```
+
+Configure `VITE_AUTH_URL=http://localhost:8000` e `VITE_POSTGREST_URL=http://localhost:3001` conforme seu ambiente. Acesse **Triagem → Triagem e Monitoramento** (`/triagem`) após login real com função operacional. A listagem usa `GET /tickets`, atualiza a cada 5 s e inclui os tickets importados do Mailpit. Abra o ticket na página de detalhes já existente. A consulta de tickets do Gerenciamento usa a mesma fonte real. O item de menu e a página “Tickets por e-mail” foram removidos; o envio é feito exclusivamente pelo script no backend. Consulte o LEIA-PRIMEIRO.md do backend para migração de status e comandos.
+
+Nesta etapa o registro e a consulta são reais. As operações de triagem simuladas não são executadas sobre tickets reais: os botões de alteração estão bloqueados para eles. O modo de demonstração MSW continua disponível no DevToolbar. Demandas, atribuição e relatórios ainda não foram migrados; o dashboard pode exibir indicadores de demonstração, identificados na interface. O prefixo `real-` das rotas evita colisão de IDs com registros simulados; o id real não é alterado no banco.

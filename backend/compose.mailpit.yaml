@@ -1,0 +1,15 @@
+# Compose independente: não altera os containers Postgres/PostgREST existentes.
+services:
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: "0"
+    volumes:
+      - mailpit_data:/data
+volumes:
+  mailpit_data:

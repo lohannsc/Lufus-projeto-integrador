@@ -26,7 +26,7 @@ const DASHBOARDS = {
 
 export default function VisaoGeralPage() {
   const { user } = useSession()
-  if (user.real && !user.mockAvailable) return <div className="rounded border p-5"><h2 className="font-title text-title-lg">Bem-vindo, {user.name}</h2><p>Conta autenticada. Os dados operacionais desta conta ainda não foram integrados.</p><Link className="underline" to={PATHS.meuPerfil}>Acessar Meu Perfil</Link></div>
+  if (user.real && !user.mockAvailable) return <div className="rounded border p-5"><h2 className="font-title text-title-lg">Bem-vindo, {user.name}</h2><p>Conta autenticada. Os dados operacionais desta conta ainda não foram integrados.</p><Link className="underline" to={PATHS.meuPerfil}>Acessar Meu Perfil</Link>{user.funcao && <Link className="ml-4 underline" to={PATHS.triagem}>Acessar Triagem</Link>}</div>
   const Dashboard = DASHBOARDS[user.visao] ?? NaoAtribuidoDashboard
-  return <Dashboard user={user} />
+  return <>{user.real && <p className="text-body-sm text-light-on-surface-variant">Tickets: PostgreSQL. Demais indicadores operacionais: demonstração (MSW).</p>}<Dashboard user={user} /></>
 }

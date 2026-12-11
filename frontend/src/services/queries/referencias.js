@@ -11,8 +11,8 @@ import { queryKeys } from './keys'
 const ESTAVEL = { staleTime: Infinity }
 
 /** Perfis, funções, status e prioridades. */
-export const useReferencias = () =>
-  useQuery({ queryKey: queryKeys.referencias, queryFn: obterReferencias, ...ESTAVEL })
+export const useReferencias = (options = {}) =>
+  useQuery({ queryKey: queryKeys.referencias, queryFn: obterReferencias, ...ESTAVEL, ...options })
 
 /** Categorias, Subcategorias, Tipos de Serviço e Serviços. */
 export const useCatalogo = () =>

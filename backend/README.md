@@ -1,3 +1,7 @@
+> **V3:** para atualizar a integração Mailpit e a Triagem, siga [LEIA-PRIMEIRO.md](LEIA-PRIMEIRO.md). A configuração original abaixo permanece como referência.
+
+> Atualização Mailpit: veja [LEIA-PRIMEIRO.md](LEIA-PRIMEIRO.md) antes de seguir a documentação histórica abaixo.
+
 # Lufus Helpdesk — autenticação JWT
 
 FastAPI (8000), PostgREST (3000), PostgreSQL (5432). As rotas `/saude` e `/saude/db` foram preservadas. O cadastro usa a tabela existente `lufus.usuario`, sem criar outra tabela de usuários.

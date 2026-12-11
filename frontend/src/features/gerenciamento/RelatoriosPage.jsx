@@ -60,7 +60,7 @@ export default function RelatoriosPage() {
 }
 
 function Relatorios({ user }) {
-  const tickets = useTickets()
+  const tickets = useTickets({}, { simulado: true })
   const demandas = useDemandas()
   const equipes = useEquipes()
   const departamentos = useDepartamentos()
@@ -68,6 +68,7 @@ function Relatorios({ user }) {
 
   return (
     <>
+      {user.real && <p>Relatórios de demonstração: dados operacionais simulados (MSW).</p>}
       <AguardarConsultas
         queries={consultas}
         titulo="Não foi possível carregar os relatórios"

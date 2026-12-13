@@ -32,7 +32,9 @@ import { useConfirmacaoEncaminhamento } from './useConfirmacaoEncaminhamento'
  *   resumo do registro de serviços dele (realizados e não realizados) ou o
  *   aviso de que nenhum serviço foi registrado. Voltar não finaliza nada;
  *   Confirmar executa a operação, que finaliza o registro (somente leitura,
- *   não realizados como ABANDONADO e evento Encerramento).
+ *   não realizados como ABANDONADO e evento Encerramento). `titulo` e
+ *   `rotuloConfirmar` adaptam o mesmo modal ao envio para validação
+ *   ("Enviar para validação" / "Confirmar envio").
  * - RedistribuirModal: Supervisor do escopo, para um atendente ou Supervisor
  *   da Equipe de destino (POST /demandas/:id/redistribuir) ou para a fila de
  *   outra Equipe (POST /demandas/:id/enviar-fila), sempre no mesmo Departamento.
@@ -47,6 +49,8 @@ export function ConfirmarEncaminhamento({
   onConfirmar,
   pending,
   error,
+  titulo = 'Confirmar encaminhamento',
+  rotuloConfirmar = 'Confirmar',
 }) {
   const detalhe = useDemanda(demanda.id_demanda)
   const responsavel = demanda.responsavel?.nome_completo ?? 'responsável'
@@ -58,7 +62,7 @@ export function ConfirmarEncaminhamento({
     <Modal
       open
       onClose={onVoltar}
-      title="Confirmar encaminhamento"
+      title={titulo}
       description={`${operacao} — ${demanda.codigo}. Ao confirmar, o registro de serviços de ${responsavel} é finalizado e passa a ser somente leitura.`}
       footer={
         <>
@@ -66,7 +70,7 @@ export function ConfirmarEncaminhamento({
             Voltar
           </Button>
           <Button onClick={onConfirmar} loading={pending} disabled={detalhe.isPending}>
-            Confirmar
+            {rotuloConfirmar}
           </Button>
         </>
       }
@@ -325,7 +329,7 @@ export function TransferirModal({ demanda, onClose }) {
       open
       onClose={onClose}
       title={`Transferir ${demanda.codigo}`}
-      description="A demanda vai para a fila da equipe de destino, sem atendente, como Pendente em atendimento. Não é necessária aprovação do Supervisor. Histórico, assentamentos e prazo de SLA são preservados."
+      description="A demanda vai para a fila da equipe de destino, sem atendente, como Para retomada. Não é necessária aprovação do Supervisor. Histórico, assentamentos e prazo de SLA são preservados."
     >
       <form noValidate onSubmit={enviar} className="flex flex-col gap-gutter-lg">
         <Field label="Equipe de destino" required error={erro}>

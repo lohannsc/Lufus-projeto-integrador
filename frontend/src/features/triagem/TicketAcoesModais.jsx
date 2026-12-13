@@ -11,7 +11,8 @@ import { ErroOperacao } from './componentes'
  * Encerramento e cancelamento do Ticket (RN §3.4 e §3.6). Não há protótipo
  * desses diálogos: os botões estão no cabeçalho dos Detalhes do Ticket.
  *
- * - Encerrar: com Demandas, todas precisam estar encerradas (validadas); sem
+ * - Encerrar: com Demandas, todas validadas ou canceladas e ao menos uma
+ *   validada (regra da API, mocks/domain/tickets.js); sem
  *   Demandas, o motivo é obrigatório. A comunicação final ao solicitante é
  *   registrada no Ticket; o envio do e-mail não faz parte do frontend.
  * - Cancelar: só antes de qualquer encaminhamento e com justificativa.
@@ -57,7 +58,7 @@ export function EncerrarTicketModal({ ticket, open, onClose }) {
       description={
         semDemandas
           ? 'O ticket não possui demandas. Registre o motivo do encerramento.'
-          : 'Todas as demandas vinculadas foram finalizadas (concluídas e validadas ou canceladas).'
+          : 'Todas as demandas vinculadas foram validadas ou canceladas, com ao menos uma validada.'
       }
     >
       <form noValidate onSubmit={confirmar} className="flex flex-col gap-gutter-lg">

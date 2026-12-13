@@ -35,10 +35,13 @@ import {
  * - Assumir (POST /demandas/:id/assumir): a API verifica disponibilidade,
  *   vínculo com a Equipe e o limite simultâneo do Atendente Técnico; o
  *   Supervisor não tem limite. A recusa aparece como mensagem de erro.
- * - Concluir para validação (POST /demandas/:id/enviar-validacao).
- * - Retirar do atendente (POST /demandas/:id/retirar): volta à fila da Equipe
- *   como Pendente em atendimento, preservando histórico, assentamentos e SLA.
- * - Redistribuir (Supervisor do escopo): para um atendente ou Supervisor, ou
+ * - Enviar para validação (POST /demandas/:id/enviar-validacao): o técnico
+ *   confirma com "Confirmar envio". O envio não é a validação final: a Demanda
+ *   só aparece como Validada depois da aprovação da Central.
+ * - Retirar demanda (POST /demandas/:id/retirar): volta à fila da Equipe
+ *   como Para retomada (código pendente-em-atendimento), preservando histórico,
+ *   assentamentos e SLA.
+ * - Redistribuir demanda (Supervisor do escopo): para um atendente ou Supervisor, ou
  *   para a fila de outra Equipe do escopo, no mesmo Departamento (PA-4).
  * - Transferir (Atendente Técnico responsável): para a fila de uma Equipe
  *   técnica de qualquer Departamento, exceto a Central (PA-4).
@@ -49,6 +52,9 @@ import {
  *   justificativa e a Demanda segue para validação. Só passa a Cancelado com a
  *   aprovação da Central (Documento Mestre §7.6).
  * - Validar: leva à Validação de Demandas da Central.
+ * - AcoesRapidasSupervisor: atalhos de Retirar e Redistribuir nos cards das
+ *   filas, com as MESMAS regras (podeRetirar/podeRedistribuir) e os mesmos
+ *   modais e confirmações do detalhe da Demanda.
  */
 
 export default function AcoesDemanda({ demanda, size = 'sm', children }) {
@@ -85,17 +91,17 @@ export default function AcoesDemanda({ demanda, size = 'sm', children }) {
           icon="swap_horiz"
           onClick={() => setAberto('redistribuir')}
         >
-          Redistribuir
+          Redistribuir demanda
         </Button>
       )}
       {podeRetirar(user, idsEscopo, demanda) && (
         <Button variant="secondary" size={size} icon="undo" onClick={() => setAberto('retirar')}>
-          Retirar do atendente
+          Retirar demanda
         </Button>
       )}
       {podeConcluir(user, demanda) && (
-        <Button size={size} icon="check" onClick={() => setAberto('concluir')}>
-          Concluir para validação
+        <Button size={size} icon="send" onClick={() => setAberto('concluir')}>
+          Enviar para validação
         </Button>
       )}
       {podeTransferir(user, demanda) && (
@@ -134,6 +140,49 @@ export default function AcoesDemanda({ demanda, size = 'sm', children }) {
   )
 }
 
+/**
+ * Atalhos do Supervisor nos cards das filas: Retirar e Redistribuir, com as
+ * mesmas condições e modais das ações completas. Para os demais perfis, nada.
+ */
+export function AcoesRapidasSupervisor({ demanda }) {
+  const { user } = useSession()
+  const equipes = useEquipes()
+  const [aberto, setAberto] = useState(null)
+  if (user?.funcao !== 'supervisor' || !equipes.data) return null
+  const idsEscopo = equipesConsultadas(user, equipes.data).map((e) => e.id_equipe)
+  const retirar = podeRetirar(user, idsEscopo, demanda)
+  const redistribuir = podeRedistribuir(user, idsEscopo, demanda)
+  if (!retirar && !redistribuir) return null
+  const fechar = () => setAberto(null)
+
+  return (
+    <div className="flex flex-wrap items-center gap-1.5 px-1 pt-1.5">
+      {retirar && (
+        <Button
+          variant="link"
+          icon="undo"
+          aria-label={`Retirar demanda ${demanda.codigo}`}
+          onClick={() => setAberto('retirar')}
+        >
+          Retirar
+        </Button>
+      )}
+      {redistribuir && (
+        <Button
+          variant="link"
+          icon="swap_horiz"
+          aria-label={`Redistribuir demanda ${demanda.codigo}`}
+          onClick={() => setAberto('redistribuir')}
+        >
+          Redistribuir
+        </Button>
+      )}
+      {aberto === 'retirar' && <RetirarModal demanda={demanda} onClose={fechar} />}
+      {aberto === 'redistribuir' && <RedistribuirModal demanda={demanda} onClose={fechar} />}
+    </div>
+  )
+}
+
 function RetirarModal({ demanda, onClose }) {
   const toast = useToast()
   const retirar = useRetirarDemanda()
@@ -161,7 +210,7 @@ function RetirarModal({ demanda, onClose }) {
     return (
       <ConfirmarEncaminhamento
         demanda={demanda}
-        operacao="Retirar do atendente"
+        operacao="Retirar demanda"
         onVoltar={etapa.voltar}
         onConfirmar={executar}
         pending={retirar.isPending}
@@ -175,7 +224,7 @@ function RetirarModal({ demanda, onClose }) {
       open
       onClose={onClose}
       title={`Retirar ${demanda.codigo} de ${demanda.responsavel?.nome_completo ?? 'atendente'}`}
-      description="A demanda volta à fila da equipe como Pendente em atendimento. Histórico, assentamentos e prazo de SLA são preservados."
+      description="A demanda volta à fila da equipe como Para retomada. Histórico, assentamentos e prazo de SLA são preservados."
     >
       <form noValidate onSubmit={confirmar} className="flex flex-col gap-gutter-lg">
         <Field label="Observação" hint="Opcional. Fica registrada na atribuição encerrada.">
@@ -194,7 +243,7 @@ function RetirarModal({ demanda, onClose }) {
             Voltar
           </Button>
           <Button type="submit" loading={retirar.isPending}>
-            Retirar do atendente
+            Retirar demanda
           </Button>
         </div>
       </form>
@@ -215,12 +264,14 @@ function ConcluirModal({ demanda, onClose }) {
     })
   }
 
-  // A conclusão encerra a participação do responsável (R3): o próprio modal de
+  // O envio encerra a participação do responsável (R3): o próprio modal de
   // confirmação apresenta o resumo dos serviços antes do envio à Central.
   return (
     <ConfirmarEncaminhamento
       demanda={demanda}
-      operacao="Concluir para validação da Central de Atendimento"
+      titulo="Enviar para validação"
+      rotuloConfirmar="Confirmar envio"
+      operacao="Enviar para validação da Central de Atendimento"
       onVoltar={onClose}
       onConfirmar={confirmar}
       pending={enviar.isPending}

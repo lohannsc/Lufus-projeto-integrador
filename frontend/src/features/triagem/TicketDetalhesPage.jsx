@@ -1,11 +1,19 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
+import {
+  AreaTrabalho,
+  CampoAtendimento,
+  ColunaRegistros,
+  ColunaVazia,
+  ListaHistorico,
+  PainelAtendimento,
+  RegistroHistorico,
+} from '@/components/layout/AreaTrabalho'
+import CabecalhoDetalhes from '@/components/layout/CabecalhoDetalhes'
 import Badge from '@/components/ui/Badge'
-import Breadcrumb from '@/components/ui/Breadcrumb'
 import Button from '@/components/ui/Button'
-import Card, { CardHeader } from '@/components/ui/Card'
+import Card from '@/components/ui/Card'
 import Icon from '@/components/ui/Icon'
-import Input from '@/components/ui/Input'
 import ProgressBar from '@/components/ui/ProgressBar'
 import StatusBadge from '@/components/ui/StatusBadge'
 import { useToast } from '@/components/ui/toast-context'
@@ -31,35 +39,124 @@ import { CancelarTicketModal, EncerrarTicketModal } from './TicketAcoesModais'
 /*
  * Detalhes do Ticket (detalhes_do_ticket_lufus_helpdesk; RN §3).
  * - E-mail original do solicitante, preservado (RN §3.1).
- * - Demandas derivadas, com equipe, prioridade, responsável, status e SLA
- *   próprios; criação/encaminhamento pelo botão "Nova demanda".
+ * - Demandas criadas, com equipe, prioridade, responsável, status e SLA
+ *   próprios; criação/encaminhamento pelo botão "Criar demanda".
  * - Assentamentos do Ticket, imutáveis e separados dos da Demanda (RN §4.2).
  * - Resumo e regras de encerramento/cancelamento (RN §3.4 e §3.6).
- * Título, status e ações ficam no cabeçalho da página (TicketCabecalho e
- * TicketAcoes), como no protótipo.
+ * Título, status, ações, dados do ticket e solicitação original ficam no
+ * cabeçalho em três níveis (TicketCabecalho, com TicketAcoes no nível 1).
  */
 
 const idDaRota = (params) => Number(params.idTicket)
 
 // Cabeçalho -----------------------------------------------------------------
 
-export function TicketCabecalho() {
+/*
+ * Cabeçalho em três níveis (CabecalhoDetalhes): chevron TK, assunto, status e
+ * ações (nível 1); solicitante, responsável, prioridade, demandas validadas,
+ * abertura, encerramento/cancelamento e ticket anterior (nível 2); solicitação
+ * original recebida por e-mail (nível 3). As mensagens posteriores ficam na
+ * seção de comunicações da página.
+ */
+export function TicketCabecalho({ acoes }) {
   const ticket = useTicket(idDaRota(useParams())).data
+  const voltar = { label: 'Triagem', to: PATHS.triagem }
+  if (!ticket) {
+    return <CabecalhoDetalhes voltar={voltar} atual="Ticket" titulo="Detalhes do Ticket" />
+  }
+  const status = nomeStatusTicket(ticket)
+  const [original] = ticket.mensagens
   return (
-    <div className="flex flex-col gap-1">
-      <Breadcrumb
-        back={{ label: 'Triagem', to: PATHS.triagem, as: Link }}
-        current={ticket?.codigo ?? 'Ticket'}
-        mono
-      />
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h1 className="font-headline text-headline-md text-light-on-surface">
-          {ticket ? `${ticket.codigo} — ${ticket.assunto}` : 'Detalhes do Ticket'}
-        </h1>
-        {ticket && <StatusBadge type="ticket" value={nomeStatusTicket(ticket)} />}
-      </div>
-    </div>
+    <CabecalhoDetalhes
+      voltar={voltar}
+      atual={ticket.codigo}
+      atualMono
+      protocolo={{ tipo: 'ticket', codigo: ticket.codigo, status }}
+      titulo={ticket.assunto}
+      status={{ tipo: 'ticket', nome: status }}
+      acoes={acoes}
+      metadados={{ rotulo: 'Dados do ticket', itens: metadadosDoTicket(ticket) }}
+      descricao={{
+        rotulo: 'Mensagem original recebida por e-mail',
+        titulo: 'Solicitação original',
+        icone: 'mail',
+        meta: (
+          <>
+            <span>
+              Recebida de {ticket.email_solicitante} · {dataRelativa(ticket.data_abertura)}
+            </span>
+            <Badge tone="neutral">Canal: E-mail</Badge>
+          </>
+        ),
+        conteudo: original?.conteudo ?? ticket.descricao_inicial,
+      }}
+    />
   )
+}
+TicketCabecalho.integraAcoes = true
+
+function metadadosDoTicket(ticket) {
+  const total = ticket.total_demandas
+  const validadas = demandasValidadas(ticket)
+  const progresso = total ? Math.round((validadas / total) * 100) : 0
+  return [
+    { rotulo: 'Solicitante', valor: ticket.nome_solicitante },
+    { rotulo: 'Responsável pelo Ticket', valor: <ResponsavelTicket ticket={ticket} /> },
+    { rotulo: 'Prioridade', valor: <PrioridadeTicket ticket={ticket} /> },
+    {
+      rotulo: 'Demandas validadas',
+      valor: (
+        <span className="flex flex-col gap-1">
+          <span>
+            {validadas} de {total}{' '}
+            <span className="font-mono text-mono-sm text-light-on-surface-variant">
+              ({progresso}%)
+            </span>
+          </span>
+          <ProgressBar value={progresso} size="sm" label="Progresso para encerramento" />
+        </span>
+      ),
+    },
+    { rotulo: 'Abertura', mono: true, valor: dataRelativa(ticket.data_abertura) },
+    ticket.data_encerramento && {
+      rotulo: ticket.status?.codigo === 'cancelado' ? 'Cancelamento' : 'Encerramento',
+      mono: true,
+      valor: dataRelativa(ticket.data_encerramento),
+    },
+    ticket.ticket_anterior && {
+      rotulo: 'Ticket anterior',
+      mono: true,
+      valor: (
+        <Link to={caminhoTicket(ticket.ticket_anterior.id_ticket)} className="underline">
+          {ticket.ticket_anterior.codigo}
+        </Link>
+      ),
+    },
+  ]
+}
+
+/**
+ * Demandas validadas pela Central (código interno `encerrada`, exibido como
+ * "Validada").
+ */
+const demandasValidadas = (ticket) =>
+  ticket.demandas.filter((d) => d.status.codigo === 'encerrada').length
+
+/**
+ * Mesma regra da API (mocks/domain/tickets.js, encerrarTicket): todas as
+ * Demandas validadas ou canceladas e ao menos uma validada. Devolve o motivo
+ * do bloqueio, ou null quando o encerramento está liberado.
+ */
+function bloqueioEncerramento(ticket) {
+  if (!ticket.demandas.length) return null
+  const emAberto = ticket.demandas.filter(
+    (d) => !['encerrada', 'cancelado'].includes(d.status.codigo),
+  ).length
+  if (emAberto) {
+    return `Aguardando ${emAberto} ${emAberto === 1 ? 'demanda' : 'demandas'} ser validada ou cancelada para encerrar o ticket`
+  }
+  if (!demandasValidadas(ticket)) return 'O encerramento exige ao menos uma demanda validada'
+  return null
 }
 
 export function TicketAcoes() {
@@ -69,9 +166,7 @@ export function TicketAcoes() {
   if (!ticket || !podeOperarTriagem(user) || ticketFinalizado(ticket)) return null
 
   const comDemandas = ticket.total_demandas > 0
-  // Demandas encerradas ou canceladas contam como finalizadas.
-  const pendentes = ticket.total_demandas - ticket.demandas_encerradas
-  const encerrarBloqueado = comDemandas && pendentes > 0
+  const bloqueio = bloqueioEncerramento(ticket)
   const fechar = () => setAberto(null)
 
   return (
@@ -93,12 +188,8 @@ export function TicketAcoes() {
       {/* Encerramento sempre por ação da Triagem, nunca automático (revisão do Lote 1). */}
       <Button
         size="sm"
-        disabled={encerrarBloqueado}
-        title={
-          encerrarBloqueado
-            ? `Aguardando a finalização de ${pendentes} ${pendentes === 1 ? 'demanda' : 'demandas'} para encerrar o ticket`
-            : undefined
-        }
+        disabled={bloqueio != null}
+        title={bloqueio ?? undefined}
         onClick={() => setAberto('encerrar')}
       >
         Encerrar ticket
@@ -124,87 +215,94 @@ export default function TicketDetalhesPage() {
   )
 }
 
+/*
+ * Área de trabalho inferior (Fase 3), simétrica aos Detalhes da Demanda:
+ * - esquerda: "Registre seu atendimento" (assentamento do Ticket) e histórico
+ *   em balões; comunicações posteriores; responsáveis e regras do Ticket;
+ * - direita: coluna integrada "Demandas criadas", com "Criar demanda" (Ticket
+ *   atual já vinculado) e o progresso de validação das Demandas.
+ */
 function Conteudo({ ticket }) {
   const { user } = useSession()
   const operador = podeOperarTriagem(user) && !ticketFinalizado(ticket)
 
   return (
-    <div className="grid grid-cols-1 items-start gap-section xl:grid-cols-12">
-      <div className="flex flex-col gap-section xl:col-span-8">
-        <EmailSolicitante ticket={ticket} />
-        <DemandasDerivadas ticket={ticket} operador={operador} />
+    <AreaTrabalho>
+      <div className="flex min-w-0 flex-col gap-section">
         <Assentamentos ticket={ticket} operador={operador} />
-      </div>
-      <div className="flex flex-col gap-section xl:col-span-4">
-        <ResumoTicket ticket={ticket} />
+        <ComunicacoesPosteriores ticket={ticket} />
         <HistoricoResponsaveis ticket={ticket} />
         <RegrasTicket ticket={ticket} />
       </div>
-    </div>
+      <DemandasCriadas ticket={ticket} operador={operador} />
+    </AreaTrabalho>
   )
 }
 
-function EmailSolicitante({ ticket }) {
-  const [original, ...posteriores] = ticket.mensagens
+/** Mensagens posteriores à solicitação original (que fica no nível 3 do cabeçalho). */
+function ComunicacoesPosteriores({ ticket }) {
+  const posteriores = ticket.mensagens.slice(1)
+  if (!posteriores.length) return null
   return (
-    <Card
-      aria-label="Mensagem original recebida por e-mail"
-      className="flex flex-col gap-gutter-md"
+    <PainelAtendimento
+      rotulo="Comunicações do ticket"
+      titulo={`Comunicações posteriores (${posteriores.length})`}
     >
-      <div className="flex flex-wrap items-start justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
-        <div>
-          <h2 className="font-title text-title-lg text-light-on-surface">E-mail do solicitante</h2>
-          <p className="font-body text-body-sm text-light-on-surface-variant">
-            De: {ticket.nome_solicitante} ({ticket.email_solicitante}) ·{' '}
-            {dataRelativa(ticket.data_abertura)}
-          </p>
-        </div>
-        <Badge tone="neutral">Canal: E-mail</Badge>
-      </div>
-      <p className="font-body text-body-md whitespace-pre-line text-light-on-surface">
-        {original?.conteudo ?? ticket.descricao_inicial}
-      </p>
-      {posteriores.length > 0 && (
-        <ul className="flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md">
-          {posteriores.map((mensagem) => (
-            <li key={mensagem.id_mensagem} className="rounded bg-light-surface-container-low p-3">
-              <p className="font-label text-label-sm text-light-on-surface-variant">
-                {mensagem.direcao === 'SAIDA'
+      <ListaHistorico rotulo="Comunicações posteriores">
+        {posteriores.map((mensagem) => {
+          const saida = mensagem.direcao === 'SAIDA'
+          return (
+            <RegistroHistorico
+              key={mensagem.id_mensagem}
+              icone={saida ? 'outgoing_mail' : 'mail'}
+              autor={saida ? 'Central' : 'Solicitante'}
+              meta={
+                saida
                   ? `Comunicação registrada pela Central para ${mensagem.destinatario}`
-                  : `Mensagem recebida de ${mensagem.remetente}`}{' '}
-                · {dataRelativa(mensagem.data_criacao)}
-              </p>
-              <p className="font-body text-body-sm whitespace-pre-line text-light-on-surface">
-                {mensagem.conteudo}
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Card>
+                  : `Mensagem recebida de ${mensagem.remetente}`
+              }
+              data={dataRelativa(mensagem.data_criacao)}
+            >
+              {mensagem.conteudo}
+            </RegistroHistorico>
+          )
+        })}
+      </ListaHistorico>
+    </PainelAtendimento>
   )
 }
 
-function DemandasDerivadas({ ticket, operador }) {
+const recentesPrimeiro = (demandas) =>
+  [...demandas].sort((a, b) => (b.data_criacao ?? '').localeCompare(a.data_criacao ?? ''))
+
+function DemandasCriadas({ ticket, operador }) {
   const [novaAberta, setNovaAberta] = useState(false)
   const [acompanhar, setAcompanhar] = useState(null)
+  const total = ticket.demandas.length
+  const validadas = demandasValidadas(ticket)
+  const progresso = total ? Math.round((validadas / total) * 100) : 0
 
   return (
-    <Card aria-label="Demandas vinculadas ao ticket" className="flex flex-col gap-gutter-md">
-      <CardHeader
-        title={`Demandas derivadas (${ticket.demandas.length})`}
-        subtitle="Cada demanda possui equipe, prioridade, responsável e SLA próprios."
-        action={
-          operador && (
-            <Button variant="gradient" icon="add" onClick={() => setNovaAberta(true)}>
-              Nova demanda
-            </Button>
-          )
+    <ColunaRegistros
+      rotulo="Demandas vinculadas ao ticket"
+      titulo="Demandas criadas"
+      contagem={`${validadas} / ${total}`}
+      adicionar={
+        operador && {
+          rotulo: 'Criar demanda',
+          rotuloAcessivel: 'Criar demanda',
+          onClick: () => setNovaAberta(true),
         }
-      />
-      {ticket.demandas.length ? (
-        <ul className="divide-y divide-light-outline-variant">
-          {ticket.demandas.map((demanda) => (
+      }
+      progresso={{
+        rotulo: 'Demandas validadas',
+        valor: progresso,
+        texto: `${validadas} de ${total}`,
+      }}
+    >
+      {total ? (
+        <ul className="flex flex-col gap-[10px]">
+          {recentesPrimeiro(ticket.demandas).map((demanda) => (
             <ItemDemanda
               key={demanda.id_demanda}
               demanda={demanda}
@@ -214,17 +312,17 @@ function DemandasDerivadas({ ticket, operador }) {
           ))}
         </ul>
       ) : (
-        <p className="rounded bg-light-surface-container-low px-3.5 py-3 font-body text-body-sm text-light-on-surface-variant">
+        <ColunaVazia>
           {operador
             ? 'Nenhuma demanda criada. Analise o e-mail e crie uma demanda para cada necessidade identificada.'
             : 'Nenhuma demanda criada para este ticket.'}
-        </p>
+        </ColunaVazia>
       )}
       {novaAberta && <NovaDemandaModal ticket={ticket} open onClose={() => setNovaAberta(false)} />}
       {acompanhar != null && (
         <AcompanharDemandaModal idDemanda={acompanhar} onClose={() => setAcompanhar(null)} />
       )}
-    </Card>
+    </ColunaRegistros>
   )
 }
 
@@ -248,50 +346,56 @@ function ItemDemanda({ demanda, operador, onAcompanhar }) {
   ]
 
   return (
-    <li className="flex flex-wrap items-center justify-between gap-gutter-md py-3 first:pt-0 last:pb-0">
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-mono-sm text-light-primary">{demanda.codigo}</span>
-          <StatusBadge type="demanda" value={demanda.status.nome} />
-          <StatusBadge type="prioridade" value={demanda.prioridade.nome} />
-        </div>
-        <p className="mt-1 font-title text-title-md text-light-on-surface">{demanda.titulo}</p>
-        <p className="font-body text-body-sm text-light-on-surface-variant">
-          Equipe: {demanda.equipe.nome} · {pessoa}
-          {/* Prazo próprio de cada Demanda; não há prazo geral do Ticket. */}
-          {!finalizada && (
-            <>
-              {' · '}
-              <span className={cn(tomSla)}>{textoPrazoRestante(demanda.sla)}</span>
-            </>
-          )}
-        </p>
+    <li className="flex flex-col gap-1 rounded-[14px] border border-[#eae4ee] bg-light-surface-container-lowest px-3 py-2">
+      <p
+        title={demanda.titulo}
+        className="truncate font-body text-[12.5px] font-medium text-light-on-surface"
+      >
+        {demanda.titulo}
+      </p>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="font-mono text-mono-sm text-light-primary">
+          {demanda.codigo}
+        </span>
+        <StatusBadge type="demanda" value={demanda.status.nome} />
+        <StatusBadge type="prioridade" value={demanda.prioridade.nome} />
       </div>
-      {operador && !finalizada && (
-        <Button
-          variant="link"
-          onClick={() => setCancelando(true)}
-          aria-label={`Cancelar demanda ${demanda.codigo}`}
-        >
-          Cancelar
-        </Button>
+      <p className="truncate font-label text-[11.5px] text-light-on-surface-variant" title={pessoa}>
+        {demanda.equipe.nome} · {pessoa}
+      </p>
+      {/* Prazo próprio de cada Demanda; não há prazo geral do Ticket. */}
+      {!finalizada && (
+        <p className={cn('font-label text-[11.5px] text-light-on-surface-variant', tomSla)}>
+          {textoPrazoRestante(demanda.sla)}
+        </p>
       )}
+      <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+        {operador && !finalizada && (
+          <Button
+            variant="link-muted"
+            onClick={() => setCancelando(true)}
+            aria-label={`Cancelar demanda ${demanda.codigo}`}
+          >
+            Cancelar
+          </Button>
+        )}
+        {operador && status === 'aguardando-validacao' ? (
+          <Button
+            as={Link}
+            to={caminhoValidacao(demanda.id_demanda)}
+            variant="link"
+            aria-label={`Validar demanda ${demanda.codigo}`}
+          >
+            Validar
+          </Button>
+        ) : (
+          <Button variant="link" onClick={onAcompanhar} aria-label={`Acompanhar ${demanda.codigo}`}>
+            Acompanhar
+          </Button>
+        )}
+      </div>
       {cancelando && (
         <CancelarDemandaModal demanda={demanda} onClose={() => setCancelando(false)} />
-      )}
-      {operador && status === 'aguardando-validacao' ? (
-        <Button
-          as={Link}
-          to={caminhoValidacao(demanda.id_demanda)}
-          size="sm"
-          aria-label={`Validar demanda ${demanda.codigo}`}
-        >
-          Validar demanda
-        </Button>
-      ) : (
-        <Button variant="link" onClick={onAcompanhar} aria-label={`Acompanhar ${demanda.codigo}`}>
-          Acompanhar
-        </Button>
       )}
     </li>
   )
@@ -316,104 +420,44 @@ function Assentamentos({ ticket, operador }) {
     )
   }
 
+  const lista = [...ticket.assentamentos].reverse()
+
   return (
-    <Card aria-label="Assentamentos do ticket" className="flex flex-col gap-gutter-md">
-      <h2 className="font-title text-title-lg text-light-on-surface">
-        Assentamentos do ticket (imutáveis)
-      </h2>
-      {ticket.assentamentos.length ? (
-        <ul className="flex flex-col gap-gutter-sm">
-          {ticket.assentamentos.map((a) => (
-            <li
-              key={a.id_assentamento}
-              className="rounded border border-light-outline-variant bg-light-surface-container-low p-3"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-label text-label-md text-light-on-surface">
-                  {a.autor?.nome_completo ?? 'Sistema'}
-                </span>
-                <span className="font-mono text-mono-sm text-light-on-surface-variant">
-                  {dataRelativa(a.data_criacao)}
-                </span>
-              </div>
-              <p className="mt-1 font-body text-body-sm whitespace-pre-line text-light-on-surface">
-                {a.conteudo}
-              </p>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="font-body text-body-sm text-light-on-surface-variant">
-          Nenhum assentamento registrado no ticket.
-        </p>
-      )}
+    <PainelAtendimento rotulo="Assentamentos do ticket" titulo="Atendimento">
       {operador && (
-        <form onSubmit={enviar} className="flex flex-col gap-gutter-sm sm:flex-row">
-          <Input
-            value={conteudo}
-            onChange={(event) => setConteudo(event.target.value)}
-            placeholder="Registrar novo assentamento no ticket (não editável após envio)..."
-            aria-label="Novo assentamento do ticket"
-            size="sm"
-          />
-          <Button
-            type="submit"
-            loading={registrar.isPending}
-            disabled={!conteudo.trim()}
-            className="shrink-0"
-          >
-            Registrar
-          </Button>
-        </form>
+        <CampoAtendimento
+          rotulo="Novo assentamento do ticket"
+          value={conteudo}
+          onChange={(event) => setConteudo(event.target.value)}
+          onSubmit={enviar}
+          pending={registrar.isPending}
+        />
       )}
       <ErroOperacao error={registrar.error} />
-    </Card>
-  )
-}
-
-function ResumoTicket({ ticket }) {
-  const total = ticket.total_demandas
-  const progresso = total ? Math.round((ticket.demandas_encerradas / total) * 100) : 0
-  return (
-    <Card aria-label="Dados do ticket" className="flex flex-col gap-gutter-sm">
-      <h2 className="font-title text-title-lg text-light-on-surface">Resumo do ticket</h2>
-      <dl className="divide-y divide-light-outline-variant">
-        <LinhaResumo label="Código" mono>
-          {ticket.codigo}
-        </LinhaResumo>
-        <LinhaResumo label="Responsável pelo Ticket">
-          <ResponsavelTicket ticket={ticket} />
-        </LinhaResumo>
-        <LinhaResumo label="Prioridade">
-          <PrioridadeTicket ticket={ticket} />
-        </LinhaResumo>
-        <LinhaResumo label="Demandas validadas">
-          {ticket.demandas_encerradas} de {total}
-        </LinhaResumo>
-        <LinhaResumo label="Abertura">{dataRelativa(ticket.data_abertura)}</LinhaResumo>
-        {ticket.data_encerramento && (
-          <LinhaResumo
-            label={ticket.status?.codigo === 'cancelado' ? 'Cancelamento' : 'Encerramento'}
-          >
-            {dataRelativa(ticket.data_encerramento)}
-          </LinhaResumo>
+      <div className="flex flex-col gap-gutter-md border-t border-[#eae4ee] pt-gutter-md">
+        <h3 className="font-title text-title-md text-light-on-surface">
+          Histórico (assentamentos imutáveis)
+        </h3>
+        {lista.length ? (
+          <ListaHistorico rotulo="Assentamentos registrados">
+            {lista.map((a) => (
+              <RegistroHistorico
+                key={a.id_assentamento}
+                tipo={a.autor ? 'usuario' : 'sistema'}
+                autor={a.autor?.nome_completo}
+                data={dataRelativa(a.data_criacao)}
+              >
+                {a.conteudo}
+              </RegistroHistorico>
+            ))}
+          </ListaHistorico>
+        ) : (
+          <p className="font-body text-body-sm text-light-on-surface-variant">
+            Nenhum assentamento registrado no ticket.
+          </p>
         )}
-        {ticket.ticket_anterior && (
-          <LinhaResumo label="Ticket anterior" mono>
-            <Link to={caminhoTicket(ticket.ticket_anterior.id_ticket)} className="underline">
-              {ticket.ticket_anterior.codigo}
-            </Link>
-          </LinhaResumo>
-        )}
-      </dl>
-      <div className="flex flex-col gap-1.5 pt-1">
-        <div className="flex items-center justify-between font-label text-label-sm text-light-on-surface">
-          <span>Progresso para encerramento</span>
-          <span className="tabular-nums">{progresso}%</span>
-        </div>
-        <ProgressBar value={progresso} size="sm" label="Progresso para encerramento" />
       </div>
-    </Card>
+    </PainelAtendimento>
   )
 }
 
@@ -467,13 +511,13 @@ function regrasDo(ticket) {
   }
   return [
     'O cancelamento direto está bloqueado porque já existem demandas encaminhadas para equipes.',
-    ticket.demandas_encerradas === total
-      ? 'Todas as demandas foram finalizadas: o ticket pode ser encerrado.'
+    bloqueioEncerramento(ticket) == null
+      ? 'Todas as demandas foram validadas ou canceladas: o ticket pode ser encerrado.'
       : `O encerramento será liberado quando ${
           total === 1
-            ? 'a demanda estiver finalizada'
-            : `todas as ${total} demandas estiverem finalizadas`
-        } (concluídas e validadas ou canceladas).`,
+            ? 'a demanda estiver validada'
+            : `todas as ${total} demandas estiverem validadas ou canceladas, com ao menos uma validada`
+        }.`,
     'Se todas as demandas forem canceladas pela Central, o ticket passa automaticamente a Cancelado.',
   ]
 }

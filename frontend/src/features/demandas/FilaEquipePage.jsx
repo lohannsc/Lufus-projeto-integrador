@@ -13,13 +13,14 @@ import {
   semResponsavel,
 } from '@/features/visao-geral/indicadores'
 import { AguardarConsultas } from '@/features/triagem/componentes'
+import { BotaoNovaDemanda } from '@/features/triagem/NovaDemandaModal'
 import { DemandasNav, ItemResumo } from './componentes'
 import FilaDemandas from './FilaDemandas'
 import { STATUS_FILA_EQUIPE, equipesConsultadas } from './regras'
 
 /*
  * Fila Geral da Equipe (demandas_fila_geral_da_equipe; RN §4.1, §5 e §12.1).
- * Demandas disponíveis (Pendente e Pendente em atendimento), devolvidas para
+ * Demandas disponíveis (Pendente e Para retomada), devolvidas para
  * revisão e em execução, de uma Equipe do escopo do usuário:
  * - Atendente Técnico: as Equipes em que atua (sem Equipe, nenhuma consulta);
  * - Supervisor: Equipes supervisionadas ou dos Departamentos supervisionados;
@@ -35,7 +36,11 @@ export default function FilaEquipePage() {
   const equipes = useEquipes()
   return (
     <div className="flex flex-col gap-section">
-      <DemandasNav />
+      <div className="flex flex-wrap items-end justify-between gap-gutter-md">
+        <DemandasNav />
+        {/* Criação pelas filas: exclusiva da Triagem (pré-seleção do Ticket). */}
+        <BotaoNovaDemanda />
+      </div>
       <AguardarConsultas
         queries={[equipes]}
         titulo="Não foi possível carregar as equipes"
@@ -134,7 +139,7 @@ function ResumoFila({ equipe, demandas }) {
           />
           <ItemResumo
             icon="move_to_inbox"
-            label="Pendente em atendimento"
+            label="Para retomada"
             valor={comStatus(demandas, 'pendente-em-atendimento').length}
           />
           <ItemResumo

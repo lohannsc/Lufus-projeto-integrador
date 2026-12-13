@@ -1,5 +1,6 @@
 import {
   byId,
+  codigoStatusDemanda,
   codigoStatusTicket,
   conflict,
   forbidden,
@@ -21,6 +22,19 @@ import { ticketDistribuido } from './statusTicket'
 function exigirTriagem(db, usuario) {
   if (funcaoDo(db, usuario) !== 'triagem') {
     throw forbidden('Operação exclusiva da Central de Atendimento.')
+  }
+}
+
+/**
+ * Criação de Demanda (Matriz de Permissões, 13/12/2026): Atendente de Triagem
+ * e, em contingência operacional da Triagem, o Gerente. Vale somente para
+ * criarDemanda; as demais operações do Ticket continuam exclusivas da Triagem.
+ */
+const FUNCOES_CRIAM_DEMANDA = ['triagem', 'gerente']
+
+function exigirCriacaoDeDemanda(db, usuario) {
+  if (!FUNCOES_CRIAM_DEMANDA.includes(funcaoDo(db, usuario))) {
+    throw forbidden('Criação de Demanda exclusiva da Central de Atendimento e do Gerente.')
   }
 }
 
@@ -124,7 +138,7 @@ export function assumirTicket({ db, usuario, agora }, idTicket) {
  * `opcoes.numero` existe só para a carga inicial reproduzir os códigos DM-xxxx dos protótipos.
  */
 export function criarDemanda({ db, usuario, agora }, idTicket, dados, opcoes = {}) {
-  exigirTriagem(db, usuario)
+  exigirCriacaoDeDemanda(db, usuario)
   const ticket = requireById(db, 'tickets', idTicket, 'Ticket')
   exigirAberto(db, ticket)
 
@@ -250,9 +264,12 @@ export function cancelarTicket({ db, usuario, agora }, idTicket, { justificativa
 
 /**
  * Encerramento pela Triagem (RN §3.4): sempre ação própria, nunca automático.
- * Com Demandas, todas precisam estar finalizadas (encerradas ou canceladas);
- * sem Demandas, exige motivo. A comunicação final ao solicitante
- * é registrada como mensagem de saída — nenhum e-mail é enviado.
+ * Com Demandas (decisão de 13/12/2026): todas em estado terminal — `encerrada`
+ * (exibida como "Validada") ou `cancelado` (exibida como "Cancelada") — e ao
+ * menos uma `encerrada`. Em andamento, aguardando validação, em revisão etc.
+ * bloqueiam; todas canceladas também bloqueiam (o Ticket já passa
+ * automaticamente a Cancelado). Sem Demandas, exige motivo (justificativa não vazia). A comunicação final ao
+ * solicitante é registrada como mensagem de saída — nenhum e-mail é enviado.
  */
 export function encerrarTicket(
   { db, usuario, agora },
@@ -268,14 +285,20 @@ export function encerrarTicket(
   if (demandas.length === 0 && !texto) {
     throw invalid('Informe o motivo do encerramento de Ticket sem Demandas.')
   }
-  const pendentes = demandas.filter(
-    (d) => !byId(db, 'statusDemanda', d.id_status_demanda).finalizador,
-  )
-  if (pendentes.length > 0) {
-    throw conflict(
-      'ENCERRAMENTO_BLOQUEADO',
-      `O encerramento será liberado quando todas as ${demandas.length} demandas estiverem finalizadas.`,
-    )
+  if (demandas.length > 0) {
+    const codigos = demandas.map((d) => codigoStatusDemanda(db, d))
+    if (codigos.some((codigo) => !['encerrada', 'cancelado'].includes(codigo))) {
+      throw conflict(
+        'ENCERRAMENTO_BLOQUEADO',
+        `O encerramento será liberado quando todas as ${demandas.length} demandas estiverem validadas ou canceladas.`,
+      )
+    }
+    if (!codigos.includes('encerrada')) {
+      throw conflict(
+        'ENCERRAMENTO_BLOQUEADO',
+        'O encerramento exige ao menos uma demanda validada; com todas canceladas, o ticket é cancelado.',
+      )
+    }
   }
 
   if (mensagemFinal?.trim()) {

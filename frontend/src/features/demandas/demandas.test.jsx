@@ -77,11 +77,11 @@ describe('Minha Fila de Demandas', () => {
     expect((await card('DM-7814')).getAttribute('aria-pressed')).toBe('true')
     expect(within(painel()).getByRole('heading', { name: 'DM-7814' })).toBeTruthy()
     expect(within(painel()).getByRole('link', { name: 'Abrir demanda' })).toBeTruthy()
-    expect(within(painel()).getByRole('button', { name: 'Concluir para validação' })).toBeTruthy()
+    expect(within(painel()).getByRole('button', { name: 'Enviar para validação' })).toBeTruthy()
 
     // A aguardando validação não pode ser concluída de novo.
     fireEvent.click(await card('DM-7799'))
-    expect(within(painel()).queryByRole('button', { name: 'Concluir para validação' })).toBeNull()
+    expect(within(painel()).queryByRole('button', { name: 'Enviar para validação' })).toBeNull()
 
     // Busca e filtro de status.
     fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar demandas' }), {
@@ -165,7 +165,7 @@ describe('Fila Geral da Equipe', () => {
     })
     expect(within(atendimento).getByRole('region', { name: 'Histórico da demanda' })).toBeTruthy()
     fireEvent.change(campo, { target: { value: 'Cliente VPN reinstalado.' } })
-    fireEvent.click(within(atendimento).getByRole('button', { name: 'Registrar' }))
+    fireEvent.click(within(atendimento).getByRole('button', { name: 'Enviar' }))
     expect(await screen.findByText('Assentamento registrado na demanda.')).toBeTruthy()
     expect(await within(atendimento).findByText('Cliente VPN reinstalado.')).toBeTruthy()
 
@@ -178,17 +178,15 @@ describe('Fila Geral da Equipe', () => {
       'DM-7811 · TK-2483',
     )
 
-    // Checklist (mesmo componente dos Detalhes) na coluna direita, já expandida,
-    // com o registro da responsável atual editável.
+    // Checklist (mesmo componente dos Detalhes) na coluna direita, sempre visível
+    // (coluna "Serviços realizados"), com o registro da responsável atual editável.
     const checklist = await within(emAtendimento).findByRole('region', { name: 'Checklist' })
     expect(checklist.parentElement.contains(informacoes)).toBe(true)
-    expect(
-      within(checklist)
-        .getByRole('button', { name: 'Serviços realizados' })
-        .getAttribute('aria-expanded'),
-    ).toBe('true')
+    expect(within(checklist).getByRole('heading', { name: 'Serviços realizados' })).toBeTruthy()
     expect(within(checklist).getByRole('group', { name: 'Meu registro' })).toBeTruthy()
-    expect(within(checklist).getByRole('combobox', { name: 'Buscar serviço' })).toBeTruthy()
+    expect(
+      within(checklist).getByRole('button', { name: 'Adicionar serviço realizado' }),
+    ).toBeTruthy()
 
     // Registro anterior de outro momento: somente leitura (registros por responsável).
     fireEvent.click(await card('DM-7802'))
@@ -240,7 +238,7 @@ describe('Fila Geral da Equipe', () => {
   it('técnico não retira demandas de colegas', async () => {
     abrirComo(U.camila, '/demandas/equipe')
     fireEvent.click(await card('DM-7811'))
-    expect(within(painel()).queryByRole('button', { name: 'Retirar do atendente' })).toBeNull()
+    expect(within(painel()).queryByRole('button', { name: 'Retirar demanda' })).toBeNull()
     expect(within(painel()).queryByRole('button', { name: 'Assumir demanda' })).toBeNull()
   })
 
@@ -248,13 +246,15 @@ describe('Fila Geral da Equipe', () => {
     const antes = { ...demandaDb(7811) }
     abrirComo(U.bruno, '/demandas/equipe')
     fireEvent.click(await card('DM-7811'))
-    expect(within(painel()).getByRole('button', { name: 'Redistribuir' }).disabled).toBe(false)
-    fireEvent.click(within(painel()).getByRole('button', { name: 'Retirar do atendente' }))
+    expect(within(painel()).getByRole('button', { name: 'Redistribuir demanda' }).disabled).toBe(
+      false,
+    )
+    fireEvent.click(within(painel()).getByRole('button', { name: 'Retirar demanda' }))
     const dialogo = await screen.findByRole('dialog', { name: 'Retirar DM-7811 de Camila Duarte' })
     fireEvent.change(within(dialogo).getByLabelText('Observação'), {
       target: { value: 'Prioridade da VPN do financeiro.' },
     })
-    fireEvent.click(within(dialogo).getByRole('button', { name: 'Retirar do atendente' }))
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Retirar demanda' }))
 
     // Confirmar encaminhamento: resumo do registro de Camila; Voltar não finaliza.
     let confirmacao = await screen.findByRole('dialog', { name: 'Confirmar encaminhamento' })
@@ -271,7 +271,7 @@ describe('Fila Geral da Equipe', () => {
     )
     expect(statusDe(7811)).toBe('em-atendimento')
     expect(getDb().checklists.filter((c) => c.data_finalizacao == null)).toHaveLength(1)
-    fireEvent.click(within(deNovo).getByRole('button', { name: 'Retirar do atendente' }))
+    fireEvent.click(within(deNovo).getByRole('button', { name: 'Retirar demanda' }))
     confirmacao = await screen.findByRole('dialog', { name: 'Confirmar encaminhamento' })
     fireEvent.click(within(confirmacao).getByRole('button', { name: 'Confirmar' }))
     expect(await screen.findByText('DM-7811 devolvida à fila da equipe.')).toBeTruthy()
@@ -323,7 +323,7 @@ describe('Fila Geral da Equipe', () => {
     fireEvent.click(await card('DM-7818'))
     expect(within(painel()).queryByRole('button', { name: 'Assumir demanda' })).toBeNull()
     fireEvent.click(await card('DM-7811'))
-    expect(within(painel()).queryByRole('button', { name: 'Retirar do atendente' })).toBeNull()
+    expect(within(painel()).queryByRole('button', { name: 'Retirar demanda' })).toBeNull()
   })
 
   it('alterna para a lista e abre os detalhes', async () => {
@@ -353,15 +353,16 @@ describe('Detalhes da Demanda', () => {
     expect(sla.textContent).toContain('não é reiniciado')
 
     const checklist = screen.getByRole('region', { name: 'Checklist' })
-    fireEvent.click(within(checklist).getByRole('button', { name: 'Serviços realizados' }))
     const meu = within(checklist).getByRole('group', { name: 'Meu registro' })
     expect(within(meu).getByText('Registro atual')).toBeTruthy()
-    fireEvent.change(within(meu).getByRole('combobox', { name: 'Buscar serviço' }), {
+    // Modal "Adicionar Serviço Realizado": busca no Catálogo e inclusão no próprio registro.
+    fireEvent.click(within(checklist).getByRole('button', { name: 'Adicionar serviço realizado' }))
+    const adicionar = await screen.findByRole('dialog', { name: 'Adicionar Serviço Realizado' })
+    fireEvent.change(await within(adicionar).findByRole('textbox', { name: 'Buscar serviço' }), {
       target: { value: 'cabo' },
     })
-    fireEvent.click(
-      await within(meu).findByRole('option', { name: 'Substituição de cabo de rede' }),
-    )
+    fireEvent.click(within(adicionar).getByRole('radio', { name: /Substituição de cabo de rede/ }))
+    fireEvent.click(within(adicionar).getByRole('button', { name: 'Adicionar serviço' }))
     expect(
       await within(meu).findByRole('checkbox', { name: 'Substituição de cabo de rede' }),
     ).toBeTruthy()
@@ -369,39 +370,35 @@ describe('Detalhes da Demanda', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'Novo assentamento da demanda' }), {
       target: { value: 'Aguardando teste de ping com o solicitante.' },
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Registrar' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar' }))
     const assentamentos = screen.getByRole('region', { name: 'Assentamentos da demanda' })
     expect(
       await within(assentamentos).findByText('Aguardando teste de ping com o solicitante.'),
     ).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Concluir para validação' }))
-    const concluir = await screen.findByRole('dialog', { name: 'Confirmar encaminhamento' })
-    expect(within(concluir).getByText(/Concluir para validação/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar para validação' }))
+    const concluir = await screen.findByRole('dialog', { name: 'Enviar para validação' })
+    expect(within(concluir).getByText(/Enviar para validação da Central/)).toBeTruthy()
     const realizados = await within(concluir).findByRole('region', { name: /Serviços realizados/ })
     expect(realizados).toBeTruthy()
     expect(
       within(concluir).getByRole('region', { name: 'Serviços não realizados' }).textContent,
     ).toContain('Substituição de cabo de rede')
-    fireEvent.click(within(concluir).getByRole('button', { name: 'Confirmar' }))
+    fireEvent.click(within(concluir).getByRole('button', { name: 'Confirmar envio' }))
     expect(await screen.findByText('DM-7811 encaminhada para validação da Central.')).toBeTruthy()
     expect(statusDe(7811)).toBe('aguardando-validacao')
     await waitFor(() =>
-      expect(screen.queryByRole('button', { name: 'Concluir para validação' })).toBeNull(),
+      expect(screen.queryByRole('button', { name: 'Enviar para validação' })).toBeNull(),
     )
     // Assentamentos continuam permitidos ao responsável até o encerramento.
     expect(screen.getByRole('textbox', { name: 'Novo assentamento da demanda' })).toBeTruthy()
     // Encaminhada, o registro não recebe novos serviços.
-    expect(screen.queryByRole('combobox', { name: 'Buscar serviço' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Adicionar serviço realizado' })).toBeNull()
   })
 
-  it('Checklist: seção recolhida, marca, exclui com Desfazer e cadastra novo serviço', async () => {
+  it('Checklist: marca, exclui com Desfazer e cadastra novo serviço pelos modais', async () => {
     abrirComo(U.camila, demandaPath(7811))
     const checklist = await screen.findByRole('region', { name: 'Checklist' })
-    const alternar = within(checklist).getByRole('button', { name: 'Serviços realizados' })
-    expect(alternar.getAttribute('aria-expanded')).toBe('false')
-    expect(within(checklist).queryByRole('group', { name: 'Meu registro' })).toBeNull()
-    fireEvent.click(alternar)
     const meu = within(checklist).getByRole('group', { name: 'Meu registro' })
 
     // Marcador visual, sem texto de status.
@@ -417,8 +414,13 @@ describe('Detalhes da Demanda', () => {
       ).toBe(true),
     )
 
+    // Exclusão pelo modal "Detalhes do Serviço Realizado" do próprio registro.
     fireEvent.click(
-      within(meu).getByRole('button', { name: 'Excluir Reconfiguração de cliente VPN' }),
+      within(meu).getByRole('button', { name: 'Detalhes de Reconfiguração de cliente VPN' }),
+    )
+    const detalhes = await screen.findByRole('dialog', { name: 'Reconfiguração de cliente VPN' })
+    fireEvent.click(
+      within(detalhes).getByRole('button', { name: 'Excluir Reconfiguração de cliente VPN' }),
     )
     const aviso = await within(meu).findByRole('status')
     expect(aviso.textContent).toContain('Serviço excluído: Reconfiguração de cliente VPN')
@@ -432,15 +434,17 @@ describe('Detalhes da Demanda', () => {
       await within(meu).findByRole('checkbox', { name: 'Reconfiguração de cliente VPN' }),
     ).toBeTruthy()
 
-    // Sem correspondência: cadastro imediato; Enter salva.
-    const busca = within(meu).getByRole('combobox', { name: 'Buscar serviço' })
-    fireEvent.change(busca, { target: { value: 'Teste de latência' } })
-    expect(
-      await within(meu).findByRole('option', { name: 'Cadastrar novo serviço: Teste de latência' }),
-    ).toBeTruthy()
-    fireEvent.keyDown(busca, { key: 'Enter' })
+    // Sem correspondência: cadastro rápido (Pendente de classificação) pelo modal.
+    fireEvent.click(within(checklist).getByRole('button', { name: 'Adicionar serviço realizado' }))
+    const adicionar = await screen.findByRole('dialog', { name: 'Adicionar Serviço Realizado' })
+    fireEvent.change(await within(adicionar).findByRole('textbox', { name: 'Buscar serviço' }), {
+      target: { value: 'Teste de latência' },
+    })
+    fireEvent.click(
+      within(adicionar).getByRole('radio', { name: 'Cadastrar novo serviço: Teste de latência' }),
+    )
+    fireEvent.click(within(adicionar).getByRole('button', { name: 'Adicionar serviço' }))
     expect(await within(meu).findByRole('checkbox', { name: 'Teste de latência' })).toBeTruthy()
-    expect(busca.value).toBe('')
     expect(getDb().servicosCatalogo.find((s) => s.nome === 'Teste de latência')).toMatchObject({
       id_grupo_servico: null,
     })
@@ -449,11 +453,12 @@ describe('Detalhes da Demanda', () => {
   it('Checklist: registros anteriores e a Gestão apenas visualizam', async () => {
     abrirComo(U.helena, demandaPath(7811))
     const checklist = await screen.findByRole('region', { name: 'Checklist' })
-    fireEvent.click(within(checklist).getByRole('button', { name: 'Serviços realizados' }))
     const registro = within(checklist).getByRole('group', { name: 'Registro de Camila Duarte' })
     expect(within(registro).getByText('Registro atual')).toBeTruthy()
     expect(within(checklist).queryByRole('checkbox')).toBeNull()
-    expect(within(checklist).queryByRole('combobox')).toBeNull()
+    expect(
+      within(checklist).queryByRole('button', { name: 'Adicionar serviço realizado' }),
+    ).toBeNull()
     expect(within(registro).getByRole('img', { name: 'Realizado' })).toBeTruthy()
     expect(within(registro).getByRole('img', { name: 'Não realizado' })).toBeTruthy()
   })
@@ -461,7 +466,6 @@ describe('Detalhes da Demanda', () => {
   it('Checklist: registro do responsável anterior fica Somente leitura', async () => {
     abrirComo(U.bruno, demandaPath(7802))
     const checklist = await screen.findByRole('region', { name: 'Checklist' })
-    fireEvent.click(within(checklist).getByRole('button', { name: 'Serviços realizados' }))
     const anterior = within(checklist).getByRole('group', { name: 'Registro de Camila Duarte' })
     expect(within(anterior).getByText('Somente leitura')).toBeTruthy()
     expect(within(anterior).queryByRole('checkbox')).toBeNull()
@@ -495,7 +499,7 @@ describe('Detalhes da Demanda', () => {
 
   it('Supervisor de Departamento redistribui para atendente de outra equipe do escopo', async () => {
     abrirComo(U.carlos, demandaPath(7811))
-    fireEvent.click(await screen.findByRole('button', { name: 'Redistribuir' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Redistribuir demanda' }))
     const dialogo = await screen.findByRole('dialog', { name: 'Redistribuir DM-7811' })
     const equipe = within(dialogo).getByLabelText('Equipe de destino', { exact: false })
     // Somente equipes do escopo, no mesmo departamento.
@@ -532,7 +536,7 @@ describe('Detalhes da Demanda', () => {
 
   it('Supervisor envia a demanda para a fila de outra equipe do escopo', async () => {
     abrirComo(U.carlos, demandaPath(7818))
-    fireEvent.click(await screen.findByRole('button', { name: 'Redistribuir' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Redistribuir demanda' }))
     const dialogo = await screen.findByRole('dialog', { name: 'Redistribuir DM-7818' })
     fireEvent.click(within(dialogo).getByRole('button', { name: 'Redistribuir' }))
     expect(within(dialogo).getByText('Selecione o atendente ou a fila de destino.')).toBeTruthy()
@@ -556,7 +560,7 @@ describe('Detalhes da Demanda', () => {
 
   it('Técnico responsável transfere para equipe técnica de outro departamento', async () => {
     abrirComo(U.camila, demandaPath(7814))
-    expect(screen.queryByRole('button', { name: 'Redistribuir' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Redistribuir demanda' })).toBeNull()
     fireEvent.click(await screen.findByRole('button', { name: 'Transferir' }))
     const dialogo = await screen.findByRole('dialog', { name: 'Transferir DM-7814' })
     const equipe = within(dialogo).getByLabelText('Equipe de destino', { exact: false })
@@ -594,12 +598,12 @@ describe('Detalhes da Demanda', () => {
 
   it('Supervisor não transfere; Técnico de fora da equipe não redistribui', async () => {
     abrirComo(U.bruno, demandaPath(7811))
-    expect(await screen.findByRole('button', { name: 'Redistribuir' })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: 'Redistribuir demanda' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Transferir' })).toBeNull()
     cleanup()
     abrirComo(U.marina, demandaPath(7811))
     await heading('DM-7811 — Restabelecer acesso à VPN corporativa')
-    expect(screen.queryByRole('button', { name: 'Redistribuir' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Redistribuir demanda' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Transferir' })).toBeNull()
   })
 
@@ -657,7 +661,7 @@ describe('Detalhes da Demanda', () => {
     await heading('DM-7804 — Liberação de acesso ao compartilhamento financeiro')
     await screen.findByRole('region', { name: 'Informações da demanda' })
     expect(screen.queryByRole('button', { name: 'Assumir demanda' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Concluir para validação' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Enviar para validação' })).toBeNull()
     expect(screen.queryByRole('textbox', { name: 'Novo assentamento da demanda' })).toBeNull()
   })
 

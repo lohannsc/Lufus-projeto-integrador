@@ -8,6 +8,13 @@
 
 export const podeOperarTriagem = (user) => user?.funcao === 'triagem'
 
+/**
+ * Criação de Demanda: Atendente de Triagem e Gerente (contingência operacional
+ * da Triagem; Matriz de Permissões, 13/12/2026). Espelha a regra da API
+ * (mocks/domain/tickets.js, criarDemanda); não libera outras operações.
+ */
+export const podeCriarDemanda = (user) => ['triagem', 'gerente'].includes(user?.funcao)
+
 /** Status finais do Ticket (não reabrem; RN §3.6). */
 export const ticketFinalizado = (ticket) =>
   ['encerrado', 'cancelado'].includes(ticket.status?.codigo)

@@ -1999,3 +1999,118 @@ describe('Relatório de produtividade de Serviços realizados (Documento Mestre 
     expect(detalhe.checklists[0].itens[0].servico.nome).toBe('Substituição de teclado ou mouse')
   })
 })
+
+describe('Encerramento do Ticket com Demandas (decisão de 13/12/2026)', () => {
+  const statusDemanda = (codigo) =>
+    getDb().statusDemanda.find((s) => s.codigo === codigo).id_status_demanda
+  const bloqueado = async (numero, dados = {}) =>
+    (await falha(tickets.encerrarTicket(idTicket(numero), dados))).codigo
+
+  it('1. todas as Demandas validadas: permite encerrar', async () => {
+    como(U.lucas)
+    await demandas.validarDemanda(idDemanda(7804), { decisao: 'aprovar' })
+    getDb().demandas.find((d) => d.numero_demanda === 7811).id_status_demanda =
+      statusDemanda('encerrada')
+    const encerrado = await tickets.encerrarTicket(idTicket(2483), {})
+    expect(encerrado.status.codigo).toBe('encerrado')
+  })
+
+  it('2. validadas e canceladas, sem outras em andamento: permite encerrar', async () => {
+    como(U.lucas)
+    await demandas.validarDemanda(idDemanda(7804), { decisao: 'aprovar' })
+    await demandas.cancelarDemanda(idDemanda(7811), 'Atendido por outro canal.')
+    const encerrado = await tickets.encerrarTicket(idTicket(2483), {})
+    expect(encerrado.status.codigo).toBe('encerrado')
+    // A cancelada continua cancelada; nunca é apresentada como validada.
+    expect((await demandas.obterDemanda(idDemanda(7811))).status.codigo).toBe('cancelado')
+  })
+
+  it('3. todas as Demandas canceladas: bloqueia o encerramento', async () => {
+    como(U.lucas)
+    // Fluxo real: cancelar a única Demanda cancela o Ticket, que não é encerrado.
+    await demandas.cancelarDemanda(idDemanda(7797), 'Solicitante não precisa mais.')
+    expect(await bloqueado(2476)).toBe('TICKET_FINALIZADO')
+    // Regra do domínio isolada: sem nenhuma validada, o encerramento é recusado.
+    for (const numero of [7804, 7811]) {
+      getDb().demandas.find((d) => d.numero_demanda === numero).id_status_demanda =
+        statusDemanda('cancelado')
+    }
+    expect(await bloqueado(2483)).toBe('ENCERRAMENTO_BLOQUEADO')
+  })
+
+  it('4. pelo menos uma Demanda em andamento: bloqueia', async () => {
+    como(U.lucas)
+    await demandas.validarDemanda(idDemanda(7804), { decisao: 'aprovar' })
+    expect((await demandas.obterDemanda(idDemanda(7811))).status.codigo).toBe('em-atendimento')
+    expect(await bloqueado(2483)).toBe('ENCERRAMENTO_BLOQUEADO')
+  })
+
+  it('5. pelo menos uma aguardando validação ou em revisão: bloqueia', async () => {
+    como(U.lucas)
+    await demandas.cancelarDemanda(idDemanda(7811), 'Atendido por outro canal.')
+    expect((await demandas.obterDemanda(idDemanda(7804))).status.codigo).toBe(
+      'aguardando-validacao',
+    )
+    expect(await bloqueado(2483)).toBe('ENCERRAMENTO_BLOQUEADO')
+    await demandas.validarDemanda(idDemanda(7804), { decisao: 'devolver', parecer: 'Revisar.' })
+    expect((await demandas.obterDemanda(idDemanda(7804))).status.codigo).toBe('em-revisao')
+    expect(await bloqueado(2483)).toBe('ENCERRAMENTO_BLOQUEADO')
+  })
+
+  it('6. sem Demandas e com justificativa válida: permite encerrar', async () => {
+    como(U.lucas)
+    const encerrado = await tickets.encerrarTicket(idTicket(2494), {
+      justificativa: 'Solicitação resolvida durante a análise.',
+    })
+    expect(encerrado.status.codigo).toBe('encerrado')
+  })
+
+  it('7. sem Demandas e justificativa vazia ou só com espaços: bloqueia', async () => {
+    como(U.lucas)
+    for (const justificativa of [undefined, '', '   ']) {
+      const erro = await falha(tickets.encerrarTicket(idTicket(2494), { justificativa }))
+      expect(erro.status).toBe(422)
+    }
+    expect((await tickets.obterTicket(idTicket(2494))).status.codigo).not.toBe('encerrado')
+  })
+})
+
+describe('Criação de Demanda: Triagem e Gerente em contingência (13/12/2026)', () => {
+  const dados = {
+    titulo: 'Conceder perfil fiscal à equipe contábil',
+    id_subcategoria: 9,
+    id_tipo_servico: 18,
+    id_prioridade: 3,
+  }
+
+  it('Atendente de Triagem cria Demanda', async () => {
+    como(U.lucas)
+    const demanda = await tickets.criarDemanda(idTicket(2494), dados)
+    expect(demanda.status.codigo).toBe('pendente')
+  })
+
+  it('Gerente cria Demanda em contingência, com autoria registrada', async () => {
+    como(U.helena)
+    const demanda = await tickets.criarDemanda(idTicket(2494), dados)
+    expect(demanda).toMatchObject({
+      status: { codigo: 'pendente' },
+      equipe: { nome: 'ERP & Fiscal' },
+    })
+    const ticket = await tickets.obterTicket(idTicket(2494))
+    const evento = ticket.historico.find((h) => h.evento === 'DEMANDA_CRIADA')
+    expect(evento.usuario?.id_usuario ?? evento.id_usuario).toBe(U.helena)
+  })
+
+  it('outros perfis não criam Demanda; o Gerente não recebe outras operações da Triagem', async () => {
+    for (const usuario of [U.renata, U.bruno, U.camila, U.beatriz, U.carlos]) {
+      como(usuario)
+      expect((await falha(tickets.criarDemanda(idTicket(2494), dados))).status).toBe(403)
+    }
+    expect(getDb().demandas.filter((d) => d.id_ticket === idTicket(2494))).toHaveLength(0)
+    como(U.helena)
+    expect((await falha(tickets.assumirTicket(idTicket(2494)))).status).toBe(403)
+    expect(
+      (await falha(tickets.encerrarTicket(idTicket(2494), { justificativa: 'x' }))).status,
+    ).toBe(403)
+  })
+})

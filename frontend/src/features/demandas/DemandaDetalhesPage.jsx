@@ -1,8 +1,10 @@
 import { Link, useParams } from 'react-router'
-import Breadcrumb from '@/components/ui/Breadcrumb'
-import Card, { CardHeader } from '@/components/ui/Card'
+import { AreaTrabalho, PainelAtendimento } from '@/components/layout/AreaTrabalho'
+import CabecalhoDetalhes from '@/components/layout/CabecalhoDetalhes'
+import Card from '@/components/ui/Card'
 import ProgressBar from '@/components/ui/ProgressBar'
 import StatusBadge from '@/components/ui/StatusBadge'
+import { rotuloStatus } from '@/components/ui/statusApresentacao'
 import { PATHS, caminhoTicket } from '@/app/paths'
 import { useDemanda, useReferencias } from '@/services/queries'
 import { duracao } from '@/features/visao-geral/indicadores'
@@ -16,7 +18,7 @@ import { AbasHistorico, FormAssentamento, ListaAssentamentos } from './Registros
 
 /*
  * Detalhes da Demanda (demandas_detalhes_da_demanda; RN §4, §5 e §6).
- * - Descrição, Checklist (Serviços realizados, um registro por responsável;
+ * - Checklist (coluna "Serviços realizados", um registro por responsável;
  *   Documento Mestre §12) e assentamentos da Demanda, separados do Checklist e
  *   dos assentamentos do Ticket (RN §4.2).
  * - Histórico do fluxo e atribuições: preservados após retiradas e novas
@@ -24,7 +26,8 @@ import { AbasHistorico, FormAssentamento, ListaAssentamentos } from './Registros
  * - SLA em horas úteis, calculado pela API desde a criação da Demanda; não é
  *   reiniciado por redistribuição ou revisão (RN §6).
  * - Ticket de origem com acesso aos Detalhes do Ticket.
- * Título, status e ações ficam no cabeçalho (DemandaCabecalho e DemandaAcoes).
+ * Título, status, ações, metadados e descrição ficam no cabeçalho em três
+ * níveis (DemandaCabecalho, com as ações de DemandaAcoes no nível 1).
  */
 
 const TOM_TEXTO = {
@@ -37,29 +40,73 @@ const idDaRota = (params) => Number(params.idDemanda)
 
 // Cabeçalho -----------------------------------------------------------------
 
-export function DemandaCabecalho() {
+/*
+ * Cabeçalho em três níveis (CabecalhoDetalhes): chevron DM, título, status e
+ * ações (nível 1); Ticket de origem, solicitante, prioridade, responsável,
+ * departamento, equipe e classificação (nível 2); descrição do trabalho
+ * solicitado (nível 3). Cada informação aparece uma única vez na página.
+ */
+export function DemandaCabecalho({ acoes }) {
   const demanda = useDemanda(idDaRota(useParams())).data
+  const voltar = { label: 'Demandas', to: PATHS.demandas }
+  if (!demanda) {
+    return <CabecalhoDetalhes voltar={voltar} atual="Demanda" titulo="Detalhes da Demanda" />
+  }
   return (
-    <div className="flex flex-col gap-1">
-      <Breadcrumb
-        back={{ label: 'Demandas', to: PATHS.demandas, as: Link }}
-        current={demanda?.codigo ?? 'Demanda'}
-        mono
-      />
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h1 className="font-headline text-headline-md text-light-on-surface">
-          {demanda ? `${demanda.codigo} — ${demanda.titulo}` : 'Detalhes da Demanda'}
-        </h1>
-        {demanda && (
-          <span className="flex gap-1.5">
-            <StatusBadge type="demanda" value={demanda.status.nome} />
-            <StatusBadge type="prioridade" value={demanda.prioridade.nome} />
+    <CabecalhoDetalhes
+      voltar={voltar}
+      atual={demanda.codigo}
+      atualMono
+      contexto={
+        <>
+          <span>Criação:</span>
+          <span className="font-mono text-mono-sm text-light-on-surface">
+            {dataHora(demanda.data_criacao)}
           </span>
-        )}
-      </div>
-    </div>
+        </>
+      }
+      protocolo={{ tipo: 'demanda', codigo: demanda.codigo, status: demanda.status.nome }}
+      titulo={demanda.titulo}
+      status={{ tipo: 'demanda', nome: demanda.status.nome }}
+      acoes={acoes}
+      metadados={{
+        rotulo: 'Informações da demanda',
+        itens: [
+          {
+            rotulo: 'Ticket de origem',
+            mono: true,
+            valor: (
+              <Link to={caminhoTicket(demanda.ticket.id_ticket)} className="hover:underline">
+                {demanda.ticket.codigo}
+              </Link>
+            ),
+          },
+          { rotulo: 'Solicitante', valor: demanda.ticket.nome_solicitante },
+          {
+            rotulo: 'Prioridade',
+            valor: <StatusBadge type="prioridade" value={demanda.prioridade.nome} />,
+          },
+          { rotulo: 'Responsável', valor: demanda.responsavel?.nome_completo ?? 'Não atribuído' },
+          { rotulo: 'Departamento', valor: demanda.departamento.nome },
+          { rotulo: 'Equipe', valor: demanda.equipe.nome },
+          { rotulo: 'Classificação', valor: classificacaoDa(demanda), largo: true },
+        ],
+      }}
+      descricao={{
+        rotulo: 'Descrição do trabalho solicitado',
+        titulo: 'Descrição do trabalho solicitado',
+        conteudo: demanda.descricao ?? 'Sem descrição registrada.',
+      }}
+    />
   )
 }
+DemandaCabecalho.integraAcoes = true
+
+const classificacaoDa = (demanda) =>
+  [demanda.categoria, demanda.subcategoria, demanda.tipo_servico, demanda.servico]
+    .filter(Boolean)
+    .map((item) => item.nome)
+    .join(' › ')
 
 export function DemandaAcoes() {
   const demanda = useDemanda(idDaRota(useParams())).data
@@ -82,49 +129,44 @@ export default function DemandaDetalhesPage() {
   )
 }
 
+/*
+ * Área de trabalho inferior (Fase 3), simétrica aos Detalhes do Ticket:
+ * - esquerda: "Registre seu atendimento" + histórico de assentamentos em
+ *   balões e, abaixo, as movimentações e atribuições (registros do Sistema);
+ * - direita: SLA e a coluna integrada "Serviços realizados" (Checklist).
+ */
 function Conteudo({ demanda, statusDemanda }) {
   return (
-    <div className="grid grid-cols-1 items-start gap-section xl:grid-cols-12">
-      <div className="flex flex-col gap-section xl:col-span-8">
-        <Card aria-label="Descrição do trabalho solicitado" className="flex flex-col gap-2">
-          <h2 className="font-title text-title-lg text-light-on-surface">
-            Descrição do trabalho solicitado
-          </h2>
-          <p className="font-body text-body-md whitespace-pre-line text-light-on-surface">
-            {demanda.descricao ?? 'Sem descrição registrada.'}
-          </p>
-        </Card>
-        <ChecklistDemanda demanda={demanda} />
+    <AreaTrabalho>
+      <div className="flex min-w-0 flex-col gap-section">
         <Assentamentos demanda={demanda} />
         <Historico demanda={demanda} statusDemanda={statusDemanda} />
       </div>
-      <div className="flex flex-col gap-section xl:col-span-4">
+      <div className="flex min-w-0 flex-col gap-section">
         <PainelSla demanda={demanda} />
-        <Informacoes demanda={demanda} />
+        <ChecklistDemanda demanda={demanda} className="flex-1" />
       </div>
-    </div>
+    </AreaTrabalho>
   )
 }
 
 function Assentamentos({ demanda }) {
   return (
-    <Card aria-label="Assentamentos da demanda" className="flex flex-col gap-gutter-md">
-      <CardHeader
-        title="Assentamentos da demanda (imutáveis)"
-        subtitle={`Observações de andamento e ocorrências exclusivas da demanda ${demanda.codigo}.`}
-      />
-      <ListaAssentamentos assentamentos={demanda.assentamentos} />
+    <PainelAtendimento rotulo="Assentamentos da demanda" titulo="Atendimento">
       <FormAssentamento demanda={demanda} />
-    </Card>
+      <div className="flex flex-col gap-gutter-md border-t border-[#eae4ee] pt-gutter-md">
+        <h3 className="font-title text-title-md text-light-on-surface">Histórico</h3>
+        <ListaAssentamentos assentamentos={demanda.assentamentos} recentesPrimeiro />
+      </div>
+    </PainelAtendimento>
   )
 }
 
 function Historico({ demanda, statusDemanda }) {
   return (
-    <Card aria-label="Histórico da demanda" className="flex flex-col gap-gutter-md">
-      <h2 className="font-title text-title-lg text-light-on-surface">Histórico da demanda</h2>
+    <PainelAtendimento rotulo="Histórico da demanda" titulo="Histórico da demanda">
       <AbasHistorico demanda={demanda} statusDemanda={statusDemanda} />
-    </Card>
+    </PainelAtendimento>
   )
 }
 
@@ -134,7 +176,7 @@ function PainelSla({ demanda }) {
   const tone =
     sla.situacao === 'vencido' ? 'error' : sla.situacao === 'proximo' ? 'warning' : 'primary'
   const destaque = encerrada
-    ? 'Encerrada'
+    ? rotuloStatus('demanda', demanda.status.nome)
     : sla.minutos_restantes >= 0
       ? duracao(sla.minutos_restantes)
       : `Vencido há ${duracao(sla.minutos_restantes)}`
@@ -164,38 +206,6 @@ function PainelSla({ demanda }) {
       <p className="font-body text-body-sm text-light-on-surface-variant">
         O prazo começa na criação da demanda e não é reiniciado por redistribuição ou revisão.
       </p>
-    </Card>
-  )
-}
-
-function Informacoes({ demanda }) {
-  const classificacao = [
-    demanda.categoria,
-    demanda.subcategoria,
-    demanda.tipo_servico,
-    demanda.servico,
-  ]
-    .filter(Boolean)
-    .map((item) => item.nome)
-    .join(' › ')
-  return (
-    <Card aria-label="Informações da demanda" className="flex flex-col gap-gutter-sm">
-      <h2 className="font-title text-title-lg text-light-on-surface">Informações da demanda</h2>
-      <dl className="divide-y divide-light-outline-variant">
-        <LinhaResumo label="Ticket de origem" mono>
-          <Link to={caminhoTicket(demanda.ticket.id_ticket)} className="hover:underline">
-            {demanda.ticket.codigo}
-          </Link>
-        </LinhaResumo>
-        <LinhaResumo label="Solicitante">{demanda.ticket.nome_solicitante}</LinhaResumo>
-        <LinhaResumo label="Departamento">{demanda.departamento.nome}</LinhaResumo>
-        <LinhaResumo label="Equipe">{demanda.equipe.nome}</LinhaResumo>
-        <LinhaResumo label="Responsável">
-          {demanda.responsavel?.nome_completo ?? 'Não atribuído'}
-        </LinhaResumo>
-        <LinhaResumo label="Classificação">{classificacao}</LinhaResumo>
-        <LinhaResumo label="Criação">{dataHora(demanda.data_criacao)}</LinhaResumo>
-      </dl>
     </Card>
   )
 }

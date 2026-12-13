@@ -195,13 +195,14 @@ describe('Detalhes do Ticket', () => {
     expect(email.textContent).toContain('marcos.silva@empresa.com.br')
 
     const demandas = screen.getByRole('region', { name: 'Demandas vinculadas ao ticket' })
-    expect(within(demandas).getByText('Demandas derivadas (2)')).toBeTruthy()
+    expect(within(demandas).getByRole('heading', { name: 'Demandas criadas' })).toBeTruthy()
+    expect(within(demandas).getAllByRole('listitem')).toHaveLength(2)
     expect(within(demandas).getByRole('link', { name: 'Validar demanda DM-7804' })).toBeTruthy()
 
     const regras = screen.getByRole('region', { name: 'Regras deste ticket' })
     expect(regras.textContent).toContain('O cancelamento direto está bloqueado')
     expect(regras.textContent).toContain('passa automaticamente a Cancelado')
-    expect(regras.textContent).toContain('todas as 2 demandas estiverem finalizadas')
+    expect(regras.textContent).toContain('todas as 2 demandas estiverem validadas')
     expect(screen.getByRole('button', { name: 'Encerrar ticket' }).disabled).toBe(true)
     // Prazo de SLA individual por Demanda, sem prazo geral do Ticket.
     const demandas2483 = screen.getByRole('region', { name: 'Demandas vinculadas ao ticket' })
@@ -222,8 +223,8 @@ describe('Detalhes do Ticket', () => {
   it('classifica e encaminha uma nova demanda pela hierarquia do catálogo', async () => {
     abrirComo(U.lucas, ticketPath(2494))
     await heading('TK-2494 — Erro de permissão no módulo fiscal do ERP')
-    fireEvent.click(await screen.findByRole('button', { name: 'Nova demanda' }))
-    const dialogo = await screen.findByRole('dialog', { name: 'Nova demanda' })
+    fireEvent.click(await screen.findByRole('button', { name: 'Criar demanda' }))
+    const dialogo = await screen.findByRole('dialog', { name: 'Criar demanda' })
     const campo = (nome) => within(dialogo).getByLabelText(new RegExp(`^${nome}`))
 
     // Validação: campos obrigatórios.
@@ -234,6 +235,9 @@ describe('Detalhes do Ticket', () => {
     fireEvent.change(campo('Título da demanda'), {
       target: { value: 'Liberar permissão do módulo fiscal' },
     })
+    // Classificação em cinco níveis, começando pelo Departamento.
+    expect(campo('Categoria').disabled).toBe(true)
+    fireEvent.change(campo('Departamento'), { target: { value: '3' } }) // Sistemas Corporativos
     fireEvent.change(campo('Categoria'), { target: { value: '3' } }) // Sistemas Corporativos
     expect(
       within(campo('Subcategoria'))
@@ -283,7 +287,7 @@ describe('Detalhes do Ticket', () => {
       expect(screen.queryByRole('button', { name: 'Encerrar ticket' })).toBeNull(),
     )
     expect(await screen.findByText('O ticket foi cancelado e não pode ser reaberto.')).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Nova demanda' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Criar demanda' })).toBeNull()
   })
 
   it('encerra um ticket sem demandas somente com motivo', async () => {
@@ -374,12 +378,73 @@ describe('Detalhes do Ticket', () => {
     abrirComo(U.lucas, ticketPath(2483))
     const campo = await screen.findByRole('textbox', { name: 'Novo assentamento do ticket' })
     fireEvent.change(campo, { target: { value: 'Solicitante informado sobre o andamento.' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Registrar' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar' }))
 
     expect(await screen.findByText('Assentamento registrado no ticket.')).toBeTruthy()
     const lista = screen.getByRole('region', { name: 'Assentamentos do ticket' })
     expect(await within(lista).findByText('Solicitante informado sobre o andamento.')).toBeTruthy()
     expect(campo.value).toBe('')
+  })
+})
+
+describe('Nova demanda pelas filas (Triagem e Gerente em contingência)', () => {
+  const FILAS = [
+    ['/triagem/minha-fila', 'Minha Fila de Tickets'],
+    ['/demandas/equipe', 'Atendimento em equipe'],
+  ]
+
+  it.each([
+    ['Atendente de Triagem', U.lucas],
+    ['Gerente', U.helena],
+  ])('%s vê "Nova demanda" nas filas abrangidas', async (_, usuario) => {
+    for (const [path, titulo] of FILAS) {
+      abrirComo(usuario, path)
+      await heading(titulo)
+      expect(await screen.findByRole('button', { name: 'Nova demanda' })).toBeTruthy()
+      cleanup()
+    }
+  })
+
+  it.each([
+    ['Supervisor', U.bruno],
+    ['Supervisor de Departamento', U.carlos],
+    ['Atendente Técnico', U.camila],
+  ])('%s não vê "Nova demanda"', async (_, usuario) => {
+    for (const [path, titulo] of FILAS) {
+      abrirComo(usuario, path)
+      await heading(titulo)
+      await waitFor(() => expect(screen.queryByText(/^Carregando/)).toBeNull())
+      expect(screen.queryByRole('button', { name: 'Nova demanda' })).toBeNull()
+      cleanup()
+    }
+  })
+
+  it('Gerente cria a demanda com pré-seleção obrigatória do ticket', async () => {
+    abrirComo(U.helena, '/demandas/equipe')
+    fireEvent.click(await screen.findByRole('button', { name: 'Nova demanda' }))
+    const dialogo = await screen.findByRole('dialog', { name: 'Criar demanda' })
+    const campo = (nome) => within(dialogo).getByLabelText(new RegExp(`^${nome}`))
+
+    const seletor = await within(dialogo).findByRole('combobox', { name: /^Ticket relacionado/ })
+    await waitFor(() => expect(seletor.disabled).toBe(false))
+    expect(campo('Departamento').disabled).toBe(true)
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Criar e encaminhar' }))
+    expect(within(dialogo).getByText('Selecione o ticket relacionado.')).toBeTruthy()
+
+    fireEvent.change(seletor, { target: { value: String(idTicket(2494)) } })
+    expect(
+      await within(dialogo).findByRole('region', { name: 'Dados do ticket relacionado' }),
+    ).toBeTruthy()
+    fireEvent.change(campo('Título da demanda'), { target: { value: 'Perfil fiscal' } })
+    fireEvent.change(campo('Departamento'), { target: { value: '3' } })
+    fireEvent.change(campo('Categoria'), { target: { value: '3' } })
+    fireEvent.change(campo('Subcategoria'), { target: { value: '9' } })
+    fireEvent.change(campo('Tipo de serviço'), { target: { value: '18' } })
+    fireEvent.change(campo('Prioridade'), { target: { value: '3' } })
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Criar e encaminhar' }))
+
+    expect(await screen.findByText(/criada e encaminhada para ERP & Fiscal/)).toBeTruthy()
+    expect(getDb().demandas.filter((d) => d.id_ticket === idTicket(2494))).toHaveLength(1)
   })
 })
 
@@ -536,7 +601,7 @@ describe('Acesso à Triagem', () => {
 
     await heading('TK-2495 — Impressora do financeiro sem conexão')
     await screen.findByRole('region', { name: 'Demandas vinculadas ao ticket' })
-    expect(screen.queryByRole('button', { name: 'Nova demanda' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Criar demanda' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Cancelar ticket' })).toBeNull()
     expect(screen.queryByRole('textbox', { name: 'Novo assentamento do ticket' })).toBeNull()
   })

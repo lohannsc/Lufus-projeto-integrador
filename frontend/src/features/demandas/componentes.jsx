@@ -13,7 +13,7 @@ import { LinhaResumo } from '@/features/triagem/componentes'
 import { dataHora } from '@/features/triagem/regras'
 import { cn } from '@/lib/cn'
 import { textoIdade } from '@/features/visao-geral/indicadores'
-import AcoesDemanda from './AcoesDemanda'
+import AcoesDemanda, { AcoesRapidasSupervisor } from './AcoesDemanda'
 import ChecklistDemanda from './ChecklistDemanda'
 import { AbasHistorico, FormAssentamento, ListaAssentamentos } from './RegistrosDemanda'
 import { atendeDemandas, estaEncerrada, textoSla } from './regras'
@@ -131,6 +131,8 @@ export function CardDemanda({ demanda, selecionada, onSelecionar, mostrarAtenden
           <StatusBadge type="prioridade" value={demanda.prioridade.nome} />
         </div>
       </Card>
+      {/* Atalhos do Supervisor, fora do card (o card é um botão de seleção). */}
+      <AcoesRapidasSupervisor demanda={demanda} />
     </li>
   )
 }
@@ -285,6 +287,7 @@ export function CardDemandaCompacto({ demanda, selecionada, onSelecionar }) {
           </span>
         </span>
       </Card>
+      <AcoesRapidasSupervisor demanda={demanda} />
     </li>
   )
 }
@@ -399,9 +402,7 @@ function ConteudoEmAtendimento({ demanda }) {
             <ChecklistDemanda
               key={registros.id_demanda}
               demanda={registros}
-              abertoInicial
-              padding="md"
-              className="shadow-none!"
+              className="lg:border-l-0 lg:pl-0"
             />
           )}
           <SubPainel icon="assignment" titulo="Informações da demanda">

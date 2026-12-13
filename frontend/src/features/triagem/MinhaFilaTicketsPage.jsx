@@ -9,6 +9,7 @@ import { useDemandas, useTickets } from '@/services/queries'
 import { plural, textoIdade } from '@/features/visao-geral/indicadores'
 import { cn } from '@/lib/cn'
 import { AguardarConsultas, PaginaTriagem, PrioridadeTicket } from './componentes'
+import { BotaoNovaDemanda } from './NovaDemandaModal'
 import { nomeStatusTicket, ticketFinalizado } from './regras'
 
 /*
@@ -18,7 +19,7 @@ import { nomeStatusTicket, ticketFinalizado } from './regras'
  * Demandas até a validação final (RN §3.4).
  *
  * O rodapé de cada card resume o acompanhamento: sem Demandas, Demandas em
- * alerta/atraso de SLA ou aguardando validação, ou todas finalizadas (pronto
+ * alerta/atraso de SLA ou em validação, ou todas finalizadas (pronto
  * para encerrar, como no protótipo): o encerramento é sempre ação da Triagem.
  */
 
@@ -28,6 +29,10 @@ export default function MinhaFilaTicketsPage() {
 
   return (
     <PaginaTriagem>
+      {/* Criação de Demanda com pré-seleção do Ticket relacionado (Triagem). */}
+      <div className="flex justify-end">
+        <BotaoNovaDemanda />
+      </div>
       <AguardarConsultas
         queries={[tickets, demandas]}
         titulo="Não foi possível carregar a sua fila"
@@ -130,7 +135,7 @@ function detalheDemandas(demandas) {
     ['encerrada', 'cancelado'].includes(d.status.codigo),
   ).length
   if (validadas === demandas.length) return `${validadas}/${demandas.length} validadas`
-  return validar ? `${total} (${validar} aguardando validação)` : total
+  return validar ? `${total} (${validar} em validação)` : total
 }
 
 function CardTicket({ ticket, demandas }) {
@@ -138,7 +143,9 @@ function CardTicket({ ticket, demandas }) {
   return (
     <Card as="article" aria-label={ticket.codigo} className="flex flex-col gap-gutter-md">
       <div className="flex items-start justify-between gap-gutter-sm">
-        <span className="font-mono text-mono-sm text-light-primary">{ticket.codigo}</span>
+        <span className="font-mono text-mono-sm text-light-primary">
+          {ticket.codigo}
+        </span>
         <span className="flex flex-wrap justify-end gap-1.5">
           <PrioridadeTicket ticket={ticket} />
           {situacao.pronto ? (

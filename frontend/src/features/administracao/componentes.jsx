@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router'
-import Breadcrumb from '@/components/ui/Breadcrumb'
+import CabecalhoDetalhes from '@/components/layout/CabecalhoDetalhes'
 import Card, { CardHeader } from '@/components/ui/Card'
 import EmptyState from '@/components/ui/EmptyState'
 import { Tab, TabList } from '@/components/ui/Tabs'
@@ -49,16 +49,24 @@ export function PaginaAdministracao({ children, className }) {
   )
 }
 
-/** Cabeçalho das páginas de detalhe: trilha de volta, título e etiquetas. */
-export function CabecalhoDetalhe({ voltar, atual, titulo, children }) {
+/**
+ * Cabeçalho das páginas de detalhe da Administração, no padrão de três níveis
+ * (CabecalhoDetalhes). As etiquetas (`children`: situação, padrão, protegido)
+ * ficam antes do título no nível 1; não há chevron, porque usuários,
+ * departamentos e equipes não têm protocolo nos dados.
+ * `acoes`, `metadados` e `descricao`: ver CabecalhoDetalhes.
+ */
+export function CabecalhoDetalhe({ voltar, atual, titulo, children, acoes, metadados, descricao }) {
   return (
-    <div className="flex flex-col gap-1">
-      <Breadcrumb back={{ label: voltar.label, to: voltar.to, as: Link }} current={atual} />
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h1 className="font-headline text-headline-md text-light-on-surface">{titulo}</h1>
-        {children && <span className="flex flex-wrap gap-1.5">{children}</span>}
-      </div>
-    </div>
+    <CabecalhoDetalhes
+      voltar={voltar}
+      atual={atual}
+      titulo={titulo}
+      etiqueta={children ? <span className="flex flex-wrap gap-1.5">{children}</span> : null}
+      acoes={acoes}
+      metadados={metadados}
+      descricao={descricao}
+    />
   )
 }
 

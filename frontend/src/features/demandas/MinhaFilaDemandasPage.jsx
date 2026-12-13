@@ -95,7 +95,7 @@ function ResumoMinhaFila({ user, ativas, encerradas, equipes }) {
         />
         <ItemResumo
           icon="fact_check"
-          label="Aguardando validação"
+          label="Em validação"
           valor={comStatus(ativas, 'aguardando-validacao').length}
         />
         <ItemResumo
@@ -133,7 +133,7 @@ function ResumoMinhaFila({ user, ativas, encerradas, equipes }) {
           </>
         ) : (
           <p className="font-body text-body-sm text-light-on-surface-variant">
-            Nenhuma demanda encerrada nos últimos 30 dias.
+            Nenhuma demanda validada nos últimos 30 dias.
           </p>
         )}
       </div>

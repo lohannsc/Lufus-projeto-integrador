@@ -20,7 +20,7 @@ import { comStatus, dataRelativa, nosUltimosDias } from './indicadores'
 /*
  * Tela 13 — Visão Geral do Atendente de Triagem (dashboard_atendente_de_triagem).
  * Operação da Central (RN §3, §5 e §11): Tickets a analisar, Tickets em
- * acompanhamento do usuário, Demandas aguardando validação e encerramentos.
+ * acompanhamento do usuário, Demandas em validação e encerramentos.
  *
  * "Tickets triados" conta os Tickets sob responsabilidade do usuário que já
  * saíram de "Em análise". O tempo médio de triagem depende do histórico de
@@ -63,7 +63,7 @@ function Conteudo({ user, tickets, validacao }) {
             helper="Na minha fila de tickets"
           />
           <StatCard
-            label="Aguardando validação"
+            label="Em validação"
             value={validacao.length}
             valueTone={validacao.length ? 'primary' : 'default'}
             helper="Prontas para revisão"
@@ -154,7 +154,7 @@ function Conteudo({ user, tickets, validacao }) {
                 ))}
               </ul>
             ) : (
-              <ListaVazia>Nenhuma demanda aguardando validação.</ListaVazia>
+              <ListaVazia>Nenhuma demanda em validação.</ListaVazia>
             )}
           </PainelLateral>
         </>

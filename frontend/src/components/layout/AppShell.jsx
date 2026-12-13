@@ -77,7 +77,8 @@ export default function AppShell() {
             onOpenNav={openNav}
             onSignOut={handleSignOut}
           />
-          <main className="flex-1 px-4 pt-4 pb-5 sm:px-6">
+          {/* Container das páginas autenticadas: até 1260px, centralizado (Documento Mestre, seção F). */}
+          <main className="mx-auto w-full max-w-[1260px] min-w-0 flex-1 px-4 pt-4 pb-5 sm:px-6 lg:px-8 lg:pb-7">
             <PostgrestStatus />
             <Outlet />
           </main>

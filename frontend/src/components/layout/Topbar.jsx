@@ -17,6 +17,9 @@ import { PATHS } from '@/app/paths'
  * `showUser`: o protótipo de Alteração de senha não exibe a identificação.
  * `Cabecalho`: substitui o bloco de título quando ele depende dos dados da
  * página (Detalhes do Ticket); `Acoes`: botões da página, à direita do título.
+ * Cabeçalhos com `integraAcoes` (CabecalhoDetalhes, em três níveis) recebem as
+ * ações pela prop `acoes` e as posicionam no nível 1, alinhadas ao título.
+ * A faixa do título usa o mesmo container de até 1260px do conteúdo.
  */
 export default function Topbar({
   area,
@@ -68,8 +71,12 @@ export default function Topbar({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-end justify-between gap-gutter-lg px-4 pt-5 sm:px-6">
-        {Cabecalho ? (
+      {/* Mesmo container de até 1260px do conteúdo da página (AppShell). */}
+      <div className="mx-auto flex w-full max-w-[1260px] flex-wrap items-start justify-between gap-gutter-lg px-4 pt-5 sm:px-6 lg:px-8 lg:pt-7">
+        {Cabecalho?.integraAcoes ? (
+          // Cabeçalho de detalhe em três níveis: as ações ficam no nível 1, ao lado do título.
+          <Cabecalho acoes={Acoes ? <Acoes /> : null} />
+        ) : Cabecalho ? (
           <Cabecalho />
         ) : (
           <div className="flex max-w-full min-w-0 flex-col gap-1">
@@ -78,7 +85,7 @@ export default function Topbar({
             {subtitle && <p className="font-body text-body-sm text-lufus-muted">{subtitle}</p>}
           </div>
         )}
-        {Acoes && (
+        {Acoes && !Cabecalho?.integraAcoes && (
           <div className="flex max-w-full flex-wrap items-center gap-gutter-md">
             <Acoes />
           </div>

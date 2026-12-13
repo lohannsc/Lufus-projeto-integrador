@@ -4,6 +4,7 @@ import EmptyState from '@/components/ui/EmptyState'
 import Input from '@/components/ui/Input'
 import Select from '@/components/ui/Select'
 import StatusBadge from '@/components/ui/StatusBadge'
+import { rotuloStatus } from '@/components/ui/statusApresentacao'
 import { useReferencias } from '@/services/queries'
 import { AguardarConsultas } from '@/features/triagem/componentes'
 import { AcaoIndisponivel, Nota, Situacao } from '@/features/gerenciamento/componentes'
@@ -75,11 +76,20 @@ function ListaStatus({ titulo, tipo, status }) {
             key={s.codigo}
             className="flex flex-wrap items-center justify-between gap-2 rounded-sm bg-light-surface-container-low px-gutter-md py-2.5"
           >
-            <span className="flex flex-wrap items-center gap-2">
-              <StatusBadge type={tipo} value={s.nome} />
-              <span className="font-mono text-mono-sm text-light-on-surface-variant">
-                {s.codigo}
+            <span className="flex flex-col gap-1">
+              <span className="flex flex-wrap items-center gap-2">
+                {/* Rótulo oficial (principal); o tom vem do nome interno. */}
+                <StatusBadge type={tipo} value={s.nome} />
+                <span className="font-mono text-mono-sm text-light-on-surface-variant">
+                  {s.codigo}
+                </span>
               </span>
+              {/* Nome interno usado pelo sistema, quando difere do rótulo exibido. */}
+              {rotuloStatus(tipo, s.nome) !== s.nome && (
+                <span className="font-body text-body-sm text-light-on-surface-variant">
+                  Nome interno: {s.nome}
+                </span>
+              )}
             </span>
             <span className="flex flex-wrap items-center gap-1.5">
               {s.finalizador && <Badge tone="outline">Finalizador</Badge>}

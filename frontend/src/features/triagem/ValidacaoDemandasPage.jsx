@@ -39,7 +39,7 @@ export default function ValidacaoDemandasPage() {
       <AguardarConsultas
         queries={[fila]}
         titulo="Não foi possível carregar as demandas"
-        carregando="Carregando demandas aguardando validação"
+        carregando="Carregando demandas em validação"
       >
         {() => <Conteudo demandas={fila.data} />}
       </AguardarConsultas>
@@ -61,7 +61,7 @@ function Conteudo({ demandas }) {
       <Card padding="none">
         <EmptyState
           icon="fact_check"
-          title="Nenhuma demanda aguardando validação"
+          title="Nenhuma demanda em validação"
           description="As demandas concluídas pelas equipes técnicas aparecem aqui para conferência da Central."
         />
       </Card>
@@ -73,11 +73,11 @@ function Conteudo({ demandas }) {
       <Card
         as="section"
         padding="none"
-        aria-label="Demandas aguardando validação"
+        aria-label="Demandas em validação"
         className="divide-y divide-light-outline-variant lg:col-span-5"
       >
         <h2 className="bg-light-surface-container-low px-4 py-3 font-title text-title-lg text-light-on-surface">
-          Aguardando validação ({demandas.length})
+          Em validação ({demandas.length})
         </h2>
         <ul className="divide-y divide-light-outline-variant">
           {demandas.map((demanda) => {
@@ -316,7 +316,7 @@ function DecisaoValidacao({ demanda }) {
             decisao === 'aprovar'
               ? cancelamentoEmValidacao(demanda)
                 ? `Cancelamento de ${demanda.codigo} aprovado.`
-                : `${demanda.codigo} aprovada e encerrada.`
+                : `${demanda.codigo} aprovada.`
               : `${demanda.codigo} devolvida para revisão da equipe.`,
           ),
       },

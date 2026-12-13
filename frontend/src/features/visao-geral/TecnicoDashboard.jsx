@@ -79,7 +79,7 @@ function Conteudo({ equipe, minhas, daEquipe, finalizadoras }) {
   const encerradas = minhas.filter((d) => finalizadoras.has(d.status.codigo))
   const meuSla = percentualNoPrazo(nosUltimosDias(encerradas, 'data_encerramento', 30, agora))
   const limite = equipe?.limite_demandas_simultaneas
-  // Com a Central de Atendimento (aguardando validação), a Demanda não depende do técnico.
+  // Com a Central de Atendimento (em validação), a Demanda não depende do técnico.
   const prazos = ativas.filter((d) => d.status.codigo !== 'aguardando-validacao')
   const disponiveis = daEquipe.filter((d) => estaAtiva(finalizadoras)(d) && d.responsavel == null)
 
@@ -97,7 +97,7 @@ function Conteudo({ equipe, minhas, daEquipe, finalizadoras }) {
             }
           />
           <StatCard
-            label="Aguardando validação"
+            label="Em validação"
             value={aguardandoValidacao.length}
             valueTone="info"
             helper="Com a Central de Atendimento"

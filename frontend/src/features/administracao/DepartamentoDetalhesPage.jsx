@@ -6,8 +6,8 @@ import { PATHS, caminhoEquipeAdmin, caminhoUsuarioAdmin } from '@/app/paths'
 import { useDepartamento, useEquipes, useOperacao } from '@/services/queries'
 import { AguardarConsultas } from '@/features/triagem/componentes'
 import { dataHora } from '@/features/triagem/regras'
-import { AcaoIndisponivel, Nota, Situacao } from '@/features/gerenciamento/componentes'
-import { CabecalhoDetalhe, ItemVinculo, Resumo, SemFonteDeDados } from './componentes'
+import { AcaoIndisponivel, Situacao } from '@/features/gerenciamento/componentes'
+import { CabecalhoDetalhe, ItemVinculo, SemFonteDeDados } from './componentes'
 import { usuariosVinculados } from './regras'
 
 /*
@@ -19,26 +19,76 @@ import { usuariosVinculados } from './regras'
 
 const idDaRota = (params) => Number(params.idDepartamento)
 
-export function DepartamentoCabecalho() {
-  const departamento = useDepartamento(idDaRota(useParams())).data
+/*
+ * Cabeçalho em três níveis: situação, padrão, nome e ações (nível 1);
+ * operação, departamento padrão, equipes vinculadas, usuários associados e
+ * criação (nível 2); aviso de departamento protegido, quando houver (nível 3).
+ */
+export function DepartamentoCabecalho({ acoes }) {
+  const id = idDaRota(useParams())
+  const departamento = useDepartamento(id).data
+  const equipes = useEquipes({ departamento: id }).data
+  const operacao = useOperacao().data
+  const usuarios = equipes && departamento && usuariosVinculados(equipes, departamento.supervisores)
+  const quantidade = (n, singular, plural) =>
+    n == null ? '—' : `${n} ${n === 1 ? singular : plural}`
   return (
     <CabecalhoDetalhe
       voltar={{ label: 'Departamentos', to: PATHS.administracaoDepartamentos }}
       atual={departamento?.nome ?? 'Departamento'}
       titulo={departamento?.nome ?? 'Detalhes do Departamento'}
+      acoes={acoes}
+      metadados={
+        departamento && {
+          rotulo: 'Dados cadastrais',
+          itens: [
+            { rotulo: 'Operação', valor: operacao?.nome ?? '—' },
+            {
+              rotulo: 'Departamento padrão',
+              valor: departamento.padrao ? 'Sim (protegido)' : 'Não',
+            },
+            {
+              rotulo: 'Equipes vinculadas',
+              valor: quantidade(equipes?.length, 'equipe', 'equipes'),
+            },
+            {
+              rotulo: 'Usuários associados',
+              valor: quantidade(usuarios?.length, 'usuário', 'usuários'),
+            },
+            { rotulo: 'Criação', mono: true, valor: dataHora(departamento.data_criacao) },
+          ],
+        }
+      }
+      descricao={
+        departamento?.padrao && {
+          rotulo: 'Proteção do departamento',
+          titulo: 'Estrutura protegida',
+          icone: 'lock',
+          conteudo: (
+            <>
+              <strong className="font-semibold">Departamento protegido:</strong> obrigatório para os
+              Atendentes de Triagem; não pode ser renomeado, inativado ou substituído.
+            </>
+          ),
+        }
+      }
     >
       {departamento && <Situacao ativo={departamento.ativo} padrao={departamento.padrao} />}
     </CabecalhoDetalhe>
   )
 }
+DepartamentoCabecalho.integraAcoes = true
 
 export function DepartamentoAcoes() {
   const departamento = useDepartamento(idDaRota(useParams())).data
   if (!departamento || departamento.padrao) return null
   return (
-    <AcaoIndisponivel icon="block">
-      {departamento.ativo ? 'Inativar departamento' : 'Reativar departamento'}
-    </AcaoIndisponivel>
+    <>
+      <AcaoIndisponivel icon="edit">Editar departamento</AcaoIndisponivel>
+      <AcaoIndisponivel icon="block">
+        {departamento.ativo ? 'Inativar departamento' : 'Reativar departamento'}
+      </AcaoIndisponivel>
+    </>
   )
 }
 
@@ -53,24 +103,19 @@ export default function DepartamentoDetalhesPage() {
       titulo="Não foi possível abrir o departamento"
       carregando="Carregando o departamento"
     >
-      {() => (
-        <Conteudo
-          departamento={departamento.data}
-          equipes={equipes.data}
-          operacao={operacao.data}
-        />
-      )}
+      {() => <Conteudo departamento={departamento.data} equipes={equipes.data} />}
     </AguardarConsultas>
   )
 }
 
-function Conteudo({ departamento, equipes, operacao }) {
+function Conteudo({ departamento, equipes }) {
   const usuarios = usuariosVinculados(equipes, departamento.supervisores)
   return (
     <div className="grid grid-cols-1 items-start gap-section xl:grid-cols-12">
       <div className="grid grid-cols-1 gap-section md:grid-cols-2 xl:col-span-8">
+        {/* As quantidades ficam no nível 2 do cabeçalho. */}
         <Card as="section" aria-label="Equipes vinculadas" className="flex flex-col gap-gutter-md">
-          <CardHeader icon="groups" title={`Equipes vinculadas (${equipes.length})`} />
+          <CardHeader icon="groups" title="Equipes vinculadas" />
           {equipes.length ? (
             <ul className="flex flex-col gap-gutter-sm">
               {equipes.map((equipe) => (
@@ -97,7 +142,7 @@ function Conteudo({ departamento, equipes, operacao }) {
         </Card>
 
         <Card as="section" aria-label="Usuários associados" className="flex flex-col gap-gutter-md">
-          <CardHeader icon="person" title={`Usuários associados (${usuarios.length})`} />
+          <CardHeader icon="person" title="Usuários associados" />
           {usuarios.length ? (
             <ul className="flex flex-col gap-gutter-sm">
               {usuarios.map((usuario) => (
@@ -125,27 +170,6 @@ function Conteudo({ departamento, equipes, operacao }) {
       </div>
 
       <aside className="flex flex-col gap-section xl:col-span-4">
-        <Card as="section" aria-label="Dados cadastrais" className="flex flex-col gap-gutter-md">
-          <CardHeader icon="domain" title="Dados cadastrais" />
-          <Resumo
-            itens={[
-              ['Operação', operacao.nome],
-              ['Departamento padrão', departamento.padrao ? 'Sim (protegido)' : 'Não'],
-              ['Situação', <Situacao key="s" ativo={departamento.ativo} />],
-              ['Criação', dataHora(departamento.data_criacao)],
-            ]}
-          />
-          {departamento.padrao ? (
-            <Nota titulo="Departamento protegido:">
-              obrigatório para os Atendentes de Triagem; não pode ser renomeado, inativado ou
-              substituído.
-            </Nota>
-          ) : (
-            <div className="flex justify-end">
-              <AcaoIndisponivel icon="edit">Editar departamento</AcaoIndisponivel>
-            </div>
-          )}
-        </Card>
         <SemFonteDeDados
           icon="history"
           titulo="Histórico de alterações"

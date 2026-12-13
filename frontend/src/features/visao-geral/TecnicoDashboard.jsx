@@ -99,13 +99,11 @@ function Conteudo({ equipe, minhas, daEquipe, finalizadoras }) {
           <StatCard
             label="Em validação"
             value={aguardandoValidacao.length}
-            valueTone="info"
             helper="Com a Central de Atendimento"
           />
           <StatCard
             label="Em revisão"
             value={emRevisao.length}
-            valueTone="warning"
             helper={
               emRevisao.length ? 'Devolvidas pela Central de Atendimento' : 'Nenhuma devolvida'
             }
@@ -113,7 +111,6 @@ function Conteudo({ equipe, minhas, daEquipe, finalizadoras }) {
           <StatCard
             label="Meu SLA"
             value={textoPercentual(meuSla)}
-            valueTone={meuSla ? 'success' : 'default'}
             helper="Encerradas nos últimos 30 dias"
           />
         </Indicadores>

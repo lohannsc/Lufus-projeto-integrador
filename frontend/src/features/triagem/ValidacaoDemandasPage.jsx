@@ -95,7 +95,7 @@ function Conteudo({ demandas }) {
                   )}
                 >
                   <span className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-mono-sm text-light-primary">
+                    <span className="font-mono text-mono-sm font-semibold text-light-primary">
                       {demanda.codigo} · {demanda.ticket.codigo}
                     </span>
                     <span className="flex flex-wrap gap-1.5">
@@ -153,7 +153,7 @@ function Conferencia({ demanda }) {
   return (
     <>
       <div className="flex flex-col gap-1.5 border-b border-light-outline-variant pb-gutter-lg">
-        <p className="font-mono text-mono-sm text-light-primary">
+        <p className="font-mono text-mono-sm font-semibold text-light-primary">
           {demanda.codigo}{' '}
           <Link
             to={caminhoTicket(demanda.ticket.id_ticket)}

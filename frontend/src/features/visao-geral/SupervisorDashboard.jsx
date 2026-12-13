@@ -105,14 +105,12 @@ function Conteudo({ user, demandas, equipes, limites, referencias }) {
           <StatCard
             label="Atenção urgente (SLA)"
             value={urgentes.length}
-            valueTone={urgentes.length ? 'error' : 'default'}
             helper="Próximas do vencimento ou vencidas"
             helperTone={urgentes.length ? 'error' : 'default'}
           />
           <StatCard
             label={porDepartamento ? 'SLA do departamento' : 'SLA da equipe'}
             value={textoPercentual(sla)}
-            valueTone={sla ? 'success' : 'default'}
             helper={sla ? `${sla.noPrazo} de ${plural(sla.total, 'demanda')} no prazo` : undefined}
           />
         </Indicadores>
@@ -151,11 +149,7 @@ function Conteudo({ user, demandas, equipes, limites, referencias }) {
               label="Demandas assumidas"
               value={minhas.filter(estaAtiva(finalizadoras)).length}
             />
-            <Metrica
-              label="SLA pessoal"
-              value={slaPessoal && `${slaPessoal.percentual}%`}
-              tone="success"
-            />
+            <Metrica label="SLA pessoal" value={slaPessoal && `${slaPessoal.percentual}%`} />
           </PainelDesempenho>
 
           <PainelLateral title="Requerem atenção" icon="priority_high" iconTone="warning">

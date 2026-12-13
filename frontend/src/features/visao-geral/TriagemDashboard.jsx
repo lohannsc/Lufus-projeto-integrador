@@ -54,7 +54,6 @@ function Conteudo({ user, tickets, validacao }) {
           <StatCard
             label="Aguardando análise"
             value={aguardandoAnalise.length}
-            valueTone="warning"
             helper="Status: Na fila"
           />
           <StatCard
@@ -65,14 +64,12 @@ function Conteudo({ user, tickets, validacao }) {
           <StatCard
             label="Em validação"
             value={validacao.length}
-            valueTone={validacao.length ? 'primary' : 'default'}
             helper="Prontas para revisão"
             helperTone={validacao.length ? 'primary' : 'default'}
           />
           <StatCard
             label="Encerrados (7 dias)"
             value={encerrados.length}
-            valueTone="success"
             helper="Tickets encerrados pela Central"
           />
         </Indicadores>

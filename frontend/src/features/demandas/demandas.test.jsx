@@ -613,7 +613,7 @@ describe('Detalhes da Demanda', () => {
     const historico = await screen.findByRole('region', { name: 'Histórico da demanda' })
     const movimentacoes = within(historico).getByRole('list', { name: 'Movimentações' })
     expect(movimentacoes.textContent).toContain('Retirada de Camila Duarte')
-    expect(movimentacoes.textContent).toContain('Em atendimento → Pendente em atendimento')
+    expect(movimentacoes.textContent).toContain('Em atendimento → Para retomada')
 
     fireEvent.click(within(historico).getByRole('button', { name: /^Atribuições/ }))
     const atribuicoes = within(historico).getByRole('list', { name: 'Atribuições' })

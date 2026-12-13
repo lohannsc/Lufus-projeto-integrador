@@ -82,7 +82,7 @@ function CardVencida({ demanda }) {
   return (
     <Card as="article" aria-label={demanda.codigo} className="flex flex-col gap-gutter-md">
       <div className="flex items-start justify-between gap-gutter-sm">
-        <span className="font-mono text-mono-sm text-light-primary">
+        <span className="font-mono text-mono-sm font-semibold text-light-primary">
           {demanda.codigo} ·{' '}
           <Link
             to={caminhoTicket(demanda.ticket.id_ticket)}

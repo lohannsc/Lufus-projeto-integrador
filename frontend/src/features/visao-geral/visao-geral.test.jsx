@@ -70,7 +70,7 @@ describe('Visão Geral por função operacional', () => {
     expect(await heading('Administração — Usuários')).toBeTruthy()
   })
 
-  it('Gerente: operação de todos os departamentos e desempenho sem fonte de dados', async () => {
+  it('Gerente: operação de todos os departamentos, sem o bloco Meu desempenho', async () => {
     abrirComo(U.helena)
     await heading('Visão Geral — Gerente')
     const tabela = await regiao('Distribuição operacional por departamento')
@@ -89,8 +89,8 @@ describe('Visão Geral por função operacional', () => {
     // A Central de Atendimento recebe Tickets, não Demandas.
     expect(within(tabela).queryByText('Central de Atendimento')).toBeNull()
 
-    const desempenho = screen.getByRole('region', { name: 'Desempenho pessoal' })
-    expect(within(desempenho).getAllByText('Sem dados disponíveis')).toHaveLength(2)
+    // "Meu desempenho" é exclusivo de Supervisor, Triagem e Técnico (13/12/2026).
+    expect(screen.queryByRole('region', { name: /desempenho/i })).toBeNull()
   })
 
   it('Supervisor de Equipe: indicadores limitados à própria equipe', async () => {
@@ -164,7 +164,7 @@ describe('Visão Geral por função operacional', () => {
 
     expect(indicador('Aguardando análise')).toBe('2Status: Na fila')
     expect(indicador('Em acompanhamento')).toBe('9Na minha fila de tickets')
-    expect(indicador('Aguardando validação')).toBe('2Prontas para revisão')
+    expect(indicador('Em validação')).toBe('2Prontas para revisão')
     expect(indicador('Encerrados (7 dias)')).toBe('1Tickets encerrados pela Central')
     const aguardando = within(analise).getAllByRole('listitem')
     expect(aguardando.map((li) => li.textContent.slice(0, 7)).sort()).toEqual([

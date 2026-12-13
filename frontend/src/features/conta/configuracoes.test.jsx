@@ -188,6 +188,16 @@ describe('acessibilidade: efeito real e persistência', () => {
     const tamanhos = tema.match(/--type-[a-z0-9]+-size: [^;]+;/g)
     expect(tamanhos).toHaveLength(11)
     for (const t of tamanhos) expect(t).toMatch(/: calc\([0-9.]+px \* var\(--escala-texto\)\);$/)
+    // Tokens compostos da Fase 1 (nomes com hífen interno, fora da expressão acima).
+    const compostos = [
+      '--type-kpi-secondary-size',
+      '--type-h1-compact-size',
+      '--type-h2-sub-size',
+      '--type-body-secondary-size',
+    ]
+    for (const token of compostos) {
+      expect(tema).toMatch(new RegExp(`${token}: calc\\([0-9.]+px \\* var\\(--escala-texto\\)\\);`))
+    }
     expect(tema).toContain('--escala-texto: 1;')
     const prefs = readFileSync('src/styles/preferencias.css', 'utf8')
     expect(prefs).toMatch(/data-tamanho-texto='grande'\] \{\s*--escala-texto: 1\.125;/)

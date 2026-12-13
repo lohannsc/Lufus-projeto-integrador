@@ -354,7 +354,7 @@ function ItemDemanda({ demanda, operador, onAcompanhar }) {
         {demanda.titulo}
       </p>
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="font-mono text-mono-sm text-light-primary">
+        <span className="font-mono text-mono-sm font-semibold text-light-primary">
           {demanda.codigo}
         </span>
         <StatusBadge type="demanda" value={demanda.status.nome} />

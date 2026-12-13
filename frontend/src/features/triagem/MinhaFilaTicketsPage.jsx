@@ -143,7 +143,7 @@ function CardTicket({ ticket, demandas }) {
   return (
     <Card as="article" aria-label={ticket.codigo} className="flex flex-col gap-gutter-md">
       <div className="flex items-start justify-between gap-gutter-sm">
-        <span className="font-mono text-mono-sm text-light-primary">
+        <span className="font-mono text-mono-sm font-semibold text-light-primary">
           {ticket.codigo}
         </span>
         <span className="flex flex-wrap justify-end gap-1.5">

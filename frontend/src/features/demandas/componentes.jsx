@@ -273,7 +273,7 @@ export function CardDemandaCompacto({ demanda, selecionada, onSelecionar }) {
             {demanda.titulo}
           </span>
           <span className="flex w-full flex-wrap items-center justify-between gap-1.5">
-            <span className="font-mono text-mono-sm text-light-on-surface-variant">
+            <span className="font-mono text-mono-sm font-semibold text-light-on-surface-variant">
               {demanda.codigo} · {demanda.ticket.codigo}
             </span>
             <span className="flex flex-wrap items-center gap-1.5">
@@ -353,7 +353,7 @@ function ConteudoEmAtendimento({ demanda }) {
           </h3>
           <p
             aria-label="Identificação da demanda"
-            className="shrink-0 font-mono text-mono-sm text-light-on-surface-variant"
+            className="shrink-0 font-mono text-mono-sm font-semibold text-light-on-surface-variant"
           >
             <span className="text-light-primary">{demanda.codigo}</span> ·{' '}
             <Link to={caminhoTicket(demanda.ticket.id_ticket)} className="hover:underline">

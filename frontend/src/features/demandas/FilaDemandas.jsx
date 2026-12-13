@@ -244,11 +244,11 @@ function ListaDemandas({ demandas }) {
         <TBody>
           {demandas.map((d) => (
             <TR key={d.id_demanda}>
-              <TD variant="mono" className="text-light-primary">
+              <TD variant="mono" className="font-semibold text-light-primary">
                 {d.codigo}
               </TD>
               <TD className="min-w-56">
-                <span className="font-mono text-mono-sm text-light-on-surface-variant">
+                <span className="font-mono text-mono-sm font-semibold text-light-on-surface-variant">
                   {d.ticket.codigo}
                 </span>{' '}
                 {d.titulo}

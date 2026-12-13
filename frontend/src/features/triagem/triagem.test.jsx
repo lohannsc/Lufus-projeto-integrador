@@ -530,7 +530,7 @@ describe('Validação de Demandas', () => {
       { justificativa: 'Solicitante desistiu da solicitação.' },
     )
     abrirComo(U.lucas, `/triagem/validacao?demanda=${dm.id_demanda}`)
-    const fila = await screen.findByRole('region', { name: 'Demandas aguardando validação' })
+    const fila = await screen.findByRole('region', { name: 'Demandas em validação' })
     expect(within(fila).getByText('Pedido de cancelamento')).toBeTruthy()
     const pedido = await screen.findByRole('region', { name: 'Pedido de cancelamento' })
     expect(pedido.textContent).toContain('Solicitante desistiu da solicitação.')
@@ -545,8 +545,8 @@ describe('Validação de Demandas', () => {
   it('devolve com parecer obrigatório e aprova a demanda seguinte', async () => {
     abrirComo(U.lucas, '/triagem/validacao')
     await heading('Validação de Demandas')
-    const fila = await screen.findByRole('region', { name: 'Demandas aguardando validação' })
-    expect(within(fila).getByText('Aguardando validação (2)')).toBeTruthy()
+    const fila = await screen.findByRole('region', { name: 'Demandas em validação' })
+    expect(within(fila).getByText('Em validação (2)')).toBeTruthy()
 
     const decisao = screen.getByRole('region', { name: 'Conferência e decisão de validação' })
     const primeira = within(fila).getAllByRole('button')[0]
@@ -566,7 +566,7 @@ describe('Validação de Demandas', () => {
     })
     fireEvent.click(within(decisao).getByRole('button', { name: /^Devolver para revisão DM-/ }))
     expect(await screen.findByText(`${codigo} devolvida para revisão da equipe.`)).toBeTruthy()
-    expect(await within(fila).findByText('Aguardando validação (1)')).toBeTruthy()
+    expect(await within(fila).findByText('Em validação (1)')).toBeTruthy()
 
     const devolvida = getDb().demandas.find((d) => `DM-${d.numero_demanda}` === codigo)
     expect(
@@ -575,14 +575,14 @@ describe('Validação de Demandas', () => {
 
     const restante = screen.getByRole('region', { name: 'Conferência e decisão de validação' })
     fireEvent.click(await within(restante).findByRole('button', { name: /^Aprovar validação DM-/ }))
-    expect(await screen.findByText(/aprovada e encerrada\./)).toBeTruthy()
-    expect(await screen.findByText('Nenhuma demanda aguardando validação')).toBeTruthy()
+    expect(await screen.findByText(/^DM-[0-9]+ aprovada\.$/)).toBeTruthy()
+    expect(await screen.findByText('Nenhuma demanda em validação')).toBeTruthy()
   })
 
   it('abre com a demanda indicada na URL', async () => {
     const dm7804 = getDb().demandas.find((d) => d.numero_demanda === 7804).id_demanda
     abrirComo(U.lucas, `/triagem/validacao?demanda=${dm7804}`)
-    const fila = await screen.findByRole('region', { name: 'Demandas aguardando validação' })
+    const fila = await screen.findByRole('region', { name: 'Demandas em validação' })
     const botao = within(fila)
       .getAllByRole('button')
       .find((b) => b.textContent.includes('DM-7804'))
@@ -608,7 +608,7 @@ describe('Acesso à Triagem', () => {
 
   it('Validação sem decisão para quem não é da Triagem', async () => {
     abrirComo(U.helena, '/triagem/validacao')
-    await screen.findByRole('region', { name: 'Demandas aguardando validação' })
+    await screen.findByRole('region', { name: 'Demandas em validação' })
     expect(
       await screen.findByText('A validação das demandas é realizada pelo Atendente de Triagem.'),
     ).toBeTruthy()

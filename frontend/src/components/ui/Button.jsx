@@ -4,7 +4,7 @@ import { cn } from '@/lib/cn'
 
 // Base comum dos botões em pílula dos protótipos.
 const pill =
-  'inline-flex items-center justify-center gap-1.5 rounded-full font-label whitespace-nowrap ' +
+  'inline-flex items-center justify-center gap-1.5 rounded-full font-label font-semibold whitespace-nowrap ' +
   'transition-all duration-state-change ease-state-change active:scale-[0.99] ' +
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary/40 focus-visible:ring-offset-1 ' +
   'disabled:cursor-not-allowed disabled:active:scale-100'
@@ -71,7 +71,7 @@ export default function Button({
 
   const classes = isText
     ? cn(
-        'inline-flex items-center gap-1 rounded-sm font-label text-label-md whitespace-nowrap hover:underline',
+        'inline-flex items-center gap-1 rounded-sm font-label text-label-md font-semibold whitespace-nowrap hover:underline',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary/40',
         'disabled:cursor-not-allowed disabled:no-underline disabled:opacity-50',
         textVariants[variant],

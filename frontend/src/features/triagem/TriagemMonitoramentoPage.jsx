@@ -178,7 +178,10 @@ function LinhaTicket({ ticket, operador }) {
     <TR>
       <TD
         variant="mono"
-        className={cn(finalizado ? 'text-light-on-surface-variant' : 'text-light-primary')}
+        className={cn(
+          'font-semibold',
+          finalizado ? 'text-light-on-surface-variant' : 'text-light-primary',
+        )}
       >
         {ticket.codigo}
       </TD>

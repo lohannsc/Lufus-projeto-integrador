@@ -8,9 +8,7 @@ import {
   Atalho,
   DashboardGrid,
   Indicadores,
-  Metrica,
   Painel,
-  PainelDesempenho,
   PainelLateral,
   TabelaDistribuicao,
 } from './componentes'
@@ -28,11 +26,9 @@ import {
 
 /*
  * Tela 11 — Visão Geral do Gerente (dashboard_gerente).
- * Visão consolidada da operação em todos os Departamentos (RN §9.2 e §11)
- * e painel de desempenho pessoal.
- *
- * O desempenho pessoal do Gerente (aprovações e SLA pessoal) não tem fonte
- * de dados nos mocks da Etapa 4: as métricas aparecem sem valor.
+ * Visão consolidada da operação em todos os Departamentos (RN §9.2 e §11),
+ * na grade 8 + 4. Sem o bloco "Meu desempenho", exclusivo de Supervisor,
+ * Atendente de Triagem e Atendente Técnico (decisão de 13/12/2026).
  * Os atalhos levam às telas correspondentes do Gerenciamento.
  */
 export default function GerenteDashboard() {
@@ -85,14 +81,12 @@ function Conteudo({ tickets, demandas, departamentos, referencias }) {
           <StatCard
             label="Demandas vencidas"
             value={atrasadas}
-            valueTone={atrasadas ? 'error' : 'default'}
             helper={atrasadas ? 'Requer priorização' : 'Nenhuma demanda vencida'}
             helperTone={atrasadas ? 'error' : 'default'}
           />
           <StatCard
             label="SLA global"
             value={textoPercentual(sla)}
-            valueTone={sla ? 'success' : 'default'}
             helper={sla ? `${sla.noPrazo} de ${plural(sla.total, 'demanda')} no prazo` : undefined}
           />
         </Indicadores>
@@ -123,11 +117,6 @@ function Conteudo({ tickets, demandas, departamentos, referencias }) {
       }
       aside={
         <>
-          <PainelDesempenho>
-            <Metrica label="Aprovações no mês" value={null} />
-            <Metrica label="SLA pessoal" value={null} />
-          </PainelDesempenho>
-
           <PainelLateral title="Atalhos rápidos" icon="bolt">
             <nav aria-label="Atalhos de gerenciamento" className="flex flex-col gap-gutter-sm">
               <Atalho to={PATHS.gerenciamentoRelatorios}>Relatórios Operacionais</Atalho>

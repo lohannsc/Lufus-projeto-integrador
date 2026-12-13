@@ -161,7 +161,7 @@ function TabelaTickets({ tickets }) {
       <TBody>
         {tickets.map((ticket) => (
           <TR key={ticket.id_ticket}>
-            <TD variant="mono" className="text-light-primary">
+            <TD variant="mono" className="font-semibold text-light-primary">
               {ticket.codigo}
             </TD>
             <TD className="min-w-52 text-body-md">

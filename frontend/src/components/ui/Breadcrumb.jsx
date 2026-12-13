@@ -30,7 +30,10 @@ export default function Breadcrumb({ back, current, mono = false, className }) {
         {back.label}
       </BackComponent>
       <span aria-hidden="true">/</span>
-      <span aria-current="page" className={cn(mono && 'font-mono text-mono-sm text-light-primary')}>
+      <span
+        aria-current="page"
+        className={cn(mono && 'font-mono text-mono-sm font-semibold text-light-primary')}
+      >
         {current}
       </span>
     </nav>

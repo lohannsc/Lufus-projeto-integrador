@@ -16,19 +16,20 @@ import { SEM_DADOS, plural } from './indicadores'
  */
 
 /**
- * Grade principal. `topo`: faixa de indicadores na largura toda (como no
- * Dashboard do Administrador), para que os KPIs não fiquem espremidos ao lado
- * dos painéis laterais. Abaixo: conteúdo à esquerda (8/12) e painéis laterais
- * (4/12) em telas largas; empilhados nas demais.
+ * Grade 8 + 4 dos dashboards (Fase 4; Documento Mestre revisado em 13/12/2026):
+ * à esquerda (8/12), os KPIs (`topo`) seguidos dos gráficos e tabelas (`main`);
+ * à direita (4/12), o resumo operacional (`aside`). Gutter de 32px entre as
+ * colunas, 28px entre os blocos e rolagem natural da página (sem alturas
+ * fixas). Em telas menores, as colunas são empilhadas.
  */
 export function DashboardGrid({ topo, main, aside }) {
   return (
-    <div className="flex flex-col gap-gutter-xl">
-      {topo}
-      <div className="grid grid-cols-1 items-start gap-gutter-xl xl:grid-cols-12">
-        <div className="flex min-w-0 flex-col gap-gutter-xl xl:col-span-8">{main}</div>
-        <div className="flex min-w-0 flex-col gap-gutter-xl xl:col-span-4">{aside}</div>
+    <div className="grid grid-cols-1 items-start gap-x-[32px] gap-y-[28px] xl:grid-cols-12">
+      <div className="flex min-w-0 flex-col gap-[28px] xl:col-span-8">
+        {topo}
+        {main}
       </div>
+      <div className="flex min-w-0 flex-col gap-[28px] xl:col-span-4">{aside}</div>
     </div>
   )
 }
@@ -64,14 +65,12 @@ export function Painel({ label, className, children, ...header }) {
   )
 }
 
-const metricaTons = {
-  default: 'text-light-on-surface',
-  success: 'text-light-success',
-  primary: 'text-light-primary',
-}
-
-/** Métrica compacta dos painéis de desempenho (fundo lilás claro). */
-export function Metrica({ label, value, tone = 'default' }) {
+/**
+ * Métrica compacta dos painéis de desempenho (fundo lilás claro). O número
+ * usa sempre o grafite neutro (#1E1A22, `text-light-on-surface`): a cor não é
+ * usada como decoração do valor principal.
+ */
+export function Metrica({ label, value }) {
   const ausente = value == null
   return (
     <div className="flex min-w-0 flex-col gap-0.5 rounded bg-light-surface-container-low p-3">
@@ -79,7 +78,7 @@ export function Metrica({ label, value, tone = 'default' }) {
       <span
         className={cn(
           'font-headline text-headline-sm tabular-nums',
-          ausente ? 'text-light-on-surface-variant' : metricaTons[tone],
+          ausente ? 'text-light-on-surface-variant' : 'text-light-on-surface',
         )}
       >
         {ausente ? SEM_DADOS : value}
@@ -93,9 +92,12 @@ export function Metrica({ label, value, tone = 'default' }) {
   )
 }
 
-/** Painel "Desempenho pessoal" / "Meu desempenho" com duas métricas. */
+/**
+ * Painel "Meu desempenho" com duas métricas. Exibido somente para Supervisor,
+ * Atendente de Triagem e Atendente Técnico (não para Administrador e Gerente).
+ */
 export function PainelDesempenho({
-  title = 'Desempenho pessoal',
+  title = 'Meu desempenho',
   icon = 'insights',
   iconTone = 'secondary',
   descricao,
@@ -154,7 +156,9 @@ export function ItemRegistro({ codigo, titulo, detalhe, detalheTone = 'default',
   return (
     <li className="flex items-center justify-between gap-gutter-md rounded-md border border-light-outline-variant p-3">
       <div className="min-w-0">
-        <span className="block font-mono text-mono-sm text-light-primary">{codigo}</span>
+        <span className="block font-mono text-mono-sm font-semibold text-light-primary">
+          {codigo}
+        </span>
         <p className="font-body text-body-md text-light-on-surface">{titulo}</p>
         {detalhe && (
           <p
@@ -177,7 +181,9 @@ export function ItemCompacto({ codigo, titulo, action }) {
   return (
     <li className="flex items-center justify-between gap-gutter-md rounded bg-light-surface-container-low p-3">
       <div className="min-w-0">
-        <span className="block font-mono text-mono-sm text-light-primary">{codigo}</span>
+        <span className="block font-mono text-mono-sm font-semibold text-light-primary">
+          {codigo}
+        </span>
         <p className="font-label text-label-md text-light-on-surface">{titulo}</p>
       </div>
       {action && <div className="shrink-0">{action}</div>}

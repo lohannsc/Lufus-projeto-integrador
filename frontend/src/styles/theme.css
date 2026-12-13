@@ -164,16 +164,19 @@
   --spacing-sidebar-width: 244px;
 
   /*
-   * ---------- Famílias tipográficas (Design System tipográfico global) ----------
-   * Títulos e destaques: display. Corpo, formulários e UI: sans.
-   * IDs, códigos e protocolos: mono (pilha do sistema, sem fonte web).
-   * Os nomes antigos (headline, title, body, label) apontam para as famílias
-   * globais, para que todos os componentes sigam o mesmo padrão.
+   * ---------- Famílias tipográficas (tipografia oficial de 13/12/2026) ----------
+   * Mulish: títulos, KPIs e hierarquia de destaque (display, headline, title).
+   * Radio Canada Big: corpo, valores, formulários, abas, botões, labels e
+   * metadados (sans, body, label).
+   * Red Hat Mono: protocolos, códigos e dados técnicos (mono).
+   * Bebas Neue: exclusivamente a palavra LUFUS nos lockups da marca (brand).
+   * Os aliases antigos (headline, title, body, label) continuam apontando para
+   * as famílias globais, para que as classes existentes sigam o novo padrão.
    */
-  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Mulish', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-sans:
-    'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    'Radio Canada Big', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Red Hat Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-headline: var(--font-display);
   --font-title: var(--font-display);
   --font-body: var(--font-sans);
@@ -183,12 +186,36 @@
   /*
    * ---------- Escala tipográfica ----------
    * Os tokens do Tailwind (`text-*`) leem a escala centralizada em :root
-   * (`--type-*`, abaixo). Correspondência com o Design System:
-   *   headline-lg → KPI · headline-md → H1 · headline-sm → H2 · title-lg → H3
-   *   title-md → H4 · body-md e body-sm → Corpo/inputs · label-lg → H4 (UI)
-   *   label-md → Tabelas/menus/botões · label-sm → Labels · badge → Badges
-   *   display-lg: fora da tabela aprovada (mantido). mono-sm: IDs (12px).
+   * (`--type-*`, abaixo). Correspondência com a tabela oficial de 13/12/2026:
+   *   headline-lg → KPI principal · kpi-sm → KPI secundário
+   *   headline-md → H1 · headline-compact → H1 compacto (detalhes)
+   *   headline-sm → H2 · headline-xs → H2 interno (subníveis)
+   *   title-lg → H3 · title-md → título de item/lista
+   *   body-md → corpo principal/inputs · body-sm → corpo secundário
+   *   label-lg → abas e navegação · label-md → botões, tabelas e menus
+   *   label-sm → labels e metadados · badge → badges e microtexto
+   *   mono-sm → dados técnicos · brand → palavra LUFUS
+   *   display-lg: legado, sem equivalente na tabela; alinhado ao KPI principal.
+   * A marca (`text-brand`, Bebas Neue 28px, letter-spacing 0.06em) tem tamanho
+   * fixo: é identidade visual, não texto de conteúdo, e por isso não acompanha
+   * a preferência --escala-texto.
    */
+  --text-brand: 28px;
+  --text-brand--line-height: 1;
+  --text-brand--letter-spacing: 0.06em;
+  --text-brand--font-weight: 400;
+  --text-kpi-sm: var(--type-kpi-secondary-size);
+  --text-kpi-sm--line-height: var(--type-kpi-secondary-line-height);
+  --text-kpi-sm--letter-spacing: var(--type-kpi-letter-spacing);
+  --text-kpi-sm--font-weight: var(--type-kpi-secondary-weight);
+  --text-headline-compact: var(--type-h1-compact-size);
+  --text-headline-compact--line-height: var(--type-h1-line-height);
+  --text-headline-compact--letter-spacing: var(--type-h1-letter-spacing);
+  --text-headline-compact--font-weight: var(--type-h1-weight);
+  --text-headline-xs: var(--type-h2-sub-size);
+  --text-headline-xs--line-height: var(--type-h2-line-height);
+  --text-headline-xs--letter-spacing: var(--type-h2-letter-spacing);
+  --text-headline-xs--font-weight: var(--type-h2-weight);
   --text-display-lg: var(--type-display-size);
   --text-display-lg--line-height: var(--type-kpi-line-height);
   --text-display-lg--letter-spacing: var(--type-kpi-letter-spacing);
@@ -217,8 +244,8 @@
   --text-body-md--line-height: var(--type-body-line-height);
   --text-body-md--letter-spacing: var(--type-body-letter-spacing);
   --text-body-md--font-weight: var(--type-body-weight);
-  --text-body-sm: var(--type-body-size);
-  --text-body-sm--line-height: var(--type-body-line-height);
+  --text-body-sm: var(--type-body-secondary-size);
+  --text-body-sm--line-height: var(--type-body-secondary-line-height);
   --text-body-sm--letter-spacing: var(--type-body-letter-spacing);
   --text-body-sm--font-weight: var(--type-body-weight);
   --text-label-lg: var(--type-h4-size);
@@ -266,65 +293,78 @@
 }
 
 /*
- * Design System tipográfico global: escala aprovada em
- * references/novas-propostas/decisoes-tipografia.txt (10/12/2026), com o
- * título principal da página em 22px. Os valores são os tamanhos reais na
- * tela: a área de trabalho não usa mais o zoom de 85% (ver AppShell).
+ * Escala tipográfica oficial aprovada em 13/12/2026 (Documento Mestre
+ * revisado, seção A). Substitui a escala de 08–10/12/2026. Os valores são os
+ * tamanhos reais na tela; onde a tabela oficial dá um intervalo, usa-se o
+ * valor de referência do prompt da Fase 1.
  * Tamanho · peso · altura de linha · espaçamento entre letras.
  * --escala-texto: preferência de tamanho do texto (Configurações →
  * Acessibilidade; ver preferencias.css). Vale 1 por padrão, sem alterar a escala.
+ * Todo token de tamanho multiplica pela preferência, inclusive os compostos
+ * (kpi-secondary, h1-compact, h2-sub e body-secondary).
  */
 :root {
   --escala-texto: 1;
-  /* KPI / números de destaque — 28px */
-  --type-kpi-size: calc(28px * var(--escala-texto));
+  /* KPI principal (Mulish) — 32px, numerais tabulares */
+  --type-kpi-size: calc(32px * var(--escala-texto));
   --type-kpi-weight: 700;
-  --type-kpi-line-height: 1.2;
+  --type-kpi-line-height: 1.15;
   --type-kpi-letter-spacing: -0.02em;
-  /* Números de destaque do catálogo (36px + 3%): sem equivalente no documento; mantido. */
-  --type-display-size: calc(37px * var(--escala-texto));
-  /* H1, título principal da página — 22px */
-  --type-h1-size: calc(22px * var(--escala-texto));
+  /* KPI secundário (Mulish) — 22px, numerais tabulares */
+  --type-kpi-secondary-size: calc(22px * var(--escala-texto));
+  --type-kpi-secondary-weight: 700;
+  --type-kpi-secondary-line-height: 1.2;
+  /* Legado (display-lg): sem equivalente na tabela oficial; alinhado ao KPI principal. */
+  --type-display-size: calc(32px * var(--escala-texto));
+  /* H1, título principal da página (Mulish) — 24px */
+  --type-h1-size: calc(24px * var(--escala-texto));
   --type-h1-weight: 700;
   --type-h1-line-height: 1.3;
   --type-h1-letter-spacing: -0.015em;
-  /* H2, título de seção / modal — 18px */
+  /* H1 compacto, páginas de detalhes (Mulish) — 18px */
+  --type-h1-compact-size: calc(18px * var(--escala-texto));
+  /* H2, título de seção / modal (Mulish) — 18px */
   --type-h2-size: calc(18px * var(--escala-texto));
-  --type-h2-weight: 600;
+  --type-h2-weight: 700;
   --type-h2-line-height: 1.35;
   --type-h2-letter-spacing: -0.01em;
-  /* H3, título de card — 16px */
-  --type-h3-size: calc(16px * var(--escala-texto));
-  --type-h3-weight: 600;
+  /* H2 interno, subníveis (Mulish) — 16px */
+  --type-h2-sub-size: calc(16px * var(--escala-texto));
+  /* H3, títulos de grupos e cards (Mulish) — 15px */
+  --type-h3-size: calc(15px * var(--escala-texto));
+  --type-h3-weight: 700;
   --type-h3-line-height: 1.4;
   --type-h3-letter-spacing: -0.005em;
-  /* H4, subtítulo menor — 14px */
+  /* Título de item/lista e abas (title-md, label-lg) — 14px */
   --type-h4-size: calc(14px * var(--escala-texto));
   --type-h4-weight: 600;
   --type-h4-line-height: 1.4;
   --type-h4-letter-spacing: 0em;
-  /* Corpo principal / inputs — 14px */
+  /* Corpo principal, valores e inputs (Radio Canada Big) — 14px */
   --type-body-size: calc(14px * var(--escala-texto));
   --type-body-weight: 400;
   --type-body-line-height: 1.5;
   --type-body-letter-spacing: 0em;
-  /* Corpo secundário: tabelas / menus / botões — 13px */
+  /* Corpo secundário: descrições e textos auxiliares (Radio Canada Big) — 13px */
+  --type-body-secondary-size: calc(13px * var(--escala-texto));
+  --type-body-secondary-line-height: 1.45;
+  /* Botões, tabelas e menus (Radio Canada Big) — 13px */
   --type-ui-size: calc(13px * var(--escala-texto));
   --type-ui-weight: 500;
   --type-ui-line-height: 1.45;
   --type-ui-letter-spacing: 0em;
-  /* Rótulos de campo — 12px */
+  /* Labels e metadados (Radio Canada Big) — 12px */
   --type-label-size: calc(12px * var(--escala-texto));
   --type-label-weight: 600;
-  --type-label-line-height: 1.3;
+  --type-label-line-height: 1.35;
   --type-label-letter-spacing: 0.01em;
-  /* Badges / metadados / datas — 11px */
-  --type-badge-size: calc(11px * var(--escala-texto));
+  /* Badges e microtexto (Radio Canada Big) — 11,5px */
+  --type-badge-size: calc(11.5px * var(--escala-texto));
   --type-badge-weight: 600;
   --type-badge-line-height: 1.2;
   --type-badge-letter-spacing: 0.03em;
-  /* IDs, códigos e protocolos — 12px (fonte mono do sistema; sem JetBrains Mono) */
-  --type-mono-size: calc(12px * var(--escala-texto));
+  /* Dados técnicos: protocolos, datas, e-mails, SLA e contadores (Red Hat Mono) — 13px */
+  --type-mono-size: calc(13px * var(--escala-texto));
   --type-mono-weight: 500;
   --type-mono-line-height: 1.4;
 }

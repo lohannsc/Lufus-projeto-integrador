@@ -23,6 +23,7 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /* Corpo, formulários e UI em Radio Canada Big (via --font-body). */
   body {
     font-family: var(--font-body);
     font-weight: 400;
@@ -38,14 +39,19 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Protótipos: títulos sem classe tipográfica usam peso 500. */
+  /*
+   * Tipografia oficial (13/12/2026): títulos sem classe tipográfica usam
+   * Mulish (família de títulos) com peso 700. As classes `font-*` e `text-*`
+   * dos componentes continuam prevalecendo sobre esta regra de base.
+   */
   h1,
   h2,
   h3,
   h4,
   h5,
   h6 {
-    font-weight: 500;
+    font-family: var(--font-headline);
+    font-weight: 700;
   }
 }
 

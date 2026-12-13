@@ -31,20 +31,26 @@ export function BrandMark({ variant = 'light', className }) {
   )
 }
 
-/** Marca + nome usados no topo da barra lateral ("Lufus / Helpdesk"). */
+/*
+ * Tipografia dos lockups (13/12/2026): Bebas Neue (`font-brand text-brand`,
+ * 28px, letter-spacing 0.06em) somente na palavra LUFUS; "Helpdesk" usa
+ * Radio Canada Big (`font-label`). Nunca aplicar Bebas Neue à expressão inteira.
+ */
+
+/** Marca + nome usados no topo da barra lateral ("LUFUS / Helpdesk"). */
 export function BrandSidebarLockup({ className }) {
   return (
     <div className={cn('flex items-center gap-gutter-md', className)}>
       <BrandMark />
       <div className="flex flex-col leading-tight">
-        <span className="font-title text-title-lg text-white">Lufus</span>
+        <span className="font-brand text-brand text-white uppercase">Lufus</span>
         <span className="font-label text-label-md text-white/70">Helpdesk</span>
       </div>
     </div>
   )
 }
 
-/** Logo grande com o nome em Bebas Neue (painel claro das telas de autenticação). */
+/** Logo grande com o nome (painel claro das telas de autenticação). */
 export function BrandHero({ className }) {
   return (
     <div className={cn('flex flex-col items-center gap-5 text-center', className)}>
@@ -54,8 +60,9 @@ export function BrandHero({ className }) {
         className="h-32 w-32 object-contain"
         style={{ filter: 'drop-shadow(0 8px 20px rgba(20, 16, 22, 0.22))' }}
       />
-      <span className="font-brand text-[2.35rem] leading-none tracking-wider text-light-on-surface uppercase">
-        Lufus Helpdesk
+      <span className="flex items-baseline gap-2 text-light-on-surface">
+        <span className="font-brand text-brand uppercase">Lufus</span>
+        <span className="font-label text-title-md">Helpdesk</span>
       </span>
     </div>
   )

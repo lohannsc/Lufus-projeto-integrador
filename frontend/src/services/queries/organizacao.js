@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as organizacao from '../organizacao'
 import { queryKeys } from './keys'
 
@@ -39,4 +39,33 @@ export const useEquipe = (id) =>
     queryKey: queryKeys.equipe(id),
     queryFn: () => organizacao.obterEquipe(id),
     enabled: id != null,
+  })
+
+/**
+ * Alterações de contas e de alocação: invalidam a organização (usuários,
+ * equipes e departamentos exibem os mesmos vínculos) e, na alocação, também
+ * Tickets e Demandas (a mudança de função pode desatribuir Demandas).
+ */
+function useOrganizacaoMutation(mutationFn, { atendimento = false } = {}) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn,
+    onSettled: () =>
+      Promise.all(
+        [
+          ['organizacao'],
+          ...(atendimento ? [['tickets'], ['demandas'], queryKeys.limites] : []),
+        ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+      ),
+  })
+}
+
+export const useCriarUsuario = () => useOrganizacaoMutation(organizacao.criarUsuario)
+export const useEditarUsuario = () =>
+  useOrganizacaoMutation(({ id, ...dados }) => organizacao.editarUsuario(id, dados))
+export const useInativarUsuario = () => useOrganizacaoMutation(organizacao.inativarUsuario)
+export const useReativarUsuario = () => useOrganizacaoMutation(organizacao.reativarUsuario)
+export const useAlocarUsuario = () =>
+  useOrganizacaoMutation(({ id, ...dados }) => organizacao.alocarUsuario(id, dados), {
+    atendimento: true,
   })

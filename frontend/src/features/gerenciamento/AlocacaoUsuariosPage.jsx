@@ -1,20 +1,15 @@
 import { useState } from 'react'
 import Badge from '@/components/ui/Badge'
+import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import EmptyState from '@/components/ui/EmptyState'
 import Select from '@/components/ui/Select'
 import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/Table'
 import { useSession } from '@/app/session/session-context'
-import { useDepartamentos, useReferencias, useUsuarios } from '@/services/queries'
+import { useDepartamentos, useEquipes, useReferencias, useUsuarios } from '@/services/queries'
 import { AguardarConsultas } from '@/features/triagem/componentes'
-import {
-  AcaoIndisponivel,
-  BarraLista,
-  Busca,
-  Nota,
-  PaginaGerenciamento,
-  Restrito,
-} from './componentes'
+import AlocacaoModal from './AlocacaoModal'
+import { BarraLista, Busca, Nota, PaginaGerenciamento, Restrito } from './componentes'
 import { contem, descreverAlocacao, ehGerente, fazGestao } from './regras'
 
 /*
@@ -24,8 +19,9 @@ import { contem, descreverAlocacao, ehGerente, fazGestao } from './regras'
  * função o usuário é Não alocado (RN §8.1). Pendências de obrigatoriedade
  * (técnico sem Equipe, Triagem fora da Central) ficam destacadas (RN §8.2 e §9).
  *
- * Definir função e alocar (RN §8.6 e §9.1) ainda não tem operação na camada de
- * dados: as ações do protótipo aparecem desabilitadas para o Gerente.
+ * Alocar função / Editar alocação (IS-12; RN §8.6 e §9.1): exclusivas do
+ * Gerente, em um único modal (AlocacaoModal). Contas inativas não são alocadas:
+ * a reativação é feita antes, na Administração.
  */
 
 const TODAS = ''
@@ -50,10 +46,11 @@ export default function AlocacaoUsuariosPage() {
 function Alocacao({ gerente }) {
   const usuarios = useUsuarios()
   const departamentos = useDepartamentos()
+  const equipes = useEquipes()
   const referencias = useReferencias()
   return (
     <AguardarConsultas
-      queries={[usuarios, departamentos, referencias]}
+      queries={[usuarios, departamentos, equipes, referencias]}
       titulo="Não foi possível carregar os usuários"
       carregando="Carregando os usuários"
     >
@@ -62,6 +59,7 @@ function Alocacao({ gerente }) {
           gerente={gerente}
           usuarios={usuarios.data}
           departamentos={departamentos.data}
+          equipes={equipes.data}
           funcoes={referencias.data.funcoes_operacionais}
         />
       )}
@@ -69,9 +67,10 @@ function Alocacao({ gerente }) {
   )
 }
 
-function Lista({ gerente, usuarios, departamentos, funcoes }) {
+function Lista({ gerente, usuarios, departamentos, equipes, funcoes }) {
   const [busca, setBusca] = useState('')
   const [funcao, setFuncao] = useState(TODAS)
+  const [alocando, setAlocando] = useState(null)
   const visiveis = usuarios
     .filter((u) =>
       funcao === TODAS
@@ -150,9 +149,20 @@ function Lista({ gerente, usuarios, departamentos, funcoes }) {
                   </TD>
                   {gerente && (
                     <TD align="right">
-                      <AcaoIndisponivel variant={usuario.funcao ? 'secondary' : 'primary'}>
+                      <Button
+                        size="sm"
+                        variant={usuario.funcao ? 'secondary' : 'primary'}
+                        disabled={!usuario.ativo}
+                        title={
+                          usuario.ativo
+                            ? undefined
+                            : 'Contas inativas não são alocadas: reative a conta na Administração.'
+                        }
+                        onClick={() => setAlocando(usuario)}
+                        aria-label={`${usuario.funcao ? 'Editar alocação' : 'Alocar função'} de ${usuario.nome_completo}`}
+                      >
                         {usuario.funcao ? 'Editar alocação' : 'Alocar função'}
-                      </AcaoIndisponivel>
+                      </Button>
                     </TD>
                   )}
                 </TR>
@@ -169,11 +179,21 @@ function Lista({ gerente, usuarios, departamentos, funcoes }) {
       <div className="px-gutter-xl pt-gutter-md pb-gutter-xl">
         <Nota titulo="Regras de alocação:">
           cada usuário tem no máximo uma função operacional; o Atendente Técnico precisa de uma
-          Equipe e o Atendente de Triagem pertence ao Departamento Central de Atendimento. A
-          definição de função e a alocação ainda não estão disponíveis nesta versão; a criação de
-          contas fica na Administração.
+          Equipe e o Atendente de Triagem pertence ao Departamento Central de Atendimento. O
+          Supervisor tem um único nível de escopo (Equipes ou Departamentos). A movimentação de
+          atendentes entre Equipes ainda depende de decisão; a criação de contas fica na
+          Administração.
         </Nota>
       </div>
+      {alocando && (
+        <AlocacaoModal
+          usuario={alocando}
+          funcoes={funcoes}
+          equipes={equipes}
+          departamentos={departamentos}
+          onClose={() => setAlocando(null)}
+        />
+      )}
     </Card>
   )
 }

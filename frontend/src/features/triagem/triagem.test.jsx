@@ -342,6 +342,9 @@ describe('Detalhes do Ticket', () => {
   })
 
   it('a Central cancela uma demanda com justificativa, preservando o histórico', async () => {
+    const eventosAntes = getDb().historicoFluxo.filter(
+      (h) => h.evento === 'CANCELAMENTO_CENTRAL',
+    ).length
     abrirComo(U.lucas, ticketPath(2489))
     fireEvent.click(await screen.findByRole('button', { name: 'Cancelar demanda DM-7814' }))
     const dialogo = await screen.findByRole('dialog', { name: 'Cancelar DM-7814' })
@@ -351,6 +354,12 @@ describe('Detalhes do Ticket', () => {
       target: { value: 'Solicitante resolveu por conta própria.' },
     })
     fireEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar demanda' }))
+    // Única demanda do Ticket: aviso do último cancelamento (PA-4, S1) antes de prosseguir.
+    const aviso = await screen.findByRole('dialog', { name: 'Última demanda não finalizada' })
+    expect(within(aviso).getByRole('alert').textContent).toBe(
+      'Esta é a última Demanda não finalizada deste Ticket. Ao cancelá-la, o Ticket passará automaticamente para Cancelado. Deseja continuar?',
+    )
+    fireEvent.click(within(aviso).getByRole('button', { name: 'Continuar com o cancelamento' }))
     // Responsável em atendimento: Confirmar encaminhamento antes do cancelamento.
     const confirmacao = await screen.findByRole('dialog', { name: 'Confirmar encaminhamento' })
     expect(
@@ -367,11 +376,105 @@ describe('Detalhes do Ticket', () => {
     expect(
       byId(db, 'statusTicket', byId(db, 'tickets', dm.id_ticket).id_status_ticket).codigo,
     ).toBe('cancelado')
+    // Confirmação após o aviso: exatamente um evento de cancelamento, sem duplicidade.
+    const eventos = db.historicoFluxo.filter((h) => h.evento === 'CANCELAMENTO_CENTRAL')
+    expect(eventos).toHaveLength(eventosAntes + 1)
+    const daDemanda = eventos.filter((h) => h.id_demanda === dm.id_demanda)
+    expect(daDemanda).toHaveLength(1)
+    expect(daDemanda[0].descricao).toContain('Solicitante resolveu por conta própria.')
+  })
+
+  it('sem aviso de último cancelamento quando restam outras demandas não finalizadas', async () => {
+    // TK-2483: DM-7811 (Em atendimento) e DM-7804 (Em validação, não finalizada).
+    abrirComo(U.lucas, ticketPath(2483))
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancelar demanda DM-7811' }))
+    const dialogo = await screen.findByRole('dialog', { name: 'Cancelar DM-7811' })
+    fireEvent.change(within(dialogo).getByLabelText('Justificativa', { exact: false }), {
+      target: { value: 'Substituída por outra demanda.' },
+    })
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar demanda' }))
+    const confirmacao = await screen.findByRole('dialog', { name: 'Confirmar encaminhamento' })
+    expect(screen.queryByRole('dialog', { name: 'Última demanda não finalizada' })).toBeNull()
+    await within(confirmacao).findByText(/Camila Duarte/)
+    await waitFor(() =>
+      expect(within(confirmacao).getByRole('button', { name: 'Confirmar' }).disabled).toBe(false),
+    )
+    fireEvent.click(within(confirmacao).getByRole('button', { name: 'Confirmar' }))
+    expect(await screen.findByText('DM-7811 cancelada pela Central.')).toBeTruthy()
+    const db = getDb()
+    const ticket = byId(db, 'tickets', db.demandas.find((d) => d.numero_demanda === 7811).id_ticket)
+    expect(byId(db, 'statusTicket', ticket.id_status_ticket).codigo).not.toBe('cancelado')
+  })
+
+  it('desistir no aviso de último cancelamento não altera a demanda nem o ticket', async () => {
+    const db = getDb()
+    const dm = db.demandas.find((d) => d.numero_demanda === 7814)
+    const ticket = byId(db, 'tickets', dm.id_ticket)
+    const [statusDemanda, statusTicket] = [dm.id_status_demanda, ticket.id_status_ticket]
+    abrirComo(U.lucas, ticketPath(2489))
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancelar demanda DM-7814' }))
+    const dialogo = await screen.findByRole('dialog', { name: 'Cancelar DM-7814' })
+    fireEvent.change(within(dialogo).getByLabelText('Justificativa', { exact: false }), {
+      target: { value: 'Teste de desistência.' },
+    })
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar demanda' }))
+    const aviso = await screen.findByRole('dialog', { name: 'Última demanda não finalizada' })
+    fireEvent.click(within(aviso).getByRole('button', { name: 'Voltar' }))
+    // Volta ao formulário, com a justificativa preservada; nada foi enviado.
+    const formulario = await screen.findByRole('dialog', { name: 'Cancelar DM-7814' })
+    expect(within(formulario).getByLabelText('Justificativa', { exact: false }).value).toBe(
+      'Teste de desistência.',
+    )
+    expect(dm.id_status_demanda).toBe(statusDemanda)
+    expect(ticket.id_status_ticket).toBe(statusTicket)
+    fireEvent.click(within(formulario).getByRole('button', { name: 'Voltar' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(dm.id_status_demanda).toBe(statusDemanda)
     expect(
-      db.historicoFluxo.find(
+      db.historicoFluxo.some(
         (h) => h.id_demanda === dm.id_demanda && h.evento === 'CANCELAMENTO_CENTRAL',
-      ).descricao,
-    ).toContain('Solicitante resolveu por conta própria.')
+      ),
+    ).toBe(false)
+  })
+
+  it('aviso de último cancelamento com outra demanda encerrada não anuncia Ticket Cancelado', async () => {
+    // TK-2483 com DM-7804 já encerrada: cancelar DM-7811 finaliza todas, mas o
+    // Ticket não passa a Cancelado (há demanda encerrada); fica para a Triagem encerrar.
+    const db = getDb()
+    db.demandas.find((d) => d.numero_demanda === 7804).id_status_demanda = db.statusDemanda.find(
+      (s) => s.codigo === 'encerrada',
+    ).id_status_demanda
+    abrirComo(U.lucas, ticketPath(2483))
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancelar demanda DM-7811' }))
+    const dialogo = await screen.findByRole('dialog', { name: 'Cancelar DM-7811' })
+    fireEvent.change(within(dialogo).getByLabelText('Justificativa', { exact: false }), {
+      target: { value: 'Não será mais atendida.' },
+    })
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar demanda' }))
+    const aviso = await screen.findByRole('dialog', { name: 'Última demanda não finalizada' })
+    expect(within(aviso).getByRole('alert').textContent).toContain(
+      'o Ticket ficará pronto para o encerramento pela Triagem',
+    )
+    expect(within(aviso).getByRole('alert').textContent).not.toContain('Cancelado')
+
+    // Continuar: um único cancelamento; o Ticket não passa a Cancelado.
+    fireEvent.click(within(aviso).getByRole('button', { name: 'Continuar com o cancelamento' }))
+    const confirmacao = await screen.findByRole('dialog', { name: 'Confirmar encaminhamento' })
+    await within(confirmacao).findByText(/Camila Duarte/)
+    await waitFor(() =>
+      expect(within(confirmacao).getByRole('button', { name: 'Confirmar' }).disabled).toBe(false),
+    )
+    fireEvent.click(within(confirmacao).getByRole('button', { name: 'Confirmar' }))
+    expect(await screen.findByText('DM-7811 cancelada pela Central.')).toBeTruthy()
+    const dm = db.demandas.find((d) => d.numero_demanda === 7811)
+    expect(
+      db.historicoFluxo.filter(
+        (h) => h.id_demanda === dm.id_demanda && h.evento === 'CANCELAMENTO_CENTRAL',
+      ),
+    ).toHaveLength(1)
+    expect(
+      byId(db, 'statusTicket', byId(db, 'tickets', dm.id_ticket).id_status_ticket).codigo,
+    ).toBe('em-andamento')
   })
 
   it('registra assentamento imutável no ticket', async () => {
@@ -494,7 +597,17 @@ describe('Fila Vencida', () => {
       target: { value: 'Atendimento não será mais realizado.' },
     })
     fireEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar demanda' }))
+    // Única demanda do Ticket: aviso do último cancelamento (PA-4, S1).
+    const aviso = await screen.findByRole('dialog', { name: 'Última demanda não finalizada' })
+    fireEvent.click(within(aviso).getByRole('button', { name: 'Continuar com o cancelamento' }))
     expect(await screen.findByText('DM-7797 cancelada pela Central.')).toBeTruthy()
+    const db = getDb()
+    const dm = db.demandas.find((d) => d.numero_demanda === 7797)
+    expect(
+      db.historicoFluxo.filter(
+        (h) => h.id_demanda === dm.id_demanda && h.evento === 'CANCELAMENTO_CENTRAL',
+      ),
+    ).toHaveLength(1)
   })
 
   it('a Central consulta detalhes e Checklist da demanda vencida', async () => {

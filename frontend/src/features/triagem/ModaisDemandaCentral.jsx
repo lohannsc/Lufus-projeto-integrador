@@ -5,7 +5,7 @@ import Modal from '@/components/ui/Modal'
 import Select from '@/components/ui/Select'
 import Textarea from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/toast-context'
-import { useCancelarDemanda, useEncaminharDemanda, useEquipes } from '@/services/queries'
+import { useCancelarDemanda, useEncaminharDemanda, useEquipes, useTicket } from '@/services/queries'
 import { ConfirmarEncaminhamento } from '@/features/demandas/EncaminhamentoModais'
 import { useConfirmacaoEncaminhamento } from '@/features/demandas/useConfirmacaoEncaminhamento'
 import { ErroOperacao } from './componentes'
@@ -17,16 +17,41 @@ import { ErroOperacao } from './componentes'
  *   atendente, que passa pela validação. Histórico preservado. Se o
  *   responsável ainda tiver participação aberta, o modal Confirmar
  *   encaminhamento é exibido antes (PA-4; Documento Mestre §12.7).
+ * - Aviso antes do último cancelamento (PA-4, S1; Documento Mestre §7.7):
+ *   quando a Demanda é a última não finalizada do Ticket, um aviso é exibido
+ *   antes da confirmação. "Não finalizada" = qualquer status que não seja
+ *   Encerrada (Validada) nem Cancelado — inclusive Vencida. O aviso não bloqueia
+ *   nem altera nada: Voltar retorna ao formulário; Continuar segue o fluxo
+ *   normal (e o Ticket muda de status somente pela regra do domínio).
  * - Encaminhar para atendente (fila Vencida): atendentes da Equipe ou
  *   Supervisor, com as regras de atribuição existentes (limite validado pela API).
  */
+
+const FINALIZADAS = ['encerrada', 'cancelado']
+
+/**
+ * Consequência do cancelamento quando a Demanda é a última não finalizada do
+ * Ticket, ou null quando ainda restam outras não finalizadas (ou o Ticket não
+ * foi carregado). Com as demais todas canceladas (ou sem outras), o Ticket
+ * passa automaticamente a Cancelado (Situação B); havendo alguma validada, ele
+ * permanece Em andamento, pronto para o encerramento pela Triagem.
+ */
+function avisoUltimoCancelamento(demanda, ticket) {
+  if (!ticket?.demandas) return null
+  const outras = ticket.demandas.filter((d) => d.id_demanda !== demanda.id_demanda)
+  if (outras.some((d) => !FINALIZADAS.includes(d.status.codigo))) return null
+  return outras.some((d) => d.status.codigo === 'encerrada') ? 'encerramento' : 'cancelamento'
+}
 
 export function CancelarDemandaModal({ demanda, onClose }) {
   const toast = useToast()
   const cancelar = useCancelarDemanda()
   const etapa = useConfirmacaoEncaminhamento(demanda)
+  const ticket = useTicket(demanda.ticket?.id_ticket ?? demanda.id_ticket)
   const [justificativa, setJustificativa] = useState('')
   const [erro, setErro] = useState(null)
+  const [aviso, setAviso] = useState(null)
+  const [verificando, setVerificando] = useState(false)
 
   function executar() {
     cancelar.mutate(
@@ -40,12 +65,33 @@ export function CancelarDemandaModal({ demanda, onClose }) {
     )
   }
 
-  function confirmar(event) {
+  async function confirmar(event) {
     event.preventDefault()
     if (!justificativa.trim()) {
       setErro('Informe a justificativa do cancelamento.')
       return
     }
+    // As demandas do Ticket decidem o aviso; se ainda não carregaram, busca antes.
+    let dados = ticket.data
+    if (!dados) {
+      setVerificando(true)
+      dados = (await ticket.refetch()).data
+      setVerificando(false)
+      if (!dados) {
+        setErro('Não foi possível verificar as demandas do Ticket. Tente novamente.')
+        return
+      }
+    }
+    const consequencia = avisoUltimoCancelamento(demanda, dados)
+    if (consequencia) {
+      setAviso(consequencia)
+      return
+    }
+    etapa.prosseguir(executar)
+  }
+
+  function continuarAposAviso() {
+    setAviso(null)
     etapa.prosseguir(executar)
   }
 
@@ -59,6 +105,32 @@ export function CancelarDemandaModal({ demanda, onClose }) {
         pending={cancelar.isPending}
         error={cancelar.error}
       />
+    )
+  }
+
+  if (aviso) {
+    return (
+      <Modal
+        open
+        onClose={onClose}
+        size="sm"
+        title="Última demanda não finalizada"
+        description={`Cancelar ${demanda.codigo}`}
+      >
+        <div className="flex flex-col gap-gutter-lg">
+          <p role="alert" className="font-body text-body-md text-light-on-surface">
+            {aviso === 'cancelamento'
+              ? 'Esta é a última Demanda não finalizada deste Ticket. Ao cancelá-la, o Ticket passará automaticamente para Cancelado. Deseja continuar?'
+              : 'Esta é a última Demanda não finalizada deste Ticket. Ao cancelá-la, todas as Demandas estarão finalizadas e o Ticket ficará pronto para o encerramento pela Triagem. Deseja continuar?'}
+          </p>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <Button variant="secondary" onClick={() => setAviso(null)}>
+              Voltar
+            </Button>
+            <Button onClick={continuarAposAviso}>Continuar com o cancelamento</Button>
+          </div>
+        </div>
+      </Modal>
     )
   }
 
@@ -89,7 +161,7 @@ export function CancelarDemandaModal({ demanda, onClose }) {
           <Button variant="secondary" onClick={onClose} disabled={cancelar.isPending}>
             Voltar
           </Button>
-          <Button type="submit" loading={cancelar.isPending}>
+          <Button type="submit" loading={cancelar.isPending || verificando}>
             Cancelar demanda
           </Button>
         </div>

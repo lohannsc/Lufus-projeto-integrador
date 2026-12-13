@@ -473,7 +473,7 @@ describe('Relatório de produtividade de Serviços realizados', () => {
 })
 
 describe('Estrutura e alocação', () => {
-  it('Alocação mostra perfil, função e pendências; ações indisponíveis para o Gerente', async () => {
+  it('Alocação mostra perfil, função e pendências; ações do Gerente (IS-12)', async () => {
     abrirComo(U.helena, '/gerenciamento/operacional/alocacoes')
     const tabela = within(await regiao('Usuários e alocações')).getByRole('table')
     const linha = (nome) => linhas(tabela).find((l) => l.textContent.includes(nome))
@@ -481,7 +481,9 @@ describe('Estrutura e alocação', () => {
     const beatriz = linha('Beatriz Costa')
     expect(beatriz.textContent).toContain('Não alocado')
     expect(beatriz.textContent).toContain('Sem vínculo')
-    expect(within(beatriz).getByRole('button', { name: 'Alocar função' }).disabled).toBe(true)
+    expect(
+      within(beatriz).getByRole('button', { name: 'Alocar função de Beatriz Costa' }).disabled,
+    ).toBe(false)
 
     expect(linha('Lucas Ferreira').textContent).toContain('Central')
     expect(linha('Camila Duarte').textContent).toContain(
@@ -491,7 +493,14 @@ describe('Estrutura e alocação', () => {
       'Supervisão: Departamento Tecnologia da Informação',
     )
     expect(
-      within(linha('Lucas Ferreira')).getByRole('button', { name: 'Editar alocação' }).disabled,
+      within(linha('Lucas Ferreira')).getByRole('button', {
+        name: 'Editar alocação de Lucas Ferreira',
+      }).disabled,
+    ).toBe(false)
+    // Conta inativa não é alocada (reativação antes, na Administração).
+    expect(
+      within(linha('Thiago Mendes')).getByRole('button', { name: 'Alocar função de Thiago Mendes' })
+        .disabled,
     ).toBe(true)
 
     fireEvent.change(screen.getByRole('combobox', { name: 'Filtrar por função' }), {
@@ -501,6 +510,151 @@ describe('Estrutura e alocação', () => {
       'Beatriz Costabeatriz.costa@empresa.com.br',
       'Thiago Mendesthiago.mendes@empresa.com.br',
     ])
+  })
+
+  it('Gerente aloca função e Equipe a um usuário Não alocado (IS-12)', async () => {
+    abrirComo(U.helena, '/gerenciamento/operacional/alocacoes')
+    const tabela = within(await regiao('Usuários e alocações')).getByRole('table')
+    const beatriz = linhas(tabela).find((l) => l.textContent.includes('Beatriz Costa'))
+    fireEvent.click(within(beatriz).getByRole('button', { name: 'Alocar função de Beatriz Costa' }))
+    const dialogo = await screen.findByRole('dialog', { name: 'Alocar função' })
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Alocar função' }))
+    expect(within(dialogo).getByText('Selecione a função operacional.')).toBeTruthy()
+
+    fireEvent.change(within(dialogo).getByLabelText('Função operacional', { exact: false }), {
+      target: { value: 'tecnico' },
+    })
+    // Sem Equipe: a API recusa (o Atendente Técnico precisa de uma Equipe).
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Alocar função' }))
+    expect(
+      await within(dialogo).findByText('O Atendente Técnico precisa de uma Equipe.'),
+    ).toBeTruthy()
+    const equipe = within(dialogo).getByLabelText('Equipe', { exact: false })
+    // Somente Equipes técnicas (as da Central não aparecem para o Técnico).
+    expect(within(equipe).queryByRole('option', { name: /Triagem/ })).toBeNull()
+    fireEvent.change(equipe, { target: { value: '4' } })
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Alocar função' }))
+    expect(await screen.findByText('Alocação de Beatriz Costa atualizada.')).toBeTruthy()
+    await waitFor(() =>
+      expect(
+        linhas(tabela).find((l) => l.textContent.includes('Beatriz Costa')).textContent,
+      ).toContain('Suporte Estações de Trabalho'),
+    )
+  })
+
+  it('Editar alocação com mudança de função mostra e aplica a desatribuição (IS-6)', async () => {
+    // Mudança de função exige perfil compatível: Camila com perfis Técnico e Triagem.
+    getDb().usuarios.find((u) => u.id_usuario === U.camila).ids_perfil_acesso = [4, 5]
+    abrirComo(U.helena, '/gerenciamento/operacional/alocacoes')
+    const tabela = within(await regiao('Usuários e alocações')).getByRole('table')
+    const camila = linhas(tabela).find((l) => l.textContent.includes('Camila Duarte'))
+    fireEvent.click(
+      within(camila).getByRole('button', { name: 'Editar alocação de Camila Duarte' }),
+    )
+    const dialogo = await screen.findByRole('dialog', { name: 'Editar alocação' })
+    fireEvent.change(within(dialogo).getByLabelText('Função operacional', { exact: false }), {
+      target: { value: 'triagem' },
+    })
+    const impacto = within(dialogo).getByRole('region', {
+      name: 'Demandas afetadas pela mudança de função',
+    })
+    await waitFor(() => expect(impacto.textContent).toContain('4 demandas ficarão sem responsável'))
+    expect(impacto.textContent).toContain('Em validação): DM-7799')
+    expect(impacto.textContent).toMatch(/Para retomada: .*DM-7811/)
+    fireEvent.change(
+      within(dialogo).getByLabelText('Equipe da Central de Atendimento', { exact: false }),
+      {
+        target: { value: '1' },
+      },
+    )
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Salvar alocação' }))
+    expect(
+      await screen.findByText(
+        'Alocação de Camila Duarte atualizada; 4 demandas desatribuídas pela mudança de função.',
+      ),
+    ).toBeTruthy()
+    const db = getDb()
+    const dm = (n) => db.demandas.find((d) => d.numero_demanda === n)
+    const status = (n) =>
+      db.statusDemanda.find((s) => s.id_status_demanda === dm(n).id_status_demanda).codigo
+    expect(status(7799)).toBe('aguardando-validacao')
+    expect(status(7811)).toBe('pendente-em-atendimento')
+    expect(dm(7811).id_usuario_responsavel).toBeNull()
+  })
+
+  it('oferece só funções básicas compatíveis com o perfil; Gerente e Administrador nunca', async () => {
+    const opcoes = async (nome) => {
+      const tabela = within(await regiao('Usuários e alocações')).getByRole('table')
+      const linha = linhas(tabela).find((l) => l.textContent.includes(nome))
+      fireEvent.click(within(linha).getByRole('button', { name: new RegExp(`de ${nome}$`) }))
+      const dialogo = await screen.findByRole('dialog')
+      const valores = within(within(dialogo).getByLabelText('Função operacional', { exact: false }))
+        .getAllByRole('option')
+        .map((o) => o.textContent)
+      fireEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+      return valores
+    }
+    // Conta sem perfil de acesso (P-01 pendente): todas as funções básicas.
+    getDb().usuarios.find((u) => u.id_usuario === U.beatriz).ids_perfil_acesso = []
+    abrirComo(U.helena, '/gerenciamento/operacional/alocacoes')
+    expect(await opcoes('Beatriz Costa')).toEqual([
+      'Selecione a função',
+      'Supervisor',
+      'Atendente Técnico',
+      'Atendente de Triagem',
+    ])
+    // Perfil Atendente Técnico: só a função correspondente.
+    expect(await opcoes('Paulo Henrique')).toEqual(['Selecione a função', 'Atendente Técnico'])
+  })
+
+  it('função de Gestão não é alterada pela Alocação: o modal explica o bloqueio', async () => {
+    abrirComo(U.helena, '/gerenciamento/operacional/alocacoes')
+    const tabela = within(await regiao('Usuários e alocações')).getByRole('table')
+    const renata = linhas(tabela).find((l) => l.textContent.includes('Renata Almeida'))
+    fireEvent.click(
+      within(renata).getByRole('button', { name: 'Editar alocação de Renata Almeida' }),
+    )
+    const dialogo = await screen.findByRole('dialog', { name: 'Editar alocação' })
+    expect(within(dialogo).getByRole('alert').textContent).toBe(
+      'A função de Gestão (Administrador) não é atribuída nem alterada pela Alocação.',
+    )
+    expect(within(dialogo).queryByRole('button', { name: 'Salvar alocação' })).toBeNull()
+  })
+
+  it('mudança de função que deixaria Demandas fora do escopo mostra a recusa e não altera nada', async () => {
+    const db = getDb()
+    db.usuarios.find((u) => u.id_usuario === U.camila).ids_perfil_acesso = [4, 3]
+    const antes = JSON.stringify([db.demandas, db.atribuicoesDemanda, db.historicoFluxo])
+    abrirComo(U.helena, '/gerenciamento/operacional/alocacoes')
+    const tabela = within(await regiao('Usuários e alocações')).getByRole('table')
+    const camila = linhas(tabela).find((l) => l.textContent.includes('Camila Duarte'))
+    fireEvent.click(
+      within(camila).getByRole('button', { name: 'Editar alocação de Camila Duarte' }),
+    )
+    const dialogo = await screen.findByRole('dialog', { name: 'Editar alocação' })
+    fireEvent.change(within(dialogo).getByLabelText('Função operacional', { exact: false }), {
+      target: { value: 'supervisor' },
+    })
+    fireEvent.click(within(dialogo).getByRole('checkbox', { name: /Suporte Interno/ }))
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Salvar alocação' }))
+    expect(
+      await within(dialogo).findByText(/tem Demandas ativas em Equipes fora do novo escopo/),
+    ).toBeTruthy()
+    expect(JSON.stringify([db.demandas, db.atribuicoesDemanda, db.historicoFluxo])).toBe(antes)
+    expect(db.usuarios.find((u) => u.id_usuario === U.camila).id_funcao_operacional).toBe(4)
+  })
+
+  it('Editar alocação mantém a Equipe atual do atendente (movimentação pendente)', async () => {
+    abrirComo(U.helena, '/gerenciamento/operacional/alocacoes')
+    const tabela = within(await regiao('Usuários e alocações')).getByRole('table')
+    const paulo = linhas(tabela).find((l) => l.textContent.includes('Paulo Henrique'))
+    fireEvent.click(
+      within(paulo).getByRole('button', { name: 'Editar alocação de Paulo Henrique' }),
+    )
+    const dialogo = await screen.findByRole('dialog', { name: 'Editar alocação' })
+    expect(within(dialogo).getByLabelText('Equipe', { exact: false }).disabled).toBe(true)
+    expect(dialogo.textContent).toContain('ainda depende de decisão (RN §9.1)')
   })
 
   it('Supervisor consulta a alocação sem ações', async () => {

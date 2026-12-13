@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
@@ -10,14 +11,16 @@ import { AcaoIndisponivel, Nota, Situacao } from '@/features/gerenciamento/compo
 import { descreverAlocacao } from '@/features/gerenciamento/regras'
 import { CabecalhoDetalhe, ItemVinculo, Resumo, SemFonteDeDados } from './componentes'
 import { nomeDaFuncao, nomesDosPerfis } from './regras'
+import { EditarUsuarioModal, SituacaoContaModal } from './UsuarioModais'
 
 /*
  * Administração — Detalhes do Usuário (administra_o_detalhes_do_usu_rio).
  * Dados cadastrais, perfil de acesso, função operacional, alocação e situação
- * da conta (GET /usuarios/:id), somente leitura.
+ * da conta (GET /usuarios/:id).
  *
- * O Administrador gerencia contas, mas a camada de dados ainda não oferece
- * edição, inativação, reativação nem redefinição de senha. Função e alocação
+ * Ações do Administrador (IS-11): editar dados cadastrais (nome e e-mail),
+ * inativar e reativar a conta. Redefinição de senha segue fora do escopo
+ * (autenticação; Documento Mestre §4.1). Função e alocação
  * são definidas pelo Gerente (RN §9.1); o Administrador não movimenta
  * atendentes. Histórico administrativo e registros de acesso não têm fonte.
  */
@@ -69,14 +72,25 @@ UsuarioCabecalho.integraAcoes = true
 
 export function UsuarioAcoes() {
   const usuario = useUsuario(idDaRota(useParams())).data
+  const [aberto, setAberto] = useState(null)
   if (!usuario) return null
+  const fechar = () => setAberto(null)
   return (
     <>
-      <AcaoIndisponivel icon="edit">Editar dados cadastrais</AcaoIndisponivel>
+      <Button size="sm" variant="secondary" icon="edit" onClick={() => setAberto('editar')}>
+        Editar dados cadastrais
+      </Button>
       <AcaoIndisponivel icon="lock_reset">Redefinir senha</AcaoIndisponivel>
-      <AcaoIndisponivel icon={usuario.ativo ? 'person_off' : 'person_check'}>
+      <Button
+        size="sm"
+        variant={usuario.ativo ? 'secondary' : 'primary'}
+        icon={usuario.ativo ? 'person_off' : 'person_check'}
+        onClick={() => setAberto('situacao')}
+      >
         {usuario.ativo ? 'Inativar conta' : 'Reativar conta'}
-      </AcaoIndisponivel>
+      </Button>
+      {aberto === 'editar' && <EditarUsuarioModal usuario={usuario} onClose={fechar} />}
+      {aberto === 'situacao' && <SituacaoContaModal usuario={usuario} onClose={fechar} />}
     </>
   )
 }

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { HttpResponse, http } from 'msw'
 import { createMemoryRouter, RouterProvider } from 'react-router'
@@ -9,13 +9,15 @@ import { createQueryClient } from '@/app/queryClient'
 import { routes } from '@/app/router'
 import SessionProvider from '@/app/session/SessionProvider'
 import { getDb } from '@/mocks/db'
+import { demandasAtivasDo } from '@/mocks/domain/base'
 import { server } from '@/mocks/node'
 import { AGORA, U } from '@/test/fixtures'
 
 /*
  * Administração (Etapa 10): telas de consulta de Usuários, Estrutura, Perfis,
- * Status e Auditoria. A camada de dados não tem operações administrativas:
- * as ações previstas aparecem desabilitadas e nenhum dado é simulado.
+ * Status e Auditoria. Contas de usuário têm cadastro, edição básica,
+ * inativação e reativação (IS-11); as demais ações previstas sem operação na
+ * camada de dados aparecem desabilitadas e nenhum dado é simulado.
  */
 
 function abrirComo(userId, path = '/administracao') {
@@ -94,24 +96,24 @@ describe('Acesso', () => {
 })
 
 describe('Usuários', () => {
-  it('lista contas com perfil e função separados, filtros e ações indisponíveis', async () => {
+  it('lista contas com perfil e função separados, filtros e ações de conta (IS-11)', async () => {
     abrirComo(U.renata, '/administracao/usuarios')
     const tabela = within(await regiao('Usuários')).getByRole('table')
     const total = getDb().usuarios.length
     expect(linhas(tabela)).toHaveLength(total)
-    expect(desabilitado('Novo usuário')).toBe(true)
+    expect(desabilitado('Novo usuário')).toBe(false)
 
     const beatriz = linhas(tabela).find((l) => l.textContent.includes('Beatriz Costa'))
     expect(beatriz.textContent).toContain('Atendente Técnico') // perfil
     expect(beatriz.textContent).toContain('Não alocado') // função
-    expect(desabilitado('Inativar', within(beatriz))).toBe(true)
+    expect(desabilitado('Inativar Beatriz Costa', within(beatriz))).toBe(false)
 
     const situacao = screen.getByRole('group', { name: 'Situação da conta' })
     fireEvent.click(within(situacao).getByRole('button', { name: /^Inativos/ }))
     expect(linhas(tabela).map((l) => l.textContent)).toEqual([
       expect.stringContaining('Thiago Mendes'),
     ])
-    expect(desabilitado('Reativar', within(linhas(tabela)[0]))).toBe(true)
+    expect(desabilitado('Reativar Thiago Mendes', within(linhas(tabela)[0]))).toBe(false)
 
     fireEvent.click(within(situacao).getByRole('button', { name: /^Todos/ }))
     fireEvent.change(screen.getByRole('combobox', { name: 'Perfil de acesso' }), {
@@ -124,7 +126,7 @@ describe('Usuários', () => {
     expect(screen.getByText('Nenhum usuário encontrado')).toBeTruthy()
   })
 
-  it('detalhes mostram dados cadastrais, perfil, função e alocação sem operações', async () => {
+  it('detalhes mostram dados cadastrais, perfil, função e alocação; senha fora do escopo', async () => {
     abrirComo(U.renata, '/administracao/usuarios')
     fireEvent.click(await screen.findByRole('link', { name: 'Detalhes de Camila Duarte' }))
     expect(await heading('Camila Duarte')).toBeTruthy()
@@ -133,8 +135,8 @@ describe('Usuários', () => {
     const perfil = screen.getByRole('region', { name: 'Perfil e função operacional' })
     expect(perfil.textContent).toContain('Tecnologia da Informação · Infraestrutura & Redes')
     expect(desabilitado('Redefinir senha')).toBe(true)
-    expect(desabilitado('Inativar conta')).toBe(true)
-    expect(desabilitado('Editar dados cadastrais')).toBe(true)
+    expect(desabilitado('Inativar conta')).toBe(false)
+    expect(desabilitado('Editar dados cadastrais')).toBe(false)
     expect(screen.getByRole('region', { name: 'Histórico administrativo' }).textContent).toContain(
       'Informação não disponível',
     )
@@ -146,6 +148,95 @@ describe('Usuários', () => {
   it('usuário inexistente mostra o erro da API', async () => {
     abrirComo(U.renata, '/administracao/usuarios/999')
     expect(await screen.findByText('Não foi possível abrir o usuário')).toBeTruthy()
+  })
+})
+
+describe('Usuários — administração de contas (IS-11)', () => {
+  const campo = (dialogo, nome) => within(dialogo).getByLabelText(nome, { exact: false })
+
+  it('Novo usuário cria a conta com nomeSobrenomeNNN e a lista na tabela', async () => {
+    abrirComo(U.renata, '/administracao/usuarios')
+    const tabela = within(await regiao('Usuários')).getByRole('table')
+    const total = linhas(tabela).length
+    fireEvent.click(screen.getByRole('button', { name: 'Novo usuário' }))
+    const dialogo = await screen.findByRole('dialog', { name: 'Novo usuário' })
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Criar usuário' }))
+    expect(within(dialogo).getByText('Informe o nome completo.')).toBeTruthy()
+    fireEvent.change(campo(dialogo, 'Nome completo'), { target: { value: 'Júlia Araújo' } })
+    fireEvent.change(campo(dialogo, 'E-mail'), { target: { value: 'julia.araujo@empresa.com.br' } })
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Criar usuário' }))
+    expect(
+      await screen.findByText('Conta de Júlia Araújo criada (usuário juliaAraujo013).'),
+    ).toBeTruthy()
+    await waitFor(() => expect(linhas(tabela)).toHaveLength(total + 1))
+    const nova = linhas(tabela).find((l) => l.textContent.includes('Júlia Araújo'))
+    expect(nova.textContent).toContain('Não alocado')
+  })
+
+  it('cadastro com e-mail em uso mostra a recusa da API', async () => {
+    abrirComo(U.renata, '/administracao/usuarios')
+    fireEvent.click(await screen.findByRole('button', { name: 'Novo usuário' }))
+    const dialogo = await screen.findByRole('dialog', { name: 'Novo usuário' })
+    fireEvent.change(campo(dialogo, 'Nome completo'), { target: { value: 'Camila Duarte' } })
+    fireEvent.change(campo(dialogo, 'E-mail'), {
+      target: { value: 'camila.duarte@empresa.com.br' },
+    })
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Criar usuário' }))
+    expect(await within(dialogo).findByText('Já existe uma conta com este e-mail.')).toBeTruthy()
+  })
+
+  it('inativação bloqueada com Demandas ativas mostra mensagem clara e não altera a conta', async () => {
+    abrirComo(U.renata, '/administracao/usuarios')
+    const tabela = within(await regiao('Usuários')).getByRole('table')
+    const camila = linhas(tabela).find((l) => l.textContent.includes('Camila Duarte'))
+    fireEvent.click(within(camila).getByRole('button', { name: 'Inativar Camila Duarte' }))
+    const dialogo = await screen.findByRole('dialog', { name: 'Inativar conta' })
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Inativar conta' }))
+    expect(
+      await within(dialogo).findByText(/Camila Duarte tem 4 Demandas ativas atribuídas/),
+    ).toBeTruthy()
+    expect(getDb().usuarios.find((u) => u.id_usuario === U.camila).ativo).toBe(true)
+    expect(demandasAtivasDo(getDb(), U.camila)).toHaveLength(4)
+  })
+
+  it('inativa e reativa pelos detalhes: volta sem função e sem vínculos, com histórico preservado', async () => {
+    const db = getDb()
+    const historico = db.historicoFluxo.length
+    abrirComo(U.renata, `/administracao/usuarios/${U.paulo}`)
+    expect(await heading('Paulo Henrique')).toBeTruthy()
+    fireEvent.click(await screen.findByRole('button', { name: 'Inativar conta' }))
+    let dialogo = await screen.findByRole('dialog', { name: 'Inativar conta' })
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Inativar conta' }))
+    expect(await screen.findByText('Conta de Paulo Henrique inativada.')).toBeTruthy()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Reativar conta' }))
+    dialogo = await screen.findByRole('dialog', { name: 'Reativar conta' })
+    expect(dialogo.textContent).toContain('sem função operacional e sem vínculos')
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Reativar conta' }))
+    expect(await screen.findByText('Conta de Paulo Henrique reativada.')).toBeTruthy()
+
+    const paulo = db.usuarios.find((u) => u.id_usuario === U.paulo)
+    expect(paulo).toMatchObject({ ativo: true, id_funcao_operacional: null })
+    expect(paulo.username).toBe('pauloHenrique010')
+    const vinculos = db.equipeAtendentes.filter((v) => v.id_usuario === U.paulo)
+    expect(vinculos.length).toBeGreaterThan(0)
+    expect(vinculos.every((v) => v.data_fim_vinculo != null)).toBe(true)
+    expect(db.historicoFluxo).toHaveLength(historico)
+    const perfil = await regiao('Perfil e função operacional')
+    await waitFor(() => expect(perfil.textContent).toContain('Não alocado'))
+  })
+
+  it('edição básica altera nome e e-mail sem mudar o nome de usuário', async () => {
+    abrirComo(U.renata, `/administracao/usuarios/${U.beatriz}`)
+    fireEvent.click(await screen.findByRole('button', { name: 'Editar dados cadastrais' }))
+    const dialogo = await screen.findByRole('dialog', { name: 'Editar dados cadastrais' })
+    expect(campo(dialogo, 'Nome completo').value).toBe('Beatriz Costa')
+    fireEvent.change(campo(dialogo, 'E-mail'), { target: { value: 'beatriz.c@empresa.com.br' } })
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Salvar' }))
+    expect(await screen.findByText('Dados cadastrais atualizados.')).toBeTruthy()
+    const dados = await regiao('Dados cadastrais')
+    await waitFor(() => expect(dados.textContent).toContain('beatriz.c@empresa.com.br'))
+    expect(dados.textContent).toContain('beatrizCosta006')
   })
 })
 

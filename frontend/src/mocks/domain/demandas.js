@@ -605,7 +605,7 @@ export function transferirDemanda(
 // Mudança de função (RN §5.5; PA-4, R5, S2 e S3) ------------------------------
 
 /** Funções com capacidade de atender Demandas (RN §4.1 e §5.4). */
-const FUNCOES_QUE_ATENDEM = ['tecnico', 'supervisor']
+export const FUNCOES_QUE_ATENDEM = ['tecnico', 'supervisor']
 
 /**
  * Efeito da mudança de função sobre as Demandas do usuário. Deve ser chamada

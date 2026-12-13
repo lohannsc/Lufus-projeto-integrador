@@ -10,25 +10,20 @@ import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/Table'
 import { caminhoUsuarioAdmin } from '@/app/paths'
 import { useReferencias, useUsuarios } from '@/services/queries'
 import { AguardarConsultas } from '@/features/triagem/componentes'
-import {
-  AcaoIndisponivel,
-  BarraLista,
-  Busca,
-  Nota,
-  Situacao,
-} from '@/features/gerenciamento/componentes'
+import { BarraLista, Busca, Nota, Situacao } from '@/features/gerenciamento/componentes'
 import { contem } from '@/features/gerenciamento/regras'
 import { PaginaAdministracao } from './componentes'
 import { SITUACOES, filtrarSituacao, nomeDaFuncao, nomesDosPerfis } from './regras'
+import { NovoUsuarioModal, SituacaoContaModal } from './UsuarioModais'
 
 /*
  * Administração — Usuários (administra_o_usu_rios; RN §8 e §10.2).
  * Contas com perfil de acesso, função operacional e situação (GET /usuarios).
  * Perfil e função aparecem em colunas separadas (RN §8.1).
  *
- * Criar, inativar e reativar contas ainda não têm operação na camada de dados:
- * as ações aparecem desabilitadas. O cadastro previsto (D-15) pede apenas nome
- * e e-mail; quem define o perfil no cadastro segue pendente (P-01).
+ * Novo usuário, Inativar e Reativar (IS-11; regras em mocks/domain/usuarios.js).
+ * O cadastro (D-15) pede apenas nome e e-mail; quem define o perfil no
+ * cadastro segue pendente (P-01): a conta nova fica Sem perfil de acesso.
  */
 
 const TODOS = ''
@@ -53,6 +48,8 @@ function Lista({ usuarios, perfis }) {
   const [busca, setBusca] = useState('')
   const [situacao, setSituacao] = useState('todos')
   const [perfil, setPerfil] = useState(TODOS)
+  const [novo, setNovo] = useState(false)
+  const [situacaoDe, setSituacaoDe] = useState(null)
 
   const visiveis = filtrarSituacao(usuarios, situacao)
     .filter((u) => perfil === TODOS || u.perfis.some((p) => p.codigo === perfil))
@@ -61,7 +58,13 @@ function Lista({ usuarios, perfis }) {
   return (
     <Card as="section" aria-label="Usuários" padding="none" className="flex flex-col">
       <div className="flex flex-col gap-gutter-md p-gutter-xl">
-        <BarraLista acao={<AcaoIndisponivel icon="person_add">Novo usuário</AcaoIndisponivel>}>
+        <BarraLista
+          acao={
+            <Button size="sm" icon="person_add" onClick={() => setNovo(true)}>
+              Novo usuário
+            </Button>
+          }
+        >
           <Busca
             label="Buscar usuários"
             placeholder="Buscar por nome, e-mail ou usuário..."
@@ -138,7 +141,13 @@ function Lista({ usuarios, perfis }) {
                     >
                       Detalhes
                     </Button>
-                    <AcaoIndisponivel>{usuario.ativo ? 'Inativar' : 'Reativar'}</AcaoIndisponivel>
+                    <Button
+                      variant="link"
+                      onClick={() => setSituacaoDe(usuario)}
+                      aria-label={`${usuario.ativo ? 'Inativar' : 'Reativar'} ${usuario.nome_completo}`}
+                    >
+                      {usuario.ativo ? 'Inativar' : 'Reativar'}
+                    </Button>
                   </span>
                 </TD>
               </TR>
@@ -153,10 +162,15 @@ function Lista({ usuarios, perfis }) {
       )}
       <div className="p-gutter-xl">
         <Nota>
-          Criação, inativação e reativação de contas ainda não estão disponíveis nesta versão. A
-          função operacional e a alocação são definidas pelo Gerente, em Gerenciamento.
+          Contas não são excluídas: utiliza-se a inativação, bloqueada enquanto houver Demandas
+          ativas atribuídas. A função operacional e a alocação são definidas pelo Gerente, em
+          Gerenciamento.
         </Nota>
       </div>
+      {novo && <NovoUsuarioModal onClose={() => setNovo(false)} />}
+      {situacaoDe && (
+        <SituacaoContaModal usuario={situacaoDe} onClose={() => setSituacaoDe(null)} />
+      )}
     </Card>
   )
 }

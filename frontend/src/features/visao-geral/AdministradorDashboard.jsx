@@ -4,7 +4,14 @@ import Icon from '@/components/ui/Icon'
 import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/Table'
 import { PATHS } from '@/app/paths'
 import { cn } from '@/lib/cn'
-import { useDepartamentos, useEquipes, useReferencias, useUsuarios } from '@/services/queries'
+import {
+  useAuditoria,
+  useDepartamentos,
+  useEquipes,
+  useReferencias,
+  useUsuarios,
+} from '@/services/queries'
+import { dataHora } from '@/features/triagem/regras'
 import { AguardarDados, ListaVazia } from './componentes'
 import { contasPorFuncao, contasPorPerfil, plural } from './indicadores'
 
@@ -16,7 +23,8 @@ import { contasPorFuncao, contasPorPerfil, plural } from './indicadores'
  * Layout da nova proposta visual (references/novas-propostas/
  * lufus_helpdesk_dashboard_do_administrador): faixa "Visão rápida", gráfico
  * em rosca ao lado dos atalhos e, abaixo, a tabela de contas por perfil e os
- * registros de auditoria. Todos os números vêm da API (usuários, Departamentos,
+ * registros recentes da Auditoria Geral (IS-13: os últimos eventos da origem
+ * canônica). Todos os números vêm da API (usuários, Departamentos,
  * Equipes e tabelas de referência); os indicadores da proposta sem fonte de
  * dados no sistema (disponibilidade, latência, backup, sessões) não foram
  * incluídos. Os atalhos levam às telas correspondentes da Administração.
@@ -194,11 +202,41 @@ function Conteudo({ usuarios, departamentos, equipes, perfis, funcoes }) {
           }
           className="xl:col-span-5"
         >
-          {/* A trilha de auditoria não tem fonte de dados nos mocks da Etapa 4. */}
-          <ListaVazia>Nenhum registro de auditoria disponível.</ListaVazia>
+          <RegistrosRecentes />
         </Bloco>
       </div>
     </div>
+  )
+}
+
+const RECENTES = 5
+
+/** Últimos eventos da Auditoria Geral (somente leitura; detalhes na Administração). */
+function RegistrosRecentes() {
+  const auditoria = useAuditoria()
+  return (
+    <AguardarDados queries={[auditoria]}>
+      {() =>
+        auditoria.data.eventos.length === 0 ? (
+          <ListaVazia>Nenhum registro de auditoria disponível.</ListaVazia>
+        ) : (
+          <ul aria-label="Registros recentes de auditoria" className="flex flex-col gap-gutter-sm">
+            {auditoria.data.eventos.slice(0, RECENTES).map((e) => (
+              <li
+                key={e.id_evento}
+                className="flex flex-col gap-0.5 rounded-sm bg-light-surface-container-low px-gutter-md py-2.5"
+              >
+                <span className="font-body text-body-md">{e.tipo.nome}</span>
+                <span className="font-body text-body-sm text-lufus-muted">
+                  {e.modulo.nome} · {e.usuario?.nome_completo ?? 'Sistema (automático)'} ·{' '}
+                  {dataHora(e.data_hora)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </AguardarDados>
   )
 }
 

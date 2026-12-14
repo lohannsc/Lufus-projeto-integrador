@@ -1,5 +1,6 @@
 import { slaPadrao } from '../data/configuracoes'
-import { forbidden, insert, invalid, requireById, temPerfil } from './base'
+import { registrarEvento, rotuloUsuario } from './auditoria'
+import { byId, forbidden, insert, invalid, requireById, temPerfil } from './base'
 
 /*
  * Configurações Gerenciais (RN §6, §7 e §10.1) — responsabilidade do Gerente —
@@ -24,15 +25,29 @@ export function atualizarLimite({ db, usuario, agora }, idEquipe, { limite }) {
     throw invalid('O limite deve ser um número inteiro maior que zero.')
   }
 
-  insert(db, 'historicoLimites', {
-    id_equipe: equipe.id_equipe,
-    valor_anterior: equipe.limite_demandas_simultaneas,
-    valor_novo: valor,
-    id_usuario: usuario.id_usuario,
-    data_hora: agora,
-  })
+  const anterior = equipe.limite_demandas_simultaneas
   equipe.limite_demandas_simultaneas = valor
+  if (anterior !== valor) registrarLimite(db, equipe, anterior, valor, usuario.id_usuario, agora)
   return equipe
+}
+
+/**
+ * Alteração do limite na origem canônica de eventos (PA-14.3). O histórico
+ * do limite exibido em Configurações é a projeção desses eventos.
+ */
+export function registrarLimite(db, equipe, anterior, valor, idUsuario, agora) {
+  return registrarEvento(db, {
+    tipo: 'LIMITE_DEMANDAS_ALTERADO',
+    idUsuario,
+    agora,
+    descricao: `Limite de Demandas simultâneas da Equipe ${equipe.nome} alterado de ${anterior} para ${valor}`,
+    entidade: { tipo: 'Equipe', id: equipe.id_equipe, rotulo: `Equipe ${equipe.nome}` },
+    chaves: { id_equipe: equipe.id_equipe, valor_anterior: anterior, valor_novo: valor },
+    metadados: {
+      valoresAnteriores: { 'Limite simultâneo': String(anterior) },
+      valoresNovos: { 'Limite simultâneo': String(valor) },
+    },
+  })
 }
 
 function validarSla(db, { calendario, prazos }) {
@@ -62,13 +77,63 @@ function validarSla(db, { calendario, prazos }) {
   }
 }
 
+const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
+
+/** Parâmetros de SLA em pares rótulo → valor legível, para comparar versões. */
+function parametrosLegiveis(db, config) {
+  const { calendario } = config
+  const valores = {
+    'Dias de expediente': [...calendario.dias_semana]
+      .sort()
+      .map((d) => DIAS[d])
+      .join(', '),
+    Expediente: `${calendario.hora_inicio}–${calendario.hora_fim}`,
+    Intervalos:
+      (calendario.intervalos ?? []).map((i) => `${i.inicio}–${i.fim}`).join(', ') || 'Nenhum',
+  }
+  for (const prazo of config.prazos) {
+    // O Tipo de Serviço se repete por Subcategoria: a chave inclui as duas.
+    const tipo = byId(db, 'tiposServico', prazo.id_tipo_servico)
+    const subcategoria = byId(db, 'subcategorias', tipo.id_subcategoria)
+    const prioridade = byId(db, 'prioridades', prazo.id_prioridade)
+    valores[`Prazo ${subcategoria.nome} › ${tipo.nome} / ${prioridade.nome}`] =
+      `${prazo.prazo_resolucao_horas} h`
+  }
+  return valores
+}
+
+/** Somente os parâmetros que mudaram entre duas configurações. */
+function diferencas(db, antes, depois) {
+  const a = parametrosLegiveis(db, antes)
+  const b = parametrosLegiveis(db, depois)
+  const chaves = Object.keys(b).filter((k) => a[k] !== b[k])
+  return {
+    valoresAnteriores: Object.fromEntries(chaves.map((k) => [k, a[k]])),
+    valoresNovos: Object.fromEntries(chaves.map((k) => [k, b[k]])),
+  }
+}
+
 /** Grava uma nova versão da configuração de SLA (RN §6: versões e autor). */
-function novaVersao(db, usuario, agora, config, descricao) {
+function novaVersao(db, usuario, agora, config, descricao, tipo) {
   const sla = db.configuracaoSla
   const atual = db.versoesSla.find((v) => v.data_fim == null)
   if (atual) atual.data_fim = agora
 
   const numero = sla.numero_versao + 1
+  const { valoresAnteriores, valoresNovos } = diferencas(db, sla, config)
+  registrarEvento(db, {
+    tipo,
+    idUsuario: usuario.id_usuario,
+    agora,
+    descricao: `${descricao} (versão ${numero} publicada)`,
+    entidade: { tipo: 'Configuração de SLA', id: numero, rotulo: `Versão ${numero} do SLA` },
+    metadados: {
+      valoresAnteriores,
+      valoresNovos,
+      registrosRelacionados: [`Versão ${sla.numero_versao} do SLA (encerrada)`],
+      detalhes: 'Os novos prazos valem para as Demandas criadas a partir desta versão.',
+    },
+  })
   insert(db, 'versoesSla', {
     numero_versao: numero,
     descricao,
@@ -109,21 +174,52 @@ export function atualizarSla({ db, usuario, agora }, dados) {
     agora,
     config,
     dados.descricao?.trim() || 'Parâmetros de SLA atualizados',
+    'SLA_ATUALIZADO',
   )
 }
 
 export function restaurarSlaPadrao({ db, usuario, agora }) {
   exigirGerente(db, usuario)
-  return novaVersao(db, usuario, agora, slaPadrao(), 'Configuração padrão restaurada')
+  return novaVersao(
+    db,
+    usuario,
+    agora,
+    slaPadrao(),
+    'Configuração padrão restaurada',
+    'SLA_RESTAURADO',
+  )
 }
 
 /** Meu Perfil: o usuário edita apenas o próprio nome completo e a foto (RN §12.2). */
-export function atualizarMeuPerfil({ usuario }, { nome_completo: nome, avatar }) {
-  if (nome !== undefined) {
-    const texto = nome?.trim()
-    if (!texto) throw invalid('Informe o nome completo.')
-    usuario.nome_completo = texto
-  }
+export function atualizarMeuPerfil({ db, usuario, agora }, { nome_completo: nome, avatar }) {
+  const texto = nome === undefined ? undefined : nome?.trim()
+  if (texto !== undefined && !texto) throw invalid('Informe o nome completo.')
+  const anterior = usuario.nome_completo
+  const fotoAnterior = usuario.avatar ?? null
+  if (texto !== undefined) usuario.nome_completo = texto
   if (avatar !== undefined) usuario.avatar = avatar || null
+
+  const nomeMudou = usuario.nome_completo !== anterior
+  const fotoMudou = (usuario.avatar ?? null) !== fotoAnterior
+  if (nomeMudou || fotoMudou) {
+    registrarEvento(db, {
+      tipo: 'USUARIO_EDITADO',
+      idUsuario: usuario.id_usuario,
+      agora,
+      descricao: `${usuario.nome_completo} atualizou os próprios dados em Meu Perfil`,
+      entidade: { tipo: 'Usuário', id: usuario.id_usuario, rotulo: rotuloUsuario(usuario) },
+      metadados: {
+        valoresAnteriores: nomeMudou ? { 'Nome completo': anterior } : null,
+        valoresNovos: nomeMudou ? { 'Nome completo': usuario.nome_completo } : null,
+        origemOperacao: 'Meu Perfil',
+        // A imagem não é copiada para a auditoria; registra-se só o fato.
+        detalhes: fotoMudou
+          ? usuario.avatar
+            ? 'Foto de perfil alterada.'
+            : 'Foto de perfil removida.'
+          : null,
+      },
+    })
+  }
   return usuario
 }

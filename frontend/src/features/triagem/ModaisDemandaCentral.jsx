@@ -23,6 +23,9 @@ import { ErroOperacao } from './componentes'
  *   Encerrada (Validada) nem Cancelado — inclusive Vencida. O aviso não bloqueia
  *   nem altera nada: Voltar retorna ao formulário; Continuar segue o fluxo
  *   normal (e o Ticket muda de status somente pela regra do domínio).
+ *   Decisão de 14/12/2026 (PA-1.5): o Ticket não é mais cancelado
+ *   automaticamente; o texto do aviso informa que ele fica Em validação, apto
+ *   ao encerramento explícito.
  * - Encaminhar para atendente (fila Vencida): atendentes da Equipe ou
  *   Supervisor, com as regras de atribuição existentes (limite validado pela API).
  */
@@ -30,17 +33,14 @@ import { ErroOperacao } from './componentes'
 const FINALIZADAS = ['encerrada', 'cancelado']
 
 /**
- * Consequência do cancelamento quando a Demanda é a última não finalizada do
- * Ticket, ou null quando ainda restam outras não finalizadas (ou o Ticket não
- * foi carregado). Com as demais todas canceladas (ou sem outras), o Ticket
- * passa automaticamente a Cancelado (Situação B); havendo alguma validada, ele
- * permanece Em andamento, pronto para o encerramento pela Triagem.
+ * 'ultima' quando a Demanda é a última não finalizada do Ticket, ou null quando
+ * ainda restam outras não finalizadas (ou o Ticket não foi carregado). Com todas
+ * finalizadas, o Ticket fica Em validação até o encerramento explícito (PA-1.5).
  */
 function avisoUltimoCancelamento(demanda, ticket) {
   if (!ticket?.demandas) return null
   const outras = ticket.demandas.filter((d) => d.id_demanda !== demanda.id_demanda)
-  if (outras.some((d) => !FINALIZADAS.includes(d.status.codigo))) return null
-  return outras.some((d) => d.status.codigo === 'encerrada') ? 'encerramento' : 'cancelamento'
+  return outras.some((d) => !FINALIZADAS.includes(d.status.codigo)) ? null : 'ultima'
 }
 
 export function CancelarDemandaModal({ demanda, onClose }) {
@@ -119,9 +119,9 @@ export function CancelarDemandaModal({ demanda, onClose }) {
       >
         <div className="flex flex-col gap-gutter-lg">
           <p role="alert" className="font-body text-body-md text-light-on-surface">
-            {aviso === 'cancelamento'
-              ? 'Esta é a última Demanda não finalizada deste Ticket. Ao cancelá-la, o Ticket passará automaticamente para Cancelado. Deseja continuar?'
-              : 'Esta é a última Demanda não finalizada deste Ticket. Ao cancelá-la, todas as Demandas estarão finalizadas e o Ticket ficará pronto para o encerramento pela Triagem. Deseja continuar?'}
+            Esta é a última Demanda não finalizada deste Ticket. Ao cancelá-la, todas as Demandas
+            estarão finalizadas e o Ticket ficará Em validação, pronto para o encerramento pela
+            Central de Atendimento ou pelo Gerente. Deseja continuar?
           </p>
           <div className="flex flex-wrap items-center justify-end gap-2">
             <Button variant="secondary" onClick={() => setAviso(null)}>

@@ -22,6 +22,7 @@ export const queryKeys = {
   demanda: (id) => ['demandas', 'detalhe', Number(id)],
   sla: ['configuracoes', 'sla'],
   limites: ['configuracoes', 'limites'],
+  auditoria: (filtros = {}) => ['auditoria', filtros],
   // Depende dos registros do Checklist: prefixo 'demandas' (invalidado com elas).
   servicosRealizados: (inicio, fim) => ['demandas', 'relatorio-servicos-realizados', inicio, fim],
 }

@@ -36,7 +36,9 @@ export function equipesDoEscopo(supervisao, equipes) {
 export const codigosFinalizadores = (statusLista = []) =>
   new Set(statusLista.filter((s) => s.finalizador).map((s) => s.codigo))
 
-export const estaAtiva = (finalizadores) => (registro) => !finalizadores.has(registro.status.codigo)
+/** Registro não finalizado. Ticket com status NULL (Sem status; M-01) conta como ativo. */
+export const estaAtiva = (finalizadores) => (registro) =>
+  !finalizadores.has(registro.status?.codigo)
 
 export const comStatus = (lista, ...codigos) =>
   lista.filter((registro) => codigos.includes(registro.status?.codigo))

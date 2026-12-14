@@ -1,3 +1,4 @@
+import { auditoriaHandlers } from './auditoria'
 import { catalogoHandlers } from './catalogo'
 import { configuracoesHandlers } from './configuracoes'
 import { demandasHandlers } from './demandas'
@@ -14,4 +15,5 @@ export const handlers = [
   ...demandasHandlers,
   ...configuracoesHandlers,
   ...relatoriosHandlers,
+  ...auditoriaHandlers,
 ]

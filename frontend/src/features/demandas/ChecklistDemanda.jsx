@@ -33,7 +33,8 @@ import { AdicionarServicoModal, DetalhesServicoModal } from './ServicoRealizadoM
  * serviço. Barra "Progresso do atendimento" (serviços realizados / total).
  *
  * Não implementado por depender de decisão pendente: a exibição de autoria da
- * marcação para Gestão/auditoria (Área de Auditoria pendente).
+ * marcação no próprio Checklist. A marcação e seu autor já ficam registrados
+ * na Auditoria Geral (módulo Serviços Realizados, IS-13).
  */
 
 const TEMPO_DESFAZER = 8000

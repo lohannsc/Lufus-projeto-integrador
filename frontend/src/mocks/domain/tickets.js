@@ -12,11 +12,12 @@ import {
   statusTicketPorCodigo,
 } from './base'
 import { calcularVencimento, prazoResolucao, registrarHistorico, versaoSlaEm } from './fluxo'
-import { ticketDistribuido } from './statusTicket'
+import { atualizarStatusTicket, colocarNaFila, iniciarTriagem } from './statusTicket'
+import { codigoDemanda, codigoTicket } from './views'
 
 /*
- * Operações sobre Tickets (RN §3). O status do Ticket é atualizado pelas regras
- * automáticas confirmadas (Documento Mestre §7.3 e §7.4; ver statusTicket.js).
+ * Operações sobre Tickets (RN §3). O status do Ticket segue a PA-1 e os
+ * gatilhos da PA-3 (decisões de 14/12/2026; ver statusTicket.js).
  */
 
 function exigirTriagem(db, usuario) {
@@ -31,6 +32,20 @@ function exigirTriagem(db, usuario) {
  * criarDemanda; as demais operações do Ticket continuam exclusivas da Triagem.
  */
 const FUNCOES_CRIAM_DEMANDA = ['triagem', 'gerente']
+
+/**
+ * Encerramento e cancelamento do Ticket (PA-1.5, PA-3.7 e PA-3.8): Central de
+ * Atendimento (Atendente de Triagem) ou Gerente, sob as mesmas regras.
+ */
+const FUNCOES_FINALIZAM_TICKET = ['triagem', 'gerente']
+
+function exigirFinalizacaoDoTicket(db, usuario) {
+  if (!FUNCOES_FINALIZAM_TICKET.includes(funcaoDo(db, usuario))) {
+    throw forbidden(
+      'Encerramento e cancelamento exclusivos da Central de Atendimento e do Gerente.',
+    )
+  }
+}
 
 function exigirCriacaoDeDemanda(db, usuario) {
   if (!FUNCOES_CRIAM_DEMANDA.includes(funcaoDo(db, usuario))) {
@@ -53,7 +68,7 @@ const demandasDo = (db, idTicket) => db.demandas.filter((d) => d.id_ticket === i
 export function receberTicket(db, dados, agora) {
   const ticket = insert(db, 'tickets', {
     id_operacao: db.operacao.id_operacao,
-    // Recém-criado sem status (Sem status); entra na fila por colocarNaFila (§7.3).
+    // Sem status (M-01) só até a inclusão na fila logo abaixo (PA-3.1).
     id_status_ticket: null,
     id_ticket_anterior: dados.id_ticket_anterior ?? null,
     numero_ticket: dados.numero_ticket,
@@ -82,6 +97,8 @@ export function receberTicket(db, dados, agora) {
     descricao: 'Ticket criado a partir de e-mail recebido',
     agora,
   })
+  // PA-3.1: todo Ticket recebido por e-mail nasce Na fila.
+  colocarNaFila(db, ticket, agora)
   return ticket
 }
 
@@ -106,8 +123,8 @@ export function atribuirTicket(db, ticket, idUsuario, agora) {
 /**
  * Assumir Ticket (Documento Mestre §7.5; RD): qualquer Atendente de Triagem
  * assume, inclusive um Ticket já atribuído a outro atendente. O Ticket continua
- * na fila compartilhada da Central e o status não muda (a matriz de
- * precedência dos status está pendente).
+ * na fila compartilhada da Central. PA-3.2: assumir um Ticket Na fila inicia a
+ * triagem (Em triagem); trocas posteriores de responsável não mudam o status.
  */
 export function assumirTicket({ db, usuario, agora }, idTicket) {
   const ticket = requireById(db, 'tickets', idTicket, 'Ticket')
@@ -128,11 +145,15 @@ export function assumirTicket({ db, usuario, agora }, idTicket) {
       : `Ticket assumido por ${usuario.nome_completo}`,
     agora,
   })
+  iniciarTriagem(db, ticket, { agora, idUsuario: usuario.id_usuario })
   return ticket
 }
 
 /**
- * Classifica e encaminha uma Demanda derivada do Ticket (RN §3.2, §3.3 e §6).
+ * Classifica uma Demanda derivada do Ticket (RN §3.2, §3.3 e §6) e, por padrão,
+ * a encaminha à Equipe. Com `dados.encaminhar === false`, a Demanda fica criada
+ * e aguardando encaminhamento (`encaminhada: false`; PA-3.3), fora da fila da
+ * Equipe até `encaminharDemandaParaEquipe` (PA-3.4).
  * A Equipe e o Departamento vêm da Subcategoria; o SLA é calculado pela
  * combinação Tipo de Serviço + Prioridade.
  * `opcoes.numero` existe só para a carga inicial reproduzir os códigos DM-xxxx dos protótipos.
@@ -167,6 +188,7 @@ export function criarDemanda({ db, usuario, agora }, idTicket, dados, opcoes = {
   const horas = prazoResolucao(db, tipo.id_tipo_servico, prioridade.id_prioridade, versaoSla)
   if (horas == null) throw invalid('Não há prazo de SLA configurado para esta classificação.')
 
+  const encaminhar = dados.encaminhar !== false
   const numero =
     opcoes.numero ?? db.demandas.reduce((max, d) => Math.max(max, d.numero_demanda), 0) + 1
   const demanda = insert(db, 'demandas', {
@@ -183,6 +205,8 @@ export function criarDemanda({ db, usuario, agora }, idTicket, dados, opcoes = {
     id_departamento: categoria.id_departamento,
     id_equipe: equipe.id_equipe,
     id_usuario_responsavel: null,
+    // PA-3.3/PA-3.4: false enquanto a Demanda aguarda encaminhamento à Equipe.
+    encaminhada: encaminhar,
     // Desistência encaminhada pelo atendente para validação (Documento Mestre §7.6).
     cancelamento_solicitado: null,
     // Fila Vencida (revisão do Lote 1): entrada única e responsável anterior.
@@ -195,6 +219,33 @@ export function criarDemanda({ db, usuario, agora }, idTicket, dados, opcoes = {
     sla_inicio: agora,
     sla_vencimento: calcularVencimento(db, agora, horas, versaoSla),
   })
+  if (encaminhar) {
+    entrarNaFilaDaEquipe(db, demanda, usuario, agora, [null, 'pendente'])
+  } else {
+    registrarHistorico(db, {
+      id_demanda: demanda.id_demanda,
+      idUsuario: usuario.id_usuario,
+      evento: 'DEMANDA_CRIADA',
+      descricao: `Criada e aguardando encaminhamento para a equipe ${equipe.nome}`,
+      agora,
+      status: [null, 'pendente'],
+    })
+  }
+  registrarHistorico(db, {
+    id_ticket: ticket.id_ticket,
+    idUsuario: usuario.id_usuario,
+    evento: 'DEMANDA_CRIADA',
+    descricao: encaminhar
+      ? `DM-${numero} criada e encaminhada para ${equipe.nome}`
+      : `DM-${numero} criada; aguardando encaminhamento para ${equipe.nome}`,
+    agora,
+  })
+  atualizarStatusTicket(db, ticket.id_ticket, { agora })
+  return demanda
+}
+
+/** Abre a atribuição da Demanda na fila da Equipe (sem responsável) e registra o encaminhamento. */
+function entrarNaFilaDaEquipe(db, demanda, usuario, agora, status) {
   insert(db, 'atribuicoesDemanda', {
     id_demanda: demanda.id_demanda,
     id_departamento: demanda.id_departamento,
@@ -208,18 +259,40 @@ export function criarDemanda({ db, usuario, agora }, idTicket, dados, opcoes = {
     id_demanda: demanda.id_demanda,
     idUsuario: usuario.id_usuario,
     evento: 'DEMANDA_ENCAMINHADA',
-    descricao: `Recebida na fila da equipe ${equipe.nome}`,
+    descricao: `Recebida na fila da equipe ${byId(db, 'equipes', demanda.id_equipe).nome}`,
     agora,
-    status: [null, 'pendente'],
+    status,
   })
+}
+
+/**
+ * Encaminhamento explícito de Demanda criada sem encaminhamento (PA-3.4):
+ * Central de Atendimento ou Gerente (mesmas funções da criação). A Demanda
+ * entra na fila da Equipe como Pendente; o Ticket é reavaliado e passa a
+ * Distribuído quando todas as Demandas estiverem encaminhadas.
+ */
+export function encaminharDemandaParaEquipe({ db, usuario, agora }, idDemanda) {
+  exigirCriacaoDeDemanda(db, usuario)
+  const demanda = requireById(db, 'demandas', idDemanda, 'Demanda')
+  const ticket = byId(db, 'tickets', demanda.id_ticket)
+  exigirAberto(db, ticket)
+  if (demanda.encaminhada !== false) {
+    throw conflict('DEMANDA_JA_ENCAMINHADA', 'A Demanda já foi encaminhada à Equipe.')
+  }
+  if (codigoStatusDemanda(db, demanda) !== 'pendente') {
+    throw conflict('STATUS_INVALIDO', 'Somente Demanda pendente pode ser encaminhada.')
+  }
+
+  demanda.encaminhada = true
+  entrarNaFilaDaEquipe(db, demanda, usuario, agora, null)
   registrarHistorico(db, {
     id_ticket: ticket.id_ticket,
     idUsuario: usuario.id_usuario,
-    evento: 'DEMANDA_CRIADA',
-    descricao: `DM-${numero} criada e encaminhada para ${equipe.nome}`,
+    evento: 'DEMANDA_ENCAMINHADA',
+    descricao: `DM-${demanda.numero_demanda} encaminhada para ${byId(db, 'equipes', demanda.id_equipe).nome}`,
     agora,
   })
-  ticketDistribuido(db, ticket.id_ticket, { agora })
+  atualizarStatusTicket(db, ticket.id_ticket, { agora })
   return demanda
 }
 
@@ -242,15 +315,19 @@ export function registrarAssentamentoTicket({ db, usuario, agora }, idTicket, { 
 }
 
 /**
- * Cancelamento (RN §3.6): exige justificativa e só é permitido enquanto
- * nenhuma Demanda tiver sido encaminhada. Nesta camada toda Demanda criada já
- * é encaminhada à Equipe (P-03).
+ * Cancelamento explícito (PA-3.8): Central de Atendimento ou Gerente, com
+ * justificativa obrigatória, somente se o Ticket não tem Demandas ou se nenhuma
+ * foi encaminhada. No mesmo ato, as Demandas não encaminhadas e não finalizadas
+ * passam a Cancelado (em cascata), sem exclusão de registros e com histórico.
+ * Cancelado é exclusivo desta ação: o cancelamento das Demandas não cancela o
+ * Ticket automaticamente (PA-1.5).
  */
-export function cancelarTicket({ db, usuario, agora }, idTicket, { justificativa }) {
-  exigirTriagem(db, usuario)
+export function cancelarTicket({ db, usuario, agora }, idTicket, { justificativa } = {}) {
+  exigirFinalizacaoDoTicket(db, usuario)
   const ticket = requireById(db, 'tickets', idTicket, 'Ticket')
   exigirAberto(db, ticket)
-  if (demandasDo(db, ticket.id_ticket).length > 0) {
+  const demandas = demandasDo(db, ticket.id_ticket)
+  if (demandas.some((d) => d.encaminhada !== false)) {
     throw conflict(
       'CANCELAMENTO_BLOQUEADO',
       'O cancelamento está bloqueado porque já existem demandas encaminhadas para equipes.',
@@ -259,25 +336,47 @@ export function cancelarTicket({ db, usuario, agora }, idTicket, { justificativa
   const texto = justificativa?.trim()
   if (!texto) throw invalid('Informe a justificativa do cancelamento.')
 
-  return finalizar(db, ticket, usuario, agora, 'cancelado', 'TICKET_CANCELADO', texto)
+  const codigo = codigoTicket(ticket.numero_ticket)
+  const canceladas = []
+  for (const demanda of demandas) {
+    if (byId(db, 'statusDemanda', demanda.id_status_demanda).finalizador) continue
+    const anterior = codigoStatusDemanda(db, demanda)
+    demanda.id_status_demanda = statusDemandaPorCodigo(db, 'cancelado').id_status_demanda
+    demanda.data_encerramento = agora
+    registrarHistorico(db, {
+      id_demanda: demanda.id_demanda,
+      idUsuario: usuario.id_usuario,
+      evento: 'CANCELAMENTO_EM_CASCATA',
+      descricao: `Cancelada com o cancelamento do ${codigo}: ${texto}`,
+      agora,
+      status: [anterior, 'cancelado'],
+      justificativa: texto,
+    })
+    canceladas.push(codigoDemanda(demanda.numero_demanda))
+  }
+  return finalizar(db, ticket, usuario, agora, 'cancelado', 'TICKET_CANCELADO', texto, {
+    justificativa: texto,
+    efeitos: canceladas.map((c) => `${c} cancelada em cascata`),
+  })
 }
 
 /**
- * Encerramento pela Triagem (RN §3.4): sempre ação própria, nunca automático.
- * Com Demandas (decisão de 13/12/2026): todas em estado terminal — `encerrada`
- * (exibida como "Validada") ou `cancelado` (exibida como "Cancelada") — e ao
- * menos uma `encerrada`. Em andamento, aguardando validação, em revisão etc.
- * bloqueiam; todas canceladas também bloqueiam (o Ticket já passa
- * automaticamente a Cancelado). Sem Demandas, exige motivo (justificativa não vazia). A comunicação final ao
- * solicitante é registrada como mensagem de saída — nenhum e-mail é enviado.
+ * Encerramento explícito (PA-1.5 e PA-3.7): Central de Atendimento ou Gerente,
+ * nunca automático. Com Demandas, todas em `encerrada` (exibida como
+ * "Validada") ou `cancelado`, inclusive todas canceladas; qualquer outra
+ * situação (inclusive Vencida ou aguardando encaminhamento) bloqueia. Sem
+ * Demandas, exige justificativa. Idempotente: Ticket já encerrado é devolvido
+ * sem novo registro. A comunicação final ao solicitante é registrada como
+ * mensagem de saída — nenhum e-mail é enviado.
  */
 export function encerrarTicket(
   { db, usuario, agora },
   idTicket,
   { justificativa, mensagem_final: mensagemFinal } = {},
 ) {
-  exigirTriagem(db, usuario)
+  exigirFinalizacaoDoTicket(db, usuario)
   const ticket = requireById(db, 'tickets', idTicket, 'Ticket')
+  if (codigoStatusTicket(db, ticket) === 'encerrado') return ticket
   exigirAberto(db, ticket)
 
   const demandas = demandasDo(db, ticket.id_ticket)
@@ -285,20 +384,14 @@ export function encerrarTicket(
   if (demandas.length === 0 && !texto) {
     throw invalid('Informe o motivo do encerramento de Ticket sem Demandas.')
   }
-  if (demandas.length > 0) {
-    const codigos = demandas.map((d) => codigoStatusDemanda(db, d))
-    if (codigos.some((codigo) => !['encerrada', 'cancelado'].includes(codigo))) {
-      throw conflict(
-        'ENCERRAMENTO_BLOQUEADO',
-        `O encerramento será liberado quando todas as ${demandas.length} demandas estiverem validadas ou canceladas.`,
-      )
-    }
-    if (!codigos.includes('encerrada')) {
-      throw conflict(
-        'ENCERRAMENTO_BLOQUEADO',
-        'O encerramento exige ao menos uma demanda validada; com todas canceladas, o ticket é cancelado.',
-      )
-    }
+  const emAberto = demandas.filter(
+    (d) => !['encerrada', 'cancelado'].includes(codigoStatusDemanda(db, d)),
+  ).length
+  if (emAberto) {
+    throw conflict(
+      'ENCERRAMENTO_BLOQUEADO',
+      `O encerramento será liberado quando todas as ${demandas.length} demandas estiverem validadas ou canceladas.`,
+    )
   }
 
   if (mensagemFinal?.trim()) {
@@ -323,7 +416,7 @@ export function encerrarTicket(
   )
 }
 
-function finalizar(db, ticket, usuario, agora, codigo, evento, descricao) {
+function finalizar(db, ticket, usuario, agora, codigo, evento, descricao, extras = {}) {
   const anterior = codigoStatusTicket(db, ticket)
   ticket.id_status_ticket = statusTicketPorCodigo(db, codigo).id_status_ticket
   ticket.data_encerramento = agora
@@ -334,6 +427,7 @@ function finalizar(db, ticket, usuario, agora, codigo, evento, descricao) {
     descricao,
     agora,
     status: [anterior, codigo],
+    ...extras,
   })
   return ticket
 }

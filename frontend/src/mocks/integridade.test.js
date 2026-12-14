@@ -10,6 +10,7 @@ import {
   supervisiona,
 } from './domain/base'
 import { createSeed } from './seed'
+import { historicoFluxo } from '@/mocks/domain/auditoria'
 
 let db
 beforeAll(() => {
@@ -218,7 +219,7 @@ describe('relacionamentos', () => {
 
   it('Demanda: o Histórico do Fluxo registra cada alteração de status (RN §4.2)', () => {
     for (const d of db.demandas) {
-      const mudancas = db.historicoFluxo
+      const mudancas = historicoFluxo(db)
         .filter((h) => h.id_demanda === d.id_demanda && h.status_novo)
         .sort((a, b) => a.data_hora.localeCompare(b.data_hora))
       expect(mudancas[0].status_anterior).toBeNull()
@@ -263,7 +264,7 @@ describe('relacionamentos', () => {
       expect(status).not.toBeNull()
       if (status === 'cancelado') {
         expect(demandas).toHaveLength(0)
-        const evento = db.historicoFluxo.find(
+        const evento = historicoFluxo(db).find(
           (h) => h.id_ticket === t.id_ticket && h.evento === 'TICKET_CANCELADO',
         )
         expect(evento.descricao).toBeTruthy()
@@ -283,7 +284,7 @@ describe('relacionamentos', () => {
   })
 
   it('assentamentos e histórico pertencem a um único destino (Ticket ou Demanda)', () => {
-    for (const registro of [...db.assentamentos, ...db.historicoFluxo]) {
+    for (const registro of [...db.assentamentos, ...historicoFluxo(db)]) {
       expect((registro.id_ticket == null) !== (registro.id_demanda == null)).toBe(true)
     }
   })
@@ -295,11 +296,12 @@ describe('relacionamentos', () => {
       .map((s) => s.codigo)
       .filter((c) => c !== 'cancelado')
     expect([...usados].sort()).toEqual(demandaAlcancaveis.sort())
-    // Em triagem e Demandas geradas ainda não têm gatilho definido (PA-1 e PA-3).
+    // Demandas geradas (PA-3.3: Demanda criada sem encaminhamento) não está na
+    // carga inicial; é exercitado nos testes do fluxo (services.test.js).
     const ticketsUsados = new Set(db.tickets.map(statusTicketDe))
     const ticketAlcancaveis = db.statusTicket
       .map((s) => s.codigo)
-      .filter((c) => !['em-triagem', 'demandas-geradas'].includes(c))
+      .filter((c) => c !== 'demandas-geradas')
     expect([...ticketsUsados].sort()).toEqual(ticketAlcancaveis.sort())
   })
 })

@@ -1,10 +1,10 @@
 /*
  * Regras de exibição da Administração (RN §8, §9, §10.2 e §14), sem componentes.
  *
- * A camada de dados atual oferece apenas consultas para esta área: nenhuma
- * operação de criação, edição, inativação ou reativação de contas, estrutura,
- * perfis ou status, e nenhuma fonte de auditoria. As ações previstas nos
- * protótipos aparecem desabilitadas (AcaoIndisponivel, do Gerenciamento).
+ * A camada de dados oferece as operações de contas (IS-11, com perfis 0..N) e
+ * a Auditoria Geral (IS-13, somente leitura). Estrutura organizacional,
+ * permissões de perfis e status seguem apenas para consulta: as ações
+ * previstas nos protótipos aparecem desabilitadas (AcaoIndisponivel).
  */
 
 /** Perfil de acesso e função operacional são conceitos distintos (RN §8.1). */

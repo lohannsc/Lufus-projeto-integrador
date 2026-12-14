@@ -48,6 +48,8 @@ function useAtendimentoMutation(mutationFn) {
 
 // Demandas ---------------------------------------------------------------
 export const useAssumirDemanda = () => useAtendimentoMutation(demandas.assumirDemanda)
+export const useEncaminharDemandaParaEquipe = () =>
+  useAtendimentoMutation(demandas.encaminharDemandaParaEquipe)
 export const useRetirarDemanda = () =>
   useAtendimentoMutation(({ id, observacao }) => demandas.retirarDemanda(id, observacao))
 export const useRedistribuirDemanda = () =>

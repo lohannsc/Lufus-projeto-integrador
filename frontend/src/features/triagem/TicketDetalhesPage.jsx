@@ -19,7 +19,11 @@ import StatusBadge from '@/components/ui/StatusBadge'
 import { useToast } from '@/components/ui/toast-context'
 import { PATHS, caminhoTicket, caminhoValidacao } from '@/app/paths'
 import { useSession } from '@/app/session/session-context'
-import { useAssentamentoTicket, useTicket } from '@/services/queries'
+import {
+  useAssentamentoTicket,
+  useEncaminharDemandaParaEquipe,
+  useTicket,
+} from '@/services/queries'
 import { dataRelativa, textoPrazoRestante } from '@/features/visao-geral/indicadores'
 import { cn } from '@/lib/cn'
 import AcompanharDemandaModal from './AcompanharDemandaModal'
@@ -32,7 +36,15 @@ import {
   ResponsavelTicket,
 } from './componentes'
 import { CancelarDemandaModal } from './ModaisDemandaCentral'
-import { dataHora, nomeStatusTicket, podeOperarTriagem, ticketFinalizado } from './regras'
+import {
+  aguardaEncaminhamento,
+  dataHora,
+  nomeStatusTicket,
+  podeCriarDemanda,
+  podeFinalizarTicket,
+  podeOperarTriagem,
+  ticketFinalizado,
+} from './regras'
 import NovaDemandaModal from './NovaDemandaModal'
 import { CancelarTicketModal, EncerrarTicketModal } from './TicketAcoesModais'
 
@@ -143,9 +155,9 @@ const demandasValidadas = (ticket) =>
   ticket.demandas.filter((d) => d.status.codigo === 'encerrada').length
 
 /**
- * Mesma regra da API (mocks/domain/tickets.js, encerrarTicket): todas as
- * Demandas validadas ou canceladas e ao menos uma validada. Devolve o motivo
- * do bloqueio, ou null quando o encerramento está liberado.
+ * Mesma regra da API (mocks/domain/tickets.js, encerrarTicket; PA-1.5): todas
+ * as Demandas validadas ou canceladas, inclusive todas canceladas. Devolve o
+ * motivo do bloqueio, ou null quando o encerramento está liberado.
  */
 function bloqueioEncerramento(ticket) {
   if (!ticket.demandas.length) return null
@@ -155,17 +167,20 @@ function bloqueioEncerramento(ticket) {
   if (emAberto) {
     return `Aguardando ${emAberto} ${emAberto === 1 ? 'demanda' : 'demandas'} ser validada ou cancelada para encerrar o ticket`
   }
-  if (!demandasValidadas(ticket)) return 'O encerramento exige ao menos uma demanda validada'
   return null
 }
+
+/** PA-3.8: o cancelamento só é permitido enquanto nenhuma Demanda foi encaminhada. */
+const temDemandaEncaminhada = (ticket) => ticket.demandas.some((d) => !aguardaEncaminhamento(d))
 
 export function TicketAcoes() {
   const { user } = useSession()
   const ticket = useTicket(idDaRota(useParams())).data
   const [aberto, setAberto] = useState(null)
-  if (!ticket || !podeOperarTriagem(user) || ticketFinalizado(ticket)) return null
+  if (!ticket || ticketFinalizado(ticket)) return null
+  if (!podeOperarTriagem(user) && !podeFinalizarTicket(user)) return null
 
-  const comDemandas = ticket.total_demandas > 0
+  const encaminhadas = temDemandaEncaminhada(ticket)
   const bloqueio = bloqueioEncerramento(ticket)
   const fechar = () => setAberto(null)
 
@@ -175,9 +190,9 @@ export function TicketAcoes() {
       <Button
         variant="secondary"
         size="sm"
-        disabled={comDemandas}
+        disabled={encaminhadas}
         title={
-          comDemandas
+          encaminhadas
             ? 'Não é possível cancelar um ticket com demanda já encaminhada para equipe'
             : undefined
         }
@@ -185,7 +200,7 @@ export function TicketAcoes() {
       >
         Cancelar ticket
       </Button>
-      {/* Encerramento sempre por ação da Triagem, nunca automático (revisão do Lote 1). */}
+      {/* Encerramento sempre por ação explícita, nunca automático (PA-3.7). */}
       <Button
         size="sm"
         disabled={bloqueio != null}
@@ -225,6 +240,8 @@ export default function TicketDetalhesPage() {
 function Conteudo({ ticket }) {
   const { user } = useSession()
   const operador = podeOperarTriagem(user) && !ticketFinalizado(ticket)
+  // PA-3.4: encaminhamento explícito pelas mesmas funções que criam Demanda.
+  const encaminha = podeCriarDemanda(user) && !ticketFinalizado(ticket)
 
   return (
     <AreaTrabalho>
@@ -234,7 +251,7 @@ function Conteudo({ ticket }) {
         <HistoricoResponsaveis ticket={ticket} />
         <RegrasTicket ticket={ticket} />
       </div>
-      <DemandasCriadas ticket={ticket} operador={operador} />
+      <DemandasCriadas ticket={ticket} operador={operador} encaminha={encaminha} />
     </AreaTrabalho>
   )
 }
@@ -275,7 +292,7 @@ function ComunicacoesPosteriores({ ticket }) {
 const recentesPrimeiro = (demandas) =>
   [...demandas].sort((a, b) => (b.data_criacao ?? '').localeCompare(a.data_criacao ?? ''))
 
-function DemandasCriadas({ ticket, operador }) {
+function DemandasCriadas({ ticket, operador, encaminha }) {
   const [novaAberta, setNovaAberta] = useState(false)
   const [acompanhar, setAcompanhar] = useState(null)
   const total = ticket.demandas.length
@@ -307,6 +324,7 @@ function DemandasCriadas({ ticket, operador }) {
               key={demanda.id_demanda}
               demanda={demanda}
               operador={operador}
+              encaminha={encaminha}
               onAcompanhar={() => setAcompanhar(demanda.id_demanda)}
             />
           ))}
@@ -326,13 +344,17 @@ function DemandasCriadas({ ticket, operador }) {
   )
 }
 
-function ItemDemanda({ demanda, operador, onAcompanhar }) {
+function ItemDemanda({ demanda, operador, encaminha, onAcompanhar }) {
+  const toast = useToast()
+  const encaminhar = useEncaminharDemandaParaEquipe()
   const [cancelando, setCancelando] = useState(false)
   const status = demanda.status.codigo
   const finalizada = ['encerrada', 'cancelado'].includes(status)
+  const naoEncaminhada = aguardaEncaminhamento(demanda) && !finalizada
   const responsavel = demanda.responsavel?.nome_completo
-  const pessoa =
-    status === 'aguardando-validacao'
+  const pessoa = naoEncaminhada
+    ? 'Aguardando encaminhamento'
+    : status === 'aguardando-validacao'
       ? responsavel
         ? `Concluída por ${responsavel}`
         : 'Não atribuído'
@@ -369,7 +391,23 @@ function ItemDemanda({ demanda, operador, onAcompanhar }) {
           {textoPrazoRestante(demanda.sla)}
         </p>
       )}
+      <ErroOperacao error={encaminhar.error} />
       <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+        {encaminha && naoEncaminhada && (
+          <Button
+            variant="link"
+            loading={encaminhar.isPending}
+            onClick={() =>
+              encaminhar.mutate(demanda.id_demanda, {
+                onSuccess: (atualizada) =>
+                  toast(`${atualizada.codigo} encaminhada para ${atualizada.equipe.nome}.`),
+              })
+            }
+            aria-label={`Encaminhar demanda ${demanda.codigo}`}
+          >
+            Encaminhar
+          </Button>
+        )}
         {operador && !finalizada && (
           <Button
             variant="link-muted"
@@ -510,15 +548,17 @@ function regrasDo(ticket) {
     ]
   }
   return [
-    'O cancelamento direto está bloqueado porque já existem demandas encaminhadas para equipes.',
+    temDemandaEncaminhada(ticket)
+      ? 'O cancelamento direto está bloqueado porque já existem demandas encaminhadas para equipes.'
+      : 'Nenhuma demanda foi encaminhada: o cancelamento é permitido, com justificativa, e cancela também as demandas ainda não encaminhadas.',
     bloqueioEncerramento(ticket) == null
       ? 'Todas as demandas foram validadas ou canceladas: o ticket pode ser encerrado.'
       : `O encerramento será liberado quando ${
           total === 1
-            ? 'a demanda estiver validada'
-            : `todas as ${total} demandas estiverem validadas ou canceladas, com ao menos uma validada`
+            ? 'a demanda estiver validada ou cancelada'
+            : `todas as ${total} demandas estiverem validadas ou canceladas`
         }.`,
-    'Se todas as demandas forem canceladas pela Central, o ticket passa automaticamente a Cancelado.',
+    'O ticket não é encerrado nem cancelado automaticamente: com todas as demandas finalizadas, ele fica Em validação até o encerramento pela Central de Atendimento ou pelo Gerente.',
   ]
 }
 

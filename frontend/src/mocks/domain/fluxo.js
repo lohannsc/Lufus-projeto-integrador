@@ -1,25 +1,55 @@
 import { addBusinessHours, slaStatus } from '@/lib/sla'
-import { byId, insert } from './base'
+import { byId } from './base'
+import { registrarEvento, rotuloDemanda, rotuloTicket, TIPOS_EVENTO } from './auditoria'
 
 /*
  * Histórico do Fluxo (RN §4.2 e §13) e SLA da Demanda (RN §6).
  * Cada alteração de status gera um registro com os status anterior e novo.
+ * O registro é gravado na origem canônica de eventos (PA-14.3, M-30); o
+ * Histórico do Fluxo é a visão contextual dela por Ticket/Demanda.
  */
 
-/** Registra um evento do Ticket (id_ticket) ou da Demanda (id_demanda), nunca dos dois. */
+/**
+ * Registra um evento do Ticket (id_ticket) ou da Demanda (id_demanda), nunca
+ * dos dois. `justificativa`, `origem` e `efeitos` entram nos metadados da
+ * Auditoria apenas quando informados (PA-14.4).
+ */
 export function registrarHistorico(
   db,
-  { id_ticket, id_demanda, idUsuario, evento, descricao, agora, status },
-) {
-  return insert(db, 'historicoFluxo', {
-    id_ticket: id_demanda ? null : id_ticket,
-    id_demanda: id_demanda ?? null,
-    id_usuario: idUsuario ?? null,
+  {
+    id_ticket,
+    id_demanda,
+    idUsuario,
     evento,
-    descricao: descricao ?? null,
-    status_anterior: status?.[0] ?? null,
-    status_novo: status?.[1] ?? null,
-    data_hora: agora,
+    descricao,
+    agora,
+    status,
+    justificativa,
+    origem,
+    efeitos,
+  },
+) {
+  const idTicket = id_demanda ? null : id_ticket
+  const tabela = id_demanda ? 'statusDemanda' : 'statusTicket'
+  const nome = (codigo) => db[tabela].find((s) => s.codigo === codigo)?.nome ?? codigo
+  const demanda = id_demanda ? byId(db, 'demandas', id_demanda) : null
+  return registrarEvento(db, {
+    tipo: evento,
+    idUsuario,
+    agora,
+    descricao: descricao ?? TIPOS_EVENTO[evento]?.nome,
+    entidade: demanda
+      ? { tipo: 'Demanda', id: demanda.id_demanda, rotulo: rotuloDemanda(db, demanda.id_demanda) }
+      : { tipo: 'Ticket', id: idTicket, rotulo: rotuloTicket(db, idTicket) },
+    fluxo: { id_ticket: idTicket, id_demanda: id_demanda ?? null, status },
+    metadados: {
+      valoresAnteriores: status?.[0] != null ? { Status: nome(status[0]) } : null,
+      valoresNovos: status?.[1] != null ? { Status: nome(status[1]) } : null,
+      justificativa,
+      origemOperacao: origem ?? (idUsuario == null ? 'Automática do sistema' : null),
+      registrosRelacionados: demanda ? [rotuloTicket(db, demanda.id_ticket)] : null,
+      efeitosDecorrentes: efeitos,
+    },
   })
 }
 

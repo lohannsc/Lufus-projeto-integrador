@@ -14,6 +14,7 @@ import * as organizacao from './organizacao'
 import * as relatorios from './relatorios'
 import * as sessao from './sessao'
 import * as tickets from './tickets'
+import { eventosChecklist, historicoFluxo } from '@/mocks/domain/auditoria'
 
 /*
  * Testes da camada de serviços: as chamadas passam pelo cliente HTTP real e
@@ -378,9 +379,9 @@ describe('Tickets: Demandas, encerramento e cancelamento (RN §3)', () => {
     expect((await falha(tickets.encerrarTicket(idTicket(2483), {}))).codigo).toBe(
       'ENCERRAMENTO_BLOQUEADO',
     )
-    // DM-7790 validada: o Ticket permanece Em andamento até a ação da Triagem.
+    // DM-7790 validada: o Ticket fica Em validação (PA-1.3) até a ação explícita (PA-3.7).
     const antes = await tickets.obterTicket(idTicket(2472))
-    expect(antes.status.codigo).toBe('em-andamento')
+    expect(antes.status.codigo).toBe('em-validacao')
     expect(antes.data_encerramento).toBeNull()
 
     const encerrado = await tickets.encerrarTicket(idTicket(2472), {
@@ -484,24 +485,33 @@ describe('Assumir Ticket e histórico de responsáveis (Documento Mestre §7.5)'
   const nomesResponsaveis = (detalhe) =>
     detalhe.responsaveis.map((r) => [r.usuario.nome_completo, r.data_fim == null])
 
-  it('assume Ticket sem responsável, sem alterar o status', async () => {
+  it('assume Ticket Na fila sem responsável e inicia a triagem (PA-3.2)', async () => {
     como(U.fernanda)
     const antes = await tickets.obterTicket(idTicket(2495))
     expect(antes.responsavel_triagem).toBeNull()
     expect(antes.responsaveis).toEqual([])
+    expect(antes.status.codigo).toBe('na-fila')
 
     const assumido = await tickets.assumirTicket(idTicket(2495))
     expect(assumido.responsavel_triagem.nome_completo).toBe('Fernanda Alves')
-    expect(assumido.status.codigo).toBe(antes.status.codigo)
+    expect(assumido.status.codigo).toBe('em-triagem')
 
     const depois = await tickets.obterTicket(idTicket(2495))
     expect(nomesResponsaveis(depois)).toEqual([['Fernanda Alves', true]])
-    expect(depois.historico.at(-1)).toMatchObject({
-      evento: 'TICKET_ASSUMIDO',
-      descricao: 'Ticket assumido por Fernanda Alves',
-      status_anterior: null,
-      status_novo: null,
-    })
+    expect(depois.historico.slice(-2)).toMatchObject([
+      {
+        evento: 'TICKET_ASSUMIDO',
+        descricao: 'Ticket assumido por Fernanda Alves',
+        status_anterior: null,
+        status_novo: null,
+      },
+      {
+        evento: 'STATUS_TICKET_ATUALIZADO',
+        status_anterior: 'na-fila',
+        status_novo: 'em-triagem',
+        autor: { nome_completo: 'Fernanda Alves' },
+      },
+    ])
   })
 
   it('assume Ticket já atribuído, preservando o responsável anterior no histórico', async () => {
@@ -511,7 +521,11 @@ describe('Assumir Ticket e histórico de responsáveis (Documento Mestre §7.5)'
 
     await tickets.assumirTicket(idTicket(2494))
     const depois = await tickets.obterTicket(idTicket(2494))
-    expect(depois.status.codigo).toBe(antes.status.codigo)
+    // PA-3.2: já Em triagem, a troca de responsável não gera nova transição.
+    expect(antes.status.codigo).toBe('em-triagem')
+    expect(depois.status.codigo).toBe('em-triagem')
+    expect(depois.historico).toHaveLength(antes.historico.length + 1)
+    expect(depois.historico.at(-1).evento).toBe('TICKET_ASSUMIDO')
     expect(nomesResponsaveis(depois)).toEqual([
       ['Lucas Ferreira', false],
       ['Fernanda Alves', true],
@@ -731,8 +745,8 @@ describe('Checklist — Serviços realizados (Documento Mestre §12)', () => {
       (i) => i.id_item_checklist === item.id_item_checklist,
     )
     expect(atual.estado).toBe('PENDENTE')
-    const eventos = getDb()
-      .eventosChecklist.filter((e) => e.id_item_checklist === item.id_item_checklist)
+    const eventos = eventosChecklist(getDb())
+      .filter((e) => e.id_item_checklist === item.id_item_checklist)
       .map((e) => e.evento)
     expect(eventos).toEqual(['INCLUSAO', 'MARCACAO', 'DESMARCACAO'])
   })
@@ -759,8 +773,8 @@ describe('Checklist — Serviços realizados (Documento Mestre §12)', () => {
     expect(
       (await falha(demandas.restaurarServicoRealizado(marcado.id_item_checklist))).codigo,
     ).toBe('SERVICO_DUPLICADO')
-    const eventos = getDb()
-      .eventosChecklist.filter((e) => e.id_item_checklist === marcado.id_item_checklist)
+    const eventos = eventosChecklist(getDb())
+      .filter((e) => e.id_item_checklist === marcado.id_item_checklist)
       .map((e) => e.evento)
     expect(eventos).toEqual(['INCLUSAO', 'MARCACAO', 'EXCLUSAO', 'RESTAURACAO', 'EXCLUSAO'])
   })
@@ -854,14 +868,14 @@ describe('Checklist — Serviços realizados (Documento Mestre §12)', () => {
   })
 })
 
-describe('Status automático do Ticket (Documento Mestre §7.3 e §7.4)', () => {
+describe('Status automático do Ticket (PA-1 e PA-3, 14/12/2026)', () => {
   const statusDo = async (numero) => (await tickets.obterTicket(idTicket(numero))).status?.codigo
   const ultimoStatus = async (numero) => {
     const historico = (await tickets.obterTicket(idTicket(numero))).historico
     return historico.filter((h) => h.evento === 'STATUS_TICKET_ATUALIZADO').at(-1)
   }
 
-  it('nasce sem status e passa para Na fila ao entrar na fila da Central', async () => {
+  it('nasce Na fila ao ser recebido por e-mail, com uma única transição (PA-3.1)', async () => {
     const db = getDb()
     const novo = receberTicket(
       db,
@@ -875,14 +889,16 @@ describe('Status automático do Ticket (Documento Mestre §7.3 e §7.4)', () => 
       '2026-12-04T13:00:00.000Z',
     )
     como(U.lucas)
-    const semStatus = await tickets.obterTicket(novo.id_ticket)
-    expect(semStatus.status).toBeNull()
-    expect(semStatus.historico.some((h) => h.status_novo != null)).toBe(false)
-
-    colocarNaFila(db, novo, '2026-12-04T13:01:00.000Z')
     const naFila = await tickets.obterTicket(novo.id_ticket)
     expect(naFila.status).toMatchObject({ codigo: 'na-fila', nome: 'Na fila' })
-    expect(naFila.historico.at(-1)).toMatchObject({ status_anterior: null, status_novo: 'na-fila' })
+    expect(naFila.historico.map((h) => [h.evento, h.status_anterior, h.status_novo])).toEqual([
+      ['TICKET_RECEBIDO', null, null],
+      ['STATUS_TICKET_ATUALIZADO', null, 'na-fila'],
+    ])
+
+    // Inclusão na fila é idempotente: nenhuma transição repetida.
+    colocarNaFila(db, novo, '2026-12-04T13:01:00.000Z')
+    expect((await tickets.obterTicket(novo.id_ticket)).historico).toHaveLength(2)
   })
 
   it('Distribuído ao encaminhar e Em andamento quando uma Demanda entra em atendimento', async () => {
@@ -893,7 +909,7 @@ describe('Status automático do Ticket (Documento Mestre §7.3 e §7.4)', () => 
     expect(await statusDo(2493)).toBe('em-andamento')
   })
 
-  it('Em validação, volta para Em andamento na devolução e não encerra sozinho', async () => {
+  it('Em validação, volta para Distribuído na devolução (PA-1.3) e não encerra sozinho', async () => {
     const id = idDemanda(7814)
     como(U.lucas)
     expect(await statusDo(2489)).toBe('em-andamento')
@@ -903,18 +919,19 @@ describe('Status automático do Ticket (Documento Mestre §7.3 e §7.4)', () => 
     expect(await statusDo(2489)).toBe('em-validacao')
 
     await demandas.validarDemanda(id, { decisao: 'devolver', parecer: 'Revisar o teste.' })
-    expect(await statusDo(2489)).toBe('em-andamento')
+    // Em revisão sem Demanda em atendimento: Distribuído (PA-1.3 substitui a §7.4.3).
+    expect(await statusDo(2489)).toBe('distribuido')
     expect(await ultimoStatus(2489)).toMatchObject({
       status_anterior: 'em-validacao',
-      status_novo: 'em-andamento',
+      status_novo: 'distribuido',
     })
 
     como(U.camila)
     await demandas.enviarParaValidacao(id)
     como(U.lucas)
     await demandas.validarDemanda(id, { decisao: 'aprovar' })
-    // Todas encerradas: permanece Em andamento até a Triagem encerrar.
-    expect(await statusDo(2489)).toBe('em-andamento')
+    // Todas validadas: Em validação até o encerramento explícito (PA-1.3 e PA-3.7).
+    expect(await statusDo(2489)).toBe('em-validacao')
     await tickets.encerrarTicket(idTicket(2489), {})
     const encerrado = await tickets.obterTicket(idTicket(2489))
     expect(encerrado.status.codigo).toBe('encerrado')
@@ -932,16 +949,29 @@ describe('Status automático do Ticket (Documento Mestre §7.3 e §7.4)', () => 
     expect(await statusDo(2483)).toBe('em-andamento')
   })
 
-  it('fora das regras confirmadas mantém o status atual (precedência pendente, PA-1)', async () => {
+  it('reavalia pela matriz completa quando a Demanda sai de Em atendimento (PA-3.6)', async () => {
     como(U.lucas)
-    // DM-7802 voltou a Pendente em atendimento: nenhuma regra se aplica.
-    expect(await statusDo(2481)).toBe('em-andamento')
-    // Demandas encerrada + em atendimento (TK-2483 após aprovar DM-7804): mantém.
+    // DM-7802 voltou a Para retomada: Distribuído (PA-1.2).
+    expect(await statusDo(2481)).toBe('distribuido')
+    // TK-2483: aprovar DM-7804 com DM-7811 em atendimento mantém Em andamento, sem nova transição.
+    const transicoes = async () =>
+      (await tickets.obterTicket(idTicket(2483))).historico.filter(
+        (h) => h.evento === 'STATUS_TICKET_ATUALIZADO',
+      ).length
+    const antes = await transicoes()
     await demandas.validarDemanda(idDemanda(7804), { decisao: 'aprovar' })
+    expect(await statusDo(2483)).toBe('em-andamento')
+    expect(await transicoes()).toBe(antes)
+    // DM-7811 sai de Em atendimento: Validada + Em validação → Em validação (PA-1.3).
     como(U.camila)
     await demandas.enviarParaValidacao(idDemanda(7811))
     como(U.lucas)
-    expect(await statusDo(2483)).toBe('em-andamento')
+    expect(await statusDo(2483)).toBe('em-validacao')
+    expect(await transicoes()).toBe(antes + 1)
+    expect(await ultimoStatus(2483)).toMatchObject({
+      status_anterior: 'em-andamento',
+      status_novo: 'em-validacao',
+    })
   })
 })
 
@@ -987,10 +1017,13 @@ describe('Cancelamento de Demanda (Documento Mestre §7.6 e §8.2)', () => {
       'CANCELAMENTO_APROVADO',
     ])
 
-    // Todas as Demandas canceladas e validadas: Ticket Cancelado (regra 5), sem reabertura.
+    // Todas as Demandas canceladas: o Ticket não é cancelado automaticamente (PA-1.5);
+    // fica Em validação, apto ao encerramento explícito (PA-3.7).
     const ticket = await tickets.obterTicket(idTicket(2489))
-    expect(ticket.status.codigo).toBe('cancelado')
-    expect(ticket.data_encerramento).toBeTruthy()
+    expect(ticket.status.codigo).toBe('em-validacao')
+    expect(ticket.data_encerramento).toBeNull()
+    const encerrado = await tickets.encerrarTicket(idTicket(2489), {})
+    expect(encerrado.status.codigo).toBe('encerrado')
     expect((await falha(tickets.registrarAssentamentoTicket(idTicket(2489), 'x'))).codigo).toBe(
       'TICKET_FINALIZADO',
     )
@@ -1008,7 +1041,8 @@ describe('Cancelamento de Demanda (Documento Mestre §7.6 e §8.2)', () => {
     })
     expect(devolvida.status.codigo).toBe('em-revisao')
     expect(devolvida.cancelamento_solicitado).toBeNull()
-    expect((await tickets.obterTicket(idTicket(2489))).status.codigo).toBe('em-andamento')
+    // Em revisão sem Demanda em atendimento: Distribuído (PA-1.3).
+    expect((await tickets.obterTicket(idTicket(2489))).status.codigo).toBe('distribuido')
     // A justificativa permanece no histórico.
     const historico = (await demandas.obterDemanda(id)).historico
     expect(historico.some((h) => h.descricao.includes('Solicitante desistiu.'))).toBe(true)
@@ -1049,8 +1083,8 @@ describe('Fila Vencida da Central (revisão do Lote 1)', () => {
     expect((await demandas.listarDemandas({ status: ['vencida'] })).map((d) => d.codigo)).toEqual([
       'DM-7797',
     ])
-    // Não cancela nem encerra: o Ticket mantém o status.
-    expect((await tickets.obterTicket(idTicket(2476))).status.codigo).toBe('em-andamento')
+    // Não cancela nem encerra: só com Demanda Vencida o Ticket fica Em validação (PA-1.4).
+    expect((await tickets.obterTicket(idTicket(2476))).status.codigo).toBe('em-validacao')
     como(U.paulo)
     const minhas = await demandas.listarDemandas({ responsavel: 'eu' })
     expect(minhas.map((d) => d.codigo)).not.toContain('DM-7797')
@@ -1138,7 +1172,7 @@ describe('Cancelamento de Demanda pela Central (revisão do Lote 1)', () => {
     )
   })
 
-  it('cancela a Demanda vencida, preserva o histórico e, sendo a única, cancela o Ticket', async () => {
+  it('cancela a Demanda vencida, preserva o histórico e, sendo a única, não cancela o Ticket', async () => {
     como(U.lucas)
     const cancelada = await demandas.cancelarDemanda(
       idDemanda(7797),
@@ -1151,15 +1185,18 @@ describe('Cancelamento de Demanda pela Central (revisão do Lote 1)', () => {
       'DEMANDA_VENCIDA',
       'CANCELAMENTO_CENTRAL',
     ])
-    expect((await tickets.obterTicket(idTicket(2476))).status.codigo).toBe('cancelado')
+    // Sem cancelamento automático do Ticket (PA-1.5): Em validação, apto ao encerramento.
+    const ticket = await tickets.obterTicket(idTicket(2476))
+    expect(ticket.status.codigo).toBe('em-validacao')
+    expect(ticket.data_encerramento).toBeNull()
   })
 
-  it('com outra Demanda encerrada, o Ticket fica Em andamento e a Triagem encerra', async () => {
+  it('com outra Demanda encerrada, o Ticket fica Em validação e a Triagem encerra', async () => {
     como(U.lucas)
     await demandas.validarDemanda(idDemanda(7804), { decisao: 'aprovar' })
     await demandas.cancelarDemanda(idDemanda(7811), 'Atendido por outro canal.')
     const ticket = await tickets.obterTicket(idTicket(2483))
-    expect(ticket.status.codigo).toBe('em-andamento')
+    expect(ticket.status.codigo).toBe('em-validacao')
     expect(ticket.demandas_encerradas).toBe(2)
     const encerrado = await tickets.encerrarTicket(idTicket(2483), {})
     expect(encerrado.status.codigo).toBe('encerrado')
@@ -1215,7 +1252,7 @@ describe('Redistribuição, envio para fila e transferência (PA-4; Documento Me
         c.data_finalizacao == null,
     )
   const encerramentos = (idChecklist) =>
-    db().eventosChecklist.filter(
+    eventosChecklist(db()).filter(
       (e) => e.id_checklist === idChecklist && e.evento === 'ENCERRAMENTO',
     )
 
@@ -1593,7 +1630,7 @@ describe('Mudança de função com Demandas ativas (RN §5.5; PA-4, R5, S2 e S3)
       'CONCLUIDO',
     ])
     expect(
-      db().eventosChecklist.filter(
+      eventosChecklist(db()).filter(
         (e) => e.id_checklist === registro.id_checklist && e.evento === 'ENCERRAMENTO',
       ),
     ).toHaveLength(1)
@@ -1769,8 +1806,8 @@ describe('SLA pela versão ativa na criação da Demanda (IS-7; M-27)', () => {
       sla_vencimento: anterior.sla_vencimento,
     })
     expect(
-      getDb()
-        .historicoFluxo.filter((h) => h.id_demanda === anterior.id_demanda)
+      historicoFluxo(getDb())
+        .filter((h) => h.id_demanda === anterior.id_demanda)
         .map((h) => h.evento),
     ).toEqual(['DEMANDA_ENCAMINHADA', 'DEMANDA_VENCIDA'])
     expect(processarVencimentos(getDb(), instante)).toBe(0)
@@ -2000,7 +2037,7 @@ describe('Relatório de produtividade de Serviços realizados (Documento Mestre 
   })
 })
 
-describe('Encerramento do Ticket com Demandas (decisão de 13/12/2026)', () => {
+describe('Encerramento do Ticket com Demandas (PA-1.5 e PA-3.7, 14/12/2026)', () => {
   const statusDemanda = (codigo) =>
     getDb().statusDemanda.find((s) => s.codigo === codigo).id_status_demanda
   const bloqueado = async (numero, dados = {}) =>
@@ -2025,17 +2062,19 @@ describe('Encerramento do Ticket com Demandas (decisão de 13/12/2026)', () => {
     expect((await demandas.obterDemanda(idDemanda(7811))).status.codigo).toBe('cancelado')
   })
 
-  it('3. todas as Demandas canceladas: bloqueia o encerramento', async () => {
+  it('3. todas as Demandas canceladas: permite encerrar (PA-1.5)', async () => {
     como(U.lucas)
-    // Fluxo real: cancelar a única Demanda cancela o Ticket, que não é encerrado.
+    // Fluxo real: cancelar a única Demanda não cancela o Ticket; ele fica Em validação.
     await demandas.cancelarDemanda(idDemanda(7797), 'Solicitante não precisa mais.')
-    expect(await bloqueado(2476)).toBe('TICKET_FINALIZADO')
-    // Regra do domínio isolada: sem nenhuma validada, o encerramento é recusado.
+    expect((await tickets.obterTicket(idTicket(2476))).status.codigo).toBe('em-validacao')
+    const encerrado = await tickets.encerrarTicket(idTicket(2476), {})
+    expect(encerrado.status.codigo).toBe('encerrado')
+    // Regra do domínio isolada: várias Demandas, todas canceladas.
     for (const numero of [7804, 7811]) {
       getDb().demandas.find((d) => d.numero_demanda === numero).id_status_demanda =
         statusDemanda('cancelado')
     }
-    expect(await bloqueado(2483)).toBe('ENCERRAMENTO_BLOQUEADO')
+    expect((await tickets.encerrarTicket(idTicket(2483), {})).status.codigo).toBe('encerrado')
   })
 
   it('4. pelo menos uma Demanda em andamento: bloqueia', async () => {
@@ -2073,6 +2112,32 @@ describe('Encerramento do Ticket com Demandas (decisão de 13/12/2026)', () => {
     }
     expect((await tickets.obterTicket(idTicket(2494))).status.codigo).not.toBe('encerrado')
   })
+
+  it('8. Demanda Vencida bloqueia o encerramento até ser validada ou cancelada', async () => {
+    como(U.lucas)
+    expect((await tickets.obterTicket(idTicket(2476))).status.codigo).toBe('em-validacao')
+    expect(await bloqueado(2476)).toBe('ENCERRAMENTO_BLOQUEADO')
+    // TK-2483: Validada + Vencida também bloqueia.
+    await demandas.validarDemanda(idDemanda(7804), { decisao: 'aprovar' })
+    getDb().demandas.find((d) => d.numero_demanda === 7811).id_status_demanda =
+      statusDemanda('vencida')
+    expect(await bloqueado(2483)).toBe('ENCERRAMENTO_BLOQUEADO')
+  })
+
+  it('9. idempotente: encerrar de novo não gera novo registro; cancelado não é encerrado', async () => {
+    como(U.lucas)
+    await tickets.encerrarTicket(idTicket(2494), { justificativa: 'Resolvido na análise.' })
+    const antes = (await tickets.obterTicket(idTicket(2494))).historico.length
+    const outra = await tickets.encerrarTicket(idTicket(2494), {
+      justificativa: 'De novo.',
+      mensagem_final: 'Não deve ser registrada.',
+    })
+    expect(outra.status.codigo).toBe('encerrado')
+    const depois = await tickets.obterTicket(idTicket(2494))
+    expect(depois.historico).toHaveLength(antes)
+    expect(depois.mensagens.filter((m) => m.direcao === 'SAIDA')).toHaveLength(0)
+    expect(await bloqueado(2459, { justificativa: 'x' })).toBe('TICKET_FINALIZADO')
+  })
 })
 
 describe('Criação de Demanda: Triagem e Gerente em contingência (13/12/2026)', () => {
@@ -2109,8 +2174,201 @@ describe('Criação de Demanda: Triagem e Gerente em contingência (13/12/2026)'
     expect(getDb().demandas.filter((d) => d.id_ticket === idTicket(2494))).toHaveLength(0)
     como(U.helena)
     expect((await falha(tickets.assumirTicket(idTicket(2494)))).status).toBe(403)
+    expect((await falha(tickets.registrarAssentamentoTicket(idTicket(2494), 'x'))).status).toBe(403)
+  })
+})
+
+describe('Gatilhos do Ticket — Bloco 2 do Ciclo 5 (PA-3.3, PA-3.4, PA-3.7 e PA-3.8)', () => {
+  const dados = {
+    titulo: 'Conceder perfil fiscal à equipe contábil',
+    id_subcategoria: 9,
+    id_tipo_servico: 18,
+    id_prioridade: 3,
+  }
+  const semEncaminhar = { ...dados, encaminhar: false }
+  const ticketDe = async (numero) => tickets.obterTicket(idTicket(numero))
+  const transicoes = (ticket) =>
+    ticket.historico
+      .filter((h) => h.evento === 'STATUS_TICKET_ATUALIZADO')
+      .map((h) => [h.status_anterior, h.status_novo])
+
+  it('PA-3.3: a 1ª Demanda não encaminhada leva Em triagem → Demandas geradas, uma única vez', async () => {
+    como(U.lucas)
+    const antes = await ticketDe(2494)
+    expect(antes.status.codigo).toBe('em-triagem')
+
+    const primeira = await tickets.criarDemanda(idTicket(2494), semEncaminhar)
+    expect(primeira).toMatchObject({ encaminhada: false, status: { codigo: 'pendente' } })
+    await tickets.criarDemanda(idTicket(2494), { ...semEncaminhar, titulo: 'Segunda necessidade' })
+
+    const depois = await ticketDe(2494)
+    expect(depois.status.codigo).toBe('demandas-geradas')
+    expect(transicoes(depois).slice(transicoes(antes).length)).toEqual([
+      ['em-triagem', 'demandas-geradas'],
+    ])
+    // Não entra na fila da Equipe: nenhuma atribuição aberta.
     expect(
-      (await falha(tickets.encerrarTicket(idTicket(2494), { justificativa: 'x' }))).status,
-    ).toBe(403)
+      getDb().atribuicoesDemanda.filter((a) => a.id_demanda === primeira.id_demanda),
+    ).toHaveLength(0)
+  })
+
+  it('Demanda não encaminhada fica fora das filas e das operações da Equipe', async () => {
+    como(U.lucas)
+    const demanda = await tickets.criarDemanda(idTicket(2494), semEncaminhar)
+    const codigos = (lista) => lista.map((d) => d.codigo)
+    expect(codigos(await demandas.listarDemandas({}))).not.toContain(demanda.codigo)
+    expect(
+      codigos(await demandas.listarDemandas({ equipe: demanda.equipe.id_equipe })),
+    ).not.toContain(demanda.codigo)
+    // Na consulta pelo Ticket ela aparece.
+    expect(codigos(await demandas.listarDemandas({ ticket: idTicket(2494) }))).toEqual([
+      demanda.codigo,
+    ])
+    como(U.paulo)
+    expect((await falha(demandas.assumirDemanda(demanda.id_demanda))).codigo).toBe(
+      'DEMANDA_NAO_ENCAMINHADA',
+    )
+    // O SLA não leva Demanda não encaminhada à fila Vencida.
+    processarVencimentos(getDb(), '2027-12-31T12:00:00.000Z')
+    expect((await demandas.obterDemanda(demanda.id_demanda)).status.codigo).toBe('pendente')
+  })
+
+  it('PA-3.4: Distribuído somente quando todas as Demandas forem encaminhadas', async () => {
+    como(U.lucas)
+    const a = await tickets.criarDemanda(idTicket(2494), semEncaminhar)
+    const b = await tickets.criarDemanda(idTicket(2494), { ...semEncaminhar, titulo: 'Outra' })
+
+    const encaminhada = await demandas.encaminharDemandaParaEquipe(a.id_demanda)
+    expect(encaminhada).toMatchObject({ encaminhada: true, status: { codigo: 'pendente' } })
+    expect((await ticketDe(2494)).status.codigo).toBe('demandas-geradas')
+
+    await demandas.encaminharDemandaParaEquipe(b.id_demanda)
+    const ticket = await ticketDe(2494)
+    expect(ticket.status.codigo).toBe('distribuido')
+    expect(transicoes(ticket).slice(-2)).toEqual([
+      ['em-triagem', 'demandas-geradas'],
+      ['demandas-geradas', 'distribuido'],
+    ])
+    // Entrou na fila da Equipe e pode ser assumida.
+    const detalhe = await demandas.obterDemanda(a.id_demanda)
+    expect(detalhe.historico.at(-1)).toMatchObject({ evento: 'DEMANDA_ENCAMINHADA' })
+    expect(
+      (await demandas.listarDemandas({ equipe: a.equipe.id_equipe })).map((d) => d.codigo),
+    ).toContain(a.codigo)
+    // Encaminhar de novo é recusado.
+    expect((await falha(demandas.encaminharDemandaParaEquipe(a.id_demanda))).codigo).toBe(
+      'DEMANDA_JA_ENCAMINHADA',
+    )
+  })
+
+  it('encaminhar imediatamente continua disponível e distribui o Ticket', async () => {
+    como(U.lucas)
+    const demanda = await tickets.criarDemanda(idTicket(2494), dados)
+    expect(demanda.encaminhada).toBe(true)
+    const ticket = await ticketDe(2494)
+    expect(ticket.status.codigo).toBe('distribuido')
+    expect(transicoes(ticket).at(-1)).toEqual(['em-triagem', 'distribuido'])
+  })
+
+  it('encaminhamento: Triagem e Gerente; demais funções recebem 403', async () => {
+    como(U.lucas)
+    const demanda = await tickets.criarDemanda(idTicket(2494), semEncaminhar)
+    for (const usuario of [U.camila, U.bruno, U.renata]) {
+      como(usuario)
+      expect((await falha(demandas.encaminharDemandaParaEquipe(demanda.id_demanda))).status).toBe(
+        403,
+      )
+    }
+    como(U.helena)
+    expect((await demandas.encaminharDemandaParaEquipe(demanda.id_demanda)).encaminhada).toBe(true)
+  })
+
+  it('PA-3.5: Demanda Em atendimento leva o Ticket a Em andamento, inclusive com outra não encaminhada', async () => {
+    como(U.lucas)
+    await tickets.criarDemanda(idTicket(2493), semEncaminhar)
+    expect((await ticketDe(2493)).status.codigo).toBe('demandas-geradas')
+    como(U.camila)
+    await demandas.assumirDemanda(idDemanda(7818))
+    como(U.lucas)
+    expect((await ticketDe(2493)).status.codigo).toBe('em-andamento')
+  })
+
+  it('PA-3.8: cancela Ticket sem Demandas encaminhadas e cancela em cascata as não encaminhadas', async () => {
+    como(U.lucas)
+    const a = await tickets.criarDemanda(idTicket(2494), semEncaminhar)
+    const b = await tickets.criarDemanda(idTicket(2494), { ...semEncaminhar, titulo: 'Outra' })
+    expect((await falha(tickets.cancelarTicket(idTicket(2494), '  '))).status).toBe(422)
+    // A recusa não cancela nada.
+    expect((await demandas.obterDemanda(a.id_demanda)).status.codigo).toBe('pendente')
+
+    const cancelado = await tickets.cancelarTicket(idTicket(2494), 'Solicitação duplicada.')
+    expect(cancelado.status.codigo).toBe('cancelado')
+    for (const demanda of [a, b]) {
+      const detalhe = await demandas.obterDemanda(demanda.id_demanda)
+      expect(detalhe.status.codigo).toBe('cancelado')
+      expect(detalhe.data_encerramento).toBeTruthy()
+      expect(detalhe.historico.at(-1)).toMatchObject({
+        evento: 'CANCELAMENTO_EM_CASCATA',
+        status_anterior: 'pendente',
+        status_novo: 'cancelado',
+      })
+      expect(detalhe.historico.at(-1).descricao).toContain('Solicitação duplicada.')
+    }
+    // Nenhum registro excluído: as Demandas e o histórico de criação permanecem.
+    expect(getDb().demandas.filter((d) => d.id_ticket === idTicket(2494))).toHaveLength(2)
+    const ticket = await ticketDe(2494)
+    expect(ticket.historico.at(-1)).toMatchObject({
+      evento: 'TICKET_CANCELADO',
+      status_anterior: 'demandas-geradas',
+      status_novo: 'cancelado',
+    })
+  })
+
+  it('PA-3.8: bloqueia o cancelamento se ao menos uma Demanda já foi encaminhada', async () => {
+    como(U.lucas)
+    const a = await tickets.criarDemanda(idTicket(2494), semEncaminhar)
+    await tickets.criarDemanda(idTicket(2494), dados)
+    expect((await falha(tickets.cancelarTicket(idTicket(2494), 'Engano'))).codigo).toBe(
+      'CANCELAMENTO_BLOQUEADO',
+    )
+    expect((await demandas.obterDemanda(a.id_demanda)).status.codigo).toBe('pendente')
+    expect((await ticketDe(2494)).status.codigo).not.toBe('cancelado')
+  })
+
+  it('Gerente encerra e cancela sob as mesmas regras; outras funções recebem 403', async () => {
+    for (const usuario of [U.bruno, U.camila, U.renata]) {
+      como(usuario)
+      expect((await falha(tickets.cancelarTicket(idTicket(2495), 'x'))).status).toBe(403)
+      expect(
+        (await falha(tickets.encerrarTicket(idTicket(2494), { justificativa: 'x' }))).status,
+      ).toBe(403)
+    }
+    como(U.helena)
+    expect((await falha(tickets.cancelarTicket(idTicket(2495), ''))).status).toBe(422)
+    expect((await falha(tickets.cancelarTicket(idTicket(2493), 'x'))).codigo).toBe(
+      'CANCELAMENTO_BLOQUEADO',
+    )
+    expect((await falha(tickets.encerrarTicket(idTicket(2483), {}))).codigo).toBe(
+      'ENCERRAMENTO_BLOQUEADO',
+    )
+    expect(
+      (await tickets.cancelarTicket(idTicket(2495), 'Mensagem duplicada.')).status.codigo,
+    ).toBe('cancelado')
+    const encerrado = await tickets.encerrarTicket(idTicket(2494), {
+      justificativa: 'Resolvido durante a análise.',
+    })
+    expect(encerrado.status.codigo).toBe('encerrado')
+    expect((await ticketDe(2494)).historico.at(-1)).toMatchObject({
+      evento: 'TICKET_ENCERRADO',
+      autor: { nome_completo: 'Helena Oliveira' },
+    })
+  })
+
+  it('nenhuma operação sobre as Demandas leva o Ticket a Encerrado ou Cancelado', async () => {
+    como(U.lucas)
+    await demandas.cancelarDemanda(idDemanda(7818), 'Não será mais atendida.')
+    expect((await ticketDe(2493)).status.codigo).toBe('em-validacao')
+    await demandas.validarDemanda(idDemanda(7799), { decisao: 'aprovar' })
+    expect((await ticketDe(2478)).status.codigo).toBe('em-validacao')
   })
 })

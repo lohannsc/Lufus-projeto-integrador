@@ -1,4 +1,5 @@
 export { queryKeys } from './keys'
+export * from './auditoria'
 export * from './atendimento'
 export * from './configuracoes'
 export * from './organizacao'

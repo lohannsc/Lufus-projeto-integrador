@@ -8,6 +8,8 @@ export const listarDemandas = (filtros) => api.get('/demandas', filtros)
 export const obterDemanda = (id) => api.get(`/demandas/${id}`)
 
 export const assumirDemanda = (id) => api.post(`/demandas/${id}/assumir`)
+/** Encaminha à Equipe a Demanda criada sem encaminhamento (PA-3.4). */
+export const encaminharDemandaParaEquipe = (id) => api.post(`/demandas/${id}/encaminhar-equipe`)
 export const retirarDemanda = (id, observacao) =>
   api.post(`/demandas/${id}/retirar`, { observacao })
 // Redistribuição, envio para fila e transferência (PA-4; Documento Mestre §8.4).

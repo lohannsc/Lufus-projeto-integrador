@@ -1,4 +1,5 @@
 import { byId, departamentosSupervisionados, equipesDoAtendente, perfisDo } from './base'
+import { historicoFluxo } from './auditoria'
 import { checklistsDaDemanda } from './checklist'
 import { situacaoSla } from './fluxo'
 
@@ -126,8 +127,9 @@ const autorDe = (db) => (registro) => ({
   autor: usuarioResumo(db, registro.id_usuario),
 })
 
+/** Histórico do Fluxo: visão contextual da origem canônica de eventos (PA-14.3, M-30). */
 export function historicoDe(db, campo, id) {
-  return db.historicoFluxo
+  return historicoFluxo(db)
     .filter((h) => h[campo] === id)
     .map(autorDe(db))
     .sort(porData('data_hora'))

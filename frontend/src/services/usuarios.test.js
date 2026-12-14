@@ -6,6 +6,7 @@ import { AGORA, U } from '@/test/fixtures'
 import * as demandas from './demandas'
 import { ApiError, setSessionUser } from './http'
 import * as organizacao from './organizacao'
+import { historicoFluxo } from '@/mocks/domain/auditoria'
 
 /*
  * Administração de usuários (IS-11) e Alocação pelo Gerente (IS-12 + IS-6),
@@ -17,6 +18,12 @@ const db = () => getDb()
 const idDemanda = (numero) => db().demandas.find((d) => d.numero_demanda === numero).id_demanda
 const vigentes = (colecao, idUsuario) =>
   db()[colecao].filter((v) => v.id_usuario === idUsuario && v.data_fim_vinculo == null)
+
+/** Ajusta os perfis da conta diretamente no banco simulado (cenários de teste). */
+const comPerfis = (idUsuario, ...idsPerfil) => {
+  byId(db(), 'usuarios', idUsuario).ids_perfil_acesso = idsPerfil
+}
+const PERFIL = { administrador: 1, gerente: 2, supervisor: 3, tecnico: 4, triagem: 5 }
 
 async function falha(promise) {
   try {
@@ -156,7 +163,7 @@ describe('Administração de usuários — edição, inativação e reativação
   it('inativação permitida encerra vínculos sem excluir conta nem histórico', async () => {
     como(U.renata)
     const vinculosAntes = db().equipeAtendentes.filter((v) => v.id_usuario === U.paulo).length
-    const historico = db().historicoFluxo.length
+    const historico = historicoFluxo(db()).length
     const usuarios = db().usuarios.length
     const inativo = await organizacao.inativarUsuario(U.paulo)
     expect(inativo).toMatchObject({ ativo: false, equipes: [] })
@@ -165,7 +172,7 @@ describe('Administração de usuários — edição, inativação e reativação
     const vinculos = db().equipeAtendentes.filter((v) => v.id_usuario === U.paulo)
     expect(vinculos).toHaveLength(vinculosAntes)
     expect(vinculos.every((v) => v.data_fim_vinculo != null)).toBe(true)
-    expect(db().historicoFluxo).toHaveLength(historico)
+    expect(historicoFluxo(db())).toHaveLength(historico)
     expect((await falha(organizacao.inativarUsuario(U.paulo))).codigo).toBe('CONTA_INATIVA')
   })
 
@@ -232,24 +239,45 @@ describe('Alocação pelo Gerente (IS-12)', () => {
     expect(byId(db(), 'usuarios', nova.id_usuario).id_funcao_operacional).toBeNull()
   })
 
-  it('perfil de acesso incompatível com a função bloqueia a alocação, sem alterar nada', async () => {
+  it('função independe dos perfis (M-17): perfil Técnico recebe Triagem ou Supervisor', async () => {
     como(U.helena)
-    // Beatriz tem perfil Atendente Técnico.
-    for (const dados of [
-      { funcao: 'triagem', id_equipe: 1 },
-      { funcao: 'supervisor', ids_equipes_supervisao: [4] },
-    ]) {
-      expect(await falha(organizacao.alocarUsuario(U.beatriz, dados))).toMatchObject({
+    // Beatriz tem perfil Atendente Técnico e nenhuma função.
+    const { usuario } = await organizacao.alocarUsuario(U.beatriz, {
+      funcao: 'triagem',
+      id_equipe: 1,
+    })
+    expect(usuario).toMatchObject({
+      perfis: [{ codigo: 'tecnico' }],
+      funcao: { codigo: 'triagem' },
+    })
+    // Os perfis não mudam com a alocação.
+    expect(byId(db(), 'usuarios', U.beatriz).ids_perfil_acesso).toEqual([4])
+  })
+
+  it('proteção: o Gerente não altera a função de contas com perfil Administrador ou Gerente', async () => {
+    como(U.helena)
+    const dados = { funcao: 'tecnico', id_equipe: 4 }
+    // Perfil Administrador (Renata), perfil Gerente (a própria Helena).
+    for (const id of [U.renata, U.helena]) {
+      expect(await falha(organizacao.alocarUsuario(id, dados))).toMatchObject({
         status: 409,
-        codigo: 'PERFIL_INCOMPATIVEL',
+        codigo: 'PERFIL_PROTEGIDO',
       })
     }
-    // Camila (perfil Técnico) não muda para Triagem: nenhuma Demanda é desatribuída.
-    const r = await falha(organizacao.alocarUsuario(U.camila, { funcao: 'triagem', id_equipe: 1 }))
-    expect(r.mensagem).toContain('não corresponde ao perfil de acesso de Camila Duarte')
+    // Perfis acumulados (Técnico + Administrador; Administrador + Gerente): protegidos.
+    comPerfis(U.beatriz, PERFIL.tecnico, PERFIL.administrador)
+    expect((await falha(organizacao.alocarUsuario(U.beatriz, dados))).codigo).toBe(
+      'PERFIL_PROTEGIDO',
+    )
+    comPerfis(U.beatriz, PERFIL.administrador, PERFIL.gerente)
+    const r = await falha(organizacao.alocarUsuario(U.beatriz, dados))
+    expect(r.mensagem).toBe(
+      'A função operacional de contas com perfil Administrador e Gerente não é alterada pela Alocação.',
+    )
+    // Nada foi alterado.
     expect(byId(db(), 'usuarios', U.beatriz).id_funcao_operacional).toBeNull()
-    expect(byId(db(), 'usuarios', U.camila).id_funcao_operacional).toBe(4)
-    expect(db().demandas.filter((d) => d.id_usuario_responsavel === U.camila)).not.toHaveLength(0)
+    expect(byId(db(), 'usuarios', U.renata).id_funcao_operacional).toBe(1)
+    expect(vigentes('equipeAtendentes', U.beatriz)).toHaveLength(0)
   })
 
   it('conta sem perfil recebe função operacional básica', async () => {
@@ -349,20 +377,15 @@ describe('Alocação pelo Gerente (IS-12)', () => {
 })
 
 /*
- * Mudança de função entre funções básicas exige perfil compatível com a nova
- * função. Contas com mais de um perfil (ids_perfil_acesso é uma lista no
- * modelo) e contas sem perfil são os casos em que a função muda.
+ * Perfis de acesso são independentes da função (M-17). Os cenários abaixo
+ * foram escritos com perfis acumulados; continuam válidos sem depender deles.
  */
-const comPerfis = (idUsuario, ...idsPerfil) => {
-  byId(db(), 'usuarios', idUsuario).ids_perfil_acesso = idsPerfil
-}
-const PERFIL = { supervisor: 3, tecnico: 4, triagem: 5 }
 
 describe('Mudança de função pela Alocação (IS-12 + IS-6)', () => {
   it('Técnico para Triagem: Demandas desatribuídas pela regra existente; em validação preservadas', async () => {
     comPerfis(U.camila, PERFIL.tecnico, PERFIL.triagem)
     como(U.helena)
-    const historicoAntes = db().historicoFluxo.length
+    const historicoAntes = historicoFluxo(db()).length
     const atribuicoesAntes = db().atribuicoesDemanda.map((a) => ({ ...a }))
     const { usuario, desatribuidas } = await organizacao.alocarUsuario(U.camila, {
       funcao: 'triagem',
@@ -391,9 +414,9 @@ describe('Mudança de função pela Alocação (IS-12 + IS-6)', () => {
       const agora = atuais.find((a) => a.id_atribuicao_demanda === antes.id_atribuicao_demanda)
       expect({ ...agora, data_fim: antes.data_fim }).toEqual(antes)
     }
-    expect(db().historicoFluxo.length).toBeGreaterThan(historicoAntes)
+    expect(historicoFluxo(db()).length).toBeGreaterThan(historicoAntes)
     expect(
-      db().historicoFluxo.filter(
+      historicoFluxo(db()).filter(
         (h) => h.evento === 'DEMANDA_DESATRIBUIDA' && h.id_usuario === U.helena,
       ),
     ).toHaveLength(4)
@@ -435,7 +458,7 @@ describe('Movimentação indireta entre Equipes (IS-12 + IS-6)', () => {
     const snapshot = JSON.stringify({
       demandas: db().demandas,
       atribuicoes: db().atribuicoesDemanda,
-      historico: db().historicoFluxo,
+      historico: historicoFluxo(db()),
       vinculos: db().equipeAtendentes,
       supervisao: db().equipeSupervisores,
     })
@@ -449,7 +472,7 @@ describe('Movimentação indireta entre Equipes (IS-12 + IS-6)', () => {
       JSON.stringify({
         demandas: db().demandas,
         atribuicoes: db().atribuicoesDemanda,
-        historico: db().historicoFluxo,
+        historico: historicoFluxo(db()),
         vinculos: db().equipeAtendentes,
         supervisao: db().equipeSupervisores,
       }),
@@ -525,5 +548,123 @@ describe('Movimentação indireta entre Equipes (IS-12 + IS-6)', () => {
       responsavel: null,
       equipe: { id_equipe: 5 },
     })
+  })
+})
+
+describe('Perfis de acesso 0..N e função 0..1 — Bloco 3 do Ciclo 5 (P-01, M-16, M-17)', () => {
+  const nova = (sufixo, extra = {}) =>
+    organizacao.criarUsuario({
+      nome_completo: `Conta ${sufixo} Teste`,
+      email: `conta.${sufixo}@empresa.com.br`,
+      ...extra,
+    })
+  const codigos = (usuario) => usuario.perfis.map((p) => p.codigo)
+
+  it('cadastro com zero, um ou vários perfis (inclusive Administrador + Gerente), sempre Não alocado', async () => {
+    como(U.renata)
+    const zero = await nova('zero')
+    const um = await nova('um', { ids_perfil_acesso: [PERFIL.triagem] })
+    const varios = await nova('varios', {
+      ids_perfil_acesso: [PERFIL.gerente, PERFIL.administrador, PERFIL.gerente],
+    })
+    expect(codigos(zero)).toEqual([])
+    expect(codigos(um)).toEqual(['triagem'])
+    // Sem repetição, em ordem de id.
+    expect(codigos(varios)).toEqual(['administrador', 'gerente'])
+    for (const conta of [zero, um, varios]) expect(conta.funcao).toBeNull()
+    expect(byId(db(), 'usuarios', varios.id_usuario).ids_perfil_acesso).toEqual([1, 2])
+  })
+
+  it('edição define, acumula e remove perfis; sem o campo, os perfis são mantidos', async () => {
+    como(U.renata)
+    const base = { nome_completo: 'Beatriz Costa', email: 'beatriz.costa@empresa.com.br' }
+    let editado = await organizacao.editarUsuario(U.beatriz, base)
+    expect(codigos(editado)).toEqual(['tecnico'])
+    editado = await organizacao.editarUsuario(U.beatriz, {
+      ...base,
+      ids_perfil_acesso: [PERFIL.tecnico, PERFIL.triagem],
+    })
+    expect(codigos(editado)).toEqual(['tecnico', 'triagem'])
+    editado = await organizacao.editarUsuario(U.beatriz, { ...base, ids_perfil_acesso: [] })
+    expect(codigos(editado)).toEqual([])
+    // A função operacional não muda pela edição de perfis (M-16).
+    const camila = await organizacao.editarUsuario(U.camila, {
+      nome_completo: 'Camila Duarte',
+      email: 'camila.duarte@empresa.com.br',
+      ids_perfil_acesso: [PERFIL.triagem],
+    })
+    expect(camila).toMatchObject({ funcao: { codigo: 'tecnico' }, perfis: [{ codigo: 'triagem' }] })
+  })
+
+  it('recusa perfil inexistente ou lista inválida, sem alterar a conta', async () => {
+    como(U.renata)
+    const base = { nome_completo: 'Beatriz Costa', email: 'beatriz.costa@empresa.com.br' }
+    for (const ids_perfil_acesso of [[99], 'tecnico']) {
+      expect(
+        (await falha(organizacao.editarUsuario(U.beatriz, { ...base, ids_perfil_acesso }))).status,
+      ).toBe(422)
+    }
+    expect(
+      (await falha(nova('invalida', { ids_perfil_acesso: [PERFIL.tecnico, 42] }))).status,
+    ).toBe(422)
+    expect(db().usuarios.some((u) => u.email === 'conta.invalida@empresa.com.br')).toBe(false)
+    expect(byId(db(), 'usuarios', U.beatriz).ids_perfil_acesso).toEqual([4])
+  })
+
+  it('somente o Administrador define perfis; o Gerente recebe 403', async () => {
+    como(U.helena)
+    expect(
+      (
+        await falha(
+          organizacao.editarUsuario(U.beatriz, {
+            nome_completo: 'Beatriz Costa',
+            email: 'beatriz.costa@empresa.com.br',
+            ids_perfil_acesso: [PERFIL.gerente],
+          }),
+        )
+      ).status,
+    ).toBe(403)
+    expect((await falha(nova('gerente', { ids_perfil_acesso: [PERFIL.gerente] }))).status).toBe(403)
+    expect(byId(db(), 'usuarios', U.beatriz).ids_perfil_acesso).toEqual([4])
+  })
+
+  it('conta com perfil e sem função é Não alocada; com função, a função vem da Alocação', async () => {
+    como(U.renata)
+    const conta = await nova('alocada', { ids_perfil_acesso: [PERFIL.supervisor] })
+    expect(conta.funcao).toBeNull()
+    como(U.helena)
+    const { usuario } = await organizacao.alocarUsuario(conta.id_usuario, {
+      funcao: 'tecnico',
+      id_equipe: 4,
+    })
+    expect(usuario).toMatchObject({
+      perfis: [{ codigo: 'supervisor' }],
+      funcao: { codigo: 'tecnico' },
+    })
+  })
+
+  it('perfil Gerente atribuído pelo Administrador passa a proteger a conta na Alocação', async () => {
+    como(U.renata)
+    const conta = await nova('protegida', { ids_perfil_acesso: [PERFIL.tecnico] })
+    como(U.helena)
+    await organizacao.alocarUsuario(conta.id_usuario, { funcao: 'tecnico', id_equipe: 4 })
+    como(U.renata)
+    await organizacao.editarUsuario(conta.id_usuario, {
+      nome_completo: conta.nome_completo,
+      email: conta.email,
+      ids_perfil_acesso: [PERFIL.tecnico, PERFIL.gerente],
+    })
+    como(U.helena)
+    expect(
+      (
+        await falha(
+          organizacao.alocarUsuario(conta.id_usuario, {
+            funcao: 'supervisor',
+            ids_equipes_supervisao: [4],
+          }),
+        )
+      ).codigo,
+    ).toBe('PERFIL_PROTEGIDO')
+    expect(byId(db(), 'usuarios', conta.id_usuario).id_funcao_operacional).toBe(4)
   })
 })

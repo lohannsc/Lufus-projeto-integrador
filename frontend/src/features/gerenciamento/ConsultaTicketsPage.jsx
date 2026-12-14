@@ -13,7 +13,12 @@ import { comStatus, noMesCorrente, plural, textoIdade } from '@/features/visao-g
 import { AguardarConsultas, PrioridadeTicket } from '@/features/triagem/componentes'
 import { BarraLista, Busca, PaginaGerenciamento } from './componentes'
 import { contem } from './regras'
-import { codigoFiltroTicket, nomeStatusTicket } from '@/features/triagem/regras'
+import {
+  FILTRO_SEM_STATUS,
+  SEM_STATUS,
+  codigoFiltroTicket,
+  nomeStatusTicket,
+} from '@/features/triagem/regras'
 
 /*
  * Gerenciamento — Consulta de Tickets (gerenciamento_consulta_de_tickets).
@@ -92,6 +97,8 @@ function Consulta({ tickets, status }) {
                       {s.nome}
                     </option>
                   ))}
+                  {/* Ticket sem status (NULL) também é filtrável (M-01). */}
+                  <option value={FILTRO_SEM_STATUS}>{SEM_STATUS}</option>
                 </Select>
               </div>
             }

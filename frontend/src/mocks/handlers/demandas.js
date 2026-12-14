@@ -19,6 +19,7 @@ import {
   marcarServicoRealizado,
   restaurarServicoRealizado,
 } from '../domain/checklist'
+import { encaminharDemandaParaEquipe } from '../domain/tickets'
 import { demandaDetalhe, demandaView } from '../domain/views'
 import { contemTexto, get, lista, post } from './utils'
 
@@ -28,6 +29,8 @@ const CREATED = { status: 201 }
  * Demandas (RN §4, §5 e §7).
  * Filtros: status (códigos), equipe, departamento, ticket,
  * responsavel (id | eu | nenhum), busca.
+ * Demandas aguardando encaminhamento (PA-3.3) não estão com a Equipe: só são
+ * listadas na consulta por Ticket.
  */
 export const demandasHandlers = [
   get('/demandas', ({ db, usuario, query, agora }) => {
@@ -50,6 +53,7 @@ export const demandasHandlers = [
       .filter((d) => equipe == null || d.id_equipe === equipe)
       .filter((d) => departamento == null || d.id_departamento === departamento)
       .filter((d) => ticket == null || d.id_ticket === ticket)
+      .filter((d) => ticket != null || d.encaminhada !== false)
       .filter((d) => !responsavel || d.id_usuario_responsavel === idResponsavel)
       .map((d) => demandaView(db, d, agora))
       .filter((d) =>
@@ -66,6 +70,11 @@ export const demandasHandlers = [
 
   get('/demandas/:id', ({ db, params, agora }) =>
     demandaDetalhe(db, requireById(db, 'demandas', params.id, 'Demanda'), agora),
+  ),
+
+  // Encaminhamento explícito à Equipe (PA-3.4).
+  post('/demandas/:id/encaminhar-equipe', (ctx) =>
+    demandaView(ctx.db, encaminharDemandaParaEquipe(ctx, ctx.params.id), ctx.agora),
   ),
 
   post('/demandas/:id/assumir', (ctx) =>

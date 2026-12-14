@@ -52,7 +52,7 @@ export const perfisAcesso = [
   },
 ]
 
-/** RN §8.2. A ausência de função caracteriza o usuário Não Atribuído (RN §8.1). */
+/** RN §8.2. A ausência de função caracteriza o usuário Não alocado (RN §8.1; M-16). */
 export const funcoesOperacionais = [
   { id_funcao_operacional: 1, codigo: 'administrador', nome: 'Administrador', ativo: true },
   { id_funcao_operacional: 2, codigo: 'gerente', nome: 'Gerente', ativo: true },

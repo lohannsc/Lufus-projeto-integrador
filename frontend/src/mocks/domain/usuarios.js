@@ -11,6 +11,7 @@ import {
   requireById,
   temPerfil,
 } from './base'
+import { registrarEvento, rotuloUsuario } from './auditoria'
 import { desatribuirPorMudancaDeFuncao, FUNCOES_QUE_ATENDEM } from './demandas'
 import { codigoDemanda } from './views'
 
@@ -20,12 +21,14 @@ import { codigoDemanda } from './views'
  * Mestre §5.3 e §5.4; RN §5.5, §8.6 e §9.1).
  *
  * Administração (perfil Administrador):
- * - Cadastro com nome e e-mail (D-15). O perfil de acesso não é definido aqui:
- *   quem o define no cadastro segue pendente (RN P-01; M-16/M-17). A conta
- *   começa Não alocada e "Sem perfil de acesso" (Documento Mestre §5.1).
+ * - Cadastro com nome e e-mail (D-15) e perfis de acesso opcionais: zero, um ou
+ *   vários, inclusive acumulados (P-01, M-17; 14/12/2026). Perfis são
+ *   independentes da função operacional (0..1; M-16): a conta começa Não
+ *   alocada e a função é definida pelo Gerente na Alocação.
  * - Nome de usuário gerado no padrão nomeSobrenomeNNN, com numeração global
  *   sequencial; números de contas inativas ficam reservados (nunca reutilizados).
- * - Edição básica: nome completo e e-mail. O nome de usuário não muda.
+ * - Edição: nome completo, e-mail e perfis de acesso (0..N). O nome de
+ *   usuário e a função operacional não mudam por aqui.
  * - Inativação bloqueada com Demandas ativas atribuídas (RN §8.5). Os vínculos
  *   de Equipe e de supervisão vigentes são encerrados (data de fim), preservando
  *   o histórico; nada é excluído.
@@ -37,11 +40,9 @@ import { codigoDemanda } from './views'
  *   e Supervisor. Gerente e Administrador não são atribuídos nem retirados
  *   pela Alocação (evita elevação de acesso: a função define o escopo de
  *   relatórios e da Visão Geral).
- * - Compatibilidade com o perfil de acesso: reutiliza a única relação
- *   existente entre perfis e funções — o mesmo código (administrador, gerente,
- *   supervisor, tecnico, triagem), como em todo o seed. Com perfil definido, a
- *   função precisa corresponder a um dos perfis da conta; sem perfil (conta
- *   nova, P-01 pendente), qualquer função atribuível é aceita.
+ * - Perfis e função são independentes (M-17): a função atribuível não depende
+ *   dos perfis da conta. Proteção mantida: o Gerente não altera a função de
+ *   contas com perfil Administrador ou Gerente (PERFIL_PROTEGIDO).
  * - Atendente Técnico: uma Equipe técnica (fora da Central de Atendimento).
  * - Atendente de Triagem: uma Equipe da Central de Atendimento.
  * - Supervisor: um único nível de escopo, com um ou mais vínculos de Equipe
@@ -91,6 +92,20 @@ function validarNome(nome) {
   return texto
 }
 
+/**
+ * Perfis de acesso (0..N; P-01, M-17): lista de ids existentes e ativos, sem
+ * repetição. Lista vazia é válida (conta Sem perfil de acesso).
+ */
+function validarPerfis(db, lista = []) {
+  if (!Array.isArray(lista)) throw invalid('Perfis de acesso inválidos.')
+  const unicos = [...new Set(lista.map(Number))]
+  for (const id of unicos) {
+    const perfil = byId(db, 'perfisAcesso', id)
+    if (!perfil || !perfil.ativo) throw invalid('Selecione somente perfis de acesso existentes.')
+  }
+  return unicos.sort((a, b) => a - b)
+}
+
 function validarEmail(db, email, idIgnorado = null) {
   const texto = email?.trim().toLowerCase()
   if (!texto) throw invalid('Informe o e-mail.')
@@ -117,33 +132,150 @@ export function gerarUsername(db, nomeCompleto) {
   return `${base}${String(maior + 1).padStart(3, '0')}`
 }
 
+// Auditoria (PA-14.1: módulos Usuários, Perfis de Acesso e Alocação) ---------
+
+const ORIGEM_ADMINISTRACAO = 'Administração › Usuários'
+const ORIGEM_ALOCACAO = 'Gerenciamento › Alocação'
+
+const entidadeUsuario = (alvo) => ({
+  tipo: 'Usuário',
+  id: alvo.id_usuario,
+  rotulo: rotuloUsuario(alvo),
+})
+
+const nomesPerfis = (db, ids) =>
+  ids.length ? ids.map((id) => byId(db, 'perfisAcesso', id).nome).join(', ') : 'Nenhum'
+
+const nomeFuncao = (db, id) =>
+  id == null ? 'Não alocado' : byId(db, 'funcoesOperacionais', id).nome
+
+/** Vínculos vigentes da conta, em texto (Equipe, supervisões de Equipe e Departamento). */
+function escopoDe(db, idUsuario) {
+  const nome = (colecao, id) => byId(db, colecao, id).nome
+  return [
+    ...vigentesDo(db.equipeAtendentes, idUsuario).map(
+      (v) => `Equipe ${nome('equipes', v.id_equipe)}`,
+    ),
+    ...vigentesDo(db.equipeSupervisores, idUsuario).map(
+      (v) => `Supervisão da Equipe ${nome('equipes', v.id_equipe)}`,
+    ),
+    ...vigentesDo(db.departamentoSupervisores, idUsuario).map(
+      (v) => `Supervisão do Departamento ${nome('departamentos', v.id_departamento)}`,
+    ),
+  ]
+}
+
+/** Perfis atribuídos ou removidos: evento do módulo Perfis de Acesso (só se mudaram). */
+function registrarPerfis(db, alvo, anteriores, usuario, agora) {
+  const iguais =
+    anteriores.length === alvo.ids_perfil_acesso.length &&
+    anteriores.every((id) => alvo.ids_perfil_acesso.includes(id))
+  if (iguais) return
+  const novos = alvo.ids_perfil_acesso
+  registrarEvento(db, {
+    tipo: 'PERFIS_ALTERADOS',
+    idUsuario: usuario.id_usuario,
+    agora,
+    descricao: `Perfis de acesso de ${alvo.nome_completo} alterados`,
+    entidade: entidadeUsuario(alvo),
+    metadados: {
+      valoresAnteriores: { 'Perfis de acesso': nomesPerfis(db, anteriores) },
+      valoresNovos: { 'Perfis de acesso': nomesPerfis(db, novos) },
+      origemOperacao: ORIGEM_ADMINISTRACAO,
+      detalhes: [
+        novos.filter((id) => !anteriores.includes(id)).length
+          ? `Atribuídos: ${nomesPerfis(
+              db,
+              novos.filter((id) => !anteriores.includes(id)),
+            )}.`
+          : null,
+        anteriores.filter((id) => !novos.includes(id)).length
+          ? `Removidos: ${nomesPerfis(
+              db,
+              anteriores.filter((id) => !novos.includes(id)),
+            )}.`
+          : null,
+      ]
+        .filter(Boolean)
+        .join(' '),
+    },
+  })
+}
+
 // Administração de usuários (IS-11) ------------------------------------------
 
 export function criarUsuario({ db, usuario, agora }, dados = {}) {
   exigirAdministrador(db, usuario)
   const nome = validarNome(dados.nome_completo)
   const email = validarEmail(db, dados.email)
-  return insert(db, 'usuarios', {
+  const perfis = validarPerfis(db, dados.ids_perfil_acesso ?? [])
+  const novo = insert(db, 'usuarios', {
     id_operacao: db.operacao.id_operacao,
     nome_completo: nome,
     username: gerarUsername(db, nome),
     email,
     avatar: null,
-    // Perfil definido em etapa própria (RN P-01 pendente): Sem perfil de acesso.
-    ids_perfil_acesso: [],
+    // Zero, um ou vários perfis (P-01, M-17).
+    ids_perfil_acesso: perfis,
     // Começa Não alocado: a função é definida pelo Gerente na Alocação.
     id_funcao_operacional: null,
     ativo: true,
     alteracao_senha_obrigatoria: true,
     data_criacao: agora,
   })
+  registrarEvento(db, {
+    tipo: 'USUARIO_CADASTRADO',
+    idUsuario: usuario.id_usuario,
+    agora,
+    descricao: `Conta de ${novo.nome_completo} cadastrada`,
+    entidade: entidadeUsuario(novo),
+    metadados: {
+      valoresNovos: {
+        'Nome completo': novo.nome_completo,
+        'E-mail': novo.email,
+        'Nome de usuário': novo.username,
+        'Função operacional': 'Não alocado',
+      },
+      origemOperacao: ORIGEM_ADMINISTRACAO,
+    },
+  })
+  registrarPerfis(db, novo, [], usuario, agora)
+  return novo
 }
 
-export function editarUsuario({ db, usuario }, idUsuario, dados = {}) {
+export function editarUsuario({ db, usuario, agora }, idUsuario, dados = {}) {
   exigirAdministrador(db, usuario)
   const alvo = requireById(db, 'usuarios', idUsuario, 'Usuário')
-  alvo.nome_completo = validarNome(dados.nome_completo)
-  alvo.email = validarEmail(db, dados.email, alvo.id_usuario)
+  const nome = validarNome(dados.nome_completo)
+  const email = validarEmail(db, dados.email, alvo.id_usuario)
+  // Sem o campo, os perfis atuais são mantidos; com ele, substituem os atuais (0..N).
+  const perfis =
+    dados.ids_perfil_acesso === undefined
+      ? alvo.ids_perfil_acesso
+      : validarPerfis(db, dados.ids_perfil_acesso)
+  const antes = { 'Nome completo': alvo.nome_completo, 'E-mail': alvo.email }
+  const perfisAnteriores = alvo.ids_perfil_acesso
+  alvo.nome_completo = nome
+  alvo.email = email
+  alvo.ids_perfil_acesso = perfis
+
+  const depois = { 'Nome completo': nome, 'E-mail': email }
+  const alterados = Object.keys(depois).filter((k) => antes[k] !== depois[k])
+  if (alterados.length) {
+    registrarEvento(db, {
+      tipo: 'USUARIO_EDITADO',
+      idUsuario: usuario.id_usuario,
+      agora,
+      descricao: `Dados cadastrais de ${alvo.nome_completo} editados`,
+      entidade: entidadeUsuario(alvo),
+      metadados: {
+        valoresAnteriores: Object.fromEntries(alterados.map((k) => [k, antes[k]])),
+        valoresNovos: Object.fromEntries(alterados.map((k) => [k, depois[k]])),
+        origemOperacao: ORIGEM_ADMINISTRACAO,
+      },
+    })
+  }
+  registrarPerfis(db, alvo, perfisAnteriores, usuario, agora)
   return alvo
 }
 
@@ -168,6 +300,7 @@ export function inativarUsuario({ db, usuario, agora }, idUsuario) {
       }. Resolva ou transfira as Demandas antes de inativar a conta.`,
     )
   }
+  const vinculos = escopoDe(db, alvo.id_usuario)
   alvo.ativo = false
   encerrarVinculos(
     [
@@ -177,16 +310,48 @@ export function inativarUsuario({ db, usuario, agora }, idUsuario) {
     ],
     agora,
   )
+  registrarEvento(db, {
+    tipo: 'USUARIO_INATIVADO',
+    idUsuario: usuario.id_usuario,
+    agora,
+    descricao: `Conta de ${alvo.nome_completo} inativada`,
+    entidade: entidadeUsuario(alvo),
+    metadados: {
+      valoresAnteriores: { Situação: 'Ativa' },
+      valoresNovos: { Situação: 'Inativa' },
+      origemOperacao: ORIGEM_ADMINISTRACAO,
+      efeitosDecorrentes: vinculos.map((v) => `Vínculo encerrado: ${v}`),
+    },
+  })
   return alvo
 }
 
-export function reativarUsuario({ db, usuario }, idUsuario) {
+export function reativarUsuario({ db, usuario, agora }, idUsuario) {
   exigirAdministrador(db, usuario)
   const alvo = requireById(db, 'usuarios', idUsuario, 'Usuário')
   if (alvo.ativo) throw conflict('CONTA_ATIVA', 'A conta já está ativa.')
+  const funcaoAnterior = alvo.id_funcao_operacional
   alvo.ativo = true
   // Volta sem função e sem vínculos (os anteriores não são restaurados).
   alvo.id_funcao_operacional = null
+  registrarEvento(db, {
+    tipo: 'USUARIO_REATIVADO',
+    idUsuario: usuario.id_usuario,
+    agora,
+    descricao: `Conta de ${alvo.nome_completo} reativada`,
+    entidade: entidadeUsuario(alvo),
+    metadados: {
+      valoresAnteriores: { Situação: 'Inativa' },
+      valoresNovos: { Situação: 'Ativa' },
+      origemOperacao: ORIGEM_ADMINISTRACAO,
+      efeitosDecorrentes:
+        funcaoAnterior != null
+          ? [
+              `Função operacional ${nomeFuncao(db, funcaoAnterior)} removida; a conta volta Não alocada`,
+            ]
+          : null,
+    },
+  })
   return alvo
 }
 
@@ -210,22 +375,29 @@ function equipeValida(db, idEquipe, { central }) {
   return equipe
 }
 
-/** Função atribuível e compatível com o perfil de acesso da conta (se houver). */
-function exigirFuncaoAtribuivel(db, alvo, funcao) {
+/** Perfis cuja conta não tem a função alterada pelo Gerente (M-16/M-17, proteção). */
+export const PERFIS_PROTEGIDOS = ['administrador', 'gerente']
+
+/** Proteção: conta com perfil Administrador ou Gerente não é alocada pelo Gerente. */
+function exigirContaNaoProtegida(db, alvo) {
+  const protegidos = perfisDo(db, alvo).filter((p) => PERFIS_PROTEGIDOS.includes(p.codigo))
+  if (protegidos.length) {
+    throw conflict(
+      'PERFIL_PROTEGIDO',
+      `A função operacional de contas com perfil ${protegidos
+        .map((p) => p.nome)
+        .join(' e ')} não é alterada pela Alocação.`,
+    )
+  }
+}
+
+/** Função atribuível pela Alocação (independente dos perfis da conta; M-17). */
+function exigirFuncaoAtribuivel(funcao) {
   if (!funcao || !funcao.ativo) throw invalid('Selecione uma função operacional válida.')
   if (!FUNCOES_ATRIBUIVEIS.includes(funcao.codigo)) {
     throw conflict(
       'FUNCAO_NAO_ATRIBUIVEL',
       'Gerente e Administrador não são atribuídos pela Alocação. Selecione Atendente Técnico, Atendente de Triagem ou Supervisor.',
-    )
-  }
-  const perfis = perfisDo(db, alvo)
-  if (perfis.length && !perfis.some((perfil) => perfil.codigo === funcao.codigo)) {
-    throw conflict(
-      'PERFIL_INCOMPATIVEL',
-      `A função ${funcao.nome} não corresponde ao perfil de acesso de ${alvo.nome_completo} (${perfis
-        .map((perfil) => perfil.nome)
-        .join(', ')}).`,
     )
   }
 }
@@ -336,8 +508,9 @@ export function alocarUsuario(ctx, idUsuario, dados = {}) {
   if (!alvo.ativo) {
     throw conflict('CONTA_INATIVA', 'Contas inativas não são alocadas. Reative a conta antes.')
   }
+  exigirContaNaoProtegida(db, alvo)
   const funcao = byCodigo(db.funcoesOperacionais, dados.funcao)
-  exigirFuncaoAtribuivel(db, alvo, funcao)
+  exigirFuncaoAtribuivel(funcao)
   const anterior = funcaoDo(db, alvo)
   if (['gerente', 'administrador'].includes(anterior)) {
     throw conflict(
@@ -350,6 +523,9 @@ export function alocarUsuario(ctx, idUsuario, dados = {}) {
   const desatribuira =
     FUNCOES_QUE_ATENDEM.includes(anterior) && !FUNCOES_QUE_ATENDEM.includes(funcao.codigo)
   exigirDemandasNoEscopo(db, alvo, novos, desatribuira)
+
+  const funcaoAnterior = alvo.id_funcao_operacional
+  const escopoAnterior = escopoDe(db, alvo.id_usuario)
 
   // Mudança de função: efeito sobre as Demandas (regra existente, sem duplicação).
   const desatribuidas =
@@ -396,5 +572,32 @@ export function alocarUsuario(ctx, idUsuario, dados = {}) {
   }
 
   alvo.id_funcao_operacional = funcao.id_funcao_operacional
+
+  const escopoNovo = escopoDe(db, alvo.id_usuario)
+  const mudouFuncao = funcaoAnterior !== alvo.id_funcao_operacional
+  const mudouEscopo = escopoAnterior.join('|') !== escopoNovo.join('|')
+  if (mudouFuncao || mudouEscopo) {
+    registrarEvento(db, {
+      tipo: 'ALOCACAO_ALTERADA',
+      idUsuario: usuario.id_usuario,
+      agora,
+      descricao: `Alocação de ${alvo.nome_completo} alterada`,
+      entidade: entidadeUsuario(alvo),
+      metadados: {
+        valoresAnteriores: {
+          'Função operacional': mudouFuncao ? nomeFuncao(db, funcaoAnterior) : null,
+          Vínculos: mudouEscopo ? escopoAnterior.join(', ') || 'Nenhum' : null,
+        },
+        valoresNovos: {
+          'Função operacional': mudouFuncao ? nomeFuncao(db, alvo.id_funcao_operacional) : null,
+          Vínculos: mudouEscopo ? escopoNovo.join(', ') || 'Nenhum' : null,
+        },
+        origemOperacao: ORIGEM_ALOCACAO,
+        efeitosDecorrentes: desatribuidas.map(
+          (d) => `${codigoDemanda(d.numero_demanda)} desatribuída pela mudança de função`,
+        ),
+      },
+    })
+  }
   return { usuario: alvo, desatribuidas }
 }

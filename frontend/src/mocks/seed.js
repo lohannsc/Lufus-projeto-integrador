@@ -1,6 +1,7 @@
 import { categorias, servicos, subcategorias, tipo, tiposServico } from './data/catalogo'
 import { gruposServicos, servicosCatalogo, unificacoesServicos } from './data/catalogoServicos'
 import { configuracaoSlaInicial, historicoLimites } from './data/configuracoes'
+import { registrarLimite } from './domain/configuracoes'
 import {
   departamentoSupervisores,
   departamentos,
@@ -35,7 +36,7 @@ import {
   registrarAssentamentoTicket,
   encerrarTicket,
 } from './domain/tickets'
-import { colocarNaFila } from './domain/statusTicket'
+import { iniciarTriagem } from './domain/statusTicket'
 
 /*
  * Monta o banco simulado. Tabelas de referência e estrutura são copiadas dos
@@ -84,7 +85,6 @@ function baseDb() {
     unificacoesServicos: structuredClone(unificacoesServicos),
     configuracaoSla,
     versoesSla,
-    historicoLimites,
     tickets: [],
     mensagens: [],
     demandas: [],
@@ -93,13 +93,25 @@ function baseDb() {
     assentamentos: [],
     checklists: [],
     itensChecklist: [],
-    eventosChecklist: [],
-    historicoFluxo: [],
+    // Origem canônica de eventos auditáveis (PA-14.3): Histórico do Fluxo,
+    // Serviços Realizados, limites e demais módulos leem esta coleção.
+    eventos: [],
   })
 }
 
 export function createSeed(agora = new Date()) {
   const db = baseDb()
+  // Alterações de limite já existentes na carga inicial, gravadas como eventos.
+  for (const h of historicoLimites) {
+    registrarLimite(
+      db,
+      byId(db, 'equipes', h.id_equipe),
+      h.valor_anterior,
+      h.valor_novo,
+      h.id_usuario,
+      h.data_hora,
+    )
+  }
   const now = new Date(agora).getTime()
   const at = (minutosAtras) => new Date(now - minutosAtras * 60_000).toISOString()
   const ctx = (idUsuario, minutosAtras) => ({
@@ -123,10 +135,13 @@ export function createSeed(agora = new Date()) {
     criarDemanda(ctx(U.lucas, minutos), idTicket, dados, { numero }).id_demanda
 
   const ticket = (minutos, dados, triagem = U.lucas) => {
-    // Recebido sem status e incluído na fila da Central: Na fila (Documento Mestre §7.3).
+    // Recebido por e-mail: nasce Na fila (PA-3.1). Com responsável na Central,
+    // a triagem foi iniciada (PA-3.2: Em triagem).
     const t = receberTicket(db, dados, at(minutos))
-    colocarNaFila(db, t, at(minutos))
-    if (triagem != null) atribuirTicket(db, t, triagem, at(minutos))
+    if (triagem != null) {
+      atribuirTicket(db, t, triagem, at(minutos))
+      iniciarTriagem(db, t, { agora: at(minutos), idUsuario: triagem })
+    }
     return t
   }
 

@@ -12,6 +12,7 @@ import { getDb } from '@/mocks/db'
 import { demandasAtivasDo } from '@/mocks/domain/base'
 import { server } from '@/mocks/node'
 import { AGORA, U } from '@/test/fixtures'
+import { historicoFluxo } from '@/mocks/domain/auditoria'
 
 /*
  * Administração (Etapa 10): telas de consulta de Usuários, Estrutura, Perfis,
@@ -201,7 +202,7 @@ describe('Usuários — administração de contas (IS-11)', () => {
 
   it('inativa e reativa pelos detalhes: volta sem função e sem vínculos, com histórico preservado', async () => {
     const db = getDb()
-    const historico = db.historicoFluxo.length
+    const historico = historicoFluxo(db).length
     abrirComo(U.renata, `/administracao/usuarios/${U.paulo}`)
     expect(await heading('Paulo Henrique')).toBeTruthy()
     fireEvent.click(await screen.findByRole('button', { name: 'Inativar conta' }))
@@ -221,7 +222,7 @@ describe('Usuários — administração de contas (IS-11)', () => {
     const vinculos = db.equipeAtendentes.filter((v) => v.id_usuario === U.paulo)
     expect(vinculos.length).toBeGreaterThan(0)
     expect(vinculos.every((v) => v.data_fim_vinculo != null)).toBe(true)
-    expect(db.historicoFluxo).toHaveLength(historico)
+    expect(historicoFluxo(db)).toHaveLength(historico)
     const perfil = await regiao('Perfil e função operacional')
     await waitFor(() => expect(perfil.textContent).toContain('Não alocado'))
   })
@@ -237,6 +238,52 @@ describe('Usuários — administração de contas (IS-11)', () => {
     const dados = await regiao('Dados cadastrais')
     await waitFor(() => expect(dados.textContent).toContain('beatriz.c@empresa.com.br'))
     expect(dados.textContent).toContain('beatrizCosta006')
+  })
+
+  it('Novo usuário com perfis acumulados (Administrador + Gerente) fica Não alocado (P-01, M-17)', async () => {
+    abrirComo(U.renata, '/administracao/usuarios')
+    const tabela = within(await regiao('Usuários')).getByRole('table')
+    fireEvent.click(screen.getByRole('button', { name: 'Novo usuário' }))
+    const dialogo = await screen.findByRole('dialog', { name: 'Novo usuário' })
+    const perfis = within(dialogo).getByRole('group', { name: 'Perfis de acesso (opcional)' })
+    // Nenhum perfil marcado por padrão.
+    await waitFor(() => expect(within(perfis).getAllByRole('checkbox')).toHaveLength(5))
+    expect(
+      within(perfis)
+        .getAllByRole('checkbox')
+        .some((c) => c.checked),
+    ).toBe(false)
+    fireEvent.click(within(perfis).getByRole('checkbox', { name: 'Administrador' }))
+    fireEvent.click(within(perfis).getByRole('checkbox', { name: 'Gerente' }))
+    fireEvent.change(campo(dialogo, 'Nome completo'), { target: { value: 'Otávio Prado' } })
+    fireEvent.change(campo(dialogo, 'E-mail'), { target: { value: 'otavio.prado@empresa.com.br' } })
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Criar usuário' }))
+    expect(await screen.findByText(/Conta de Otávio Prado criada/)).toBeTruthy()
+    const criada = getDb().usuarios.find((u) => u.email === 'otavio.prado@empresa.com.br')
+    expect(criada).toMatchObject({ ids_perfil_acesso: [1, 2], id_funcao_operacional: null })
+    await waitFor(() =>
+      expect(linhas(tabela).some((l) => l.textContent.includes('Otávio Prado'))).toBe(true),
+    )
+    const linha = linhas(tabela).find((l) => l.textContent.includes('Otávio Prado'))
+    expect(linha.textContent).toContain('Administrador, Gerente')
+    expect(linha.textContent).toContain('Não alocado')
+  })
+
+  it('edição troca os perfis (inclusive para nenhum) sem mudar a função', async () => {
+    abrirComo(U.renata, `/administracao/usuarios/${U.camila}`)
+    fireEvent.click(await screen.findByRole('button', { name: 'Editar dados cadastrais' }))
+    const dialogo = await screen.findByRole('dialog', { name: 'Editar dados cadastrais' })
+    const perfis = within(dialogo).getByRole('group', { name: 'Perfis de acesso (opcional)' })
+    const tecnico = await within(perfis).findByRole('checkbox', { name: 'Atendente Técnico' })
+    expect(tecnico.checked).toBe(true)
+    fireEvent.click(tecnico)
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Salvar' }))
+    expect(await screen.findByText('Dados cadastrais atualizados.')).toBeTruthy()
+    const camila = getDb().usuarios.find((u) => u.id_usuario === U.camila)
+    expect(camila.ids_perfil_acesso).toEqual([])
+    expect(camila.id_funcao_operacional).toBe(4)
+    const perfil = await regiao('Perfil e função operacional')
+    await waitFor(() => expect(perfil.textContent).toContain('Atendente Técnico'))
   })
 })
 
@@ -364,13 +411,84 @@ describe('Status e Auditoria', () => {
     expect(screen.getByText(/P-11/)).toBeTruthy()
   })
 
-  it('auditoria sem fonte de dados mostra estado informativo, sem eventos', async () => {
+  it('Auditoria Geral lista os eventos da origem canônica, filtra e mostra só os metadados aplicáveis', async () => {
+    const total = getDb().eventos.length
     abrirComo(U.renata, '/administracao/auditoria')
-    expect(await screen.findByText('Auditoria ainda não integrada')).toBeTruthy()
-    expect(screen.queryByRole('table')).toBeNull()
-    for (const nome of ['Período', 'Tipo de evento', 'Módulo']) {
-      expect(screen.getByRole('combobox', { name: nome }).disabled).toBe(true)
+    const lista = await regiao('Eventos de auditoria')
+    await waitFor(() => expect(lista.textContent).toContain(`${total} eventos encontrados`))
+    // Paginação: 50 por vez.
+    expect(linhas(within(lista).getByRole('table'))).toHaveLength(Math.min(50, total))
+
+    // Tipos de sessão: apenas previstos (PA-14.2), não selecionáveis.
+    const tipo = screen.getByRole('combobox', { name: 'Tipo de evento' })
+    expect(within(tipo).getByRole('option', { name: 'Login realizado (previsto)' }).disabled).toBe(
+      true,
+    )
+
+    // Módulo Catálogo e Parâmetros: a alteração de limite da carga inicial.
+    fireEvent.change(screen.getByRole('combobox', { name: 'Módulo' }), {
+      target: { value: 'catalogo-parametros' },
+    })
+    await waitFor(() => expect(lista.textContent).toContain('1 evento encontrado'))
+    const [linha] = linhas(within(lista).getByRole('table'))
+    expect(linha.textContent).toContain('Helena Oliveira')
+    expect(linha.textContent).toContain('Limite de Demandas da Equipe alterado')
+    fireEvent.click(within(linha).getByRole('button', { name: /Ver detalhes do evento/ }))
+    const detalhes = screen.getByRole('region', { name: 'Detalhes do evento' })
+    expect(detalhes.textContent).toContain('Valores anteriores')
+    expect(detalhes.textContent).toContain('Limite simultâneo:5')
+    expect(detalhes.textContent).toContain('Limite simultâneo:4')
+    for (const ausente of ['Justificativa', 'Origem da operação', 'Efeitos decorrentes']) {
+      expect(detalhes.textContent).not.toContain(ausente)
     }
+
+    // Usuário "Sistema (automático)" no módulo Tickets: só operações automáticas.
+    fireEvent.change(screen.getByRole('combobox', { name: 'Módulo' }), {
+      target: { value: 'tickets' },
+    })
+    fireEvent.change(screen.getByRole('combobox', { name: 'Usuário' }), {
+      target: { value: 'sistema' },
+    })
+    await waitFor(() =>
+      expect(
+        linhas(within(lista).getByRole('table')).every((l) =>
+          l.textContent.includes('Sistema (automático)'),
+        ),
+      ).toBe(true),
+    )
+
+    // Período sem eventos: estado vazio.
+    fireEvent.change(screen.getByLabelText('Data inicial'), { target: { value: '2099-01-01' } })
+    expect(await within(lista).findByText('Nenhum evento encontrado')).toBeTruthy()
+    // A consulta não gravou nenhum evento (sem registros de acesso).
+    expect(getDb().eventos).toHaveLength(total)
+  })
+
+  it('operação feita na Administração aparece na Auditoria com valores anteriores e novos', async () => {
+    abrirComo(U.renata, `/administracao/usuarios/${U.beatriz}`)
+    fireEvent.click(await screen.findByRole('button', { name: 'Editar dados cadastrais' }))
+    const dialogo = await screen.findByRole('dialog', { name: 'Editar dados cadastrais' })
+    const perfis = within(dialogo).getByRole('group', { name: 'Perfis de acesso (opcional)' })
+    fireEvent.click(await within(perfis).findByRole('checkbox', { name: 'Atendente de Triagem' }))
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Salvar' }))
+    expect(await screen.findByText('Dados cadastrais atualizados.')).toBeTruthy()
+
+    cleanup()
+    abrirComo(U.renata, '/administracao/auditoria')
+    const lista = await regiao('Eventos de auditoria')
+    fireEvent.change(await screen.findByRole('combobox', { name: 'Módulo' }), {
+      target: { value: 'perfis-acesso' },
+    })
+    await waitFor(() => expect(lista.textContent).toContain('1 evento encontrado'))
+    fireEvent.click(within(lista).getByRole('button', { name: /Ver detalhes do evento/ }))
+    const detalhes = screen.getByRole('region', { name: 'Detalhes do evento' })
+    expect(detalhes.textContent).toContain('Perfis de acesso de Beatriz Costa alterados')
+    expect(detalhes.textContent).toContain('Perfis de acesso:Atendente Técnico')
+    expect(detalhes.textContent).toContain(
+      'Perfis de acesso:Atendente Técnico, Atendente de Triagem',
+    )
+    expect(detalhes.textContent).toContain('Origem da operaçãoAdministração › Usuários')
+    expect(detalhes.textContent).toContain('Renata Almeida')
   })
 
   it('carregamento e falha da API nas referências', async () => {

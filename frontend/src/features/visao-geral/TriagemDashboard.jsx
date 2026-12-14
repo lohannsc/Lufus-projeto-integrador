@@ -22,8 +22,12 @@ import { comStatus, dataRelativa, nosUltimosDias } from './indicadores'
  * Operação da Central (RN §3, §5 e §11): Tickets a analisar, Tickets em
  * acompanhamento do usuário, Demandas em validação e encerramentos.
  *
+ * "Em acompanhamento" conta todos os Tickets ativos do usuário fora da fila
+ * (Em triagem, Demandas geradas, Distribuído, Em andamento e Em validação;
+ * M-01). O painel "Tickets em triagem" lista os que ainda dependem da Central:
+ * Em triagem e Demandas geradas (Demandas aguardando encaminhamento, PA-3).
  * "Tickets triados" conta os Tickets sob responsabilidade do usuário que já
- * saíram de "Em análise". O tempo médio de triagem depende do histórico de
+ * saíram de "Na fila". O tempo médio de triagem depende do histórico de
  * cada Ticket, que a listagem não traz: a métrica aparece sem valor.
  * As ações levam às telas da Triagem (Detalhes do Ticket e Validação de Demandas).
  */
@@ -43,7 +47,15 @@ function Conteudo({ user, tickets, validacao }) {
   // Na fila: aguardando a análise da Central (Documento Mestre §7.2).
   const aguardandoAnalise = comStatus(tickets, 'na-fila')
   const meus = tickets.filter((t) => t.responsavel_triagem?.id_usuario === user.id)
-  const acompanhamento = comStatus(meus, 'distribuido', 'em-andamento', 'em-validacao')
+  const emTriagem = comStatus(meus, 'em-triagem', 'demandas-geradas')
+  const acompanhamento = comStatus(
+    meus,
+    'em-triagem',
+    'demandas-geradas',
+    'distribuido',
+    'em-andamento',
+    'em-validacao',
+  )
   const encerrados = nosUltimosDias(comStatus(tickets, 'encerrado'), 'data_encerramento', 7, agora)
   const triados = meus.filter((t) => t.status != null && t.status.codigo !== 'na-fila')
 
@@ -110,6 +122,37 @@ function Conteudo({ user, tickets, validacao }) {
               </ul>
             ) : (
               <ListaVazia>Nenhum ticket aguardando análise.</ListaVazia>
+            )}
+          </Painel>
+          <Painel
+            icon="pending_actions"
+            title="Tickets em triagem"
+            subtitle="Seus Tickets Em triagem ou com Demandas geradas aguardando encaminhamento."
+          >
+            {emTriagem.length ? (
+              <ul className="flex flex-col gap-gutter-sm">
+                {emTriagem.map((t) => (
+                  <ItemRegistro
+                    key={t.id_ticket}
+                    codigo={t.codigo}
+                    titulo={t.assunto}
+                    detalhe={`${t.status.nome} · ${t.email_solicitante}`}
+                    action={
+                      <Button
+                        as={Link}
+                        to={caminhoTicket(t.id_ticket)}
+                        variant="secondary"
+                        size="sm"
+                        aria-label={`Continuar ${t.codigo}`}
+                      >
+                        Continuar
+                      </Button>
+                    }
+                  />
+                ))}
+              </ul>
+            ) : (
+              <ListaVazia>Nenhum ticket em triagem.</ListaVazia>
             )}
           </Painel>
         </>

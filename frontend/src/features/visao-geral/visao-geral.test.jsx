@@ -8,6 +8,8 @@ import { createQueryClient } from '@/app/queryClient'
 import { routes } from '@/app/router'
 import SessionProvider from '@/app/session/SessionProvider'
 import { getDb } from '@/mocks/db'
+import { TIPOS_EVENTO } from '@/mocks/domain/auditoria'
+import { criarDemanda } from '@/mocks/domain/tickets'
 import { AGORA, U } from '@/test/fixtures'
 
 /*
@@ -64,7 +66,14 @@ describe('Visão Geral por função operacional', () => {
     expect(linha(tabela, 'Atendente Técnico')).toBe('Atendente Técnico41Ver contas')
     expect(linha(tabela, 'Usuário não alocado')).toBe('Usuário não alocado11Ver contas')
     expect(screen.queryByRole('region', { name: /desempenho/i })).toBeNull()
-    expect(screen.getByText('Nenhum registro de auditoria disponível.')).toBeTruthy()
+    // Registros recentes: os 5 eventos mais recentes da Auditoria Geral (IS-13).
+    const recentes = await screen.findByRole('list', { name: 'Registros recentes de auditoria' })
+    const itens = within(recentes).getAllByRole('listitem')
+    expect(itens).toHaveLength(5)
+    const [ultimo] = [...getDb().eventos].sort(
+      (a, b) => b.data_hora.localeCompare(a.data_hora) || b.id_evento - a.id_evento,
+    )
+    expect(itens[0].textContent).toContain(TIPOS_EVENTO[ultimo.tipo].nome)
 
     fireEvent.click(within(tabela).getByRole('link', { name: 'Ver contas: Gerente' }))
     expect(await heading('Administração — Usuários')).toBeTruthy()
@@ -75,7 +84,8 @@ describe('Visão Geral por função operacional', () => {
     await heading('Visão Geral — Gerente')
     const tabela = await regiao('Distribuição operacional por departamento')
 
-    expect(indicador('Tickets abertos')).toBe('112 na fila')
+    // TK-2494 tem responsável na Central: Em triagem (PA-3.2); só TK-2495 está Na fila.
+    expect(indicador('Tickets abertos')).toBe('111 na fila')
     expect(indicador('Demandas em andamento')).toBe('9Em 2 departamentos')
     expect(indicador('Demandas vencidas')).toBe('1Requer priorização')
     expect(indicador('SLA global')).toBe('91%10 de 11 demandas no prazo')
@@ -162,23 +172,50 @@ describe('Visão Geral por função operacional', () => {
     await heading('Visão Geral — Atendente de Triagem')
     const analise = await regiao('Tickets aguardando análise')
 
-    expect(indicador('Aguardando análise')).toBe('2Status: Na fila')
-    expect(indicador('Em acompanhamento')).toBe('9Na minha fila de tickets')
+    // TK-2494 já está Em triagem (PA-3.2): aguarda análise somente TK-2495.
+    expect(indicador('Aguardando análise')).toBe('1Status: Na fila')
+    // Em acompanhamento inclui Em triagem e Demandas geradas (M-01): TK-2494 conta.
+    expect(indicador('Em acompanhamento')).toBe('10Na minha fila de tickets')
     expect(indicador('Em validação')).toBe('2Prontas para revisão')
     expect(indicador('Encerrados (7 dias)')).toBe('1Tickets encerrados pela Central')
     const aguardando = within(analise).getAllByRole('listitem')
-    expect(aguardando.map((li) => li.textContent.slice(0, 7)).sort()).toEqual([
-      'TK-2494',
-      'TK-2495',
-    ])
+    expect(aguardando.map((li) => li.textContent.slice(0, 7)).sort()).toEqual(['TK-2495'])
     expect(aguardando.find((li) => li.textContent.startsWith('TK-2495')).textContent).toBe(
       'TK-2495Impressora do financeiro sem conexãoluana.freitas@empresa.com.br · Hoje, 10:10Analisar',
     )
     const validar = screen.getByRole('region', { name: 'Validar demandas' })
     expect(within(validar).getAllByRole('listitem')).toHaveLength(2)
 
+    const emTriagem = screen.getByRole('region', { name: 'Tickets em triagem' })
+    const itens = within(emTriagem).getAllByRole('listitem')
+    expect(itens.map((li) => li.textContent.slice(0, 7))).toEqual(['TK-2494'])
+    expect(itens[0].textContent).toContain('Em triagem')
+
     fireEvent.click(within(analise).getByRole('link', { name: 'Analisar TK-2495' }))
     expect(await heading('TK-2495 — Impressora do financeiro sem conexão')).toBeTruthy()
+  })
+
+  it('Atendente de Triagem: Ticket com Demandas geradas segue em triagem até o encaminhamento', async () => {
+    const db = getDb()
+    const lucas = db.usuarios.find((u) => u.id_usuario === U.lucas)
+    const ticket = db.tickets.find((t) => t.numero_ticket === 2494)
+    criarDemanda({ db, usuario: lucas, agora: AGORA.toISOString() }, ticket.id_ticket, {
+      titulo: 'Conceder perfil fiscal à equipe contábil',
+      id_subcategoria: 9,
+      id_tipo_servico: 18,
+      id_servico: 9,
+      id_prioridade: 3,
+      encaminhar: false,
+    })
+    abrirComo(U.lucas)
+    await heading('Visão Geral — Atendente de Triagem')
+    const emTriagem = await regiao('Tickets em triagem')
+    const [item] = within(emTriagem).getAllByRole('listitem')
+    expect(item.textContent).toContain('TK-2494')
+    expect(item.textContent).toContain('Demandas geradas')
+    expect(indicador('Em acompanhamento')).toBe('10Na minha fila de tickets')
+    fireEvent.click(within(emTriagem).getByRole('link', { name: 'Continuar TK-2494' }))
+    expect(await heading(/^TK-2494 — /)).toBeTruthy()
   })
 
   it('Atendente Técnico: demandas próprias, prazos e fila da equipe', async () => {

@@ -7,6 +7,7 @@ import {
   invalid,
   requireById,
 } from './base'
+import { registrarEvento, rotuloDemanda, rotuloTicket } from './auditoria'
 import { disponivelParaInclusao, normalizar, servicoCatalogoView } from './catalogoServicos'
 
 /*
@@ -21,9 +22,11 @@ import { disponivelParaInclusao, normalizar, servicoCatalogoView } from './catal
  *   Demanda); origem ATENDENTE (IA apenas prevista, §12.6).
  * - itensChecklist: tipo SERVICO_REALIZADO (único tipo com regras definidas),
  *   estado PENDENTE | CONCLUIDO | ABANDONADO (§12.4), exclusão lógica.
- * - eventosChecklist: INCLUSAO, MARCACAO, DESMARCACAO, EXCLUSAO e RESTAURACAO,
- *   por item, e ENCERRAMENTO, do registro inteiro (sem item), com autor e
- *   data/hora (auditoria, §12.7).
+ * - eventos (origem canônica da Auditoria, PA-14.3): SERVICO_INCLUIDO,
+ *   SERVICO_MARCADO, SERVICO_DESMARCADO, SERVICO_EXCLUIDO e SERVICO_RESTAURADO,
+ *   por item, e REGISTRO_SERVICOS_ENCERRADO, do registro inteiro, com autor e
+ *   data/hora (§12.7). `eventosChecklist(db)` (auditoria.js) é a projeção por
+ *   registro/item, com os nomes INCLUSAO … ENCERRAMENTO.
  *
  * Finalização (PA-4, §12.7): quando a participação do responsável termina
  * (encaminhamento, redistribuição, transferência, retirada, vencimento ou
@@ -79,6 +82,7 @@ export function finalizarRegistroAberto(db, demanda, idResponsavel, agora, idAut
   )
   if (!registro) return null
   registro.data_finalizacao = agora
+  let abandonados = 0
   for (const item of db.itensChecklist) {
     if (
       item.id_checklist === registro.id_checklist &&
@@ -86,14 +90,28 @@ export function finalizarRegistroAberto(db, demanda, idResponsavel, agora, idAut
       item.estado === 'PENDENTE'
     ) {
       item.estado = 'ABANDONADO'
+      abandonados += 1
     }
   }
-  insert(db, 'eventosChecklist', {
-    id_checklist: registro.id_checklist,
-    id_item_checklist: null,
-    evento: 'ENCERRAMENTO',
-    id_usuario: idAutor,
-    data_hora: agora,
+  const dono = byId(db, 'usuarios', registro.id_usuario)
+  registrarEvento(db, {
+    tipo: 'REGISTRO_SERVICOS_ENCERRADO',
+    idUsuario: idAutor,
+    agora,
+    descricao: `Registro de serviços de ${dono.nome_completo} encerrado com o fim da participação; passa a somente leitura`,
+    entidade: rotuloRegistro(registro, dono),
+    chaves: { id_checklist: registro.id_checklist },
+    metadados: {
+      origemOperacao: idAutor == null ? 'Automática do sistema' : null,
+      registrosRelacionados: relacionados(db, demanda),
+      efeitosDecorrentes: abandonados
+        ? [
+            abandonados === 1
+              ? '1 serviço pendente marcado como abandonado'
+              : `${abandonados} serviços pendentes marcados como abandonados`,
+          ]
+        : null,
+    },
   })
   return registro
 }
@@ -107,13 +125,47 @@ function exigirResponsavelEmAtendimento(db, demanda, usuario) {
   }
 }
 
-function evento(db, item, tipo, usuario, agora) {
-  insert(db, 'eventosChecklist', {
-    id_checklist: item.id_checklist,
-    id_item_checklist: item.id_item_checklist,
-    evento: tipo,
-    id_usuario: usuario.id_usuario,
-    data_hora: agora,
+const rotuloRegistro = (registro, dono) => ({
+  tipo: 'Registro de serviços',
+  id: registro.id_checklist,
+  rotulo: `Registro de serviços de ${dono.nome_completo}`,
+})
+
+const relacionados = (db, demanda) => [
+  rotuloDemanda(db, demanda.id_demanda),
+  rotuloTicket(db, demanda.id_ticket),
+]
+
+const ACAO = {
+  SERVICO_INCLUIDO: 'incluído no',
+  SERVICO_MARCADO: 'marcado como realizado no',
+  SERVICO_DESMARCADO: 'desmarcado no',
+  SERVICO_EXCLUIDO: 'excluído do',
+  SERVICO_RESTAURADO: 'restaurado no',
+}
+
+/** Evento de item do registro, gravado na origem canônica (PA-14.3). */
+function evento(db, item, tipo, usuario, agora, efeitos = null) {
+  const registro = byId(db, 'checklists', item.id_checklist)
+  const demanda = byId(db, 'demandas', registro.id_demanda)
+  const servico = byId(db, 'servicosCatalogo', item.id_servico_catalogo)
+  const marcado = { CONCLUIDO: 'Realizado', PENDENTE: 'Pendente' }
+  const marcacao = ['SERVICO_MARCADO', 'SERVICO_DESMARCADO'].includes(tipo)
+  registrarEvento(db, {
+    tipo,
+    idUsuario: usuario.id_usuario,
+    agora,
+    descricao: `Serviço "${servico.nome}" ${ACAO[tipo]} registro de ${usuario.nome_completo}`,
+    entidade: rotuloRegistro(registro, byId(db, 'usuarios', registro.id_usuario)),
+    chaves: { id_checklist: item.id_checklist, id_item_checklist: item.id_item_checklist },
+    metadados: {
+      valoresAnteriores: marcacao
+        ? { Situação: tipo === 'SERVICO_MARCADO' ? marcado.PENDENTE : marcado.CONCLUIDO }
+        : null,
+      valoresNovos: marcacao ? { Situação: marcado[item.estado] } : null,
+      registrosRelacionados: relacionados(db, demanda),
+      efeitosDecorrentes: efeitos,
+    },
   })
 }
 
@@ -123,7 +175,7 @@ const ativoNoRegistro = (db, idChecklist, idServico) =>
   )
 
 /** Cadastro imediato de serviço não encontrado: Pendente de classificação (§12.7). */
-function cadastrarServico(db, nome) {
+function cadastrarServico(db, nome, usuario, agora) {
   const texto = nome?.trim()
   if (!texto) throw invalid('Informe o nome do serviço.')
   const existente = db.servicosCatalogo.find((s) => normalizar(s.nome) === normalizar(texto))
@@ -133,13 +185,25 @@ function cadastrarServico(db, nome) {
     }
     return existente
   }
-  return insert(db, 'servicosCatalogo', {
+  const servico = insert(db, 'servicosCatalogo', {
     nome: texto,
     id_grupo_servico: null,
     // Prioridade definida pela classificação posterior (M-29); sem valor até lá.
     id_prioridade: null,
     ativo: true,
   })
+  registrarEvento(db, {
+    tipo: 'SERVICO_CATALOGO_CADASTRADO',
+    idUsuario: usuario.id_usuario,
+    agora,
+    descricao: `Serviço "${texto}" cadastrado no Catálogo, pendente de classificação`,
+    entidade: { tipo: 'Serviço do catálogo', id: servico.id_servico_catalogo, rotulo: texto },
+    metadados: {
+      origemOperacao: 'Registro de Serviços Realizados (cadastro imediato)',
+      valoresNovos: { Nome: texto, Grupo: 'Pendente de classificação' },
+    },
+  })
+  return servico
 }
 
 /**
@@ -154,10 +218,11 @@ export function adicionarServicoRealizado(
   const demanda = requireById(db, 'demandas', idDemanda, 'Demanda')
   exigirResponsavelEmAtendimento(db, demanda, usuario)
   let registro = registroDoResponsavel(db, demanda, usuario)
+  const ultimoServico = Math.max(0, ...db.servicosCatalogo.map((s) => s.id_servico_catalogo))
 
   const servico =
     novo_servico != null
-      ? cadastrarServico(db, novo_servico)
+      ? cadastrarServico(db, novo_servico, usuario, agora)
       : requireById(db, 'servicosCatalogo', id_servico_catalogo, 'Serviço do catálogo')
   if (!disponivelParaInclusao(db, servico)) {
     throw conflict('SERVICO_INDISPONIVEL', 'Este serviço não está disponível para novas inclusões.')
@@ -186,7 +251,16 @@ export function adicionarServicoRealizado(
     id_usuario_exclusao: null,
     data_exclusao: null,
   })
-  evento(db, item, 'INCLUSAO', usuario, agora)
+  evento(
+    db,
+    item,
+    'SERVICO_INCLUIDO',
+    usuario,
+    agora,
+    novo_servico != null && servico.id_servico_catalogo > ultimoServico
+      ? [`Serviço "${servico.nome}" cadastrado no Catálogo, pendente de classificação`]
+      : null,
+  )
   return item
 }
 
@@ -214,7 +288,7 @@ export function marcarServicoRealizado({ db, usuario, agora }, idItem, { marcado
   item.estado = estado
   item.id_usuario_marcacao = usuario.id_usuario
   item.data_marcacao = agora
-  evento(db, item, marcado ? 'MARCACAO' : 'DESMARCACAO', usuario, agora)
+  evento(db, item, marcado ? 'SERVICO_MARCADO' : 'SERVICO_DESMARCADO', usuario, agora)
   return item
 }
 
@@ -225,7 +299,7 @@ export function excluirServicoRealizado({ db, usuario, agora }, idItem) {
   item.excluido = true
   item.id_usuario_exclusao = usuario.id_usuario
   item.data_exclusao = agora
-  evento(db, item, 'EXCLUSAO', usuario, agora)
+  evento(db, item, 'SERVICO_EXCLUIDO', usuario, agora)
   return item
 }
 
@@ -239,7 +313,7 @@ export function restaurarServicoRealizado({ db, usuario, agora }, idItem) {
   item.excluido = false
   item.id_usuario_exclusao = null
   item.data_exclusao = null
-  evento(db, item, 'RESTAURACAO', usuario, agora)
+  evento(db, item, 'SERVICO_RESTAURADO', usuario, agora)
   return item
 }
 

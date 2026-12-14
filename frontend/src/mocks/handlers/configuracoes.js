@@ -1,4 +1,5 @@
 import { atualizarLimite, atualizarSla, restaurarSlaPadrao } from '../domain/configuracoes'
+import { historicoLimites } from '../domain/auditoria'
 import { demandasAtivasDo } from '../domain/base'
 import { usuarioResumo } from '../domain/views'
 import { get, post, put } from './utils'
@@ -36,7 +37,7 @@ function limitesView(db) {
             demandas_ativas: demandasAtivasDo(db, v.id_usuario).length,
           })),
       })),
-    historico: db.historicoLimites
+    historico: historicoLimites(db)
       .map((h) => ({ ...h, autor: usuarioResumo(db, h.id_usuario) }))
       .sort((a, b) => b.data_hora.localeCompare(a.data_hora)),
   }

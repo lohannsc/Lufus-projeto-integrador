@@ -14,7 +14,7 @@ import {
 } from './base'
 import { finalizarRegistroAberto } from './checklist'
 import { registrarHistorico, situacaoSla } from './fluxo'
-import { atualizarStatusTicket, ticketVoltaParaAndamento } from './statusTicket'
+import { atualizarStatusTicket } from './statusTicket'
 
 /*
  * Operações sobre Demandas (RN §4, §5 e §7). Cada função recebe o contexto
@@ -62,6 +62,18 @@ function requireDemanda(db, id) {
   return requireById(db, 'demandas', id, 'Demanda')
 }
 
+/** Demanda criada e ainda não encaminhada (PA-3.3) não está na fila da Equipe. */
+const aguardaEncaminhamento = (demanda) => demanda.encaminhada === false
+
+function exigirEncaminhada(demanda) {
+  if (aguardaEncaminhamento(demanda)) {
+    throw conflict(
+      'DEMANDA_NAO_ENCAMINHADA',
+      'A Demanda ainda não foi encaminhada à Equipe pela Central de Atendimento.',
+    )
+  }
+}
+
 /** Finaliza o registro de Checklist aberto do responsável atual (§12.7). */
 function encerrarParticipacao(db, demanda, agora, idAutor) {
   finalizarRegistroAberto(db, demanda, demanda.id_usuario_responsavel, agora, idAutor)
@@ -107,6 +119,7 @@ function exigirElegivel(db, alvo, demanda, acao, { disponivel = () => {} } = {})
 
 export function assumirDemanda({ db, usuario, agora }, idDemanda) {
   const demanda = requireDemanda(db, idDemanda)
+  exigirEncaminhada(demanda)
 
   exigirElegivel(db, usuario, demanda, 'assumir', {
     // Disponibilidade verificada entre o vínculo e o limite, como antes.
@@ -217,6 +230,7 @@ export function solicitarCancelamento({ db, usuario, agora }, idDemanda, { justi
     descricao: `Cancelamento encaminhado para validação: ${texto}`,
     agora,
     status,
+    justificativa: texto,
   })
   atualizarStatusTicket(db, demanda.id_ticket, { agora })
   return demanda
@@ -272,9 +286,11 @@ export function validarDemanda({ db, usuario, agora }, idDemanda, { decisao, par
       (cancelamento ? 'Cancelamento validado pela Central' : 'Resolução validada pela Central'),
     agora,
     status,
+    // O parecer da devolução é a justificativa da revisão solicitada.
+    justificativa: aprovada ? null : texto,
   })
-  if (aprovada) atualizarStatusTicket(db, demanda.id_ticket, { agora })
-  else ticketVoltaParaAndamento(db, demanda.id_ticket, { agora })
+  // PA-3.6: aprovação ou devolução reavaliam o Ticket pela matriz da PA-1.
+  atualizarStatusTicket(db, demanda.id_ticket, { agora })
   return demanda
 }
 
@@ -329,6 +345,8 @@ export function processarVencimentos(db, agora) {
   let movidas = 0
   for (const demanda of db.demandas) {
     if (demanda.data_entrada_vencida != null) continue
+    // Aguardando encaminhamento: ainda não está com a Equipe.
+    if (aguardaEncaminhamento(demanda)) continue
     if (!COM_A_EQUIPE.includes(codigoStatusDemanda(db, demanda))) continue
     if (situacaoSla(db, demanda, agora).situacao !== 'vencido') continue
 
@@ -348,6 +366,7 @@ export function processarVencimentos(db, agora) {
           : `SLA vencido: encaminhada à fila Vencida da Central (responsável anterior: ${nomeDo(db, anterior)})`,
       agora,
       status,
+      origem: 'Monitoramento automático do SLA',
     })
     atualizarStatusTicket(db, demanda.id_ticket, { agora })
     movidas += 1
@@ -436,6 +455,7 @@ export function cancelarDemandaPelaCentral(
     descricao: `Cancelada pela Central de Atendimento: ${texto}`,
     agora,
     status,
+    justificativa: texto,
   })
   atualizarStatusTicket(db, demanda.id_ticket, { agora })
   return demanda
@@ -448,6 +468,7 @@ const REDISTRIBUIVEIS = [...DISPONIVEIS, ...EM_TRATAMENTO]
 
 /** Supervisor com escopo sobre a Equipe da Demanda e status redistribuível. */
 function exigirSupervisorDaDemanda(db, usuario, demanda) {
+  exigirEncaminhada(demanda)
   if (!supervisiona(db, usuario, demanda.id_equipe)) {
     throw forbidden('Somente o Supervisor com escopo sobre a Equipe pode redistribuir a Demanda.')
   }

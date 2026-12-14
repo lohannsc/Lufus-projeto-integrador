@@ -15,6 +15,16 @@ export const podeOperarTriagem = (user) => user?.funcao === 'triagem'
  */
 export const podeCriarDemanda = (user) => ['triagem', 'gerente'].includes(user?.funcao)
 
+/**
+ * Encerramento e cancelamento do Ticket (PA-1.5, PA-3.7 e PA-3.8): Central de
+ * Atendimento e Gerente, sob as mesmas regras. Espelha a API
+ * (mocks/domain/tickets.js).
+ */
+export const podeFinalizarTicket = (user) => ['triagem', 'gerente'].includes(user?.funcao)
+
+/** Demanda criada e ainda não encaminhada à Equipe (PA-3.3). */
+export const aguardaEncaminhamento = (demanda) => demanda.encaminhada === false
+
 /** Status finais do Ticket (não reabrem; RN §3.6). */
 export const ticketFinalizado = (ticket) =>
   ['encerrado', 'cancelado'].includes(ticket.status?.codigo)

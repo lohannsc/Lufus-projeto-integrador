@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Button from '@/components/ui/Button'
+import Checkbox from '@/components/ui/Checkbox'
 import Field from '@/components/ui/Field'
 import Input from '@/components/ui/Input'
 import Modal from '@/components/ui/Modal'
@@ -9,6 +10,7 @@ import {
   useEditarUsuario,
   useInativarUsuario,
   useReativarUsuario,
+  useReferencias,
 } from '@/services/queries'
 import { ErroOperacao } from '@/features/triagem/componentes'
 
@@ -19,10 +21,40 @@ import { ErroOperacao } from '@/features/triagem/componentes'
  * API (src/mocks/domain/usuarios.js); a interface só coleta os dados e exibe o
  * retorno, inclusive as recusas.
  *
- * - O cadastro pede nome completo e e-mail (D-15). O perfil de acesso não é
- *   definido aqui (RN P-01 pendente) e a função fica a cargo do Gerente.
- * - Edição básica: nome completo e e-mail. O nome de usuário não muda.
+ * - O cadastro pede nome completo e e-mail (D-15) e, opcionalmente, zero, um
+ *   ou vários perfis de acesso (P-01, M-17). A função operacional é
+ *   independente dos perfis (M-16) e fica a cargo do Gerente: a conta começa
+ *   Não alocada.
+ * - Edição: nome completo, e-mail e perfis de acesso. O nome de usuário não muda.
  */
+
+/** Perfis de acesso opcionais (0..N), inclusive acumulados. */
+function CamposPerfis({ selecionados, alternar }) {
+  const referencias = useReferencias()
+  const perfis = (referencias.data?.perfis_acesso ?? []).filter((p) => p.ativo !== false)
+  return (
+    <fieldset className="flex flex-col gap-gutter-sm">
+      <legend className="pb-1 font-label text-label-sm text-light-on-surface">
+        Perfis de acesso (opcional)
+      </legend>
+      <p className="font-body text-body-sm text-light-on-surface-variant">
+        Selecione nenhum, um ou vários perfis. A função operacional é definida pelo Gerente, na
+        Alocação.
+      </p>
+      <ErroOperacao error={referencias.error} />
+      <div className="flex flex-col gap-1.5">
+        {perfis.map((perfil) => (
+          <Checkbox
+            key={perfil.id_perfil_acesso}
+            label={perfil.nome}
+            checked={selecionados.includes(perfil.id_perfil_acesso)}
+            onChange={() => alternar(perfil.id_perfil_acesso)}
+          />
+        ))}
+      </div>
+    </fieldset>
+  )
+}
 
 function CamposConta({ dados, erros, alterar }) {
   return (
@@ -63,6 +95,13 @@ function useFormConta(inicial) {
   return {
     dados,
     erros,
+    alternarPerfil: (id) =>
+      setDados((atual) => ({
+        ...atual,
+        ids_perfil_acesso: atual.ids_perfil_acesso.includes(id)
+          ? atual.ids_perfil_acesso.filter((p) => p !== id)
+          : [...atual.ids_perfil_acesso, id],
+      })),
     alterar: (campo, valor) => {
       setDados((atual) => ({ ...atual, [campo]: valor }))
       setErros((atual) => ({ ...atual, [campo]: undefined }))
@@ -95,7 +134,7 @@ function Rodape({ onClose, pending, rotulo }) {
 export function NovoUsuarioModal({ onClose }) {
   const toast = useToast()
   const criar = useCriarUsuario()
-  const form = useFormConta({ nome_completo: '', email: '' })
+  const form = useFormConta({ nome_completo: '', email: '', ids_perfil_acesso: [] })
 
   function enviar(event) {
     event.preventDefault()
@@ -117,6 +156,7 @@ export function NovoUsuarioModal({ onClose }) {
     >
       <form noValidate onSubmit={enviar} className="flex flex-col gap-gutter-lg">
         <CamposConta {...form} />
+        <CamposPerfis selecionados={form.dados.ids_perfil_acesso} alternar={form.alternarPerfil} />
         <ErroOperacao error={criar.error} />
         <Rodape onClose={onClose} pending={criar.isPending} rotulo="Criar usuário" />
       </form>
@@ -127,7 +167,11 @@ export function NovoUsuarioModal({ onClose }) {
 export function EditarUsuarioModal({ usuario, onClose }) {
   const toast = useToast()
   const editar = useEditarUsuario()
-  const form = useFormConta({ nome_completo: usuario.nome_completo, email: usuario.email })
+  const form = useFormConta({
+    nome_completo: usuario.nome_completo,
+    email: usuario.email,
+    ids_perfil_acesso: usuario.perfis.map((p) => p.id_perfil_acesso),
+  })
 
   function enviar(event) {
     event.preventDefault()
@@ -152,6 +196,7 @@ export function EditarUsuarioModal({ usuario, onClose }) {
     >
       <form noValidate onSubmit={enviar} className="flex flex-col gap-gutter-lg">
         <CamposConta {...form} />
+        <CamposPerfis selecionados={form.dados.ids_perfil_acesso} alternar={form.alternarPerfil} />
         <ErroOperacao error={editar.error} />
         <Rodape onClose={onClose} pending={editar.isPending} rotulo="Salvar" />
       </form>

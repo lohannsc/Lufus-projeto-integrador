@@ -11,12 +11,14 @@ import { ErroOperacao } from './componentes'
  * Encerramento e cancelamento do Ticket (RN §3.4 e §3.6). Não há protótipo
  * desses diálogos: os botões estão no cabeçalho dos Detalhes do Ticket.
  *
- * - Encerrar: com Demandas, todas validadas ou canceladas e ao menos uma
- *   validada (regra da API, mocks/domain/tickets.js); sem
+ * - Encerrar (PA-1.5/PA-3.7): com Demandas, todas validadas ou canceladas
+ *   (inclusive todas canceladas; regra da API, mocks/domain/tickets.js); sem
  *   Demandas, o motivo é obrigatório. A comunicação final ao solicitante é
  *   registrada no Ticket; o envio do e-mail não faz parte do frontend.
- * - Cancelar: só antes de qualquer encaminhamento e com justificativa.
- * Os dois são definitivos: o Ticket não é reaberto.
+ * - Cancelar (PA-3.8): só enquanto nenhuma Demanda foi encaminhada e com
+ *   justificativa; as Demandas ainda não encaminhadas são canceladas junto.
+ * Central de Atendimento e Gerente. Os dois são definitivos: o Ticket não é
+ * reaberto.
  */
 
 export function EncerrarTicketModal({ ticket, open, onClose }) {
@@ -58,7 +60,7 @@ export function EncerrarTicketModal({ ticket, open, onClose }) {
       description={
         semDemandas
           ? 'O ticket não possui demandas. Registre o motivo do encerramento.'
-          : 'Todas as demandas vinculadas foram validadas ou canceladas, com ao menos uma validada.'
+          : 'Todas as demandas vinculadas foram validadas ou canceladas.'
       }
     >
       <form noValidate onSubmit={confirmar} className="flex flex-col gap-gutter-lg">
@@ -111,6 +113,10 @@ export function EncerrarTicketModal({ ticket, open, onClose }) {
 export function CancelarTicketModal({ ticket, open, onClose }) {
   const toast = useToast()
   const cancelar = useCancelarTicket()
+  // PA-3.8: Demandas não encaminhadas e não finalizadas são canceladas junto.
+  const emCascata = (ticket.demandas ?? []).filter(
+    (d) => !['encerrada', 'cancelado'].includes(d.status.codigo),
+  ).length
   const [justificativa, setJustificativa] = useState('')
   const [erro, setErro] = useState(null)
 
@@ -137,7 +143,15 @@ export function CancelarTicketModal({ ticket, open, onClose }) {
       open={open}
       onClose={onClose}
       title={`Cancelar ${ticket.codigo}`}
-      description="O cancelamento é permitido enquanto nenhuma demanda tiver sido encaminhada. Tickets cancelados não são reabertos."
+      description={
+        emCascata
+          ? `O cancelamento é permitido enquanto nenhuma demanda tiver sido encaminhada. ${
+              emCascata === 1
+                ? 'A demanda ainda não encaminhada também será cancelada'
+                : `As ${emCascata} demandas ainda não encaminhadas também serão canceladas`
+            }, com o histórico preservado. Tickets cancelados não são reabertos.`
+          : 'O cancelamento é permitido enquanto nenhuma demanda tiver sido encaminhada. Tickets cancelados não são reabertos.'
+      }
     >
       <form noValidate onSubmit={confirmar} className="flex flex-col gap-gutter-lg">
         <Field

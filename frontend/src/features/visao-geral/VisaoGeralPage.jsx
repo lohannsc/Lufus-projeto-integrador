@@ -12,7 +12,7 @@ import TriagemDashboard from './TriagemDashboard'
  * Visão Geral (telas 10 a 16): um dashboard por função operacional do
  * usuário (`user.visao`, definida em app/access.js a partir de GET /sessao).
  * O perfil de acesso não escolhe o dashboard (RN §8.1: perfil e função são
- * distintos); sem função, o usuário recebe a visão de Não Atribuído.
+ * distintos); sem função, o usuário recebe a visão de Não alocado.
  * Título e subtítulo da página vêm da rota (app/router.jsx).
  */
 const DASHBOARDS = {

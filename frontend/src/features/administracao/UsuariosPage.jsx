@@ -22,8 +22,8 @@ import { NovoUsuarioModal, SituacaoContaModal } from './UsuarioModais'
  * Perfil e função aparecem em colunas separadas (RN §8.1).
  *
  * Novo usuário, Inativar e Reativar (IS-11; regras em mocks/domain/usuarios.js).
- * O cadastro (D-15) pede apenas nome e e-mail; quem define o perfil no
- * cadastro segue pendente (P-01): a conta nova fica Sem perfil de acesso.
+ * O cadastro (D-15) pede nome e e-mail e, opcionalmente, zero, um ou vários
+ * perfis de acesso (P-01, M-17); a conta nova fica Não alocada (M-16).
  */
 
 const TODOS = ''

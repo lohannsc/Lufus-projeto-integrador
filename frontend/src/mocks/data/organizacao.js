@@ -69,7 +69,7 @@ export const equipes = [
 /*
  * `ids_perfil_acesso` é uma lista porque uma conta pode acumular Administrador e
  * Gerente (RN §8.1); o banco atual tem um único `id_perfil_acesso` (M-17).
- * `id_funcao_operacional` nulo = Não Atribuído (RN §8.1; M-16).
+ * `id_funcao_operacional` nulo = Não alocado (RN §8.1; M-16).
  * `username` segue nomeSobrenomeNNN com numeração global (RN §8.3; M-14).
  */
 const usuario = (id, nome, username, perfil, funcao, extra = {}) => ({

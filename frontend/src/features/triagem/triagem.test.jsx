@@ -10,7 +10,9 @@ import SessionProvider from '@/app/session/SessionProvider'
 import { getDb } from '@/mocks/db'
 import { byId } from '@/mocks/domain/base'
 import { solicitarCancelamento } from '@/mocks/domain/demandas'
+import { criarDemanda } from '@/mocks/domain/tickets'
 import { AGORA, U } from '@/test/fixtures'
+import { historicoFluxo } from '@/mocks/domain/auditoria'
 
 /*
  * Triagem (Etapa 7): consulta de Tickets, Minha Fila, Detalhes do Ticket,
@@ -135,7 +137,9 @@ describe('Triagem e Monitoramento', () => {
       target: { value: 'módulo fiscal' },
     })
     expect(codigos(screen.getByRole('table'))).toEqual(['TK-2494'])
-    expect(within(filtros).getByRole('button', { name: 'Na fila (1)' })).toBeTruthy()
+    // Com responsável na Central, TK-2494 está Em triagem (PA-3.2).
+    expect(within(filtros).getByRole('button', { name: 'Em triagem (1)' })).toBeTruthy()
+    expect(within(filtros).getByRole('button', { name: 'Na fila (0)' })).toBeTruthy()
     expect(within(filtros).getByRole('button', { name: 'Sem status (0)' })).toBeTruthy()
 
     fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar tickets' }), {
@@ -201,7 +205,9 @@ describe('Detalhes do Ticket', () => {
 
     const regras = screen.getByRole('region', { name: 'Regras deste ticket' })
     expect(regras.textContent).toContain('O cancelamento direto está bloqueado')
-    expect(regras.textContent).toContain('passa automaticamente a Cancelado')
+    // PA-1.5: sem encerramento nem cancelamento automáticos.
+    expect(regras.textContent).toContain('não é encerrado nem cancelado automaticamente')
+    expect(regras.textContent).not.toContain('passa automaticamente a Cancelado')
     expect(regras.textContent).toContain('todas as 2 demandas estiverem validadas')
     expect(screen.getByRole('button', { name: 'Encerrar ticket' }).disabled).toBe(true)
     // Prazo de SLA individual por Demanda, sem prazo geral do Ticket.
@@ -326,7 +332,8 @@ describe('Detalhes do Ticket', () => {
   it('não encerra sozinho: a Triagem encerra o ticket com todas as demandas finalizadas', async () => {
     abrirComo(U.lucas, ticketPath(2472))
     await heading(/^TK-2472 — /)
-    expect(await screen.findByText('Em andamento')).toBeTruthy()
+    // Demanda validada: o Ticket fica Em validação até o encerramento explícito (PA-1.3/PA-3.7).
+    expect(await screen.findByText('Em validação')).toBeTruthy()
     const encerrar = screen.getByRole('button', { name: 'Encerrar ticket' })
     expect(encerrar.disabled).toBe(false)
     fireEvent.click(encerrar)
@@ -342,7 +349,7 @@ describe('Detalhes do Ticket', () => {
   })
 
   it('a Central cancela uma demanda com justificativa, preservando o histórico', async () => {
-    const eventosAntes = getDb().historicoFluxo.filter(
+    const eventosAntes = historicoFluxo(getDb()).filter(
       (h) => h.evento === 'CANCELAMENTO_CENTRAL',
     ).length
     abrirComo(U.lucas, ticketPath(2489))
@@ -356,8 +363,9 @@ describe('Detalhes do Ticket', () => {
     fireEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar demanda' }))
     // Única demanda do Ticket: aviso do último cancelamento (PA-4, S1) antes de prosseguir.
     const aviso = await screen.findByRole('dialog', { name: 'Última demanda não finalizada' })
+    // PA-1.5 (14/12/2026): o Ticket não é mais cancelado automaticamente.
     expect(within(aviso).getByRole('alert').textContent).toBe(
-      'Esta é a última Demanda não finalizada deste Ticket. Ao cancelá-la, o Ticket passará automaticamente para Cancelado. Deseja continuar?',
+      'Esta é a última Demanda não finalizada deste Ticket. Ao cancelá-la, todas as Demandas estarão finalizadas e o Ticket ficará Em validação, pronto para o encerramento pela Central de Atendimento ou pelo Gerente. Deseja continuar?',
     )
     fireEvent.click(within(aviso).getByRole('button', { name: 'Continuar com o cancelamento' }))
     // Responsável em atendimento: Confirmar encaminhamento antes do cancelamento.
@@ -372,12 +380,12 @@ describe('Detalhes do Ticket', () => {
     const db = getDb()
     const dm = db.demandas.find((d) => d.numero_demanda === 7814)
     expect(byId(db, 'statusDemanda', dm.id_status_demanda).codigo).toBe('cancelado')
-    // Única demanda cancelada: o Ticket passa a Cancelado (regra do IS-4).
+    // Única demanda cancelada: o Ticket fica Em validação, sem cancelamento automático (PA-1.5).
     expect(
       byId(db, 'statusTicket', byId(db, 'tickets', dm.id_ticket).id_status_ticket).codigo,
-    ).toBe('cancelado')
+    ).toBe('em-validacao')
     // Confirmação após o aviso: exatamente um evento de cancelamento, sem duplicidade.
-    const eventos = db.historicoFluxo.filter((h) => h.evento === 'CANCELAMENTO_CENTRAL')
+    const eventos = historicoFluxo(db).filter((h) => h.evento === 'CANCELAMENTO_CENTRAL')
     expect(eventos).toHaveLength(eventosAntes + 1)
     const daDemanda = eventos.filter((h) => h.id_demanda === dm.id_demanda)
     expect(daDemanda).toHaveLength(1)
@@ -431,15 +439,15 @@ describe('Detalhes do Ticket', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(dm.id_status_demanda).toBe(statusDemanda)
     expect(
-      db.historicoFluxo.some(
+      historicoFluxo(db).some(
         (h) => h.id_demanda === dm.id_demanda && h.evento === 'CANCELAMENTO_CENTRAL',
       ),
     ).toBe(false)
   })
 
   it('aviso de último cancelamento com outra demanda encerrada não anuncia Ticket Cancelado', async () => {
-    // TK-2483 com DM-7804 já encerrada: cancelar DM-7811 finaliza todas, mas o
-    // Ticket não passa a Cancelado (há demanda encerrada); fica para a Triagem encerrar.
+    // TK-2483 com DM-7804 já encerrada: cancelar DM-7811 finaliza todas; o Ticket
+    // fica Em validação até o encerramento explícito (PA-1.5).
     const db = getDb()
     db.demandas.find((d) => d.numero_demanda === 7804).id_status_demanda = db.statusDemanda.find(
       (s) => s.codigo === 'encerrada',
@@ -453,7 +461,7 @@ describe('Detalhes do Ticket', () => {
     fireEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar demanda' }))
     const aviso = await screen.findByRole('dialog', { name: 'Última demanda não finalizada' })
     expect(within(aviso).getByRole('alert').textContent).toContain(
-      'o Ticket ficará pronto para o encerramento pela Triagem',
+      'o Ticket ficará Em validação, pronto para o encerramento',
     )
     expect(within(aviso).getByRole('alert').textContent).not.toContain('Cancelado')
 
@@ -468,13 +476,13 @@ describe('Detalhes do Ticket', () => {
     expect(await screen.findByText('DM-7811 cancelada pela Central.')).toBeTruthy()
     const dm = db.demandas.find((d) => d.numero_demanda === 7811)
     expect(
-      db.historicoFluxo.filter(
+      historicoFluxo(db).filter(
         (h) => h.id_demanda === dm.id_demanda && h.evento === 'CANCELAMENTO_CENTRAL',
       ),
     ).toHaveLength(1)
     expect(
       byId(db, 'statusTicket', byId(db, 'tickets', dm.id_ticket).id_status_ticket).codigo,
-    ).toBe('em-andamento')
+    ).toBe('em-validacao')
   })
 
   it('registra assentamento imutável no ticket', async () => {
@@ -604,7 +612,7 @@ describe('Fila Vencida', () => {
     const db = getDb()
     const dm = db.demandas.find((d) => d.numero_demanda === 7797)
     expect(
-      db.historicoFluxo.filter(
+      historicoFluxo(db).filter(
         (h) => h.id_demanda === dm.id_demanda && h.evento === 'CANCELAMENTO_CENTRAL',
       ),
     ).toHaveLength(1)
@@ -634,7 +642,7 @@ describe('Fila Vencida', () => {
 })
 
 describe('Validação de Demandas', () => {
-  it('mostra o pedido de cancelamento e, aprovado, a demanda e o ticket ficam Cancelados', async () => {
+  it('mostra o pedido de cancelamento e, aprovado, a demanda fica Cancelada e o ticket Em validação', async () => {
     const db = getDb()
     const dm = db.demandas.find((d) => d.numero_demanda === 7814)
     solicitarCancelamento(
@@ -651,8 +659,9 @@ describe('Validação de Demandas', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Aprovar validação DM-/ }))
     expect(await screen.findByText('Cancelamento de DM-7814 aprovado.')).toBeTruthy()
     expect(byId(db, 'statusDemanda', dm.id_status_demanda).codigo).toBe('cancelado')
+    // PA-1.5: sem cancelamento automático do Ticket; aguarda o encerramento explícito.
     const ticket = db.tickets.find((t) => t.id_ticket === dm.id_ticket)
-    expect(byId(db, 'statusTicket', ticket.id_status_ticket).codigo).toBe('cancelado')
+    expect(byId(db, 'statusTicket', ticket.id_status_ticket).codigo).toBe('em-validacao')
   })
 
   it('devolve com parecer obrigatório e aprova a demanda seguinte', async () => {
@@ -731,5 +740,111 @@ describe('Acesso à Triagem', () => {
   it('usuário sem função operacional não acessa a Triagem', async () => {
     abrirComo(U.beatriz, '/triagem/validacao')
     expect(await screen.findByRole('heading', { name: /Acesso negado/i })).toBeTruthy()
+  })
+})
+
+describe('Gatilhos do Ticket na interface — Bloco 2 do Ciclo 5 (PA-3)', () => {
+  const classificacao = { id_subcategoria: 9, id_tipo_servico: 18, id_prioridade: 3 }
+  const criarSemEncaminhar = (numero, titulo) => {
+    const db = getDb()
+    return criarDemanda(
+      { db, usuario: byId(db, 'usuarios', U.lucas), agora: new Date(AGORA).toISOString() },
+      idTicket(numero),
+      { ...classificacao, titulo, encaminhar: false },
+    )
+  }
+  const statusTicket = (numero) => {
+    const db = getDb()
+    return byId(db, 'statusTicket', byId(db, 'tickets', idTicket(numero)).id_status_ticket).codigo
+  }
+
+  it('cria a demanda sem encaminhar e a encaminha depois (PA-3.3 e PA-3.4)', async () => {
+    abrirComo(U.lucas, ticketPath(2494))
+    await heading('TK-2494 — Erro de permissão no módulo fiscal do ERP')
+    fireEvent.click(await screen.findByRole('button', { name: 'Criar demanda' }))
+    const dialogo = await screen.findByRole('dialog', { name: 'Criar demanda' })
+    const campo = (nome) => within(dialogo).getByLabelText(new RegExp(`^${nome}`))
+    await within(dialogo).findByRole('button', { name: 'Criar sem encaminhar' })
+    fireEvent.change(campo('Título da demanda'), { target: { value: 'Revisar perfil fiscal' } })
+    fireEvent.change(campo('Departamento'), { target: { value: '3' } })
+    fireEvent.change(campo('Categoria'), { target: { value: '3' } })
+    fireEvent.change(campo('Subcategoria'), { target: { value: '9' } })
+    fireEvent.change(campo('Tipo de serviço'), { target: { value: '18' } })
+    fireEvent.change(campo('Prioridade'), { target: { value: '3' } })
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Criar sem encaminhar' }))
+
+    expect(
+      await screen.findByText(/criada, aguardando encaminhamento para ERP & Fiscal/),
+    ).toBeTruthy()
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    const demandas = screen.getByRole('region', { name: 'Demandas vinculadas ao ticket' })
+    expect(await within(demandas).findByText(/Aguardando encaminhamento/)).toBeTruthy()
+    expect(statusTicket(2494)).toBe('demandas-geradas')
+    // Nenhuma demanda encaminhada: o cancelamento continua permitido (PA-3.8).
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Cancelar ticket' }).disabled).toBe(false),
+    )
+
+    const criada = getDb().demandas.find((d) => d.titulo === 'Revisar perfil fiscal')
+    fireEvent.click(
+      within(demandas).getByRole('button', {
+        name: `Encaminhar demanda DM-${criada.numero_demanda}`,
+      }),
+    )
+    expect(await screen.findByText(/encaminhada para ERP & Fiscal\./)).toBeTruthy()
+    expect(criada.encaminhada).toBe(true)
+    expect(statusTicket(2494)).toBe('distribuido')
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Cancelar ticket' }).disabled).toBe(true),
+    )
+    expect(within(demandas).queryByRole('button', { name: /^Encaminhar demanda/ })).toBeNull()
+  })
+
+  it('cancela o ticket e, em cascata, as demandas não encaminhadas (PA-3.8)', async () => {
+    const a = criarSemEncaminhar(2494, 'Primeira necessidade')
+    const b = criarSemEncaminhar(2494, 'Segunda necessidade')
+    abrirComo(U.lucas, ticketPath(2494))
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancelar ticket' }))
+    const dialogo = await screen.findByRole('dialog', { name: 'Cancelar TK-2494' })
+    expect(dialogo.textContent).toContain(
+      'As 2 demandas ainda não encaminhadas também serão canceladas',
+    )
+    fireEvent.change(within(dialogo).getByLabelText('Justificativa', { exact: false }), {
+      target: { value: 'Solicitação duplicada.' },
+    })
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar ticket' }))
+    expect(await screen.findByText('TK-2494 cancelado.')).toBeTruthy()
+    const db = getDb()
+    for (const demanda of [a, b]) {
+      expect(byId(db, 'statusDemanda', demanda.id_status_demanda).codigo).toBe('cancelado')
+    }
+    expect(statusTicket(2494)).toBe('cancelado')
+  })
+
+  it('Gerente encerra o ticket nos Detalhes; não assume nem registra assentamento', async () => {
+    abrirComo(U.helena, ticketPath(2494))
+    await heading('TK-2494 — Erro de permissão no módulo fiscal do ERP')
+    expect(await screen.findByRole('button', { name: 'Cancelar ticket' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Assumir Ticket/ })).toBeNull()
+    expect(screen.queryByRole('textbox', { name: 'Novo assentamento do ticket' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Encerrar ticket' }))
+    const dialogo = await screen.findByRole('dialog', { name: 'Encerrar TK-2494' })
+    fireEvent.change(within(dialogo).getByLabelText('Motivo do encerramento', { exact: false }), {
+      target: { value: 'Resolvido durante a análise.' },
+    })
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Encerrar ticket' }))
+    expect(await screen.findByText('TK-2494 encerrado.')).toBeTruthy()
+    expect(statusTicket(2494)).toBe('encerrado')
+  })
+
+  it('Supervisor apenas consulta: sem encerrar, cancelar ou encaminhar', async () => {
+    criarSemEncaminhar(2494, 'Necessidade em análise')
+    abrirComo(U.bruno, ticketPath(2494))
+    await heading('TK-2494 — Erro de permissão no módulo fiscal do ERP')
+    const demandas = await screen.findByRole('region', { name: 'Demandas vinculadas ao ticket' })
+    expect(await within(demandas).findByText(/Aguardando encaminhamento/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Encerrar ticket' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Cancelar ticket' })).toBeNull()
+    expect(within(demandas).queryByRole('button', { name: /^Encaminhar demanda/ })).toBeNull()
   })
 })

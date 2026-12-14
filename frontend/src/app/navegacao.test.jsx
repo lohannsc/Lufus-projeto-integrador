@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import ToastProvider from '@/components/ui/ToastProvider'
 import { createQueryClient } from '@/app/queryClient'
 import { routes } from '@/app/router'
 import SessionProvider from '@/app/session/SessionProvider'
-import { CanaisAtendimento } from '@/features/recursos/AjudaPage'
+import { getDb } from '@/mocks/db'
 import { U } from '@/test/fixtures'
 
 /*
@@ -123,7 +123,8 @@ describe('Wiki e Ajuda', () => {
 
     await router.navigate('/ajuda')
     await heading('Ajuda')
-    expect(screen.getByRole('region', { name: 'Canais de atendimento' })).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'Orientações por perfil' })).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'Contato do suporte' })).toBeTruthy()
 
     await router.navigate('/conta/perfil')
     expect(await heading('Meu Perfil')).toBeTruthy()
@@ -141,63 +142,101 @@ describe('Wiki e Ajuda', () => {
     expect(within(wiki).queryAllByRole('listitem')).toEqual([])
   })
 
-  it('Ajuda: sem canais definidos, não exibe contatos', async () => {
+  it('Ajuda: orientações por perfil abrem no perfil da sessão e permitem consultar os demais', async () => {
+    entrarComo(U.camila)
+    renderApp('/ajuda')
+    await heading('Ajuda')
+    const orientacoes = screen.getByRole('region', { name: 'Orientações por perfil' })
+    const perfis = within(orientacoes)
+      .getByRole('navigation', { name: 'Perfis' })
+      .querySelectorAll('button')
+    expect([...perfis].map((b) => b.textContent)).toEqual([
+      'Padrão / Não alocado',
+      'Atendente Técnico',
+      'Central de Triagem',
+      'Supervisor',
+      'Gerente',
+      'Administrador',
+    ])
+    // Camila é Atendente Técnica: a página abre nas orientações do perfil dela.
+    const atual = within(orientacoes).getByRole('region', {
+      name: 'Orientações: Atendente Técnico',
+    })
+    expect(within(atual).getByText('Seu perfil')).toBeTruthy()
+    fireEvent.click(within(orientacoes).getByRole('button', { name: 'Gerente' }))
+    const gerente = within(orientacoes).getByRole('region', { name: 'Orientações: Gerente' })
+    expect(gerente.textContent).toContain('Alocação')
+    expect(within(gerente).queryByText('Seu perfil')).toBeNull()
+  })
+
+  it.each([
+    ['Não alocado', U.beatriz, 'Padrão / Não alocado'],
+    ['Administrador', U.renata, 'Administrador'],
+    ['Triagem', U.lucas, 'Central de Triagem'],
+  ])('Ajuda: %s vê as próprias orientações em destaque', async (_p, id, nome) => {
+    entrarComo(id)
+    renderApp('/ajuda')
+    await heading('Ajuda')
+    const atual = screen.getByRole('region', { name: `Orientações: ${nome}` })
+    expect(within(atual).getByText('Seu perfil')).toBeTruthy()
+  })
+
+  it('Ajuda: fluxo operacional, FAQ para Não alocados e somente o e-mail institucional', async () => {
     entrarComo(U.beatriz)
     renderApp('/ajuda')
     await heading('Ajuda')
-    const ajuda = screen.getByRole('region', { name: 'Canais de atendimento' })
-    expect(within(ajuda).getByText('Em breve')).toBeTruthy()
-    expect(within(ajuda).queryAllByRole('link')).toEqual([])
-    expect(ajuda.textContent).not.toMatch(/@|suporte@|\(\d{2}\)|08h às 18h/)
+    const fluxo = screen.getByRole('region', { name: 'Fluxo operacional' })
+    expect(
+      within(fluxo)
+        .getAllByRole('listitem')
+        .map(
+          (li) =>
+            within(li).getByText(/^(Ticket|Triagem|Demanda|Validação|Encerramento)$/).textContent,
+        ),
+    ).toEqual(['Ticket', 'Triagem', 'Demanda', 'Validação', 'Encerramento'])
+    expect(fluxo.textContent).toContain('Ticket → Triagem → Demanda → Validação → Encerramento')
+
+    const faq = screen.getByRole('region', { name: 'Perguntas frequentes' })
+    const naoAlocado = within(faq)
+      .getByText(/apareço como "Não alocado"/)
+      .closest('details')
+    expect(naoAlocado.textContent).toContain('solicite a alocação ao Gerente')
+    expect(naoAlocado.textContent).toContain('solicite a liberação ao Administrador')
+
+    // Contato único: o e-mail institucional configurado na Operação (seed).
+    const contato = screen.getByRole('region', { name: 'Contato do suporte' })
+    const email = getDb().operacao.email_atendimento
+    const link = await within(contato).findByRole('link', { name: email })
+    expect(link.getAttribute('href')).toBe(`mailto:${email}`)
+    expect(within(contato).getAllByRole('link')).toHaveLength(1)
+
+    // Nenhum canal paralelo: sem formulário, campos, chat, telefone ou abertura de Ticket.
+    const pagina = screen.getByRole('main')
+    expect(pagina.querySelector('form, input, textarea, select')).toBeNull()
+    expect(
+      [...pagina.querySelectorAll('a[href]')].filter((a) =>
+        /^(tel:|https?:)/.test(a.getAttribute('href')),
+      ),
+    ).toEqual([])
+    expect(pagina.textContent).not.toMatch(
+      /WhatsApp|telefone|chat|Abrir (Ticket|chamado)|Novo Ticket/i,
+    )
+    expect(
+      within(pagina).queryByRole('button', { name: /Abrir (Ticket|chamado)|Enviar|Novo Ticket/i }),
+    ).toBeNull()
+    // Nenhum outro endereço de e-mail na página.
+    expect(pagina.textContent.match(/@/g)).toHaveLength(1)
   })
 
-  it('Ajuda: preparada para exibir os canais quando forem definidos (PA-11)', () => {
-    // Dados artificiais, apenas para o teste: a Ajuda real continua sem canais.
-    render(
-      <CanaisAtendimento
-        canais={[
-          { id: 'a', tipo: 'email', valor: ' canal@teste.invalid ' },
-          {
-            id: 'b',
-            tipo: 'telefone',
-            valor: '(00) 0000-0000',
-            rotulo: 'Plantão',
-            descricao: 'Detalhe B',
-          },
-          { id: 'c', tipo: 'whatsapp', valor: 'não autorizado' },
-          { id: 'd', tipo: 'email', valor: '   ' },
-        ]}
-        horario="Horário de teste"
-      />,
-    )
-    const itens = screen.getAllByRole('listitem')
-    expect(itens.map((item) => item.textContent)).toEqual([
-      'mailE-mailcanal@teste.invalid',
-      'callPlantão(00) 0000-0000Detalhe B',
-    ])
-    expect(screen.getByRole('link', { name: 'canal@teste.invalid' }).getAttribute('href')).toBe(
-      'mailto:canal@teste.invalid',
-    )
-    expect(screen.getByRole('link', { name: '(00) 0000-0000' }).getAttribute('href')).toBe(
-      'tel:0000000000',
-    )
-    expect(screen.getByText('Horário de atendimento:').parentElement.textContent).toBe(
-      'Horário de atendimento: Horário de teste',
-    )
-    expect(screen.queryByText('Em breve')).toBeNull()
-  })
-
-  it('Ajuda: canais incompletos ou de tipo não autorizado não são apresentados', () => {
-    render(<CanaisAtendimento canais={[{ id: 'x', tipo: 'chat', valor: 'x' }]} horario="H" />)
-    expect(screen.getByText('Em breve')).toBeTruthy()
-    expect(screen.queryAllByRole('listitem')).toEqual([])
-    expect(screen.queryByText('Horário de atendimento:')).toBeNull()
-  })
-
-  it('Ajuda real: nenhum canal nem horário definidos até a PA-11', async () => {
-    const dados = await import('@/features/recursos/canaisAtendimento')
-    expect(dados.CANAIS_ATENDIMENTO).toEqual([])
-    expect(dados.HORARIO_ATENDIMENTO).toBeNull()
-    expect(Object.keys(dados.TIPOS_CANAL)).toEqual(['email', 'telefone'])
+  it('Ajuda: contato institucional só é exibido quando o e-mail da Operação é válido', async () => {
+    const { contatoInstitucional } = await import('@/features/recursos/canaisAtendimento')
+    expect(contatoInstitucional({ email_atendimento: ' suporte@empresa.com.br ' })).toEqual({
+      valor: 'suporte@empresa.com.br',
+      href: 'mailto:suporte@empresa.com.br',
+    })
+    for (const email_atendimento of [null, '', '   ', 'sem-arroba']) {
+      expect(contatoInstitucional({ email_atendimento })).toBeNull()
+    }
+    expect(contatoInstitucional(null)).toBeNull()
   })
 })

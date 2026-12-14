@@ -13,6 +13,7 @@ import { server } from '@/mocks/node'
 import { textoDoPdf } from '@/lib/exportacao/pdf'
 import { lerZipSemCompressao } from '@/lib/exportacao/xlsx'
 import { AGORA, U } from '@/test/fixtures'
+import { historicoFluxo } from '@/mocks/domain/auditoria'
 
 /*
  * Gerenciamento (Etapa 9): Consulta operacional, Estrutura e alocação e
@@ -147,6 +148,33 @@ describe('Consulta de Tickets', () => {
 
     fireEvent.click(screen.getByRole('link', { name: 'Ver detalhes de TK-2483' }))
     expect(await heading(/^TK-2483 — /)).toBeTruthy()
+  })
+
+  it('filtro oferece os 8 status de Ticket e "Sem status" para Ticket sem status (M-01)', async () => {
+    // Ticket sem status (NULL), como um registro legado ainda não classificado.
+    getDb().tickets.find((t) => t.numero_ticket === 2495).id_status_ticket = null
+    abrirComo(U.helena, '/gerenciamento/consulta/tickets')
+    const tabela = within(await regiao('Tickets')).getByRole('table')
+    const filtro = screen.getByRole('combobox', { name: 'Filtrar por status' })
+    expect(
+      within(filtro)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual([
+      'Todos os status',
+      'Na fila',
+      'Em triagem',
+      'Demandas geradas',
+      'Distribuído',
+      'Em andamento',
+      'Em validação',
+      'Encerrado',
+      'Cancelado',
+      'Sem status',
+    ])
+    fireEvent.change(filtro, { target: { value: 'sem-status' } })
+    expect(primeiraColuna(tabela)).toEqual(['TK-2495'])
+    expect(linhas(tabela)[0].textContent).toContain('Sem status')
   })
 
   it('busca sem resultado mostra o estado vazio', async () => {
@@ -582,7 +610,7 @@ describe('Estrutura e alocação', () => {
     expect(dm(7811).id_usuario_responsavel).toBeNull()
   })
 
-  it('oferece só funções básicas compatíveis com o perfil; Gerente e Administrador nunca', async () => {
+  it('oferece as três funções básicas, independentemente dos perfis (M-17); Gerente e Administrador nunca', async () => {
     const opcoes = async (nome) => {
       const tabela = within(await regiao('Usuários e alocações')).getByRole('table')
       const linha = linhas(tabela).find((l) => l.textContent.includes(nome))
@@ -595,29 +623,37 @@ describe('Estrutura e alocação', () => {
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
       return valores
     }
-    // Conta sem perfil de acesso (P-01 pendente): todas as funções básicas.
+    const todas = ['Selecione a função', 'Supervisor', 'Atendente Técnico', 'Atendente de Triagem']
+    // Conta sem perfil de acesso: as três funções básicas.
     getDb().usuarios.find((u) => u.id_usuario === U.beatriz).ids_perfil_acesso = []
     abrirComo(U.helena, '/gerenciamento/operacional/alocacoes')
-    expect(await opcoes('Beatriz Costa')).toEqual([
-      'Selecione a função',
-      'Supervisor',
-      'Atendente Técnico',
-      'Atendente de Triagem',
-    ])
-    // Perfil Atendente Técnico: só a função correspondente.
-    expect(await opcoes('Paulo Henrique')).toEqual(['Selecione a função', 'Atendente Técnico'])
+    expect(await opcoes('Beatriz Costa')).toEqual(todas)
+    // Perfil Atendente Técnico: as mesmas três (a função não depende do perfil).
+    expect(await opcoes('Paulo Henrique')).toEqual(todas)
   })
 
-  it('função de Gestão não é alterada pela Alocação: o modal explica o bloqueio', async () => {
+  it('perfil Administrador/Gerente e função de Gestão não são alterados: o modal explica o bloqueio', async () => {
+    // Beatriz: perfil Técnico, mas com função de Gestão (Gerente) — bloqueio pela função.
+    getDb().usuarios.find((u) => u.id_usuario === U.beatriz).id_funcao_operacional = 2
     abrirComo(U.helena, '/gerenciamento/operacional/alocacoes')
     const tabela = within(await regiao('Usuários e alocações')).getByRole('table')
-    const renata = linhas(tabela).find((l) => l.textContent.includes('Renata Almeida'))
-    fireEvent.click(
-      within(renata).getByRole('button', { name: 'Editar alocação de Renata Almeida' }),
-    )
-    const dialogo = await screen.findByRole('dialog', { name: 'Editar alocação' })
+    const abrir = async (nome) => {
+      const linha = linhas(tabela).find((l) => l.textContent.includes(nome))
+      fireEvent.click(within(linha).getByRole('button', { name: `Editar alocação de ${nome}` }))
+      return screen.findByRole('dialog', { name: 'Editar alocação' })
+    }
+    // Renata: perfil Administrador (proteção).
+    let dialogo = await abrir('Renata Almeida')
     expect(within(dialogo).getByRole('alert').textContent).toBe(
-      'A função de Gestão (Administrador) não é atribuída nem alterada pela Alocação.',
+      'A função operacional de contas com perfil Administrador não é alterada pela Alocação.',
+    )
+    expect(within(dialogo).queryByRole('button', { name: 'Salvar alocação' })).toBeNull()
+    fireEvent.click(within(dialogo).getAllByRole('button', { name: 'Fechar' }).at(-1))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+
+    dialogo = await abrir('Beatriz Costa')
+    expect(within(dialogo).getByRole('alert').textContent).toBe(
+      'A função de Gestão (Gerente) não é atribuída nem alterada pela Alocação.',
     )
     expect(within(dialogo).queryByRole('button', { name: 'Salvar alocação' })).toBeNull()
   })
@@ -625,7 +661,7 @@ describe('Estrutura e alocação', () => {
   it('mudança de função que deixaria Demandas fora do escopo mostra a recusa e não altera nada', async () => {
     const db = getDb()
     db.usuarios.find((u) => u.id_usuario === U.camila).ids_perfil_acesso = [4, 3]
-    const antes = JSON.stringify([db.demandas, db.atribuicoesDemanda, db.historicoFluxo])
+    const antes = JSON.stringify([db.demandas, db.atribuicoesDemanda, historicoFluxo(db)])
     abrirComo(U.helena, '/gerenciamento/operacional/alocacoes')
     const tabela = within(await regiao('Usuários e alocações')).getByRole('table')
     const camila = linhas(tabela).find((l) => l.textContent.includes('Camila Duarte'))
@@ -641,7 +677,7 @@ describe('Estrutura e alocação', () => {
     expect(
       await within(dialogo).findByText(/tem Demandas ativas em Equipes fora do novo escopo/),
     ).toBeTruthy()
-    expect(JSON.stringify([db.demandas, db.atribuicoesDemanda, db.historicoFluxo])).toBe(antes)
+    expect(JSON.stringify([db.demandas, db.atribuicoesDemanda, historicoFluxo(db)])).toBe(antes)
     expect(db.usuarios.find((u) => u.id_usuario === U.camila).id_funcao_operacional).toBe(4)
   })
 

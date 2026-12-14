@@ -16,9 +16,10 @@ import { Nota } from './componentes'
  * - Atendente Técnico: uma Equipe técnica; Atendente de Triagem: uma Equipe
  *   da Central; Supervisor: Equipes OU Departamentos (um único nível).
  * - Funções oferecidas: apenas Atendente Técnico, Atendente de Triagem e
- *   Supervisor, e, se a conta tiver perfil de acesso, somente as que
- *   correspondem a ele (mesmo código). Gerente e Administrador não são
- *   atribuídos nem alterados aqui; nesses casos o modal explica o bloqueio.
+ *   Supervisor, independentemente dos perfis de acesso da conta (M-17).
+ *   Gerente e Administrador não são atribuídos nem alterados aqui, e contas
+ *   com perfil Administrador ou Gerente não são alocadas (proteção); nesses
+ *   casos o modal explica o bloqueio.
  * - Movimentar o atendente para outra Equipe depende de decisão (RN §9.1): a
  *   Equipe atual fica fixa; recusas indiretas (último vínculo de atendente,
  *   Demandas fora do novo escopo) vêm da API e são exibidas no modal.
@@ -32,28 +33,21 @@ const ATENDEM = ['tecnico', 'supervisor']
 const ATRIBUIVEIS = ['tecnico', 'triagem', 'supervisor']
 const GESTAO = ['gerente', 'administrador']
 
-/** Funções atribuíveis compatíveis com o perfil de acesso (sem perfil: todas). */
-function funcoesPermitidas(usuario, funcoes) {
-  const perfis = usuario.perfis.map((p) => p.codigo)
-  return funcoes.filter(
-    (f) =>
-      f.ativo !== false &&
-      ATRIBUIVEIS.includes(f.codigo) &&
-      (!perfis.length || perfis.includes(f.codigo)),
-  )
+/** Funções atribuíveis pela Alocação, independentes dos perfis da conta (M-17). */
+function funcoesPermitidas(funcoes) {
+  return funcoes.filter((f) => f.ativo !== false && ATRIBUIVEIS.includes(f.codigo))
 }
 
-/** Motivo do bloqueio, quando a Alocação não se aplica à conta. */
-function motivoBloqueio(usuario, permitidas) {
+/** Motivo do bloqueio, quando a Alocação não se aplica à conta (mesmas regras da API). */
+function motivoBloqueio(usuario) {
+  const protegidos = usuario.perfis.filter((p) => GESTAO.includes(p.codigo))
+  if (protegidos.length) {
+    return `A função operacional de contas com perfil ${protegidos
+      .map((p) => p.nome)
+      .join(' e ')} não é alterada pela Alocação.`
+  }
   if (GESTAO.includes(usuario.funcao?.codigo)) {
     return `A função de Gestão (${usuario.funcao.nome}) não é atribuída nem alterada pela Alocação.`
-  }
-  if (!permitidas.length) {
-    return `O perfil de acesso (${usuario.perfis
-      .map((p) => p.nome)
-      .join(
-        ', ',
-      )}) não corresponde a nenhuma função atribuível pela Alocação (Atendente Técnico, Atendente de Triagem ou Supervisor).`
   }
   return null
 }
@@ -81,8 +75,8 @@ export default function AlocacaoModal({ usuario, funcoes, equipes, departamentos
   }
 
   const anterior = usuario.funcao?.codigo ?? null
-  const permitidas = funcoesPermitidas(usuario, funcoes)
-  const bloqueio = motivoBloqueio(usuario, permitidas)
+  const permitidas = funcoesPermitidas(funcoes)
+  const bloqueio = motivoBloqueio(usuario)
   const central = (e) => departamentos.find((d) => d.id_departamento === e.id_departamento)?.padrao
   const ativas = equipes.filter((e) => e.ativo)
   const equipesTecnicas = ativas.filter((e) => !central(e))

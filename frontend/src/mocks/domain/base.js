@@ -43,7 +43,6 @@ export const ID_KEYS = {
   gruposServicos: 'id_grupo_servico',
   servicosCatalogo: 'id_servico_catalogo',
   versoesSla: 'id_versao_sla',
-  historicoLimites: 'id_historico_limite',
   tickets: 'id_ticket',
   mensagens: 'id_mensagem',
   demandas: 'id_demanda',
@@ -52,8 +51,8 @@ export const ID_KEYS = {
   assentamentos: 'id_assentamento',
   checklists: 'id_checklist',
   itensChecklist: 'id_item_checklist',
-  eventosChecklist: 'id_evento_checklist',
-  historicoFluxo: 'id_historico_fluxo',
+  // Origem canônica e somente de acréscimo dos eventos auditáveis (PA-14.3).
+  eventos: 'id_evento',
 }
 
 export function insert(db, colecao, registro) {
@@ -87,7 +86,7 @@ export function temPerfil(db, usuario, codigo) {
   return perfisDo(db, usuario).some((perfil) => perfil.codigo === codigo)
 }
 
-/** Código da função operacional, ou null para o usuário Não Atribuído. */
+/** Código da função operacional, ou null para o usuário Não alocado (M-16). */
 export function funcaoDo(db, usuario) {
   if (usuario.id_funcao_operacional == null) return null
   return byId(db, 'funcoesOperacionais', usuario.id_funcao_operacional).codigo

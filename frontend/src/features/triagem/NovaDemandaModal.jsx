@@ -71,8 +71,8 @@ export default function NovaDemandaModal({ ticket, open, onClose }) {
       title="Criar demanda"
       description={
         ticket
-          ? `Classifique a necessidade identificada no ${ticket.codigo}. A demanda será encaminhada à equipe responsável pela subcategoria.`
-          : 'Selecione o ticket relacionado e classifique a necessidade. A demanda será encaminhada à equipe responsável pela subcategoria.'
+          ? `Classifique a necessidade identificada no ${ticket.codigo}. A demanda pode ser encaminhada agora à equipe responsável pela subcategoria ou ficar aguardando encaminhamento.`
+          : 'Selecione o ticket relacionado e classifique a necessidade. A demanda pode ser encaminhada agora à equipe responsável pela subcategoria ou ficar aguardando encaminhamento.'
       }
     >
       {erro ? (
@@ -181,12 +181,17 @@ function Formulario({
     return Object.keys(encontrados).length === 0
   }
 
-  function enviar(event) {
+  // PA-3.3/PA-3.4: encaminhar agora (padrão) ou criar aguardando encaminhamento.
+  const [encaminharAgora, setEncaminharAgora] = useState(true)
+
+  function enviar(event, encaminhar = true) {
     event.preventDefault()
     if (!validar()) return
+    setEncaminharAgora(encaminhar)
     criar.mutate(
       {
         idTicket: num(idTicket),
+        encaminhar,
         titulo: dados.titulo.trim(),
         descricao: dados.descricao.trim() || null,
         id_subcategoria: num(dados.id_subcategoria),
@@ -196,7 +201,11 @@ function Formulario({
       },
       {
         onSuccess: (demanda) => {
-          toast(`${demanda.codigo} criada e encaminhada para ${demanda.equipe.nome}.`)
+          toast(
+            encaminhar
+              ? `${demanda.codigo} criada e encaminhada para ${demanda.equipe.nome}.`
+              : `${demanda.codigo} criada, aguardando encaminhamento para ${demanda.equipe.nome}.`,
+          )
           onClose()
         },
       },
@@ -333,7 +342,21 @@ function Formulario({
         <Button variant="secondary" onClick={onClose} disabled={criar.isPending}>
           Cancelar
         </Button>
-        <Button type="submit" variant="gradient" icon="send" loading={criar.isPending}>
+        <Button
+          variant="secondary"
+          onClick={(event) => enviar(event, false)}
+          loading={criar.isPending && !encaminharAgora}
+          disabled={criar.isPending}
+        >
+          Criar sem encaminhar
+        </Button>
+        <Button
+          type="submit"
+          variant="gradient"
+          icon="send"
+          loading={criar.isPending && encaminharAgora}
+          disabled={criar.isPending}
+        >
           Criar e encaminhar
         </Button>
       </div>

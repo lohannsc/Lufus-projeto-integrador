@@ -1,3 +1,4 @@
+import { congelarEventos } from './domain/auditoria'
 import { createSeed } from './seed'
 
 /*
@@ -15,7 +16,8 @@ const STORAGE_KEY = 'lufus.demo.dados'
 // Versão 5: revisão do Lote 1 (Demanda Vencida e fila Vencida da Central).
 // Versão 6: finalização dos registros do Checklist e redistribuição (IS-6).
 // Versão 7: Demanda vinculada à versão de SLA ativa na criação (IS-7).
-const SCHEMA_VERSION = 7
+// Versão 8: origem canônica de eventos auditáveis (PA-14.3; Ciclo 5, Bloco 4).
+const SCHEMA_VERSION = 8
 
 let storage = null
 let state = null
@@ -39,7 +41,8 @@ export function enablePersistence(target) {
 function load() {
   try {
     const saved = JSON.parse(storage?.getItem(STORAGE_KEY))
-    if (saved?.versao === SCHEMA_VERSION) return saved.dados
+    // Os eventos são imutáveis também após recarregar a aba (PA-14.5).
+    if (saved?.versao === SCHEMA_VERSION) return congelarEventos(saved.dados)
   } catch {
     // Conteúdo inválido: recomeça a partir da carga inicial.
   }

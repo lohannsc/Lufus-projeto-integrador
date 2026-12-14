@@ -9,6 +9,7 @@ import { routes } from '@/app/router'
 import SessionProvider from '@/app/session/SessionProvider'
 import { getDb } from '@/mocks/db'
 import { AGORA, U } from '@/test/fixtures'
+import { eventosChecklist } from '@/mocks/domain/auditoria'
 
 /*
  * Demandas (Etapa 8): Minha Fila, Fila Geral da Equipe e Detalhes da Demanda,
@@ -285,7 +286,7 @@ describe('Fila Geral da Equipe', () => {
         .sort(),
     ).toEqual(['ABANDONADO', 'CONCLUIDO'])
     expect(
-      getDb().eventosChecklist.filter(
+      eventosChecklist(getDb()).filter(
         (e) => e.id_checklist === finalizado.id_checklist && e.evento === 'ENCERRAMENTO',
       ),
     ).toMatchObject([{ id_usuario: U.bruno }])

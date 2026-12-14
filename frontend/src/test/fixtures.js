@@ -8,7 +8,7 @@ export const U = {
   bruno: 3, // Supervisor — equipe Infraestrutura & Redes
   lucas: 4, // Atendente de Triagem
   camila: 5, // Atendente Técnico — Infraestrutura & Redes
-  beatriz: 6, // sem função operacional (Não Atribuído)
+  beatriz: 6, // sem função operacional (Não alocado)
   rafael: 7, // Supervisor — ERP & Fiscal e Acessos e Permissões
   marina: 8, // Atendente Técnico — Suporte Interno
   thiago: 9, // inativo

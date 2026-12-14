@@ -63,21 +63,9 @@ function Consulta({ tickets, status }) {
           value={noMesCorrente(tickets, 'data_abertura').length}
           helper="Tickets abertos no mês corrente"
         />
-        <StatCard
-          label="Na fila"
-          value={comStatus(tickets, 'na-fila').length}
-          valueTone="warning"
-        />
-        <StatCard
-          label="Em andamento"
-          value={comStatus(tickets, 'em-andamento').length}
-          valueTone="info"
-        />
-        <StatCard
-          label="Encerrados"
-          value={comStatus(tickets, 'encerrado').length}
-          valueTone="success"
-        />
+        <StatCard label="Na fila" value={comStatus(tickets, 'na-fila').length} />
+        <StatCard label="Em andamento" value={comStatus(tickets, 'em-andamento').length} />
+        <StatCard label="Encerrados" value={comStatus(tickets, 'encerrado').length} />
       </section>
 
       <Card as="section" aria-label="Tickets" padding="none" className="flex flex-col">

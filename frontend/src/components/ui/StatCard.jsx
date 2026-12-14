@@ -43,13 +43,20 @@ export default function StatCard({
   className,
 }) {
   return (
-    <Card as="article" padding="md" className={cn('flex h-full min-w-0 flex-col gap-1', className)}>
-      <span className="font-label text-label-md text-light-on-surface-variant">{label}</span>
+    <Card
+      as="article"
+      padding="none"
+      className={cn(
+        'grid h-full min-w-0 grid-rows-[auto_1fr_auto] gap-1 bg-light-surface-container-low px-4 py-3',
+        className,
+      )}
+    >
+      <span className="font-label text-label-sm text-light-on-surface-variant">{label}</span>
       <span
         className={cn(
           valueKind === 'text'
             ? 'font-title text-title-lg break-words'
-            : 'font-headline text-headline-lg tabular-nums',
+            : 'self-center font-headline text-headline-lg tabular-nums',
           valueTones[valueTone],
         )}
       >
@@ -57,7 +64,7 @@ export default function StatCard({
       </span>
       {helper &&
         (helperVariant === 'pill' ? (
-          <span className="mt-auto pt-1.5">
+          <span className="pt-1">
             <span
               className={cn(
                 'inline-flex w-fit max-w-full rounded-full px-2.5 py-0.5 font-label text-badge',
@@ -68,7 +75,7 @@ export default function StatCard({
             </span>
           </span>
         ) : (
-          <span className={cn('mt-auto pt-1 font-label text-label-sm', helperTones[helperTone])}>
+          <span className={cn('pt-1 font-label text-label-sm', helperTones[helperTone])}>
             {helper}
           </span>
         ))}

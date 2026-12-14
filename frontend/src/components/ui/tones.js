@@ -13,6 +13,18 @@ export const BADGE_TONES = {
     'border border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant',
 }
 
+// Ponto indicador dos badges de status (proposta v2): reforça o tom sem
+// acrescentar texto ao badge. A cor nunca é o único indicador: o rótulo segue.
+export const DOT_TONES = {
+  success: 'bg-light-success',
+  warning: 'bg-light-warning',
+  info: 'bg-light-info',
+  error: 'bg-light-error',
+  primary: 'bg-light-primary',
+  neutral: 'bg-light-outline',
+  outline: 'bg-light-outline',
+}
+
 // Bolhas circulares de ícone nos cabeçalhos de cards.
 export const BUBBLE_TONES = {
   primary: 'bg-light-primary-container/60 text-light-primary',

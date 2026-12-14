@@ -9,7 +9,7 @@ import { cn } from '@/lib/cn'
  * EXCLUSIVAMENTE de apresentação, sem consultas nem regras: cada tela continua
  * usando os próprios hooks, validações e permissões.
  *
- * - AreaTrabalho: grade de duas colunas (conteúdo flexível + coluna de ~324px).
+ * - AreaTrabalho: grade de duas colunas (conteúdo flexível + coluna de 315px).
  * - CampoAtendimento: textarea "Registre seu atendimento" (~72px, raio 10px) e
  *   botão "Enviar" (~30px) alinhado à direita.
  * - RegistroHistorico: balão do histórico (raio 18px, borda #EAE4EE, sombra
@@ -28,7 +28,7 @@ export function AreaTrabalho({ children, className }) {
   return (
     <div
       className={cn(
-        'grid grid-cols-1 items-stretch gap-[28px] lg:grid-cols-[minmax(0,1fr)_324px]',
+        'grid grid-cols-1 items-stretch gap-[28px] lg:grid-cols-[minmax(0,1fr)_315px]',
         className,
       )}
     >

@@ -50,17 +50,18 @@ export function DemandasNav() {
   )
 }
 
+// Indicador de prazo em pílula pastel (proposta v2 de badges e indicadores).
 const TOM_SLA = {
-  vencido: 'text-light-error',
-  proximo: 'text-light-warning',
-  'no-prazo': 'text-light-on-surface-variant',
+  vencido: 'bg-light-error-container text-light-on-error-container',
+  proximo: 'bg-light-warning-container text-light-on-warning-container',
+  'no-prazo': 'bg-light-surface-container-high text-light-on-surface-variant',
 }
 
 export function Sla({ demanda, className }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 font-mono text-mono-sm',
+        'inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 font-mono text-mono-sm font-semibold',
         ['encerrada', 'cancelado'].includes(demanda.status.codigo)
           ? TOM_SLA['no-prazo']
           : TOM_SLA[demanda.sla.situacao],

@@ -13,7 +13,7 @@ import { STATUS_TONES } from './statusTones'
 export default function StatusBadge({ type, value, className }) {
   const tone = STATUS_TONES[type]?.[value] ?? 'neutral'
   return (
-    <Badge tone={tone} className={className}>
+    <Badge tone={tone} dot className={className}>
       {rotuloStatus(type, value)}
     </Badge>
   )

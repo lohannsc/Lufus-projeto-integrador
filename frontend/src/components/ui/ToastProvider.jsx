@@ -74,8 +74,8 @@ function ToastPill({ toast, onDismiss, onPause, onResume }) {
       onFocus={onPause}
       onBlur={onResume}
       className={cn(
-        'pointer-events-auto flex max-w-md items-center gap-2 rounded-full border border-white/20 bg-eclipse-obsidian py-2 pr-2 pl-5',
-        'font-label text-label-md text-white shadow-xl',
+        'pointer-events-auto flex max-w-md items-center gap-2 rounded-full border border-white/15 bg-lufus-plum py-1.5 pr-1.5 pl-4',
+        'font-label text-label-md text-lufus-cream-low shadow-xl',
       )}
     >
       <Icon name={tone.icon} size={18} className={tone.className} />

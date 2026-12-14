@@ -142,7 +142,7 @@
     content: attr(data-rotulo);
     font-family: var(--font-label);
     font-size: var(--text-label-sm);
-    font-weight: 600;
+    font-weight: 500;
     color: var(--color-light-on-surface-variant);
     text-align: left;
   }

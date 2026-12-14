@@ -1,0 +1,461 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Busca Global (Ctrl+K) e Histórico do Solicitante — Lufus Helpdesk</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        // Brand & Eclipse tokens (PDF Sections 1.4 & 2.1)
+        'brand-burgundy': '#9C2800',
+        'brand-burgundy-hover': '#7A1F00',
+        'brand-blush': '#FFEDE8',
+        'eclipse-obsidian': '#141016',
+        'eclipse-coral': '#FF5C26',
+        'eclipse-teal': '#188E98',
+        'eclipse-amber': '#FFB067',
+        'eclipse-alabaster': '#EFECE8',
+
+        // Legacy/Alias tokens preserved for existing screens compatibility
+        'deep-plum': '#141016',
+        'dark-plum': '#241D28',
+        'warm-cream': '#FAF8FB',
+        'warm-off-white': '#FFFFFF',
+        'sand': '#D5CED9',
+        'amber': '#FFB067',
+        'coral': '#FF5C26',
+        'turquoise': '#188E98',
+        'blue': '#4D44E3',
+        'violet': '#4D44E3',
+        'success': '#166534',
+        'success-bg': '#DCFCE7',
+        'amber-bg': '#FEF3C7',
+        'amber-ink': '#92400E',
+        'coral-bg': '#FEF2F2',
+        'coral-ink': '#B91C1C',
+        'turquoise-bg': '#F0FDFA',
+        'turquoise-ink': '#0F766E',
+        'blue-bg': '#DBEAFE',
+        'blue-ink': '#1E40AF',
+        'violet-bg': '#EDE9FE',
+        'violet-ink': '#5B21B6',
+        'ticket-success': '#166534',
+        'ticket-success-label': '#166534',
+        'ticket-warning': '#92400E',
+        'ticket-warning-label': '#92400E',
+        'ticket-primary': '#1E40AF',
+        'ticket-primary-label': '#1E40AF',
+        'ticket-danger': '#B91C1C',
+
+        // Semantic Light Theme Tokens (PDF Section 2.1)
+        'light-primary': '#9C2800',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBD1',
+        'light-on-primary-container': '#3B0900',
+        'light-secondary': '#006971',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F0FDFA',
+        'light-on-secondary-container': '#0F766E',
+        'light-tertiary': '#141016',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEF2F2',
+        'light-on-error-container': '#B91C1C',
+        'light-warning': '#92400E',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#92400E',
+        'light-success': '#166534',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#166534',
+        'light-info': '#1E40AF',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#DBEAFE',
+        'light-on-info-container': '#1E40AF',
+        'light-background': '#FAF8FB',
+        'light-on-background': '#1E1A22',
+        'light-surface': '#FAF8FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7EEFA',
+        'light-surface-container': '#F1E8F4',
+        'light-surface-container-high': '#EAE1ED',
+        'light-surface-container-highest': '#E3DAE6',
+        'light-on-surface': '#1E1A22',
+        'light-on-surface-variant': '#4A454E',
+        'light-outline': '#7B757F',
+        'light-outline-variant': '#D5CED9',
+
+        // Dark Theme Tokens
+        'dark-primary': '#188E98',
+        'dark-on-primary': '#002023',
+        'dark-error': '#FFB4AB',
+        'dark-background': '#141016',
+        'dark-on-background': '#FFFFFF',
+        'dark-surface': '#141016',
+        'dark-surface-container-lowest': '#0D0B0E',
+        'dark-surface-container-low': '#1E1A22',
+        'dark-surface-container': '#241D28',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#D5CED9',
+        'dark-outline': '#7B757F',
+        'dark-outline-variant': '#332F38',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '7px',
+        'gutter-md': '10px',
+        'gutter-lg': '14px',
+        'gutter-xl': '18px',
+        'section': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+        'brand': ['"Bebas Neue"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['19px', { lineHeight: '25px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13.5px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12.5px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Mulish:wght@600;700;800&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .card-shadow {
+      box-shadow: 0 0.5px 4px 0 rgba(40, 12, 26, 0.10), 0 0.5px 1.5px 0 rgba(40, 12, 26, 0.06);
+    }
+  </style>
+</head>
+<body class="bg-warm-cream text-deep-plum font-body antialiased">
+  <div class="min-h-[1024px] p-gutter-xl flex flex-col gap-gutter-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Page Showcase Header -->
+    <header class="flex items-center justify-between border-b border-sand pb-gutter-lg">
+      <div class="flex flex-col gap-gutter-xs">
+        <div class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="label-xs" class="px-2.5 py-0.5 rounded-full bg-deep-plum text-warm-off-white font-label text-label-xs uppercase tracking-wider">Produtividade</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">Overlays Globais · Busca &amp; Contexto do Solicitante</span>
+        </div>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-md text-deep-plum text-balance font-bold ">
+          Busca Global (Ctrl+K) e Histórico do Solicitante
+        </h1>
+      </div>
+      <div class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-warm-off-white border border-sand card-shadow">
+        <span class="material-symbols-outlined text-title-lg text-deep-plum" aria-hidden="true">bolt</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-deep-plum">2 Overlays de Produtividade</span>
+      </div>
+    </header>
+
+    <!-- Main Two-Column Overlay Showcase -->
+    <main class="grid grid-cols-12 gap-[24px] items-start w-full max-w-[1260px] mx-auto px-[32px] py-[28px]">
+
+      <!-- =================================================================== -->
+      <!-- LEFT OVERLAY (7/12): Busca Global (Command Palette Modal)           -->
+      <!-- =================================================================== -->
+      <section aria-label="Busca Global — Command Palette" class="col-span-7 flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <span data-design-text-token="label-xs" class="px-2.5 py-0.5 rounded-full bg-deep-plum text-warm-off-white font-label text-label-xs">Overlay 1</span>
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md text-deep-plum">Busca Global (Ctrl+K)</h2>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">Command Palette · Barra Superior</span>
+        </div>
+
+        <!-- Dimmed Backdrop Frame -->
+        <div class="rounded-md border border-sand bg-light-surface-container-high p-gutter-xl">
+          <!-- Command Palette Modal -->
+          <div class="bg-warm-off-white border border-sand rounded-md card-shadow overflow-hidden flex flex-col">
+
+            <!-- Search Input Header -->
+            <div class="px-gutter-lg py-gutter-md border-b border-sand flex items-center gap-gutter-md bg-warm-off-white">
+              <span class="material-symbols-outlined text-title-lg text-deep-plum shrink-0" aria-hidden="true">search</span>
+              <input type="text" readonly value="ana@empresa.com" aria-label="Campo de busca global" class="flex-1 bg-transparent border-0 p-0 font-body text-body-lg text-deep-plum focus:ring-0">
+              <span data-design-text-token="mono-sm" class="px-2 py-0.5 rounded bg-light-surface-container-low border border-sand font-mono text-mono-sm text-light-on-surface-variant shrink-0">ESC</span>
+            </div>
+
+            <!-- Grouped Instant Results -->
+            <div class="p-gutter-lg flex flex-col gap-gutter-lg">
+
+              <!-- Group 1: Tickets (2) -->
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between px-gutter-xs">
+                  <span data-design-text-token="label-xs" class="font-label text-label-xs uppercase tracking-wider text-light-on-surface-variant">Tickets (2)</span>
+                  <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant">Central de Triagem</span>
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <!-- Active / Highlighted Result -->
+                  <a href="../retro-detalhes-chamado/DetalhesChamadoRetro.html" class="px-gutter-md py-gutter-sm rounded bg-light-surface-container-low border border-sand flex items-center justify-between gap-gutter-md">
+                    <div class="flex items-center gap-gutter-sm min-w-0">
+                      <span class="material-symbols-outlined text-title-lg text-deep-plum shrink-0" aria-hidden="true">confirmation_number</span>
+                      <div class="flex items-center gap-gutter-sm min-w-0">
+                        <span data-design-text-token="mono-md" class="font-mono text-mono-md text-deep-plum shrink-0 tabular-nums">#TK-2026-0842</span>
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-deep-plum truncate">— Falha no acesso VPN</span>
+                      </div>
+                    </div>
+                    <span data-design-text-token="label-xs" class="px-2.5 py-0.5 rounded-full bg-blue-bg text-blue-ink font-label text-label-xs shrink-0">Em andamento</span>
+                  </a>
+
+                  <a href="../retro-detalhes-chamado/DetalhesChamadoRetro.html" class="px-gutter-md py-gutter-sm rounded bg-warm-off-white border border-sand flex items-center justify-between gap-gutter-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <div class="flex items-center gap-gutter-sm min-w-0">
+                      <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant shrink-0" aria-hidden="true">confirmation_number</span>
+                      <div class="flex items-center gap-gutter-sm min-w-0">
+                        <span data-design-text-token="mono-md" class="font-mono text-mono-md text-deep-plum shrink-0 tabular-nums">#TK-2026-0790</span>
+                        <span data-design-text-token="body-md" class="font-body text-body-md text-deep-plum truncate">— Solicitação de novo monitor</span>
+                      </div>
+                    </div>
+                    <span data-design-text-token="label-xs" class="px-2.5 py-0.5 rounded-full bg-success-bg text-success font-label text-label-xs shrink-0">Encerrado</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Group 2: Demandas Vinculadas (1) -->
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between px-gutter-xs">
+                  <span data-design-text-token="label-xs" class="font-label text-label-xs uppercase tracking-wider text-light-on-surface-variant">Demandas Vinculadas (1)</span>
+                  <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant">Operação</span>
+                </div>
+
+                <a href="../proposta-detalhes-demanda-v2/DetalhesDemandaPropostaV2.html" class="px-gutter-md py-gutter-sm rounded bg-warm-off-white border border-sand flex items-center justify-between gap-gutter-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  <div class="flex items-center gap-gutter-sm min-w-0">
+                    <span class="material-symbols-outlined text-title-lg text-turquoise-ink shrink-0" aria-hidden="true">assignment</span>
+                    <div class="flex items-center gap-gutter-sm min-w-0">
+                      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-deep-plum shrink-0 tabular-nums">#DM-1094</span>
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-deep-plum truncate">— Configuração de VPN · Equipe Infraestrutura &amp; Redes</span>
+                    </div>
+                  </div>
+                  <span class="material-symbols-outlined text-body-lg text-light-on-surface-variant shrink-0" aria-hidden="true">arrow_forward</span>
+                </a>
+              </div>
+
+              <!-- Group 3: Artigos da Wiki (1) -->
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between px-gutter-xs">
+                  <span data-design-text-token="label-xs" class="font-label text-label-xs uppercase tracking-wider text-light-on-surface-variant">Artigos da Wiki (1)</span>
+                  <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant">Base de Conhecimento</span>
+                </div>
+
+                <a href="../recursos-wiki/WikiBaseConhecimento.html" class="px-gutter-md py-gutter-sm rounded bg-warm-off-white border border-sand flex items-center justify-between gap-gutter-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  <div class="flex items-center gap-gutter-sm min-w-0">
+                    <span class="material-symbols-outlined text-title-lg text-violet-ink shrink-0" aria-hidden="true">menu_book</span>
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-deep-plum truncate">Procedimento padrão para liberação de VPN corporativa</span>
+                  </div>
+                  <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-violet-bg text-violet-ink font-label text-label-xs shrink-0">Wiki</span>
+                </a>
+              </div>
+
+            </div>
+
+            <!-- Palette Footer -->
+            <div class="px-gutter-lg py-gutter-sm border-t border-sand bg-light-surface-container-low flex items-center justify-between">
+              <div class="flex items-center gap-gutter-lg">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">↑↓ Navegar</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">↵ Abrir item</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">Atalho: Ctrl+K</span>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- RIGHT DRAWER (5/12): Histórico do Solicitante (ana@empresa.com)     -->
+      <!-- =================================================================== -->
+      <section aria-label="Histórico do Solicitante" class="col-span-5 flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <span data-design-text-token="label-xs" class="px-2.5 py-0.5 rounded-full bg-turquoise-bg text-turquoise-ink font-label text-label-xs">Drawer Lateral</span>
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md text-deep-plum">Histórico do Solicitante</h2>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">Dentro de Detalhes do Ticket</span>
+        </div>
+
+        <!-- Side Drawer Container -->
+        <div class="bg-warm-off-white border border-sand rounded-md card-shadow overflow-hidden flex flex-col">
+
+          <!-- Drawer Header -->
+          <div class="px-gutter-xl py-gutter-lg border-b border-sand bg-light-surface-container-low flex flex-col gap-gutter-md">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md">
+                <div class="w-10 h-10 rounded-full bg-deep-plum text-warm-off-white flex items-center justify-center font-label text-label-sm shrink-0">AB</div>
+                <div class="flex flex-col">
+                  <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-deep-plum">Ana Beatriz Mendes</h3>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">ana@empresa.com</span>
+                </div>
+              </div>
+              <button type="button" aria-label="Fechar histórico" class="w-8 h-8 rounded bg-warm-off-white border border-sand text-light-on-surface-variant flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+              </button>
+            </div>
+
+            <!-- KPI Strip -->
+            <div class="grid grid-cols-3 gap-gutter-sm">
+              <div class="px-gutter-md py-gutter-sm rounded bg-warm-off-white border border-sand flex flex-col gap-gutter-xs">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-deep-plum tabular-nums">5</span>
+                <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant">Tickets totais</span>
+              </div>
+              <div class="px-gutter-md py-gutter-sm rounded bg-warm-off-white border border-sand flex flex-col gap-gutter-xs">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-success tabular-nums">4</span>
+                <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant">Encerrados</span>
+              </div>
+              <div class="px-gutter-md py-gutter-sm rounded bg-warm-off-white border border-sand flex flex-col gap-gutter-xs">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-blue-ink tabular-nums">1</span>
+                <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant">Em andamento</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chronological List of Past Tickets -->
+          <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+            <p data-design-text-token="label-xs" class="px-gutter-xs font-label text-label-xs uppercase tracking-wider text-light-on-surface-variant">
+              Chamados recentes deste solicitante
+            </p>
+
+            <!-- Ticket 1 -->
+            <div class="p-gutter-md rounded bg-light-surface-container-low border border-sand flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-deep-plum tabular-nums">#TK-2026-0842</span>
+                <span data-design-text-token="label-xs" class="px-2.5 py-0.5 rounded-full bg-blue-bg text-blue-ink font-label text-label-xs">Em andamento</span>
+              </div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">Falha no acesso VPN</p>
+              <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-sand">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">11/12/2026</span>
+                <a href="../retro-detalhes-chamado/DetalhesChamadoRetro.html" class="font-label text-label-sm text-deep-plum hover:underline">
+                  <span data-design-text-token="label-sm">Abrir ticket →</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Ticket 2 -->
+            <div class="p-[24px] rounded bg-warm-off-white border border-sand flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-deep-plum tabular-nums">#TK-2026-0790</span>
+                <span data-design-text-token="label-xs" class="px-2.5 py-0.5 rounded-full bg-success-bg text-success font-label text-label-xs">Encerrado</span>
+              </div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">Solicitação de novo monitor</p>
+              <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-sand">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">28/11/2026</span>
+                <a href="../retro-detalhes-chamado/DetalhesChamadoRetro.html" class="font-label text-label-sm text-deep-plum hover:underline">
+                  <span data-design-text-token="label-sm">Abrir ticket →</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Ticket 3 -->
+            <div class="p-[24px] rounded bg-warm-off-white border border-sand flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-deep-plum tabular-nums">#TK-2026-0615</span>
+                <span data-design-text-token="label-xs" class="px-2.5 py-0.5 rounded-full bg-success-bg text-success font-label text-label-xs">Encerrado</span>
+              </div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">Redefinição de senha corporativa</p>
+              <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-sand">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">04/11/2026</span>
+                <a href="../retro-detalhes-chamado/DetalhesChamadoRetro.html" class="font-label text-label-sm text-deep-plum hover:underline">
+                  <span data-design-text-token="label-sm">Abrir ticket →</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Ticket 4 -->
+            <div class="p-[24px] rounded bg-warm-off-white border border-sand flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-deep-plum tabular-nums">#TK-2026-0488</span>
+                <span data-design-text-token="label-xs" class="px-2.5 py-0.5 rounded-full bg-success-bg text-success font-label text-label-xs">Encerrado</span>
+              </div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">Acesso à pasta compartilhada Financeiro</p>
+              <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-sand">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">19/10/2026</span>
+                <a href="../retro-detalhes-chamado/DetalhesChamadoRetro.html" class="font-label text-label-sm text-deep-plum hover:underline">
+                  <span data-design-text-token="label-sm">Abrir ticket →</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Ticket 5 -->
+            <div class="p-[24px] rounded bg-warm-off-white border border-sand flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-deep-plum tabular-nums">#TK-2026-0312</span>
+                <span data-design-text-token="label-xs" class="px-2.5 py-0.5 rounded-full bg-success-bg text-success font-label text-label-xs">Encerrado</span>
+              </div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">Instalação de certificado digital A1</p>
+              <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-sand">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">02/10/2026</span>
+                <a href="../retro-detalhes-chamado/DetalhesChamadoRetro.html" class="font-label text-label-sm text-deep-plum hover:underline">
+                  <span data-design-text-token="label-sm">Abrir ticket →</span>
+                </a>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+
+</body></html>

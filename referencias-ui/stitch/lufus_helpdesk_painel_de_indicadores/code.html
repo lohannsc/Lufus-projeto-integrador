@@ -1,0 +1,592 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel de Indicadores — Lufus Helpdesk</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        // Brand & Eclipse tokens (PDF Sections 1.4 & 2.1)
+        'brand-burgundy': '#9C2800',
+        'brand-burgundy-hover': '#7A1F00',
+        'brand-blush': '#FFEDE8',
+        'eclipse-obsidian': '#141016',
+        'eclipse-coral': '#FF5C26',
+        'eclipse-teal': '#188E98',
+        'eclipse-amber': '#FFB067',
+        'eclipse-alabaster': '#EFECE8',
+
+        // Legacy/Alias tokens preserved for existing screens compatibility
+        'deep-plum': '#141016',
+        'dark-plum': '#241D28',
+        'warm-cream': '#FAF8FB',
+        'warm-off-white': '#FFFFFF',
+        'sand': '#D5CED9',
+        'amber': '#FFB067',
+        'coral': '#FF5C26',
+        'turquoise': '#188E98',
+        'blue': '#4D44E3',
+        'violet': '#4D44E3',
+        'success': '#166534',
+        'success-bg': '#DCFCE7',
+        'amber-bg': '#FEF3C7',
+        'amber-ink': '#92400E',
+        'coral-bg': '#FEF2F2',
+        'coral-ink': '#B91C1C',
+        'turquoise-bg': '#F0FDFA',
+        'turquoise-ink': '#0F766E',
+        'blue-bg': '#DBEAFE',
+        'blue-ink': '#1E40AF',
+        'violet-bg': '#EDE9FE',
+        'violet-ink': '#5B21B6',
+        'ticket-success': '#166534',
+        'ticket-success-label': '#166534',
+        'ticket-warning': '#92400E',
+        'ticket-warning-label': '#92400E',
+        'ticket-primary': '#1E40AF',
+        'ticket-primary-label': '#1E40AF',
+        'ticket-danger': '#B91C1C',
+
+        // Semantic Light Theme Tokens (PDF Section 2.1)
+        'light-primary': '#9C2800',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBD1',
+        'light-on-primary-container': '#3B0900',
+        'light-secondary': '#006971',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F0FDFA',
+        'light-on-secondary-container': '#0F766E',
+        'light-tertiary': '#141016',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEF2F2',
+        'light-on-error-container': '#B91C1C',
+        'light-warning': '#92400E',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#92400E',
+        'light-success': '#166534',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#166534',
+        'light-info': '#1E40AF',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#DBEAFE',
+        'light-on-info-container': '#1E40AF',
+        'light-background': '#FAF8FB',
+        'light-on-background': '#1E1A22',
+        'light-surface': '#FAF8FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7EEFA',
+        'light-surface-container': '#F1E8F4',
+        'light-surface-container-high': '#EAE1ED',
+        'light-surface-container-highest': '#E3DAE6',
+        'light-on-surface': '#1E1A22',
+        'light-on-surface-variant': '#4A454E',
+        'light-outline': '#7B757F',
+        'light-outline-variant': '#D5CED9',
+
+        // Dark Theme Tokens
+        'dark-primary': '#188E98',
+        'dark-on-primary': '#002023',
+        'dark-error': '#FFB4AB',
+        'dark-background': '#141016',
+        'dark-on-background': '#FFFFFF',
+        'dark-surface': '#141016',
+        'dark-surface-container-lowest': '#0D0B0E',
+        'dark-surface-container-low': '#1E1A22',
+        'dark-surface-container': '#241D28',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#D5CED9',
+        'dark-outline': '#7B757F',
+        'dark-outline-variant': '#332F38',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '7px',
+        'gutter-md': '10px',
+        'gutter-lg': '14px',
+        'gutter-xl': '18px',
+        'section': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+        'brand': ['"Bebas Neue"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['19px', { lineHeight: '25px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13.5px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12.5px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Mulish:wght@600;700;800&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .card-shadow {
+      box-shadow: 0 0.5px 4px 0 rgba(40, 12, 26, 0.10), 0 0.5px 1.5px 0 rgba(40, 12, 26, 0.06);
+    }
+    .eclipse-sidebar-bg {
+      background-color: #141016;
+      background-image:
+        radial-gradient(circle at 20% 10%, rgba(156, 40, 0, 0.24), transparent 52%),
+        radial-gradient(circle at 80% 90%, rgba(24, 142, 152, 0.14), transparent 48%);
+    }
+    .eclipse-workspace-panel {
+      border-top-left-radius: 24px;
+      border-bottom-left-radius: 24px;
+    }
+    .eclipse-nav-active {
+      background-color: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .eclipse-nav-icon-active {
+      background-color: #0D0B0E;
+      box-shadow: 0 0 12px rgba(24, 142, 152, 0.25);
+    }
+    .eclipse-nav-icon-inactive {
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+    .eclipse-sla-card {
+      background-color: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+    }
+    .workspace-scale-container { width: 100%; max-width: 1260px; margin-inline: auto; padding: 28px 32px 48px; }
+    .workspace-grid-gap {
+      gap: 24px;
+    }
+    .kpi-card-compact {
+      padding: 18px 20px;
+    }
+    .chart-card-airy {
+      padding: 24px 28px;
+    }
+  </style>
+</head>
+<body class="eclipse-sidebar-bg text-deep-plum font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar (Eclipse Style + 6 Official Modules + Recursos + SLA Card) -->
+    <aside class="w-64 shrink-0 text-warm-off-white flex flex-col justify-between p-gutter-lg">
+      <div class="flex flex-col gap-gutter-lg">
+        <!-- Brand -->
+        <div class="flex items-center gap-gutter-sm px-gutter-xs">
+          <div class="w-9 h-9 rounded-lg bg-warm-off-white flex items-center justify-center shrink-0">
+            <div class="w-6 h-6 rounded bg-eclipse-obsidian flex items-center justify-center">
+              <svg width="16" height="16" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M28 10C18.0589 10 10 18.0589 10 28C10 37.9411 18.0589 46 28 46C35.8 46 42.4 41.0 44.9 34" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></path>
+                <path d="M28 18C22.4772 18 18 22.4772 18 28C18 33.5228 22.4772 38 28 38C32.2 38 35.8 35.3 37.2 31.6" stroke="#188E98" stroke-width="4" stroke-linecap="round"></path>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <p data-design-text-token="title-md" class="font-headline text-title-md text-warm-off-white leading-tight">Lufus</p>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-sand leading-tight">Helpdesk</p>
+          </div>
+        </div>
+
+        <!-- Primary Navigation (6 Official Modules) -->
+        <nav aria-label="Navegação principal" class="flex flex-col gap-gutter-sm">
+          <p data-design-text-token="mono-sm" class="px-gutter-xs font-mono text-mono-sm uppercase tracking-wider text-sand/70">NAVEGAÇÃO</p>
+          <ul class="flex flex-col gap-gutter-xs">
+            <li>
+              <a href="../area-de-trabalho/AreaDeTrabalho.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change">
+                <span class="w-8 h-8 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+                </span>
+                <span data-design-text-token="body-md">Visão Geral</span>
+              </a>
+            </li>
+            <li>
+              <a href="../proposta-meus-tickets/MeusTicketsProposta.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change">
+                <span class="w-8 h-8 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">inbox</span>
+                </span>
+                <span data-design-text-token="body-md">Triagem</span>
+              </a>
+            </li>
+            <li>
+              <a href="../proposta-atendimento-equipe/AtendimentoEquipeProposta.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change">
+                <span class="w-8 h-8 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span>
+                </span>
+                <span data-design-text-token="body-md">Demandas</span>
+              </a>
+            </li>
+            <!-- Expanded Active Module: Relatórios -->
+            <li class="flex flex-col gap-gutter-xs">
+              <a href="./PainelIndicadores.html" aria-expanded="true" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full eclipse-nav-active text-warm-off-white font-label text-label-lg transition-colors duration-state-change">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="w-8 h-8 rounded-full eclipse-nav-icon-active flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-turquoise text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bar_chart</span>
+                  </span>
+                  <span data-design-text-token="label-lg">Relatórios</span>
+                </span>
+                <span class="material-symbols-outlined text-body-lg text-sand pr-1" aria-hidden="true">expand_more</span>
+              </a>
+              <ul class="pl-11 flex flex-col gap-gutter-xs">
+                <li>
+                  <a href="./PainelIndicadores.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full bg-white/10 text-warm-off-white font-label text-label-sm transition-colors duration-state-change">
+                    <span data-design-text-token="label-sm">Volume e Distribuição</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="../general-reports/GeneralReports.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-sm transition-colors duration-state-change">
+                    <span data-design-text-token="body-sm">Relatórios Personalizados</span>
+                  </a>
+                </li>
+              </ul>
+            </li>
+            <li>
+              <a href="../operation-management/OperationManagement.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change">
+                <span class="w-8 h-8 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+                </span>
+                <span data-design-text-token="body-md">Gerenciamento</span>
+              </a>
+            </li>
+            <li>
+              <a href="../dash-admin/DashAdmin.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change">
+                <span class="w-8 h-8 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">admin_panel_settings</span>
+                </span>
+                <span data-design-text-token="body-md">Administração</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Bottom Sidebar: Recursos (Wiki & Ajuda) + Horário Comercial SLA Card -->
+      <div class="mt-auto pt-gutter-lg flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <p data-design-text-token="mono-sm" class="px-gutter-xs font-mono text-mono-sm uppercase tracking-wider text-sand/70">RECURSOS</p>
+          <a href="../recursos-wiki/WikiBaseConhecimento.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change">
+            <span class="w-8 h-8 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu_book</span>
+            </span>
+            <span data-design-text-token="body-md">Wiki</span>
+          </a>
+          <a href="../recursos-ajuda/AjudaSuporte.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change">
+            <span class="w-8 h-8 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">help</span>
+            </span>
+            <span data-design-text-token="body-md">Ajuda</span>
+          </a>
+        </div>
+
+        <div class="eclipse-sla-card px-gutter-md py-gutter-sm flex flex-col gap-0.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-sand">Horário comercial SLA</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-warm-off-white tabular-nums">Seg–Sex · 08h às 18h</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0 bg-warm-cream eclipse-workspace-panel overflow-hidden">
+      <!-- Top Contextual Header -->
+      <header class="h-16 bg-warm-off-white border-b border-sand px-[32px] flex items-center justify-between gap-gutter-md shrink-0">
+        <div class="flex items-center gap-gutter-xs font-body text-body-sm text-light-on-surface-variant">
+          <span data-design-text-token="body-sm">Relatórios</span>
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_right</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-deep-plum">Indicadores de Volume</span>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm bg-warm-cream border border-sand rounded-sm px-gutter-md py-1.5 w-64">
+            <span class="material-symbols-outlined text-light-on-surface-variant text-title-md" aria-hidden="true">search</span>
+            <input type="search" placeholder="Busca global no sistema..." aria-label="Busca global" class="w-full bg-transparent border-0 p-0 font-body text-body-sm text-deep-plum placeholder:text-light-outline focus:ring-0">
+          </div>
+          <button type="button" aria-label="Notificações" class="relative w-9 h-9 rounded-sm bg-warm-cream border border-sand flex items-center justify-center text-deep-plum hover:bg-light-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-coral"></span>
+          </button>
+          <a href="../my-profile/MyProfile.html" aria-label="Ricardo Almeida — Gerente" class="flex items-center gap-gutter-sm pl-gutter-sm border-l border-sand">
+            <div class="w-8 h-8 rounded-full bg-deep-plum text-warm-off-white flex items-center justify-center font-label text-label-xs">RA</div>
+            <div class="hidden sm:block">
+              <p data-design-text-token="label-md" class="font-label text-label-md text-deep-plum leading-tight">Ricardo Almeida</p>
+              <p data-design-text-token="label-xs" class="font-body text-label-xs text-light-on-surface-variant leading-tight">Gerente</p>
+            </div>
+          </a>
+        </div>
+      </header>
+
+      <!-- Main Content (85% Workspace Scale & Generous Whitespace) -->
+      <main class="flex-1 w-full max-w-[1260px] mx-auto px-[32px] py-[28px] gap-[24px]">
+        <div class="workspace-scale-container">
+          <!-- 1. Page Header & 3 Well-Spaced Filter Pills -->
+          <div class="flex flex-wrap items-end justify-between gap-gutter-lg">
+            <div>
+              <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-deep-plum">Indicadores de Volume e Fluxo</h1>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant mt-1">Visão consolidada da entrada de chamados, distribuição por situação e fluxo entre equipes.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-md" role="group" aria-label="Filtros do painel de volume">
+              <select aria-label="Período de análise" class="rounded-full border border-sand bg-warm-off-white pl-4 pr-8 py-1.5 font-label text-label-sm text-deep-plum card-shadow focus:border-brand-burgundy focus:ring-0">
+                <option selected>Última semana (7 dias)</option>
+                <option>Últimos 15 dias</option>
+                <option>Últimos 30 dias</option>
+                <option>Período personalizado</option>
+              </select>
+              <select aria-label="Departamento" class="rounded-full border border-sand bg-warm-off-white pl-4 pr-8 py-1.5 font-label text-label-sm text-deep-plum card-shadow focus:border-brand-burgundy focus:ring-0">
+                <option selected>Departamento: Todos</option>
+                <option>Infraestrutura &amp; Redes</option>
+                <option>Sistemas Corporativos</option>
+                <option>Suporte ao Usuário</option>
+                <option>Central de Triagem</option>
+              </select>
+              <select aria-label="Equipe" class="rounded-full border border-sand bg-warm-off-white pl-4 pr-8 py-1.5 font-label text-label-sm text-deep-plum card-shadow focus:border-brand-burgundy focus:ring-0">
+                <option selected>Equipe: Todas</option>
+                <option>Conectividade</option>
+                <option>Estações &amp; Hardware</option>
+                <option>ERP &amp; Acessos</option>
+                <option>Triagem</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 2. Top KPI Strip (Card-within-Card) -->
+          <section aria-label="Resumo de Volume" class="bg-warm-off-white border border-sand rounded-lg p-[24px] card-shadow">
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-[16px] items-stretch">
+              <a href="../proposta-meus-tickets/MeusTicketsProposta.html" class="h-full bg-light-surface-container-low/70 border border-sand rounded-md kpi-card-compact flex flex-col justify-between gap-2 hover:border-brand-burgundy/40 transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Tickets recebidos</span>
+                  <span class="w-8 h-8 rounded-full bg-blue-bg text-ticket-primary flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">inbox</span>
+                  </span>
+                </div>
+                <p data-design-text-token="headline-lg" class="font-headline text-headline-md text-light-on-background tabular-nums">184</p>
+                <span data-design-text-token="label-xs" class="font-label text-label-xs text-ticket-primary-label tabular-nums">+12,2% no período selecionado</span>
+              </a>
+
+              <a href="../proposta-atendimento-equipe/AtendimentoEquipeProposta.html" class="h-full bg-light-surface-container-low/70 border border-sand rounded-md kpi-card-compact flex flex-col justify-between gap-2 hover:border-brand-burgundy/40 transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Demandas em andamento</span>
+                  <span class="w-8 h-8 rounded-full bg-amber-bg text-ticket-warning-label flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">pending_actions</span>
+                  </span>
+                </div>
+                <p data-design-text-token="headline-lg" class="font-headline text-headline-md text-light-on-background tabular-nums">47</p>
+                <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant tabular-nums">Ativas nas filas operacionais</span>
+              </a>
+
+              <a href="../general-reports/GeneralReports.html" class="h-full bg-light-surface-container-low/70 border border-sand rounded-md kpi-card-compact flex flex-col justify-between gap-2 hover:border-brand-burgundy/40 transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Demandas finalizadas</span>
+                  <span class="w-8 h-8 rounded-full bg-success-bg text-ticket-success flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">task_alt</span>
+                  </span>
+                </div>
+                <p data-design-text-token="headline-lg" class="font-headline text-headline-md text-light-on-background tabular-nums">132</p>
+                <span data-design-text-token="label-xs" class="font-label text-label-xs text-ticket-success-label tabular-nums">Validadas no período</span>
+              </a>
+
+              <a href="../proposta-meus-tickets/MeusTicketsProposta.html" class="h-full bg-light-surface-container-low/70 border border-sand rounded-md kpi-card-compact flex flex-col justify-between gap-2 hover:border-brand-burgundy/40 transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Demandas vencidas</span>
+                  <span class="w-8 h-8 rounded-full bg-coral-bg text-ticket-danger flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">warning</span>
+                  </span>
+                </div>
+                <p data-design-text-token="headline-lg" class="font-headline text-headline-md text-light-on-background tabular-nums">9</p>
+                <span data-design-text-token="label-xs" class="font-label text-label-xs text-ticket-danger tabular-nums">SLA vencido no momento</span>
+              </a>
+            </div>
+          </section>
+
+          <!-- 3. Main Content (Single clean 2-column row with generous breathing room) -->
+          <section aria-label="Distribuição por Situação e Fluxo por Equipe" class="grid grid-cols-1 xl:grid-cols-12 workspace-grid-gap items-stretch">
+            <!-- Left Card: Distribuição por Situação (Donut chart of the 6 native statuses) -->
+            <div class="xl:col-span-5 bg-warm-off-white border border-sand rounded-lg chart-card-airy flex flex-col justify-between gap-5 card-shadow">
+              <div>
+                <h2 data-design-text-token="title-md" class="font-headline text-title-md text-deep-plum">Distribuição por Situação</h2>
+                <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant mt-0.5">Volume nos 6 status oficiais de atendimento</p>
+              </div>
+
+              <div class="flex flex-col sm:flex-row items-center justify-between gap-6 my-auto py-2">
+                <div class="relative w-36 h-36 shrink-0 flex items-center justify-center">
+                  <svg viewBox="0 0 120 120" class="w-36 h-36 -rotate-90" role="img" aria-label="Gráfico de rosca por situação das demandas">
+                    <circle cx="60" cy="60" r="44" fill="none" stroke="#006D30" stroke-width="15" stroke-dasharray="177 276" stroke-dashoffset="0"></circle>
+                    <circle cx="60" cy="60" r="44" fill="none" stroke="#4D44E3" stroke-width="15" stroke-dasharray="39 276" stroke-dashoffset="-177"></circle>
+                    <circle cx="60" cy="60" r="44" fill="none" stroke="#FFB067" stroke-width="15" stroke-dasharray="24 276" stroke-dashoffset="-216"></circle>
+                    <circle cx="60" cy="60" r="44" fill="none" stroke="#188E98" stroke-width="15" stroke-dasharray="19 276" stroke-dashoffset="-240"></circle>
+                    <circle cx="60" cy="60" r="44" fill="none" stroke="#9C2800" stroke-width="15" stroke-dasharray="11 276" stroke-dashoffset="-259"></circle>
+                    <circle cx="60" cy="60" r="44" fill="none" stroke="#FF5C26" stroke-width="15" stroke-dasharray="6 276" stroke-dashoffset="-270"></circle>
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                    <span data-design-text-token="headline-md" class="font-headline text-headline-md text-deep-plum tabular-nums">206</span>
+                    <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant">Demandas</span>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-2.5 flex-1 w-full">
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <span class="flex items-center gap-2 font-body text-body-sm text-deep-plum"><span class="w-2.5 h-2.5 rounded-full bg-amber shrink-0"></span>Pendente</span>
+                    <span class="font-mono text-mono-sm text-amber-ink tabular-nums">18</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <span class="flex items-center gap-2 font-body text-body-sm text-deep-plum"><span class="w-2.5 h-2.5 rounded-full bg-blue shrink-0"></span>Em atendimento</span>
+                    <span class="font-mono text-mono-sm text-blue-ink tabular-nums">29</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <span class="flex items-center gap-2 font-body text-body-sm text-deep-plum"><span class="w-2.5 h-2.5 rounded-full bg-brand-burgundy shrink-0"></span>Para retomada</span>
+                    <span class="font-mono text-mono-sm text-brand-burgundy tabular-nums">8</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <span class="flex items-center gap-2 font-body text-body-sm text-deep-plum"><span class="w-2.5 h-2.5 rounded-full bg-turquoise shrink-0"></span>Em validação</span>
+                    <span class="font-mono text-mono-sm text-turquoise-ink tabular-nums">14</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <span class="flex items-center gap-2 font-body text-body-sm text-deep-plum"><span class="w-2.5 h-2.5 rounded-full bg-coral shrink-0"></span>Em revisão</span>
+                    <span class="font-mono text-mono-sm text-coral-ink tabular-nums">5</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <span class="flex items-center gap-2 font-body text-body-sm text-deep-plum"><span class="w-2.5 h-2.5 rounded-full bg-success shrink-0"></span>Validada</span>
+                    <span class="font-mono text-mono-sm text-ticket-success tabular-nums">132</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Card: Demandas por Departamento e Equipe (Horizontal Bar Chart) -->
+            <div class="xl:col-span-7 bg-warm-off-white border border-sand rounded-lg chart-card-airy flex flex-col justify-between gap-5 card-shadow">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                <div>
+                  <h2 data-design-text-token="title-md" class="font-headline text-title-md text-deep-plum">Demandas por Departamento e Equipe</h2>
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant mt-0.5">Comparativo entre demandas recebidas e finalizadas</p>
+                </div>
+                <div class="flex items-center gap-4 font-label text-label-xs">
+                  <span class="inline-flex items-center gap-1.5 text-deep-plum"><span class="w-2.5 h-2.5 rounded-sm bg-brand-burgundy"></span>Recebidas</span>
+                  <span class="inline-flex items-center gap-1.5 text-deep-plum"><span class="w-2.5 h-2.5 rounded-sm bg-turquoise"></span>Finalizadas</span>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-4 my-auto py-1">
+                <div class="flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-deep-plum">Infraestrutura &amp; Redes · Conectividade</span>
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">64 recebidas · 52 finalizadas</span>
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <div class="w-full h-2 rounded-full bg-light-surface-container-low overflow-hidden">
+                      <div class="h-full rounded-full bg-brand-burgundy" style="width: 88%;"></div>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-light-surface-container-low overflow-hidden">
+                      <div class="h-full rounded-full bg-turquoise" style="width: 72%;"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-deep-plum">Suporte ao Usuário · Estações &amp; Hardware</span>
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">51 recebidas · 41 finalizadas</span>
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <div class="w-full h-2 rounded-full bg-light-surface-container-low overflow-hidden">
+                      <div class="h-full rounded-full bg-brand-burgundy" style="width: 70%;"></div>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-light-surface-container-low overflow-hidden">
+                      <div class="h-full rounded-full bg-turquoise" style="width: 57%;"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-deep-plum">Sistemas Corporativos · ERP &amp; Acessos</span>
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">39 recebidas · 28 finalizadas</span>
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <div class="w-full h-2 rounded-full bg-light-surface-container-low overflow-hidden">
+                      <div class="h-full rounded-full bg-brand-burgundy" style="width: 54%;"></div>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-light-surface-container-low overflow-hidden">
+                      <div class="h-full rounded-full bg-turquoise" style="width: 39%;"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-deep-plum">Central de Triagem · Validação</span>
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">30 recebidas · 26 finalizadas</span>
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <div class="w-full h-2 rounded-full bg-light-surface-container-low overflow-hidden">
+                      <div class="h-full rounded-full bg-brand-burgundy" style="width: 42%;"></div>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-light-surface-container-low overflow-hidden">
+                      <div class="h-full rounded-full bg-turquoise" style="width: 36%;"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

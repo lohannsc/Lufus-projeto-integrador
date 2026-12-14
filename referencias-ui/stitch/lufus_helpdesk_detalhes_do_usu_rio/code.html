@@ -1,0 +1,547 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detalhes do Usuário — Lufus Helpdesk</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        // Brand & Eclipse tokens (PDF Sections 1.4 & 2.1)
+        'brand-burgundy': '#9C2800',
+        'brand-burgundy-hover': '#7A1F00',
+        'brand-blush': '#FFEDE8',
+        'eclipse-obsidian': '#141016',
+        'eclipse-coral': '#FF5C26',
+        'eclipse-teal': '#188E98',
+        'eclipse-amber': '#FFB067',
+        'eclipse-alabaster': '#EFECE8',
+
+        // Legacy/Alias tokens preserved for existing screens compatibility
+        'deep-plum': '#141016',
+        'dark-plum': '#241D28',
+        'warm-cream': '#FAF8FB',
+        'warm-off-white': '#FFFFFF',
+        'sand': '#D5CED9',
+        'amber': '#FFB067',
+        'coral': '#FF5C26',
+        'turquoise': '#188E98',
+        'blue': '#4D44E3',
+        'violet': '#4D44E3',
+        'success': '#166534',
+        'success-bg': '#DCFCE7',
+        'amber-bg': '#FEF3C7',
+        'amber-ink': '#92400E',
+        'coral-bg': '#FEF2F2',
+        'coral-ink': '#B91C1C',
+        'turquoise-bg': '#F0FDFA',
+        'turquoise-ink': '#0F766E',
+        'blue-bg': '#DBEAFE',
+        'blue-ink': '#1E40AF',
+        'violet-bg': '#EDE9FE',
+        'violet-ink': '#5B21B6',
+        'ticket-success': '#166534',
+        'ticket-success-label': '#166534',
+        'ticket-warning': '#92400E',
+        'ticket-warning-label': '#92400E',
+        'ticket-primary': '#1E40AF',
+        'ticket-primary-label': '#1E40AF',
+        'ticket-danger': '#B91C1C',
+
+        // Semantic Light Theme Tokens (PDF Section 2.1)
+        'light-primary': '#9C2800',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBD1',
+        'light-on-primary-container': '#3B0900',
+        'light-secondary': '#006971',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F0FDFA',
+        'light-on-secondary-container': '#0F766E',
+        'light-tertiary': '#141016',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEF2F2',
+        'light-on-error-container': '#B91C1C',
+        'light-warning': '#92400E',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#92400E',
+        'light-success': '#166534',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#166534',
+        'light-info': '#1E40AF',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#DBEAFE',
+        'light-on-info-container': '#1E40AF',
+        'light-background': '#FAF8FB',
+        'light-on-background': '#1E1A22',
+        'light-surface': '#FAF8FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7EEFA',
+        'light-surface-container': '#F1E8F4',
+        'light-surface-container-high': '#EAE1ED',
+        'light-surface-container-highest': '#E3DAE6',
+        'light-on-surface': '#1E1A22',
+        'light-on-surface-variant': '#4A454E',
+        'light-outline': '#7B757F',
+        'light-outline-variant': '#D5CED9',
+
+        // Dark Theme Tokens
+        'dark-primary': '#188E98',
+        'dark-on-primary': '#002023',
+        'dark-error': '#FFB4AB',
+        'dark-background': '#141016',
+        'dark-on-background': '#FFFFFF',
+        'dark-surface': '#141016',
+        'dark-surface-container-lowest': '#0D0B0E',
+        'dark-surface-container-low': '#1E1A22',
+        'dark-surface-container': '#241D28',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#D5CED9',
+        'dark-outline': '#7B757F',
+        'dark-outline-variant': '#332F38',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '7px',
+        'gutter-md': '10px',
+        'gutter-lg': '14px',
+        'gutter-xl': '18px',
+        'section': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+        'brand': ['"Bebas Neue"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['19px', { lineHeight: '25px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13.5px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12.5px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Mulish:wght@600;700;800&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .card-shadow { box-shadow: 0 0.5px 4px 0 rgba(40, 12, 26, 0.10), 0 0.5px 1.5px 0 rgba(40, 12, 26, 0.06); }
+  </style>
+</head>
+<body class="bg-warm-cream text-deep-plum font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-64 shrink-0 bg-deep-plum text-warm-off-white flex flex-col justify-between border-r border-dark-plum">
+      <div class="p-gutter-lg flex flex-col gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm px-gutter-sm">
+          <div class="w-8 h-8 rounded bg-turquoise text-deep-plum flex items-center justify-center font-headline text-title-lg">L</div>
+          <div>
+            <p class="font-headline text-title-md text-warm-off-white">Lufus Helpdesk</p>
+            <p class="font-label text-label-sm text-sand">Central · Triagem</p>
+          </div>
+        </div>
+        <nav aria-label="Navegação principal">
+          <ul class="flex flex-col gap-gutter-xs">
+            <li><a href="../area-de-trabalho/AreaDeTrabalho.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-sand hover:bg-dark-plum/70 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span><span>Área de Trabalho</span></a></li>
+            <li><a href="../global-search/GlobalSearch.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-sand hover:bg-dark-plum/70 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">search</span><span>Pesquisa</span></a></li>
+            <li><a href="../operation-overview/OperationOverview.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-dark-plum text-warm-off-white font-label text-label-lg border-l-2 border-turquoise transition-colors duration-state-change"><span class="material-symbols-outlined text-turquoise text-title-lg" aria-hidden="true">tune</span><span>Gerenciamento</span></a></li>
+            <li><a href="../admin-user-accounts/AdminUserAccounts.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-sand hover:bg-dark-plum/70 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">admin_panel_settings</span><span>Administração</span></a></li>
+            <li><a href="../my-profile/MyProfile.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-sand hover:bg-dark-plum/70 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span><span>Minha Conta</span></a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="mt-auto flex flex-col">
+        <div class="p-gutter-md border-t border-dark-plum">
+          <a href="../my-profile/MyProfile.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded hover:bg-dark-plum/70 transition-colors duration-state-change">
+            <div class="w-9 h-9 rounded-full bg-dark-plum border border-turquoise/40 text-warm-off-white flex items-center justify-center font-label text-label-sm shrink-0">CD</div>
+            <div class="min-w-0 flex-1">
+              <p class="font-label text-label-lg text-warm-off-white truncate">Camila Duarte</p>
+              <p class="font-body text-label-sm text-sand truncate">Supervisora · Central</p>
+            </div>
+            <span class="material-symbols-outlined text-sand text-title-lg shrink-0" aria-hidden="true">unfold_more</span>
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-16 bg-warm-off-white border-b border-sand px-[32px] flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+          <a href="../user-management/UserManagement.html" class="hover:underline">Usuários</a>
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_right</span>
+          <span class="font-label text-label-lg text-deep-plum">Rafael Mendes</span>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm bg-warm-cream border border-sand rounded px-gutter-md py-gutter-xs w-72">
+            <span class="material-symbols-outlined text-light-on-surface-variant text-title-lg" aria-hidden="true">search</span>
+            <input type="search" placeholder="Busca global no sistema..." aria-label="Busca global" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-deep-plum placeholder:text-light-outline focus:ring-0">
+          </div>
+          <button type="button" aria-label="Notificações" class="relative w-9 h-9 rounded bg-warm-cream border border-sand flex items-center justify-center text-deep-plum">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-coral"></span>
+          </button>
+          <a href="../my-profile/MyProfile.html" class="flex items-center gap-gutter-sm pl-gutter-sm border-l border-sand">
+            <div class="w-8 h-8 rounded-full bg-deep-plum text-warm-off-white flex items-center justify-center font-label text-label-sm">CD</div>
+            <div class="hidden sm:block">
+              <p class="font-label text-label-lg text-deep-plum leading-tight">Camila Duarte</p>
+              <p class="font-body text-label-sm text-light-on-surface-variant leading-tight">Supervisora · Central</p>
+            </div>
+          </a>
+        </div>
+      </header>
+
+      <main class="flex-1 flex flex-col gap-[24px] w-full max-w-[1260px] mx-auto px-[32px] py-[28px]">
+        <!-- Unified 3-Tier Borderless User Header -->
+        <section aria-label="Cabeçalho do usuário Rafael Mendes" class="flex flex-col">
+          <!-- Tier 1: Title & Action Row -->
+          <div class="flex flex-wrap items-center justify-between gap-4 pb-[14px]">
+            <div class="flex flex-wrap items-center gap-[12px] min-w-0">
+              <span class="inline-flex items-center px-[10px] py-[3px] rounded-full bg-success-bg text-ticket-success-label font-label text-[12px] font-medium whitespace-nowrap">Conta ativa</span>
+              <h1 class="font-headline text-[18px] font-bold text-[#1E1A22]">@rafael.mendes — Rafael Mendes</h1>
+            </div>
+            <div class="flex flex-wrap items-center gap-[10px] shrink-0">
+              <a href="../user-allocation/UserAllocation.html" class="inline-flex items-center justify-center gap-1.5 h-[36px] px-[14px] rounded-full border border-sand bg-warm-off-white hover:bg-light-surface-container-low text-deep-plum font-label text-[13px] font-semibold transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">swap_horiz</span>
+                <span>Alocar equipe</span>
+              </a>
+              <a href="../user-form/CreateEditUser.html" class="inline-flex items-center justify-center gap-1.5 h-[36px] px-[14px] rounded-full bg-deep-plum text-warm-off-white hover:bg-dark-plum font-label text-[13px] font-semibold transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
+                <span>Editar usuário</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Tier 2: Single-Row Horizontal Metadata Bar -->
+          <div class="py-[14px] border-y border-[#EAE4EE] grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 lg:divide-x lg:divide-[#EAE4EE] gap-y-[10px] items-center">
+            <div class="flex flex-col gap-[2px] lg:pr-[16px]">
+              <span class="font-label text-[12px] text-[#716B78]">ID do registro</span>
+              <span class="font-mono text-[13.5px] font-medium text-[#1E1A22] tabular-nums">USR-108</span>
+            </div>
+            <div class="flex flex-col gap-[2px] lg:px-[16px] min-w-0">
+              <span class="font-label text-[12px] text-[#716B78]">E-mail</span>
+              <span class="font-mono text-[13.5px] font-medium text-[#1E1A22] truncate">rafael.mendes@lufus.com.br</span>
+            </div>
+            <div class="flex flex-col gap-[2px] lg:px-[16px]">
+              <span class="font-label text-[12px] text-[#716B78]">Perfil de Acesso</span>
+              <span class="font-body text-[13.5px] font-medium text-[#1E1A22]">Atendente Técnico</span>
+            </div>
+            <div class="flex flex-col gap-[2px] lg:px-[16px]">
+              <span class="font-label text-[12px] text-[#716B78]">Função Operacional</span>
+              <span class="font-body text-[13.5px] font-medium text-[#1E1A22]">Atendente Técnico</span>
+            </div>
+            <div class="flex flex-col gap-[2px] lg:pl-[16px] min-w-0">
+              <span class="font-label text-[12px] text-[#716B78]">Departamento / Equipe</span>
+              <span class="font-body text-[13.5px] font-medium text-[#1E1A22] truncate">Infraestrutura &amp; Redes · Redes &amp; VPN</span>
+            </div>
+          </div>
+
+          <!-- Tier 3: Borderless Integrated Status & Last Access Strip -->
+          <div class="py-[14px] border-b border-[#EAE4EE] flex flex-col gap-[4px]">
+            <div class="flex items-center gap-[6px] text-[#716B78]">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">manage_accounts</span>
+              <span class="font-label text-[12.5px]">Situação e último acesso</span>
+            </div>
+            <p class="font-body text-[13.5px] text-[#1E1A22]">
+              Conta ativa com último acesso em 03/12/2026 às 11:42. Atualmente com 4 de 6 demandas simultâneas em aberto e 94,2% de cumprimento de SLA.
+            </p>
+          </div>
+        </section>
+
+        <!-- Two-Column Layout: Left = Dados do Usuário (Unified Large Card), Right = Estatísticas & Histórico -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
+          <!-- Left Column (5 cols): Single Large User Data Card + Recent Activity -->
+          <div class="xl:col-span-5 flex flex-col gap-gutter-lg">
+            <!-- Unified Large User Profile & Details Card -->
+            <section aria-label="Dados do usuário" class="bg-warm-off-white border border-sand rounded-md p-[24px] flex flex-col gap-gutter-lg card-shadow">
+              <!-- Identity Header -->
+              <div class="flex items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-md min-w-0">
+                  <div class="w-16 h-16 rounded-full bg-deep-plum text-warm-off-white flex items-center justify-center font-headline text-headline-lg shrink-0">RM</div>
+                  <div class="flex flex-col gap-0.5 min-w-0">
+                    <div class="flex flex-wrap items-center gap-gutter-xs">
+                      <h2 class="font-headline text-title-lg text-deep-plum">Rafael Mendes</h2>
+                      <span class="px-gutter-sm py-0.5 rounded-full bg-success-bg text-success font-label text-label-sm">Conta ativa</span>
+                    </div>
+                    <p class="font-body text-body-md text-deep-plum">Redes &amp; VPN</p>
+                    <p class="font-body text-label-sm text-light-on-surface-variant">Infraestrutura &amp; Redes</p>
+                  </div>
+                </div>
+                <a href="../user-form/CreateEditUser.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border border-sand bg-light-surface-container-low hover:bg-light-surface-container-high text-deep-plum font-label text-label-sm shrink-0 transition-colors duration-state-change">
+                  <span>Editar</span>
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">edit</span>
+                </a>
+              </div>
+
+              <!-- User Details Grid -->
+              <div class="border-t border-sand pt-gutter-lg flex flex-col gap-gutter-md">
+                <h3 class="font-headline text-title-md text-deep-plum">Informações do usuário</h3>
+                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-gutter-lg gap-y-gutter-md">
+                  <div class="flex flex-col gap-0.5">
+                    <dt class="font-body text-label-sm text-light-on-surface-variant">Nome completo</dt>
+                    <dd class="font-label text-body-md text-deep-plum">Rafael Mendes</dd>
+                  </div>
+                  <div class="flex flex-col gap-0.5">
+                    <dt class="font-body text-label-sm text-light-on-surface-variant">Usuário</dt>
+                    <dd class="font-mono text-mono-sm text-deep-plum">@rafael.mendes</dd>
+                  </div>
+                  <div class="flex flex-col gap-0.5 sm:col-span-2">
+                    <dt class="font-body text-label-sm text-light-on-surface-variant">E-mail</dt>
+                    <dd class="font-label text-body-md text-deep-plum">rafael.mendes@lufus.com.br</dd>
+                  </div>
+                  <div class="flex flex-col gap-0.5">
+                    <dt class="font-body text-label-sm text-light-on-surface-variant">Perfil de acesso</dt>
+                    <dd class="font-label text-body-md text-deep-plum">Atendente Técnico</dd>
+                  </div>
+                  <div class="flex flex-col gap-0.5">
+                    <dt class="font-body text-label-sm text-light-on-surface-variant">Função operacional</dt>
+                    <dd class="font-label text-body-md text-deep-plum">Atendente Técnico</dd>
+                  </div>
+                  <div class="flex flex-col gap-0.5">
+                    <dt class="font-body text-label-sm text-light-on-surface-variant">Departamento</dt>
+                    <dd class="font-label text-body-md text-deep-plum">Infraestrutura &amp; Redes</dd>
+                  </div>
+                  <div class="flex flex-col gap-0.5">
+                    <dt class="font-body text-label-sm text-light-on-surface-variant">Equipe atual</dt>
+                    <dd class="font-label text-body-md text-deep-plum">Redes &amp; VPN</dd>
+                  </div>
+                  <div class="flex flex-col gap-0.5">
+                    <dt class="font-body text-label-sm text-light-on-surface-variant">Último acesso</dt>
+                    <dd class="font-mono text-mono-sm text-deep-plum tabular-nums">03/12/2026 11:42</dd>
+                  </div>
+                </dl>
+              </div>
+            </section>
+
+            <!-- Recent Activity -->
+            <section aria-label="Atividade recente" class="bg-warm-off-white border border-sand rounded-md p-[24px] flex flex-col gap-gutter-sm card-shadow">
+              <h2 class="font-headline text-title-lg text-deep-plum">Atividade recente</h2>
+              <ul class="flex flex-col gap-gutter-sm border-t border-sand pt-gutter-sm font-body text-body-md">
+                <li class="flex flex-col"><span class="text-deep-plum font-label text-label-lg">Assentamento em DM-7809</span><span class="text-light-on-surface-variant text-label-sm">Hoje, 11:15 · Instalação de monitor adicional</span></li>
+                <li class="flex flex-col"><span class="text-deep-plum font-label text-label-lg">Concluiu DM-7794</span><span class="text-light-on-surface-variant text-label-sm">Ontem, 17:30 · Configuração de switch</span></li>
+                <li class="flex flex-col"><span class="text-deep-plum font-label text-label-lg">Iniciou atendimento em DM-7812</span><span class="text-light-on-surface-variant text-label-sm">Ontem, 14:10 · Validar configuração</span></li>
+              </ul>
+            </section>
+          </div>
+
+          <!-- Right Column (7 cols): New Pattern Statistics + Demand History -->
+          <div class="xl:col-span-7 flex flex-col gap-gutter-lg">
+            <!-- 2x2 KPI Grid (New Analytical Pattern) -->
+            <section aria-label="Estatísticas do usuário" class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md items-stretch">
+              <div class="bg-warm-off-white border border-sand rounded-md p-[24px] flex flex-col justify-between gap-gutter-md h-full card-shadow">
+                <div>
+                  <div class="flex items-baseline gap-gutter-sm">
+                    <span class="font-headline text-display-lg text-ticket-primary tabular-nums">4</span>
+                    <span class="font-label text-label-sm text-violet-ink tabular-nums">de 6</span>
+                  </div>
+                  <p class="font-title text-title-md text-deep-plum mt-gutter-xs">Demandas em aberto</p>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="font-body text-body-md text-light-on-surface-variant">Limite da equipe: 6 simultâneas</span>
+                  <span class="w-7 h-7 rounded-full bg-violet-bg text-violet-ink flex items-center justify-center"><span class="material-symbols-outlined text-title-md" aria-hidden="true">north_east</span></span>
+                </div>
+              </div>
+
+              <div class="bg-warm-off-white border border-sand rounded-md p-[24px] flex flex-col justify-between gap-gutter-md h-full card-shadow">
+                <div>
+                  <div class="flex items-baseline gap-gutter-sm">
+                    <span class="font-headline text-display-lg text-ticket-success tabular-nums">47</span>
+                    <span class="font-label text-label-sm text-success tabular-nums">+12% ↑</span>
+                  </div>
+                  <p class="font-title text-title-md text-deep-plum mt-gutter-xs">Demandas concluídas (30d)</p>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="font-body text-body-md text-light-on-surface-variant">Em relação ao mês anterior</span>
+                  <span class="w-7 h-7 rounded-full bg-success-bg text-success flex items-center justify-center"><span class="material-symbols-outlined text-title-md" aria-hidden="true">north_east</span></span>
+                </div>
+              </div>
+
+              <div class="bg-warm-off-white border border-sand rounded-md p-[24px] flex flex-col justify-between gap-gutter-md h-full card-shadow">
+                <div>
+                  <div class="flex items-baseline gap-gutter-sm">
+                    <span class="font-headline text-display-lg text-deep-plum tabular-nums">3h 40m</span>
+                    <span class="font-label text-label-sm text-turquoise-ink tabular-nums">-50m</span>
+                  </div>
+                  <p class="font-title text-title-md text-deep-plum mt-gutter-xs">Tempo médio de atendimento</p>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="font-body text-body-md text-light-on-surface-variant">Meta da equipe: 4h 30m</span>
+                  <span class="w-7 h-7 rounded-full bg-turquoise-bg text-turquoise-ink flex items-center justify-center"><span class="material-symbols-outlined text-title-md" aria-hidden="true">north_east</span></span>
+                </div>
+              </div>
+
+              <div class="bg-warm-off-white border border-sand rounded-md p-[24px] flex flex-col justify-between gap-gutter-md h-full card-shadow">
+                <div>
+                  <div class="flex items-baseline gap-gutter-sm">
+                    <span class="font-headline text-display-lg text-ticket-success tabular-nums">94,2%</span>
+                    <span class="font-label text-label-sm text-success tabular-nums">+1,8% ↑</span>
+                  </div>
+                  <p class="font-title text-title-md text-deep-plum mt-gutter-xs">Cumprimento de SLA</p>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="font-body text-body-md text-light-on-surface-variant">Dentro da meta corporativa</span>
+                  <span class="w-7 h-7 rounded-full bg-success-bg text-success flex items-center justify-center"><span class="material-symbols-outlined text-title-md" aria-hidden="true">north_east</span></span>
+                </div>
+              </div>
+            </section>
+
+            <!-- Donut + Monthly Pill Chart (New Statistics Pattern) -->
+            <section aria-label="Distribuição e evolução" class="grid grid-cols-1 md:grid-cols-2 gap-[24px] items-stretch">
+              <div class="bg-warm-off-white border border-sand rounded-md p-[24px] flex flex-col justify-between gap-gutter-md h-full card-shadow">
+                <h2 class="font-headline text-title-lg text-deep-plum">Demandas por Prioridade</h2>
+                <div class="flex items-center justify-between gap-gutter-md">
+                  <svg viewBox="0 0 120 120" class="w-28 h-28 shrink-0" role="img" aria-label="Gráfico de rosca por prioridade">
+                    <circle cx="60" cy="60" r="42" fill="none" stroke="#15803D" stroke-width="16" stroke-dasharray="106 264" stroke-dashoffset="0" stroke-linecap="round"></circle>
+                    <circle cx="60" cy="60" r="42" fill="none" stroke="#F5A000" stroke-width="16" stroke-dasharray="74 264" stroke-dashoffset="-114" stroke-linecap="round"></circle>
+                    <circle cx="60" cy="60" r="42" fill="none" stroke="#E7473F" stroke-width="16" stroke-dasharray="46 264" stroke-dashoffset="-196" stroke-linecap="round"></circle>
+                    <circle cx="60" cy="60" r="42" fill="none" stroke="#991B1B" stroke-width="16" stroke-dasharray="22 264" stroke-dashoffset="-248" stroke-linecap="round"></circle>
+                  </svg>
+                  <div class="grid grid-cols-1 gap-gutter-xs flex-1">
+                    <div class="flex items-center justify-between gap-gutter-xs">
+                      <span class="flex items-center gap-gutter-xs font-body text-body-md text-deep-plum"><span class="w-2.5 h-2.5 rounded-full bg-success"></span>Baixa</span>
+                      <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">40%</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-gutter-xs">
+                      <span class="flex items-center gap-gutter-xs font-body text-body-md text-deep-plum"><span class="w-2.5 h-2.5 rounded-full bg-amber"></span>Média</span>
+                      <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">28%</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-gutter-xs">
+                      <span class="flex items-center gap-gutter-xs font-body text-body-md text-deep-plum"><span class="w-2.5 h-2.5 rounded-full bg-coral"></span>Alta</span>
+                      <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">20%</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-gutter-xs">
+                      <span class="flex items-center gap-gutter-xs font-body text-body-md text-deep-plum"><span class="w-2.5 h-2.5 rounded-full bg-coral-ink"></span>Crítica</span>
+                      <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">12%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-warm-off-white border border-sand rounded-md p-[24px] flex flex-col justify-between gap-gutter-md h-full card-shadow">
+                <div class="flex items-center justify-between">
+                  <h2 class="font-headline text-title-lg text-deep-plum">Produção Mensal</h2>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant">Jul — Dez</span>
+                </div>
+                <div class="grid grid-cols-6 gap-gutter-sm items-end h-28 pt-gutter-sm">
+                  <div class="flex flex-col items-center gap-gutter-xs"><div class="w-2.5 flex flex-col gap-gutter-xs"><span class="h-4 rounded-full bg-amber"></span><span class="h-5 rounded-full bg-violet"></span><span class="h-8 rounded-full bg-turquoise"></span></div><span class="font-mono text-mono-sm text-light-on-surface-variant">Jul</span></div>
+                  <div class="flex flex-col items-center gap-gutter-xs"><div class="w-2.5 flex flex-col gap-gutter-xs"><span class="h-5 rounded-full bg-amber"></span><span class="h-6 rounded-full bg-violet"></span><span class="h-9 rounded-full bg-turquoise"></span></div><span class="font-mono text-mono-sm text-light-on-surface-variant">Ago</span></div>
+                  <div class="flex flex-col items-center gap-gutter-xs"><div class="w-2.5 flex flex-col gap-gutter-xs"><span class="h-3 rounded-full bg-amber"></span><span class="h-5 rounded-full bg-violet"></span><span class="h-11 rounded-full bg-turquoise"></span></div><span class="font-mono text-mono-sm text-light-on-surface-variant">Set</span></div>
+                  <div class="flex flex-col items-center gap-gutter-xs"><div class="w-2.5 flex flex-col gap-gutter-xs"><span class="h-5 rounded-full bg-amber"></span><span class="h-8 rounded-full bg-violet"></span><span class="h-7 rounded-full bg-turquoise"></span></div><span class="font-mono text-mono-sm text-light-on-surface-variant">Out</span></div>
+                  <div class="flex flex-col items-center gap-gutter-xs"><div class="w-2.5 flex flex-col gap-gutter-xs"><span class="h-4 rounded-full bg-amber"></span><span class="h-6 rounded-full bg-violet"></span><span class="h-8 rounded-full bg-turquoise"></span></div><span class="font-mono text-mono-sm text-light-on-surface-variant">Nov</span></div>
+                  <div class="flex flex-col items-center gap-gutter-xs"><div class="w-2.5 flex flex-col gap-gutter-xs"><span class="h-6 rounded-full bg-amber"></span><span class="h-7 rounded-full bg-violet"></span><span class="h-9 rounded-full bg-turquoise"></span></div><span class="font-mono text-mono-sm text-light-on-surface-variant">Dez</span></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Demand History Table -->
+            <section aria-label="Histórico de demandas" class="bg-warm-off-white border border-sand rounded-md overflow-hidden card-shadow">
+              <div class="px-gutter-lg py-gutter-md border-b border-sand flex items-center justify-between">
+                <h2 class="font-headline text-title-lg text-deep-plum">Histórico de demandas</h2>
+                <span class="font-body text-label-sm text-light-on-surface-variant">Exibindo 4 registros recentes</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-sand bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant uppercase">
+                      <th class="px-[16px] py-[14px]">Demanda</th>
+                      <th class="px-[16px] py-[14px]">Título</th>
+                      <th class="px-[16px] py-[14px]">Ticket</th>
+                      <th class="px-[16px] py-[14px]">Status</th>
+                      <th class="px-[16px] py-[14px] pr-[28px]">Data</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-sand font-body text-body-md">
+                    <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                      <td class="px-[16px] py-[14px] font-mono text-mono-md text-deep-plum whitespace-nowrap"><a href="../demand-details/DemandDetails.html" class="underline font-mono font-medium text-[12.5px] tabular-nums">DM-7809</a></td>
+                      <td class="px-[16px] py-[14px] text-deep-plum">Instalação de monitor adicional</td>
+                      <td class="px-[16px] py-[14px] font-mono text-mono-sm text-light-on-surface-variant whitespace-nowrap">TK-2481</td>
+                      <td class="px-[16px] py-[14px] whitespace-nowrap"><span class="px-gutter-sm py-0.5 rounded-full bg-blue-bg text-blue-ink font-label text-label-sm">Em atendimento</span></td>
+                      <td class="px-[16px] py-[14px] font-mono text-mono-sm text-light-on-surface-variant tabular-nums whitespace-nowrap pr-[28px]">03/12/2026</td>
+                    </tr>
+                    <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                      <td class="px-[16px] py-[14px] font-mono text-mono-md text-deep-plum whitespace-nowrap"><a href="../demand-details/DemandDetails.html" class="underline font-mono font-medium text-[12.5px] tabular-nums">DM-7794</a></td>
+                      <td class="px-[16px] py-[14px] text-deep-plum">Configuração de switch setor financeiro</td>
+                      <td class="px-[16px] py-[14px] font-mono text-mono-sm text-light-on-surface-variant whitespace-nowrap">TK-2471</td>
+                      <td class="px-[16px] py-[14px] whitespace-nowrap"><span class="px-gutter-sm py-0.5 rounded-full bg-success-bg text-success font-label text-label-sm">Concluída</span></td>
+                      <td class="px-[16px] py-[14px] font-mono text-mono-sm text-light-on-surface-variant tabular-nums whitespace-nowrap pr-[28px]">02/12/2026</td>
+                    </tr>
+                    <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                      <td class="px-[16px] py-[14px] font-mono text-mono-md text-deep-plum whitespace-nowrap"><a href="../demand-details/DemandDetails.html" class="underline font-mono font-medium text-[12.5px] tabular-nums">DM-7780</a></td>
+                      <td class="px-[16px] py-[14px] text-deep-plum">Troca de ponto de rede sala 204</td>
+                      <td class="px-[16px] py-[14px] font-mono text-mono-sm text-light-on-surface-variant whitespace-nowrap">TK-2460</td>
+                      <td class="px-[16px] py-[14px] whitespace-nowrap"><span class="px-gutter-sm py-0.5 rounded-full bg-success-bg text-success font-label text-label-sm">Concluída</span></td>
+                      <td class="px-[16px] py-[14px] font-mono text-mono-sm text-light-on-surface-variant tabular-nums whitespace-nowrap pr-[28px]">01/12/2026</td>
+                    </tr>
+                    <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                      <td class="px-[16px] py-[14px] font-mono text-mono-md text-deep-plum whitespace-nowrap"><a href="../demand-details/DemandDetails.html" class="underline font-mono font-medium text-[12.5px] tabular-nums">DM-7765</a></td>
+                      <td class="px-[16px] py-[14px] text-deep-plum">Diagnóstico de latência VPN</td>
+                      <td class="px-[16px] py-[14px] font-mono text-mono-sm text-light-on-surface-variant whitespace-nowrap">TK-2452</td>
+                      <td class="px-[16px] py-[14px] whitespace-nowrap"><span class="px-gutter-sm py-0.5 rounded-full bg-success-bg text-success font-label text-label-sm">Concluída</span></td>
+                      <td class="px-[16px] py-[14px] font-mono text-mono-sm text-light-on-surface-variant tabular-nums whitespace-nowrap pr-[28px]">29/11/2026</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+      <footer class="px-gutter-xl pb-gutter-lg pt-0 flex justify-end">
+        <div class="inline-flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-body-lg text-violet" aria-hidden="true">schedule</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant">Horário comercial SLA</span>
+          <span class="font-mono text-mono-sm text-deep-plum tabular-nums">Seg–Sex • 08h às 18h</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+
+</body></html>

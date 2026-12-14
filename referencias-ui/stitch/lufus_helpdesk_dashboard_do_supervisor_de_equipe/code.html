@@ -1,0 +1,373 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard do Supervisor de Equipe — Lufus Helpdesk</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        // Brand & Eclipse tokens (PDF Sections 1.4 & 2.1)
+        'brand-burgundy': '#9C2800',
+        'brand-burgundy-hover': '#7A1F00',
+        'brand-blush': '#FFEDE8',
+        'eclipse-obsidian': '#141016',
+        'eclipse-coral': '#FF5C26',
+        'eclipse-teal': '#188E98',
+        'eclipse-amber': '#FFB067',
+        'eclipse-alabaster': '#EFECE8',
+
+        // Legacy/Alias tokens preserved for existing screens compatibility
+        'deep-plum': '#141016',
+        'dark-plum': '#241D28',
+        'warm-cream': '#FAF8FB',
+        'warm-off-white': '#FFFFFF',
+        'sand': '#D5CED9',
+        'amber': '#FFB067',
+        'coral': '#FF5C26',
+        'turquoise': '#188E98',
+        'blue': '#4D44E3',
+        'violet': '#4D44E3',
+        'success': '#166534',
+        'success-bg': '#DCFCE7',
+        'amber-bg': '#FEF3C7',
+        'amber-ink': '#92400E',
+        'coral-bg': '#FEF2F2',
+        'coral-ink': '#B91C1C',
+        'turquoise-bg': '#F0FDFA',
+        'turquoise-ink': '#0F766E',
+        'blue-bg': '#DBEAFE',
+        'blue-ink': '#1E40AF',
+        'violet-bg': '#EDE9FE',
+        'violet-ink': '#5B21B6',
+        'ticket-success': '#166534',
+        'ticket-success-label': '#166534',
+        'ticket-warning': '#92400E',
+        'ticket-warning-label': '#92400E',
+        'ticket-primary': '#1E40AF',
+        'ticket-primary-label': '#1E40AF',
+        'ticket-danger': '#B91C1C',
+
+        // Semantic Light Theme Tokens (PDF Section 2.1)
+        'light-primary': '#9C2800',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBD1',
+        'light-on-primary-container': '#3B0900',
+        'light-secondary': '#006971',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F0FDFA',
+        'light-on-secondary-container': '#0F766E',
+        'light-tertiary': '#141016',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEF2F2',
+        'light-on-error-container': '#B91C1C',
+        'light-warning': '#92400E',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#92400E',
+        'light-success': '#166534',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#166534',
+        'light-info': '#1E40AF',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#DBEAFE',
+        'light-on-info-container': '#1E40AF',
+        'light-background': '#FAF8FB',
+        'light-on-background': '#1E1A22',
+        'light-surface': '#FAF8FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7EEFA',
+        'light-surface-container': '#F1E8F4',
+        'light-surface-container-high': '#EAE1ED',
+        'light-surface-container-highest': '#E3DAE6',
+        'light-on-surface': '#1E1A22',
+        'light-on-surface-variant': '#4A454E',
+        'light-outline': '#7B757F',
+        'light-outline-variant': '#D5CED9',
+
+        // Dark Theme Tokens
+        'dark-primary': '#188E98',
+        'dark-on-primary': '#002023',
+        'dark-error': '#FFB4AB',
+        'dark-background': '#141016',
+        'dark-on-background': '#FFFFFF',
+        'dark-surface': '#141016',
+        'dark-surface-container-lowest': '#0D0B0E',
+        'dark-surface-container-low': '#1E1A22',
+        'dark-surface-container': '#241D28',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#D5CED9',
+        'dark-outline': '#7B757F',
+        'dark-outline-variant': '#332F38',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '7px',
+        'gutter-md': '10px',
+        'gutter-lg': '14px',
+        'gutter-xl': '18px',
+        'section': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+        'brand': ['"Bebas Neue"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['19px', { lineHeight: '25px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13.5px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12.5px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Mulish:wght@600;700;800&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } .card-shadow { box-shadow: 0 0.5px 4px 0 rgba(40, 12, 26, 0.10), 0 0.5px 1.5px 0 rgba(40, 12, 26, 0.06); } .eclipse-sidebar-bg { background-color: #141016; background-image: radial-gradient(circle at 20% 10%, rgba(156, 40, 0, 0.24), transparent 52%), radial-gradient(circle at 80% 90%, rgba(24, 142, 152, 0.14), transparent 48%); } .eclipse-workspace-panel { border-top-left-radius: 24px; border-bottom-left-radius: 24px; } .eclipse-nav-active { background-color: rgba(255, 255, 255, 0.10); border: 1px solid rgba(255, 255, 255, 0.16); } .eclipse-nav-icon-active { background-color: #0D0B0E; box-shadow: 0 0 12px rgba(24, 142, 152, 0.25); } .eclipse-nav-icon-inactive { background-color: rgba(255, 255, 255, 0.08); } .eclipse-sla-card { background-color: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 16px; } .workspace-scale-container { width: 100%; max-width: 1260px; margin-inline: auto; padding: 28px 32px 48px; } .workspace-grid-gap { gap: 22px; } .kpi-card-compact { padding: 16px 18px; } .chart-card-airy { padding: 22px 24px; }</style>
+</head>
+<body class="eclipse-sidebar-bg text-deep-plum font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-64 shrink-0 text-warm-off-white flex flex-col justify-between p-gutter-lg">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm px-gutter-xs">
+          <div class="w-9 h-9 rounded-lg bg-warm-off-white flex items-center justify-center shrink-0">
+            <div class="w-6 h-6 rounded bg-eclipse-obsidian flex items-center justify-center">
+              <svg width="16" height="16" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M28 10C18.0589 10 10 18.0589 10 28C10 37.9411 18.0589 46 28 46C35.8 46 42.4 41.0 44.9 34" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></path>
+                <path d="M28 18C22.4772 18 18 22.4772 18 28C18 33.5228 22.4772 38 28 38C32.2 38 35.8 35.3 37.2 31.6" stroke="#188E98" stroke-width="4" stroke-linecap="round"></path>
+              </svg>
+            </div>
+          </div>
+          <div><p data-design-text-token="title-md" class="font-headline text-title-md text-warm-off-white leading-tight">Lufus</p><p data-design-text-token="label-sm" class="font-label text-label-sm text-sand leading-tight">Helpdesk</p></div>
+        </div>
+        <nav aria-label="Navegação principal" class="flex flex-col gap-gutter-sm">
+          <p data-design-text-token="mono-sm" class="px-gutter-xs font-mono text-mono-sm uppercase tracking-wider text-sand/70">NAVEGAÇÃO</p>
+          <ul class="flex flex-col gap-gutter-xs">
+            <li><a href="../dash-supervisor-equipe/DashSupervisorEquipe.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full eclipse-nav-active text-warm-off-white font-label text-label-lg transition-colors duration-state-change"><span class="w-8 h-8 rounded-full eclipse-nav-icon-active flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-turquoise text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">dashboard</span></span><span>Visão Geral</span></a></li>
+            <li><a href="../proposta-meus-tickets/MeusTicketsProposta.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="w-8 h-8 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md" aria-hidden="true">inbox</span></span><span>Triagem</span></a></li>
+            <li><a href="../proposta-atendimento-equipe/AtendimentoEquipeProposta.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="w-8 h-8 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span></span><span>Demandas</span></a></li>
+            <li><a href="../relatorios-painel-indicadores/PainelIndicadores.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="w-8 h-8 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md" aria-hidden="true">bar_chart</span></span><span>Relatórios</span></a></li>
+            <li><a href="../operation-overview/OperationOverview.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="w-8 h-8 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span></span><span>Gerenciamento</span></a></li>
+            <li><a href="../dash-admin/DashAdmin.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="w-8 h-8 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md" aria-hidden="true">admin_panel_settings</span></span><span>Administração</span></a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="mt-auto pt-gutter-lg flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <p data-design-text-token="mono-sm" class="px-gutter-xs font-mono text-mono-sm uppercase tracking-wider text-sand/70">RECURSOS</p>
+          <a href="../recursos-wiki/WikiBaseConhecimento.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="w-8 h-8 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md" aria-hidden="true">menu_book</span></span><span>Wiki</span></a>
+          <a href="../recursos-ajuda/AjudaSuporte.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="w-8 h-8 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md" aria-hidden="true">help</span></span><span>Ajuda</span></a>
+        </div>
+        <div class="eclipse-sla-card px-gutter-md py-gutter-sm flex flex-col gap-0.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-sand">Horário comercial SLA</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-warm-off-white tabular-nums">Seg–Sex · 08h às 18h</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0 bg-warm-cream eclipse-workspace-panel overflow-hidden">
+      <header class="h-16 bg-warm-off-white border-b border-sand px-[32px] flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+          <span>Infraestrutura &amp; Redes</span><span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_right</span><span class="font-label text-label-lg text-deep-plum">Dashboard do Supervisor de Equipe</span>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm bg-warm-cream border border-sand rounded px-gutter-md py-gutter-xs w-72"><span class="material-symbols-outlined text-light-on-surface-variant text-title-lg" aria-hidden="true">search</span><input type="search" placeholder="Busca global no sistema..." aria-label="Busca global" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-deep-plum placeholder:text-light-outline focus:ring-0"></div>
+          <button type="button" aria-label="Notificações" class="relative w-9 h-9 rounded bg-warm-cream border border-sand flex items-center justify-center text-deep-plum"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-coral"></span></button>
+          <a href="../my-profile/MyProfile.html" class="flex items-center gap-gutter-sm pl-gutter-sm border-l border-sand"><div class="w-8 h-8 rounded-full bg-deep-plum text-warm-off-white flex items-center justify-center font-label text-label-sm">CD</div><div class="hidden sm:block"><p class="font-label text-label-lg text-deep-plum leading-tight">Camila Duarte</p><p class="font-body text-label-sm text-light-on-surface-variant leading-tight">Supervisora · Redes</p></div></a>
+        </div>
+      </header>
+
+      <main class="flex-1 workspace-scale-container">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <h1 class="font-headline text-headline-md text-deep-plum">Infraestrutura &amp; Redes — Painel da Equipe</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant">Estatísticas da equipe, fila compartilhada e demandas atribuídas diretamente a você.</p>
+          </div>
+          <select aria-label="Período" class="bg-warm-off-white border border-sand rounded-full pl-4 pr-8 py-1.5 font-label text-label-sm text-deep-plum focus:ring-0"><option>Hoje e últimos 30 dias</option><option>Últimos 7 dias</option></select>
+        </div>
+
+        <!-- Estatísticas da Equipe (Visão Rápida) -->
+        <section class="rounded-lg border border-sand bg-gradient-to-r from-turquoise-bg/60 via-warm-off-white to-violet-bg/60 p-gutter-md flex flex-col gap-gutter-md">
+          <div>
+            <h2 class="font-headline text-title-md text-deep-plum">Estatísticas da Equipe</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Resumo operacional de Infraestrutura &amp; Redes e da sua fila pessoal</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-gutter-md items-stretch">
+            <div class="h-full rounded-md bg-warm-off-white/90 border border-sand kpi-card-compact grid grid-rows-[2rem_auto_1fr] gap-gutter-xs items-start card-shadow">
+              <span class="font-body text-body-sm text-light-on-surface-variant">Na Fila da Equipe</span>
+              <span class="font-headline text-headline-md text-ticket-warning tabular-nums">12</span>
+              <span class="font-label text-label-sm text-ticket-warning-label self-end">5 sem atendente</span>
+            </div>
+            <div class="h-full rounded-md bg-warm-off-white/90 border border-sand kpi-card-compact grid grid-rows-[2rem_auto_1fr] gap-gutter-xs items-start card-shadow">
+              <span class="font-body text-body-sm text-light-on-surface-variant">Na Minha Fila</span>
+              <span class="font-headline text-headline-md text-ticket-primary tabular-nums">3</span>
+              <span class="font-label text-label-sm text-ticket-primary-label self-end">Limite 3/5</span>
+            </div>
+            <div class="h-full rounded-md bg-warm-off-white/90 border border-sand kpi-card-compact grid grid-rows-[2rem_auto_1fr] gap-gutter-xs items-start card-shadow">
+              <span class="font-body text-body-sm text-light-on-surface-variant">Em Atendimento</span>
+              <span class="font-headline text-headline-md text-ticket-primary tabular-nums">8</span>
+              <span class="font-label text-label-sm text-ticket-primary-label self-end">Ativos</span>
+            </div>
+            <div class="h-full rounded-md bg-warm-off-white/90 border border-sand kpi-card-compact grid grid-rows-[2rem_auto_1fr] gap-gutter-xs items-start card-shadow">
+              <span class="font-body text-body-sm text-light-on-surface-variant">SLA da Equipe</span>
+              <span class="font-headline text-headline-md text-ticket-success tabular-nums">94,8%</span>
+              <span class="font-label text-label-sm text-ticket-success-label tabular-nums self-end">+1,5%</span>
+            </div>
+            <div class="h-full rounded-md bg-warm-off-white/90 border border-sand kpi-card-compact grid grid-rows-[2rem_auto_1fr] gap-gutter-xs items-start card-shadow">
+              <span class="font-body text-body-sm text-light-on-surface-variant">Atendidas Hoje</span>
+              <span class="font-headline text-headline-md text-ticket-success tabular-nums">8</span>
+              <span class="font-label text-label-sm text-ticket-success-label self-end">Concluídas</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Row 2: Split Queues — Fila da Equipe (Left 7 cols) + Minha Fila Pessoal (Right 5 cols) -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 workspace-grid-gap items-start">
+          <!-- Fila da Equipe -->
+          <div class="xl:col-span-7 bg-warm-off-white border border-sand rounded-lg overflow-hidden card-shadow">
+            <div class="px-gutter-lg py-gutter-md border-b border-sand flex items-center justify-between gap-gutter-md">
+              <div>
+                <h2 class="font-headline text-title-md text-deep-plum">Fila da Equipe (12)</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant">Demandas disponíveis ou em curso na equipe</p>
+              </div>
+              <a href="../proposta-atendimento-equipe/AtendimentoEquipeProposta.html" class="font-label text-label-sm text-ticket-warning-label hover:underline">Abrir fila completa</a>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-sand bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant uppercase">
+                    <th class="px-[16px] py-[14px]">Demanda</th>
+                    <th class="px-[16px] py-[14px]">Assunto</th>
+                    <th class="px-[16px] py-[14px]">Atendente</th>
+                    <th class="px-[16px] py-[14px]">Prazo</th>
+                    <th class="px-[16px] py-[14px] pr-[28px]">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-sand font-body text-body-sm">
+                  <tr>
+                    <td class="px-[16px] py-[14px] font-mono text-mono-sm text-deep-plum">DM-7816</td>
+                    <td class="px-[16px] py-[14px]">Trocar porta de switch na sala 12</td>
+                    <td class="px-[16px] py-[14px] text-light-on-surface-variant">Não alocado</td>
+                    <td class="px-[16px] py-[14px] font-mono text-mono-sm text-ticket-warning-label tabular-nums">4h 20m</td>
+                    <td class="px-[16px] py-[14px] pr-[28px]"><span class="px-gutter-sm py-0.5 rounded-full bg-amber-bg text-amber-ink font-label text-label-sm">Na fila</span></td>
+                  </tr>
+                  <tr>
+                    <td class="px-[16px] py-[14px] font-mono text-mono-sm text-deep-plum">DM-7818</td>
+                    <td class="px-[16px] py-[14px]">Restabelecer link redundante filial Sul</td>
+                    <td class="px-[16px] py-[14px]">Lucas Ferreira</td>
+                    <td class="px-[16px] py-[14px] font-mono text-mono-sm text-ticket-danger tabular-nums">1h 15m</td>
+                    <td class="px-[16px] py-[14px] pr-[28px]"><span class="px-gutter-sm py-0.5 rounded-full bg-coral-bg text-coral-ink font-label text-label-sm">Crítico</span></td>
+                  </tr>
+                  <tr>
+                    <td class="px-[16px] py-[14px] font-mono text-mono-sm text-deep-plum">DM-7820</td>
+                    <td class="px-[16px] py-[14px]">Liberar VLAN de impressoras 3º andar</td>
+                    <td class="px-[16px] py-[14px]">Rafael Mendes</td>
+                    <td class="px-[16px] py-[14px] font-mono text-mono-sm tabular-nums">11h 40m</td>
+                    <td class="px-[16px] py-[14px] pr-[28px]"><span class="px-gutter-sm py-0.5 rounded-full bg-amber-bg text-amber-ink font-label text-label-sm">Validação</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Na Minha Fila (Supervisor Pessoal) -->
+          <div class="xl:col-span-5 bg-warm-off-white border border-sand rounded-lg overflow-hidden card-shadow">
+            <div class="px-gutter-lg py-gutter-md border-b border-sand flex items-center justify-between gap-gutter-md">
+              <div>
+                <h2 class="font-headline text-title-md text-deep-plum">Na Minha Fila (3)</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant">Demandas atribuídas a Camila Duarte</p>
+              </div>
+              <a href="../proposta-detalhes-demanda/DetalhesDemandaProposta.html" class="font-label text-label-sm text-ticket-warning-label hover:underline">Ver todas</a>
+            </div>
+            <div class="p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="rounded-md border border-sand bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-xs card-shadow">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-mono-sm text-ticket-warning-label">DM-7814</span>
+                  <span class="px-gutter-sm py-0.5 rounded-full bg-blue-bg text-blue-ink font-label text-label-sm">Em atendimento</span>
+                </div>
+                <p class="font-title text-title-md text-deep-plum">Reinstalar certificado do Wi-Fi corporativo</p>
+                <div class="flex items-center justify-between text-light-on-surface-variant">
+                  <span class="font-mono text-mono-sm">TK-2493</span>
+                  <span class="font-label text-label-sm text-ticket-warning-label tabular-nums">Restante: 9h 9m</span>
+                </div>
+              </div>
+              <div class="rounded-md border border-sand bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-xs card-shadow">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-mono-sm text-ticket-warning-label">DM-7799</span>
+                  <span class="px-gutter-sm py-0.5 rounded-full bg-amber-bg text-amber-ink font-label text-label-sm">Aguardando validação</span>
+                </div>
+                <p class="font-title text-title-md text-deep-plum">Configurar certificado digital A3</p>
+                <div class="flex items-center justify-between text-light-on-surface-variant">
+                  <span class="font-mono text-mono-sm">TK-2478</span>
+                  <span class="font-label text-label-sm text-ticket-success-label tabular-nums">Restante: 12h</span>
+                </div>
+              </div>
+              <div class="rounded-md border border-sand bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-xs card-shadow">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-mono-sm text-ticket-warning-label">DM-7815</span>
+                  <span class="px-gutter-sm py-0.5 rounded-full bg-amber-bg text-amber-ink font-label text-label-sm">Em revisão</span>
+                </div>
+                <p class="font-title text-title-md text-deep-plum">Liberar acesso à VPN para pasta de projetos</p>
+                <div class="flex items-center justify-between text-light-on-surface-variant">
+                  <span class="font-mono text-mono-sm">TK-2486</span>
+                  <span class="font-label text-label-sm text-ticket-success-label tabular-nums">Restante: 14h</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

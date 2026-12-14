@@ -1,0 +1,916 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lufus Helpdesk — Detalhes da Demanda (Proposta v2)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        // Brand & Eclipse tokens (PDF Sections 1.4 & 2.1)
+        'brand-burgundy': '#9C2800',
+        'brand-burgundy-hover': '#7A1F00',
+        'brand-blush': '#FFEDE8',
+        'eclipse-obsidian': '#141016',
+        'eclipse-coral': '#FF5C26',
+        'eclipse-teal': '#188E98',
+        'eclipse-amber': '#FFB067',
+        'eclipse-alabaster': '#EFECE8',
+
+        // Legacy/Alias tokens preserved for existing screens compatibility
+        'deep-plum': '#141016',
+        'dark-plum': '#241D28',
+        'warm-cream': '#FAF8FB',
+        'warm-off-white': '#FFFFFF',
+        'sand': '#D5CED9',
+        'amber': '#FFB067',
+        'coral': '#FF5C26',
+        'turquoise': '#188E98',
+        'blue': '#4D44E3',
+        'violet': '#4D44E3',
+        'success': '#166534',
+        'success-bg': '#DCFCE7',
+        'amber-bg': '#FEF3C7',
+        'amber-ink': '#92400E',
+        'coral-bg': '#FEF2F2',
+        'coral-ink': '#B91C1C',
+        'turquoise-bg': '#F0FDFA',
+        'turquoise-ink': '#0F766E',
+        'blue-bg': '#DBEAFE',
+        'blue-ink': '#1E40AF',
+        'violet-bg': '#EDE9FE',
+        'violet-ink': '#5B21B6',
+        'ticket-success': '#166534',
+        'ticket-success-label': '#166534',
+        'ticket-warning': '#92400E',
+        'ticket-warning-label': '#92400E',
+        'ticket-primary': '#1E40AF',
+        'ticket-primary-label': '#1E40AF',
+        'ticket-danger': '#B91C1C',
+
+        // Semantic Light Theme Tokens (PDF Section 2.1)
+        'light-primary': '#9C2800',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBD1',
+        'light-on-primary-container': '#3B0900',
+        'light-secondary': '#006971',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F0FDFA',
+        'light-on-secondary-container': '#0F766E',
+        'light-tertiary': '#141016',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEF2F2',
+        'light-on-error-container': '#B91C1C',
+        'light-warning': '#92400E',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#92400E',
+        'light-success': '#166534',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#166534',
+        'light-info': '#1E40AF',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#DBEAFE',
+        'light-on-info-container': '#1E40AF',
+        'light-background': '#FAF8FB',
+        'light-on-background': '#1E1A22',
+        'light-surface': '#FAF8FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7EEFA',
+        'light-surface-container': '#F1E8F4',
+        'light-surface-container-high': '#EAE1ED',
+        'light-surface-container-highest': '#E3DAE6',
+        'light-on-surface': '#1E1A22',
+        'light-on-surface-variant': '#4A454E',
+        'light-outline': '#7B757F',
+        'light-outline-variant': '#D5CED9',
+
+        // Dark Theme Tokens
+        'dark-primary': '#188E98',
+        'dark-on-primary': '#002023',
+        'dark-error': '#FFB4AB',
+        'dark-background': '#141016',
+        'dark-on-background': '#FFFFFF',
+        'dark-surface': '#141016',
+        'dark-surface-container-lowest': '#0D0B0E',
+        'dark-surface-container-low': '#1E1A22',
+        'dark-surface-container': '#241D28',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#D5CED9',
+        'dark-outline': '#7B757F',
+        'dark-outline-variant': '#332F38',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '7px',
+        'gutter-md': '10px',
+        'gutter-lg': '14px',
+        'gutter-xl': '18px',
+        'section': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+        'brand': ['"Bebas Neue"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['19px', { lineHeight: '25px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13.5px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12.5px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Mulish:wght@600;700;800&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } .card-shadow { box-shadow: 0 0.5px 4px 0 rgba(40, 12, 26, 0.10), 0 0.5px 1.5px 0 rgba(40, 12, 26, 0.06); } .thin-scrollbar::-webkit-scrollbar { width: 5px; } .thin-scrollbar::-webkit-scrollbar-track { background: transparent; } .thin-scrollbar::-webkit-scrollbar-thumb { background: #D5CED9; border-radius: 999px; } .thin-scrollbar { scrollbar-width: thin; scrollbar-color: #D5CED9 transparent; }</style>
+</head>
+<body class="bg-deep-plum text-deep-plum font-body antialiased">
+  <div class="min-h-[1024px] flex bg-deep-plum p-gutter-md gap-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Sidebar -->
+    <aside class="w-60 shrink-0 flex flex-col justify-between py-gutter-md px-gutter-sm text-warm-off-white">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Brand + Wiki -->
+        <div class="flex items-center justify-between gap-gutter-sm px-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 rounded-full bg-turquoise text-deep-plum flex items-center justify-center font-headline text-title-lg shrink-0">L</div>
+            <div class="flex flex-col">
+              <span data-design-text-token="title-lg" class="font-headline text-title-lg text-warm-off-white leading-tight">Lufus</span>
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-sand">Helpdesk</span>
+            </div>
+          </div>
+          <a href="#" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded text-sand hover:bg-dark-plum hover:text-warm-off-white transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">menu_book</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Wiki</span>
+          </a>
+        </div>
+
+        <!-- Navigation -->
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="px-gutter-md font-label text-label-sm uppercase tracking-wider text-sand/70">Navegação</span>
+          <nav aria-label="Navegação principal" class="flex flex-col gap-gutter-xs">
+            <a href="../area-de-trabalho/AreaDeTrabalho.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-sand hover:bg-dark-plum transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">grid_view</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Visão Geral</span>
+            </a>
+            <a href="../retro-central-triagem/CentralTriagemRetro.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-sand hover:bg-dark-plum transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">inbox</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Triagem</span>
+            </a>
+            <a href="../demands-overview/DemandsOverview.html" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full bg-dark-plum text-warm-off-white border border-turquoise/40 transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-lg text-turquoise" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">confirmation_number</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Demandas</span>
+            </a>
+          </nav>
+        </div>
+      </div>
+
+      <!-- User Footer -->
+      <div class="pt-gutter-md border-t border-dark-plum">
+        <a href="../my-profile/MyProfile.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded hover:bg-dark-plum/70 transition-colors duration-state-change">
+          <div class="w-9 h-9 rounded-full bg-dark-plum border border-turquoise/40 text-warm-off-white flex items-center justify-center font-label text-label-sm shrink-0">CD</div>
+          <div class="min-w-0 flex-1">
+            <p class="font-label text-label-lg text-warm-off-white truncate">Camila Duarte</p>
+            <p class="font-body text-label-sm text-sand truncate">Atendente Técnico</p>
+          </div>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Warm Off-White Canvas -->
+    <main class="flex-1 bg-warm-off-white rounded-xl border border-sand flex flex-col gap-[24px] min-w-0 w-full max-w-[1260px] mx-auto px-[32px] py-[28px]">
+      <!-- Contextual Top Breadcrumb & Creation Timestamp -->
+      <header class="flex items-center justify-between gap-gutter-lg border-b border-sand pb-gutter-md">
+        <div class="flex items-center gap-gutter-md flex-wrap">
+          <a href="../demands-overview/DemandsOverview.html" class="inline-flex items-center gap-gutter-xs text-light-on-surface-variant hover:text-deep-plum transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Demandas</span>
+          </a>
+          <span class="text-light-outline">/</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-amber-ink">DM-7814</span>
+          <span class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-blue-bg text-blue-ink">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Em atendimento</span>
+          </span>
+        </div>
+        <div class="flex items-center gap-gutter-sm text-light-on-surface-variant">
+          <span data-design-text-token="body-md" class="font-body text-body-md">Criação:</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-plum tabular-nums">09/12/2026, 05:01</span>
+        </div>
+      </header>
+
+      <!-- Unified 3-Tier Borderless Detail Header -->
+      <section aria-label="Cabeçalho da demanda DM-7814" class="flex flex-col">
+        <!-- Tier 1: Title & Action Row -->
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-[14px]">
+          <div class="flex flex-wrap items-center gap-[14px] min-w-0">
+            <span title="Status: Em atendimento" aria-label="DM-7814 — Status: Em atendimento" style="clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);" class="inline-flex items-center h-[30px] pl-[14px] pr-[18px] rounded-l-[4px] bg-[#DBEAFE] text-[#1E40AF] font-mono text-[13px] font-semibold tracking-tight whitespace-nowrap shrink-0">DM-7814</span>
+            <div class="flex flex-wrap items-baseline gap-x-[10px] min-w-0">
+              <h1 class="font-headline text-[18px] font-bold text-[#1E1A22]">Reinstalar certificado do Wi-Fi corporativo</h1>
+              <span class="font-label text-[12px] font-medium text-[#716B78] whitespace-nowrap">· Em atendimento</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-[8px] shrink-0">
+            <a href="../demandas-retirar-demanda-modal/RetirarDemandaModal.html" title="Ação de Supervisor: retorna a demanda para a fila como Para retomada" class="inline-flex items-center justify-center h-[36px] px-[14px] rounded-full border border-[#D5CED9] bg-white text-[#1E1A22] hover:bg-[#FAF8FB] font-label text-[13px] font-semibold whitespace-nowrap transition-colors duration-state-change">
+              Retirar demanda
+            </a>
+            <a href="../demandas-redistribuir-demanda-modal/RedistribuirDemandaModal.html" title="Ação de Supervisor: redistribui dentro do departamento preservando SLA" class="inline-flex items-center justify-center h-[36px] px-[14px] rounded-full border border-[#D5CED9] bg-white text-[#1E1A22] hover:bg-[#FAF8FB] font-label text-[13px] font-semibold whitespace-nowrap transition-colors duration-state-change">
+              Redistribuir demanda
+            </a>
+            <button type="button" onclick="openSendValidationModal()" class="inline-flex items-center justify-center gap-1.5 h-[36px] px-[16px] rounded-full bg-[#9C2800] text-white hover:bg-[#7D2000] font-label text-[13px] font-semibold whitespace-nowrap transition-colors duration-state-change cursor-pointer">
+              <span>Enviar para validação</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tier 2: Single-Row Horizontal Metadata Bar -->
+        <div class="py-[14px] border-y border-[#EAE4EE] grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-[#EAE4EE] gap-y-[10px] items-center">
+          <div class="flex flex-col gap-[2px] lg:pr-[16px]">
+            <span class="font-label text-[12px] text-[#716B78]">Ticket</span>
+            <span class="font-mono text-[13.5px] font-medium text-[#1E1A22] tabular-nums">TK-2493</span>
+          </div>
+          <div class="flex flex-col gap-[2px] lg:px-[16px]">
+            <span class="font-label text-[12px] text-[#716B78]">Solicitante</span>
+            <span class="font-body text-[13.5px] font-medium text-[#1E1A22]">Vanessa Ribeiro</span>
+          </div>
+          <div class="flex flex-col gap-[3px] items-start lg:px-[16px]">
+            <span class="font-label text-[12px] text-[#716B78]">Prioridade</span>
+            <span class="inline-flex items-center px-[10px] py-[1px] rounded-full bg-amber-bg text-amber-ink font-label text-[12px] font-medium">
+              Média
+            </span>
+          </div>
+          <div class="flex flex-col gap-[2px] lg:px-[16px]">
+            <span class="font-label text-[12px] text-[#716B78]">Responsável</span>
+            <span class="font-body text-[13.5px] font-medium text-[#1E1A22]">Camila Duarte</span>
+          </div>
+          <div class="flex flex-col gap-[2px] lg:px-[16px]">
+            <span class="font-label text-[12px] text-[#716B78]">Departamento</span>
+            <span class="font-body text-[13.5px] font-medium text-[#1E1A22]">Tecnologia</span>
+          </div>
+          <div class="flex flex-col gap-[2px] lg:pl-[16px]">
+            <span class="font-label text-[12px] text-[#716B78]">Equipe</span>
+            <span class="font-body text-[13.5px] font-medium text-[#1E1A22]">Infraestrutura &amp; Redes</span>
+          </div>
+        </div>
+
+        <!-- Tier 3: Borderless Integrated Summary/Description Strip -->
+        <div class="py-[14px] border-b border-[#EAE4EE] flex flex-col gap-[4px]">
+          <div class="flex items-center gap-[6px] text-[#716B78]">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">description</span>
+            <span class="font-label text-[12.5px]">Descrição</span>
+          </div>
+          <p class="font-body text-[13.5px] text-[#1E1A22]">
+            Testar o ponto de rede e trocar a porta do switch da sala 12.
+          </p>
+        </div>
+      </section>
+
+      <!-- Main 2-Column Content -->
+      <section class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_324px] gap-[28px] items-stretch">
+        <!-- Left Column -->
+        <div class="flex flex-col gap-[24px] min-w-0">
+          <!-- Informações da demanda -->
+          <div class="rounded-md border border-[#EAE4EE] bg-warm-off-white p-[24px] flex flex-col gap-gutter-md card-shadow">
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-deep-plum">Informações da demanda</h2>
+            <dl class="flex flex-col divide-y divide-[#EAE4EE]">
+              <div class="flex items-center justify-between py-gutter-sm gap-gutter-lg">
+                <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Ticket de origem</dt>
+                <dd data-design-text-token="mono-md" class="font-mono text-mono-md text-amber-ink">TK-2493</dd>
+              </div>
+              <div class="flex items-center justify-between py-gutter-sm gap-gutter-lg">
+                <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Solicitante</dt>
+                <dd data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">Vanessa Ribeiro</dd>
+              </div>
+              <div class="flex items-center justify-between py-gutter-sm gap-gutter-lg">
+                <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Departamento</dt>
+                <dd data-design-text-token="body-md" class="font-body text-body-md text-deep-plum">Tecnologia da Informação</dd>
+              </div>
+              <div class="flex items-center justify-between py-gutter-sm gap-gutter-lg">
+                <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Equipe</dt>
+                <dd data-design-text-token="body-md" class="font-body text-body-md text-deep-plum">Infraestrutura &amp; Redes</dd>
+              </div>
+              <div class="flex items-center justify-between py-gutter-sm gap-gutter-lg">
+                <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Responsável</dt>
+                <dd data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">Camila Duarte</dd>
+              </div>
+              <div class="flex items-start justify-between py-gutter-sm gap-gutter-lg">
+                <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant shrink-0">Classificação</dt>
+                <dd data-design-text-token="body-md" class="font-body text-body-md text-deep-plum text-right">
+                  Redes e Conectividade &gt; Wi-Fi Corporativo &gt; Requisição &gt; Configuração de certificado Wi-Fi
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          <!-- Atividade / Detalhes & Histórico -->
+          <div class="rounded-md border border-[#EAE4EE] bg-light-surface-container-low py-[24px] px-[28px] flex flex-col card-shadow">
+            <!-- Tabs -->
+            <div class="flex items-center gap-gutter-lg border-b border-[#EAE4EE] mb-[16px]" role="tablist">
+              <button type="button" role="tab" aria-selected="true" class="pb-gutter-sm border-b-2 border-amber-ink text-deep-plum">
+                <span data-design-text-token="title-md" class="font-title text-title-md">Atividade</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" class="pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-deep-plum">
+                <span data-design-text-token="title-md" class="font-title text-title-md">Detalhes</span>
+              </button>
+            </div>
+
+            <!-- Composer aligned with Histórico bubbles -->
+            <div class="flex items-start gap-[14px]">
+              <div class="flex flex-col items-center gap-[6px] shrink-0 w-[68px]">
+                <div class="w-[40px] h-[40px] rounded-[12px] bg-deep-plum text-warm-off-white flex items-center justify-center">
+                  <span class="font-title text-[14px] font-semibold">CD</span>
+                </div>
+                <span class="font-label text-[11px] leading-tight text-light-on-surface-variant text-center">Camila Duarte</span>
+              </div>
+              <div class="flex-1 flex flex-col gap-[10px] min-w-0">
+                <textarea rows="3" placeholder="Registre seu atendimento..." aria-label="Registre seu atendimento" class="w-full min-h-[96px] rounded-[16px] border border-[#EAE4EE] bg-warm-off-white px-[18px] py-[14px] font-body text-body-md text-deep-plum placeholder:text-light-outline focus:border-amber-ink focus:ring-0"></textarea>
+                <div class="flex justify-end">
+                  <button type="button" class="inline-flex items-center justify-center h-[34px] px-[18px] rounded-full bg-deep-plum text-warm-off-white hover:bg-amber-ink font-label text-[13px] font-semibold transition-colors duration-state-change">
+                    Enviar
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Histórico -->
+            <div class="flex flex-col gap-[14px] mt-[12px] pt-[16px] border-t border-[#EAE4EE]">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">Histórico</h3>
+
+              <!-- Registro de atendente -->
+              <div class="flex items-start gap-[14px]">
+                <div class="flex flex-col items-center gap-[6px] shrink-0 w-[68px]">
+                  <div class="w-[40px] h-[40px] rounded-[12px] bg-[#F7EEFA] border border-[#EAE4EE] text-deep-plum flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+                  </div>
+                  <span class="font-label text-[11px] leading-tight text-light-on-surface-variant text-center">Camila Duarte</span>
+                </div>
+                <div class="flex-1 flex flex-col gap-[6px] min-w-0">
+                  <div class="rounded-[18px] border border-[#EAE4EE] bg-white px-[18px] py-[12px] shadow-[0_2px_6px_rgba(30,26,34,0.04)]">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-deep-plum text-pretty">
+                      Certificado antigo removido do perfil de rede. Iniciando validação do novo perfil Wi-Fi Corporativo na estação da sala 12.
+                    </p>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 px-1 text-light-on-surface-variant">
+                    <span class="font-label text-[12px]">Infraestrutura &amp; Redes · Tecnologia da Informação</span>
+                    <span class="font-mono text-[12px] tabular-nums">09/12/2026, 09:42</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Registro do Sistema (Mirror-aligned) -->
+              <div class="flex items-start gap-[14px]">
+                <div class="flex-1 flex flex-col gap-[6px] min-w-0">
+                  <div class="rounded-[18px] border border-[#EAE4EE] bg-white px-[18px] py-[12px] shadow-[0_2px_6px_rgba(30,26,34,0.04)] text-right">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                      Demanda DM-7814 assumida por Camila Duarte para atendimento técnico.
+                    </p>
+                  </div>
+                  <div class="px-1 text-light-on-surface-variant">
+                    <span class="font-mono text-[12px] tabular-nums">09/12/2026, 05:01</span>
+                  </div>
+                </div>
+                <div class="flex flex-col items-center gap-[6px] shrink-0 w-[68px]">
+                  <div class="w-[40px] h-[40px] rounded-[12px] bg-[#F7EEFA] border border-[#EAE4EE] text-deep-plum flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">computer</span>
+                  </div>
+                  <span class="font-label text-[11px] leading-tight text-light-on-surface-variant text-center">Sistema</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="flex flex-col gap-[24px] h-full">
+          <!-- SLA Restante -->
+          <div class="rounded-md border border-[#EAE4EE] bg-warm-off-white p-[24px] flex flex-col gap-gutter-md card-shadow">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">SLA Restante</span>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
+              <span data-design-text-token="headline-lg" class="text-headline-lg text-amber-ink tabular-nums font-mono font-medium text-[12.5px] tabular-nums">9h 9min</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">43% consumido</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-light-surface-container-high overflow-hidden">
+              <div class="h-full w-2/5 rounded-full bg-amber-ink"></div>
+            </div>
+            <dl class="flex flex-col divide-y divide-[#EAE4EE] pt-gutter-xs">
+              <div class="flex items-center justify-between py-gutter-sm">
+                <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Prazo</dt>
+                <dd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-plum tabular-nums">16h úteis</dd>
+              </div>
+              <div class="flex items-center justify-between py-gutter-sm">
+                <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Início</dt>
+                <dd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-plum tabular-nums">09/12/2026, 05:01</dd>
+              </div>
+              <div class="flex items-center justify-between py-gutter-sm">
+                <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Vencimento</dt>
+                <dd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-plum tabular-nums">10/12/2026, 14:00</dd>
+              </div>
+            </dl>
+          </div>
+
+          <!-- Serviços realizados -->
+          <div class="flex-1 lg:border-l lg:border-[#EAE4EE] lg:pl-[20px] flex flex-col">
+            <div class="flex items-center justify-between gap-2 pb-[12px] border-b border-[#EAE4EE]">
+              <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-deep-plum">Serviços realizados</h2>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">3 / 5</span>
+            </div>
+
+            <!-- Single Top Dashed Add Service Pill -->
+            <div class="pt-[14px] pb-[10px]">
+              <button type="button" onclick="openAddServiceModal()" title="Adicionar serviço realizado" aria-label="Adicionar serviço realizado" class="w-full h-[42px] flex items-center gap-[10px] rounded-full border border-dashed border-[#D5CED9] bg-[#FAF5FC] px-[14px] text-[#4A454E] hover:border-amber-ink hover:text-amber-ink transition-colors duration-state-change cursor-pointer">
+                <span class="w-6 h-6 rounded-full border border-[#D5CED9] bg-white flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                </span>
+                <span class="font-label text-[13px] font-medium">Adicionar serviço</span>
+              </button>
+            </div>
+
+            <!-- Scrollable Service Feed (Newest to Oldest) -->
+            <div class="max-h-[225px] overflow-y-auto thin-scrollbar flex flex-col gap-[10px] pb-[14px] pr-[4px]">
+              <!-- Top item (newest) -->
+              <button type="button" onclick="openServiceDetailModal(&#39;instalar&#39;)" class="w-full text-left flex items-center gap-[10px] rounded-full bg-white border border-[#EAE4EE] hover:border-[#D5CED9] hover:bg-[#FAF5FC] px-[14px] py-[8px] transition-colors cursor-pointer shrink-0">
+                <span class="w-6 h-6 rounded-full bg-blue text-white flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check</span>
+                </span>
+                <div class="flex-1 min-w-0 flex flex-col">
+                  <span class="font-body text-[12.5px] font-medium text-[#1E1A22] whitespace-nowrap">Instalar certificado Wi-Fi 802.1X</span>
+                  <span class="font-label text-[11.5px] text-[#716B78] truncate">Camila Duarte · Infraestrutura</span>
+                </div>
+              </button>
+
+              <!-- Second item -->
+              <button type="button" onclick="openServiceDetailModal(&#39;remover&#39;)" class="w-full text-left flex items-center gap-[10px] rounded-full bg-[#F7EEFA]/70 border border-[#EAE4EE] hover:border-[#D5CED9] hover:bg-[#FAF5FC] px-[14px] py-[8px] transition-colors cursor-pointer shrink-0">
+                <span class="w-6 h-6 rounded-full bg-blue text-white flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check</span>
+                </span>
+                <div class="flex-1 min-w-0 flex flex-col">
+                  <span class="font-body text-[12.5px] font-medium text-[#1E1A22] whitespace-nowrap">Remover certificado expirado</span>
+                  <span class="font-label text-[11.5px] text-[#716B78] truncate">Camila Duarte · Infraestrutura</span>
+                </div>
+              </button>
+
+              <!-- Third item (oldest) -->
+              <button type="button" onclick="openServiceDetailModal(&#39;validar&#39;)" class="w-full text-left flex items-center gap-[10px] rounded-full bg-[#F7EEFA]/70 border border-[#EAE4EE] hover:border-[#D5CED9] hover:bg-[#FAF5FC] px-[14px] py-[8px] transition-colors cursor-pointer shrink-0">
+                <span class="w-6 h-6 rounded-full bg-blue text-white flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check</span>
+                </span>
+                <div class="flex-1 min-w-0 flex flex-col">
+                  <span class="font-body text-[12.5px] font-medium text-[#1E1A22] whitespace-nowrap">Validar ponto de rede e switch</span>
+                  <span class="font-label text-[11.5px] text-[#716B78] truncate">Camila Duarte · Infraestrutura</span>
+                </div>
+              </button>
+            </div>
+
+            <div class="mt-auto flex flex-col gap-[8px] pt-[14px] border-t border-[#EAE4EE]">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Progresso do atendimento</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-plum tabular-nums">60%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-light-surface-container-low overflow-hidden">
+                <div class="h-full w-3/5 rounded-full bg-success"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLA Footer Indicator -->
+      <footer class="pt-gutter-sm flex justify-end">
+        <div class="inline-flex items-center gap-gutter-sm px-gutter-xs py-gutter-xs">
+          <span class="material-symbols-outlined text-body-lg text-violet" aria-hidden="true">schedule</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant">Horário comercial SLA</span>
+          <span class="font-mono text-mono-sm text-deep-plum tabular-nums">Seg–Sex • 08h às 18h</span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Modal 1: Adicionar Serviço Realizado -->
+  <div id="add-service-modal" role="dialog" aria-modal="true" aria-labelledby="add-service-modal-title" onclick="if(event.target===this) closeAddServiceModal()" class="fixed inset-0 z-50 bg-[#1E1A22]/45 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="w-full max-w-[540px] bg-white rounded-[16px] border border-[#EAE4EE] p-[32px] shadow-2xl flex flex-col gap-[20px]">
+      <div class="flex items-start justify-between gap-4 pb-[14px] border-b border-[#EAE4EE]">
+        <div class="flex flex-col gap-1 min-w-0">
+          <h2 id="add-service-modal-title" class="font-headline text-[18px] font-bold text-[#1E1A22] leading-snug">Adicionar Serviço Realizado</h2>
+          <p class="font-body text-[13px] text-[#716B78] truncate">
+            Demanda <span class="font-mono text-[12.5px] font-medium text-[#1E1A22]">DM-7814</span> — Reinstalar certificado do Wi-Fi corporativo
+          </p>
+        </div>
+        <button type="button" onclick="closeAddServiceModal()" aria-label="Fechar modal" class="w-8 h-8 rounded-full border border-[#EAE4EE] text-[#716B78] hover:text-[#1E1A22] hover:bg-[#FAF8FB] flex items-center justify-center shrink-0 transition-colors">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-[12px]">
+        <div class="flex flex-col sm:flex-row gap-[10px]">
+          <label class="relative flex-1">
+            <span class="sr-only">Buscar serviço</span>
+            <span class="material-symbols-outlined text-[18px] text-[#716B78] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input id="service-search-input" type="text" oninput="filterCatalog()" placeholder="Buscar serviço..." class="w-full h-[36px] rounded-[8px] border border-[#D5CED9] bg-white pl-9 pr-3 font-body text-[13px] text-[#1E1A22] placeholder:text-[#716B78] focus:border-[#9C2800] focus:ring-0">
+          </label>
+          <label class="sm:w-[215px] shrink-0">
+            <span class="sr-only">Grupo de serviços</span>
+            <select id="service-group-filter" onchange="filterCatalog()" class="w-full h-[36px] rounded-[8px] border border-[#D5CED9] bg-white px-3 font-body text-[13px] text-[#4A454E] focus:border-[#9C2800] focus:ring-0">
+              <option value="Todos" selected>Grupo de serviços: Todos</option>
+              <option value="Hardware">Hardware</option>
+              <option value="Software">Software</option>
+              <option value="Rede">Rede</option>
+              <option value="Sistemas">Sistemas</option>
+              <option value="Acessos">Acessos</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="catalog-list" role="radiogroup" aria-label="Serviços do catálogo" class="flex flex-col gap-[6px] max-h-[168px] overflow-y-auto pr-[2px]">
+          <button type="button" data-service="Remover certificado expirado" data-group="Rede" onclick="selectCatalogItem(this)" class="catalog-item w-full flex items-center justify-between gap-3 rounded-[10px] border border-[#EAE4EE] bg-white hover:bg-[#FAF8FB] px-[12px] py-[9px] text-left transition-colors">
+            <span class="flex items-center gap-[10px] min-w-0">
+              <span class="item-radio w-4 h-4 rounded-full border border-[#D5CED9] bg-white flex items-center justify-center shrink-0"></span>
+              <span class="font-body text-[13px] font-medium text-[#1E1A22] truncate">Remover certificado expirado</span>
+            </span>
+            <span class="inline-flex items-center px-[8px] py-[2px] rounded-full bg-[#DBEAFE] text-[#1E40AF] font-label text-[11px] font-medium shrink-0">Rede</span>
+          </button>
+
+          <button type="button" data-service="Instalar certificado Wi-Fi 802.1X" data-group="Rede" onclick="selectCatalogItem(this)" class="catalog-item w-full flex items-center justify-between gap-3 rounded-[10px] border border-[#9C2800] bg-[#FAF5FC] px-[12px] py-[9px] text-left transition-colors" aria-checked="true">
+            <span class="flex items-center gap-[10px] min-w-0">
+              <span class="item-radio w-4 h-4 rounded-full border border-[#9C2800] bg-[#9C2800] text-white flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[12px]" aria-hidden="true">check</span>
+              </span>
+              <span class="font-body text-[13px] font-semibold text-[#1E1A22] truncate">Instalar certificado Wi-Fi 802.1X</span>
+            </span>
+            <span class="inline-flex items-center px-[8px] py-[2px] rounded-full bg-[#DBEAFE] text-[#1E40AF] font-label text-[11px] font-medium shrink-0">Rede</span>
+          </button>
+
+          <button type="button" data-service="Testar autenticação corporativa" data-group="Acessos" onclick="selectCatalogItem(this)" class="catalog-item w-full flex items-center justify-between gap-3 rounded-[10px] border border-[#EAE4EE] bg-white hover:bg-[#FAF8FB] px-[12px] py-[9px] text-left transition-colors">
+            <span class="flex items-center gap-[10px] min-w-0">
+              <span class="item-radio w-4 h-4 rounded-full border border-[#D5CED9] bg-white flex items-center justify-center shrink-0"></span>
+              <span class="font-body text-[13px] font-medium text-[#1E1A22] truncate">Testar autenticação corporativa</span>
+            </span>
+            <span class="inline-flex items-center px-[8px] py-[2px] rounded-full bg-[#EDE9FE] text-[#5B21B6] font-label text-[11px] font-medium shrink-0">Acessos</span>
+          </button>
+
+          <button type="button" data-service="Atualizar driver da placa wireless" data-group="Hardware" onclick="selectCatalogItem(this)" class="catalog-item w-full flex items-center justify-between gap-3 rounded-[10px] border border-[#EAE4EE] bg-white hover:bg-[#FAF8FB] px-[12px] py-[9px] text-left transition-colors">
+            <span class="flex items-center gap-[10px] min-w-0">
+              <span class="item-radio w-4 h-4 rounded-full border border-[#D5CED9] bg-white flex items-center justify-center shrink-0"></span>
+              <span class="font-body text-[13px] font-medium text-[#1E1A22] truncate">Atualizar driver da placa wireless</span>
+            </span>
+            <span class="inline-flex items-center px-[8px] py-[2px] rounded-full bg-[#FFEDD5] text-[#9A3412] font-label text-[11px] font-medium shrink-0">Hardware</span>
+          </button>
+        </div>
+
+        <div id="quick-create-box" class="hidden flex-col gap-2 rounded-[10px] border border-dashed border-[#D5CED9] bg-[#FAF8FB] p-[12px]">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-body text-[12.5px] text-[#716B78]">Nenhum serviço encontrado no catálogo ativo.</span>
+            <span class="inline-flex items-center px-[8px] py-[2px] rounded-full bg-[#FEF3C7] text-[#92400E] font-label text-[11px] font-medium shrink-0">Pendente de classificação</span>
+          </div>
+          <button type="button" onclick="quickCreateService()" class="w-full inline-flex items-center justify-center gap-2 h-[36px] px-3 rounded-full border border-[#D5CED9] bg-white hover:bg-[#FAF5FC] font-label text-[13px] font-semibold text-[#1E1A22] transition-colors">
+            <span class="material-symbols-outlined text-[17px] text-[#9C2800]" aria-hidden="true">add_circle</span>
+            <span id="quick-create-label">Cadastrar novo serviço: ...</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-[12px] pt-[4px] border-t border-[#EAE4EE]">
+        <label class="flex flex-col gap-1 pt-[8px]">
+          <span class="font-label text-[12px] font-medium text-[#4A454E]">Data e hora de início</span>
+          <input type="text" value="09/12/2026, 09:45" class="h-[36px] rounded-[8px] border border-[#D5CED9] bg-white px-3 font-mono text-[13px] text-[#1E1A22] focus:border-[#9C2800] focus:ring-0 tabular-nums">
+        </label>
+        <div class="flex flex-col gap-1 pt-[8px]">
+          <span class="font-label text-[12px] font-medium text-[#4A454E]">Situação inicial</span>
+          <label class="h-[36px] rounded-[8px] border border-[#EAE4EE] bg-[#FAF8FB] px-3 flex items-center gap-2.5 cursor-pointer select-none">
+            <input type="checkbox" checked class="w-4 h-4 rounded-[4px] border-[#D5CED9] text-[#9C2800] focus:ring-0">
+            <span class="font-body text-[13px] text-[#1E1A22]">Marcar como realizado</span>
+          </label>
+        </div>
+      </div>
+
+      <label class="flex flex-col gap-1">
+        <span class="font-label text-[12px] font-medium text-[#4A454E]">Observação técnica (opcional)</span>
+        <textarea placeholder="Descreva ajustes realizados, porta, estação ou evidências..." class="h-[72px] min-h-[72px] rounded-[10px] border border-[#D5CED9] bg-white px-3 py-2 font-body text-[13px] text-[#1E1A22] placeholder:text-[#716B78] focus:border-[#9C2800] focus:ring-0 resize-none"></textarea>
+      </label>
+
+      <div class="flex items-center justify-end gap-[10px] pt-[12px] border-t border-[#EAE4EE]">
+        <button type="button" onclick="closeAddServiceModal()" class="inline-flex items-center justify-center h-[36px] px-[18px] rounded-full border border-[#D5CED9] bg-white hover:bg-[#FAF8FB] font-label text-[13px] font-semibold text-[#4A454E] transition-colors">
+          Cancelar
+        </button>
+        <button type="button" onclick="closeAddServiceModal()" class="inline-flex items-center justify-center h-[36px] px-[20px] rounded-full bg-[#9C2800] hover:bg-[#7A1F00] font-label text-[13px] font-semibold text-white transition-colors">
+          Adicionar serviço
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Detalhes do Serviço Realizado -->
+  <div id="detail-service-modal" role="dialog" aria-modal="true" aria-labelledby="detail-service-modal-title" onclick="if(event.target===this) closeServiceDetailModal()" class="fixed inset-0 z-50 bg-[#1E1A22]/45 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="w-full max-w-[540px] bg-white rounded-[16px] border border-[#EAE4EE] p-[32px] shadow-2xl flex flex-col gap-[20px]">
+      <div class="flex items-start justify-between gap-4">
+        <div class="flex flex-col gap-2 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="detail-service-group" class="inline-flex items-center px-[10px] py-[2px] rounded-full bg-[#DBEAFE] text-[#1E40AF] font-label text-[11.5px] font-semibold">Rede</span>
+            <span id="detail-service-readonly" class="hidden items-center px-[10px] py-[2px] rounded-full bg-[#F1E8F4] text-[#4A454E] font-label text-[11.5px] font-medium">Somente leitura</span>
+          </div>
+          <h2 id="detail-service-modal-title" class="font-headline text-[18px] font-bold text-[#1E1A22] leading-snug">Validar ponto de rede e switch</h2>
+        </div>
+        <button type="button" onclick="closeServiceDetailModal()" aria-label="Fechar modal" class="w-8 h-8 rounded-full border border-[#EAE4EE] text-[#716B78] hover:text-[#1E1A22] hover:bg-[#FAF8FB] flex items-center justify-center shrink-0 transition-colors">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <dl class="border-y border-[#EAE4EE] py-[12px] grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto_auto] divide-y sm:divide-y-0 sm:divide-x divide-[#EAE4EE] gap-y-3 sm:gap-y-0">
+        <div class="flex flex-col gap-[2px] sm:pr-[12px] min-w-0">
+          <dt class="font-label text-[11px] text-[#716B78]">Responsável</dt>
+          <dd id="detail-service-owner" class="font-body text-[12.5px] font-semibold text-[#1E1A22] truncate">Camila Duarte</dd>
+        </div>
+        <div class="flex flex-col gap-[2px] sm:px-[12px] min-w-0">
+          <dt class="font-label text-[11px] text-[#716B78]">Equipe</dt>
+          <dd id="detail-service-team" class="font-body text-[12.5px] font-semibold text-[#1E1A22] truncate">Infraestrutura &amp; Redes</dd>
+        </div>
+        <div class="flex flex-col gap-[2px] sm:px-[12px]">
+          <dt class="font-label text-[11px] text-[#716B78]">Início</dt>
+          <dd id="detail-service-start" class="font-mono text-[11.5px] font-medium text-[#1E1A22] tabular-nums whitespace-nowrap">09/12/2026, 09:30</dd>
+        </div>
+        <div class="flex flex-col gap-[2px] sm:pl-[12px]">
+          <dt class="font-label text-[11px] text-[#716B78]">Conclusão</dt>
+          <dd id="detail-service-end" class="font-mono text-[11.5px] font-medium text-[#1E1A22] tabular-nums whitespace-nowrap">09/12/2026, 09:42</dd>
+        </div>
+      </dl>
+
+      <div class="flex flex-col gap-[16px]">
+        <div class="flex flex-col gap-[6px]">
+          <span class="font-label text-[12px] text-[#716B78]">Descrição do serviço</span>
+          <p id="detail-service-desc" class="font-body text-[13.5px] leading-relaxed text-[#1E1A22]">Verificação física da porta no switch de acesso e teste de link ativo.</p>
+        </div>
+        <div class="border-t border-[#EAE4EE] pt-[16px] flex flex-col gap-[6px]">
+          <span class="font-label text-[12px] text-[#716B78]">Registro técnico do atendimento</span>
+          <p id="detail-service-notes" class="font-body text-[13.5px] leading-relaxed text-[#1E1A22]">Porta 14 validada sem perda de pacotes.</p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-[10px] pt-[12px] border-t border-[#EAE4EE]">
+        <button id="detail-service-delete" type="button" onclick="closeServiceDetailModal()" class="inline-flex items-center justify-center h-[36px] px-[18px] rounded-full border border-[#FCA5A5] bg-white hover:bg-[#FEF2F2] font-label text-[13px] font-semibold text-[#991B1B] transition-colors">
+          Excluir
+        </button>
+        <button type="button" onclick="closeServiceDetailModal()" class="ml-auto inline-flex items-center justify-center h-[36px] px-[18px] rounded-full border border-[#D5CED9] bg-white hover:bg-[#FAF8FB] font-label text-[13px] font-semibold text-[#4A454E] transition-colors">
+          Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var SERVICE_DETAILS = {
+      validar: {
+        title: 'Validar ponto de rede e switch',
+        group: 'Rede',
+        owner: 'Camila Duarte',
+        team: 'Infraestrutura & Redes',
+        start: '09/12/2026, 09:30',
+        end: '09/12/2026, 09:42',
+        desc: 'Verificação física da porta no switch de acesso e teste de link ativo.',
+        notes: 'Porta 14 validada sem perda de pacotes.',
+        readOnly: true
+      },
+      remover: {
+        title: 'Remover certificado expirado',
+        group: 'Rede',
+        owner: 'Camila Duarte',
+        team: 'Infraestrutura & Redes',
+        start: '09/12/2026, 09:43',
+        end: '09/12/2026, 09:51',
+        desc: 'Remoção de certificados digitais vencidos do repositório local da estação.',
+        notes: 'Certificado raiz antigo removido via gerenciador local.',
+        readOnly: false
+      },
+      instalar: {
+        title: 'Instalar certificado Wi-Fi 802.1X',
+        group: 'Rede',
+        owner: 'Camila Duarte',
+        team: 'Infraestrutura & Redes',
+        start: '09/12/2026, 09:52',
+        end: '09/12/2026, 10:04',
+        desc: 'Importação e vinculação do certificado corporativo 802.1X no perfil de rede.',
+        notes: 'Perfil corporativo validado com autenticação automática.',
+        readOnly: false
+      }
+    };
+
+    function openAddServiceModal() {
+      var modal = document.getElementById('add-service-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeAddServiceModal() {
+      var modal = document.getElementById('add-service-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    function openServiceDetailModal(key) {
+      var data = SERVICE_DETAILS[key] || SERVICE_DETAILS.validar;
+      document.getElementById('detail-service-modal-title').textContent = data.title;
+      document.getElementById('detail-service-group').textContent = data.group;
+      document.getElementById('detail-service-owner').textContent = data.owner;
+      document.getElementById('detail-service-team').textContent = data.team;
+      document.getElementById('detail-service-start').textContent = data.start;
+      document.getElementById('detail-service-end').textContent = data.end;
+      document.getElementById('detail-service-desc').textContent = data.desc;
+      document.getElementById('detail-service-notes').textContent = data.notes;
+      var ro = document.getElementById('detail-service-readonly');
+      var del = document.getElementById('detail-service-delete');
+      if (data.readOnly) {
+        ro.classList.remove('hidden');
+        ro.classList.add('inline-flex');
+        del.classList.add('hidden');
+      } else {
+        ro.classList.add('hidden');
+        ro.classList.remove('inline-flex');
+        del.classList.remove('hidden');
+      }
+      var modal = document.getElementById('detail-service-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeServiceDetailModal() {
+      var modal = document.getElementById('detail-service-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    function selectCatalogItem(btn) {
+      document.querySelectorAll('.catalog-item').forEach(function(item) {
+        item.classList.remove('border-[#9C2800]', 'bg-[#FAF5FC]');
+        item.classList.add('border-[#EAE4EE]', 'bg-white');
+        item.setAttribute('aria-checked', 'false');
+        var radio = item.querySelector('.item-radio');
+        radio.className = 'item-radio w-4 h-4 rounded-full border border-[#D5CED9] bg-white flex items-center justify-center shrink-0';
+        radio.innerHTML = '';
+        var title = item.querySelector('span.font-body');
+        if (title) { title.classList.remove('font-semibold'); title.classList.add('font-medium'); }
+      });
+      btn.classList.remove('border-[#EAE4EE]', 'bg-white');
+      btn.classList.add('border-[#9C2800]', 'bg-[#FAF5FC]');
+      btn.setAttribute('aria-checked', 'true');
+      var activeRadio = btn.querySelector('.item-radio');
+      activeRadio.className = 'item-radio w-4 h-4 rounded-full border border-[#9C2800] bg-[#9C2800] text-white flex items-center justify-center shrink-0';
+      activeRadio.innerHTML = '<span class="material-symbols-outlined text-[12px]" aria-hidden="true">check</span>';
+      var activeTitle = btn.querySelector('span.font-body');
+      if (activeTitle) { activeTitle.classList.remove('font-medium'); activeTitle.classList.add('font-semibold'); }
+    }
+    function filterCatalog() {
+      var query = document.getElementById('service-search-input').value.trim().toLowerCase();
+      var group = document.getElementById('service-group-filter').value;
+      var visibleCount = 0;
+      document.querySelectorAll('.catalog-item').forEach(function(item) {
+        var name = item.getAttribute('data-service').toLowerCase();
+        var itemGroup = item.getAttribute('data-group');
+        if ((!query || name.indexOf(query) !== -1) && (group === 'Todos' || itemGroup === group)) {
+          item.classList.remove('hidden');
+          visibleCount++;
+        } else {
+          item.classList.add('hidden');
+        }
+      });
+      var quickBox = document.getElementById('quick-create-box');
+      if (visibleCount === 0 && query.length > 0) {
+        quickBox.classList.remove('hidden');
+        quickBox.classList.add('flex');
+        document.getElementById('quick-create-label').textContent = 'Cadastrar novo serviço: ' + document.getElementById('service-search-input').value.trim();
+      } else {
+        quickBox.classList.add('hidden');
+        quickBox.classList.remove('flex');
+      }
+    }
+    function quickCreateService() {
+      var rawName = document.getElementById('service-search-input').value.trim();
+      if (!rawName) return;
+      var list = document.getElementById('catalog-list');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('data-service', rawName);
+      btn.setAttribute('data-group', 'Pendente');
+      btn.className = 'catalog-item w-full flex items-center justify-between gap-3 rounded-[10px] border border-[#9C2800] bg-[#FAF5FC] px-[12px] py-[9px] text-left transition-colors';
+      btn.onclick = function() { selectCatalogItem(btn); };
+      btn.innerHTML =
+        '<span class="flex items-center gap-[10px] min-w-0">' +
+          '<span class="item-radio w-4 h-4 rounded-full border border-[#9C2800] bg-[#9C2800] text-white flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[12px]" aria-hidden="true">check</span></span>' +
+          '<span class="font-body text-[13px] font-semibold text-[#1E1A22] truncate"></span>' +
+        '</span>' +
+        '<span class="inline-flex items-center px-[8px] py-[2px] rounded-full bg-[#FEF3C7] text-[#92400E] font-label text-[11px] font-medium shrink-0">Pendente de classificação</span>';
+      btn.querySelector('span.font-body').textContent = rawName;
+      list.prepend(btn);
+      selectCatalogItem(btn);
+      document.getElementById('service-search-input').value = '';
+      document.getElementById('service-group-filter').value = 'Todos';
+      filterCatalog();
+    }
+    function openSendValidationModal() {
+      var modal = document.getElementById('send-validation-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeSendValidationModal() {
+      var modal = document.getElementById('send-validation-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeAddServiceModal();
+        closeServiceDetailModal();
+        closeSendValidationModal();
+      }
+    });
+  </script>
+
+  <!-- Modal 3: Enviar para validação -->
+  <div id="send-validation-modal" role="dialog" aria-modal="true" aria-labelledby="send-validation-modal-title" onclick="if(event.target===this) closeSendValidationModal()" class="fixed inset-0 z-50 bg-[#1E1A22]/45 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="w-full max-w-[480px] bg-white rounded-[16px] border border-[#EAE4EE] p-[32px] shadow-2xl flex flex-col gap-[20px]">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-[12px] min-w-0">
+          <span style="clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);" class="inline-flex items-center h-[28px] pl-[12px] pr-[16px] rounded-l-[4px] bg-[#DBEAFE] text-[#1E40AF] font-mono text-[12.5px] font-semibold tracking-tight whitespace-nowrap shrink-0">DM-7814</span>
+          <h2 id="send-validation-modal-title" class="font-headline text-[18px] font-bold text-[#1E1A22] leading-snug">Enviar para validação</h2>
+        </div>
+        <button type="button" onclick="closeSendValidationModal()" aria-label="Fechar modal" class="w-8 h-8 rounded-full border border-[#EAE4EE] text-[#716B78] hover:text-[#1E1A22] hover:bg-[#FAF8FB] flex items-center justify-center shrink-0 transition-colors">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <p class="font-body text-[13.5px] leading-relaxed text-[#4A454E]">
+        Ao confirmar o envio, o atendimento técnico desta demanda será encerrado e ela seguirá para a Central de Triagem validar a resolução (alterando o status para <span class="inline-flex items-center px-[8px] py-[1px] rounded-full bg-[#FEF3C7] text-[#92400E] font-label text-[11.5px] font-medium align-baseline">Em validação</span>).
+      </p>
+
+      <dl class="border-y border-[#EAE4EE] py-[12px] flex flex-col gap-[10px]">
+        <div class="flex items-baseline justify-between gap-4">
+          <dt class="font-label text-[12px] text-[#716B78] shrink-0">Demanda</dt>
+          <dd class="font-body text-[13px] font-semibold text-[#1E1A22] text-right truncate">Reinstalar certificado do Wi-Fi corporativo</dd>
+        </div>
+        <div class="flex items-baseline justify-between gap-4">
+          <dt class="font-label text-[12px] text-[#716B78] shrink-0">Ticket vinculado</dt>
+          <dd class="font-mono text-[12.5px] font-medium text-[#1E1A22] tabular-nums">TK-2493</dd>
+        </div>
+        <div class="flex items-baseline justify-between gap-4">
+          <dt class="font-label text-[12px] text-[#716B78] shrink-0">Serviços realizados</dt>
+          <dd class="font-body text-[13px] font-medium text-[#1E1A22] tabular-nums">3 registrados <span class="font-mono text-[12px] text-[#716B78]">(60%)</span></dd>
+        </div>
+      </dl>
+
+      <div class="flex items-center justify-end gap-[10px] pt-[4px]">
+        <button type="button" onclick="closeSendValidationModal()" class="inline-flex items-center justify-center h-[36px] px-[18px] rounded-full border border-[#D5CED9] bg-white hover:bg-[#FAF8FB] font-label text-[13px] font-semibold text-[#4A454E] transition-colors">
+          Cancelar
+        </button>
+        <button type="button" onclick="closeSendValidationModal()" class="inline-flex items-center justify-center h-[36px] px-[20px] rounded-full bg-[#9C2800] hover:bg-[#7A1F00] font-label text-[13px] font-semibold text-white transition-colors">
+          Confirmar envio
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,389 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visão Geral — Usuário Não Alocado — Lufus Helpdesk</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        // Brand & Eclipse tokens (PDF Sections 1.4 & 2.1)
+        'brand-burgundy': '#9C2800',
+        'brand-burgundy-hover': '#7A1F00',
+        'brand-blush': '#FFEDE8',
+        'eclipse-obsidian': '#141016',
+        'eclipse-coral': '#FF5C26',
+        'eclipse-teal': '#188E98',
+        'eclipse-amber': '#FFB067',
+        'eclipse-alabaster': '#EFECE8',
+
+        // Legacy/Alias tokens preserved for existing screens compatibility
+        'deep-plum': '#141016',
+        'dark-plum': '#241D28',
+        'warm-cream': '#FAF8FB',
+        'warm-off-white': '#FFFFFF',
+        'sand': '#D5CED9',
+        'amber': '#FFB067',
+        'coral': '#FF5C26',
+        'turquoise': '#188E98',
+        'blue': '#4D44E3',
+        'violet': '#4D44E3',
+        'success': '#166534',
+        'success-bg': '#DCFCE7',
+        'amber-bg': '#FEF3C7',
+        'amber-ink': '#92400E',
+        'coral-bg': '#FEF2F2',
+        'coral-ink': '#B91C1C',
+        'turquoise-bg': '#F0FDFA',
+        'turquoise-ink': '#0F766E',
+        'blue-bg': '#DBEAFE',
+        'blue-ink': '#1E40AF',
+        'violet-bg': '#EDE9FE',
+        'violet-ink': '#5B21B6',
+        'ticket-success': '#166534',
+        'ticket-success-label': '#166534',
+        'ticket-warning': '#92400E',
+        'ticket-warning-label': '#92400E',
+        'ticket-primary': '#1E40AF',
+        'ticket-primary-label': '#1E40AF',
+        'ticket-danger': '#B91C1C',
+
+        // Semantic Light Theme Tokens (PDF Section 2.1)
+        'light-primary': '#9C2800',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBD1',
+        'light-on-primary-container': '#3B0900',
+        'light-secondary': '#006971',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F0FDFA',
+        'light-on-secondary-container': '#0F766E',
+        'light-tertiary': '#141016',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEF2F2',
+        'light-on-error-container': '#B91C1C',
+        'light-warning': '#92400E',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#92400E',
+        'light-success': '#166534',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#166534',
+        'light-info': '#1E40AF',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#DBEAFE',
+        'light-on-info-container': '#1E40AF',
+        'light-background': '#FAF8FB',
+        'light-on-background': '#1E1A22',
+        'light-surface': '#FAF8FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7EEFA',
+        'light-surface-container': '#F1E8F4',
+        'light-surface-container-high': '#EAE1ED',
+        'light-surface-container-highest': '#E3DAE6',
+        'light-on-surface': '#1E1A22',
+        'light-on-surface-variant': '#4A454E',
+        'light-outline': '#7B757F',
+        'light-outline-variant': '#D5CED9',
+
+        // Dark Theme Tokens
+        'dark-primary': '#188E98',
+        'dark-on-primary': '#002023',
+        'dark-error': '#FFB4AB',
+        'dark-background': '#141016',
+        'dark-on-background': '#FFFFFF',
+        'dark-surface': '#141016',
+        'dark-surface-container-lowest': '#0D0B0E',
+        'dark-surface-container-low': '#1E1A22',
+        'dark-surface-container': '#241D28',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#D5CED9',
+        'dark-outline': '#7B757F',
+        'dark-outline-variant': '#332F38',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '7px',
+        'gutter-md': '10px',
+        'gutter-lg': '14px',
+        'gutter-xl': '18px',
+        'section': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+        'brand': ['"Bebas Neue"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['19px', { lineHeight: '25px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13.5px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12.5px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Mulish:wght@600;700;800&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .card-shadow { box-shadow: 0 0.5px 4px 0 rgba(40, 12, 26, 0.10), 0 0.5px 1.5px 0 rgba(40, 12, 26, 0.06); }
+  </style>
+</head>
+<body class="bg-deep-plum text-deep-plum font-body antialiased">
+  <div class="min-h-[1024px] flex bg-deep-plum p-gutter-md gap-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Sidebar -->
+    <aside class="w-60 shrink-0 flex flex-col justify-between py-gutter-md px-gutter-sm text-warm-off-white">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center gap-gutter-md px-gutter-sm">
+          <div class="w-9 h-9 rounded-full bg-turquoise text-deep-plum flex items-center justify-center font-headline text-title-lg shrink-0">L</div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-warm-off-white leading-tight">Lufus</span>
+            <span data-design-text-token="label-sm" class="font-body text-label-sm text-sand">Helpdesk</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-md font-label text-label-sm uppercase tracking-wider text-sand/70">Navegação</span>
+            <nav aria-label="Navegação principal" class="flex flex-col gap-gutter-xs">
+              <a href="#" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full bg-dark-plum text-warm-off-white border border-turquoise/40 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg text-turquoise" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">grid_view</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Visão Geral</span>
+              </a>
+            </nav>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-md font-label text-label-sm uppercase tracking-wider text-sand/70">Recursos</span>
+            <nav aria-label="Recursos" class="flex flex-col gap-gutter-xs">
+              <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-sand hover:bg-dark-plum transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu_book</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Wiki</span>
+              </a>
+              <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-sand hover:bg-dark-plum transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">help</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Ajuda</span>
+              </a>
+            </nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-gutter-md border-t border-dark-plum">
+        <a href="../my-profile/MyProfile.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded hover:bg-dark-plum/70 transition-colors duration-state-change">
+          <div class="w-9 h-9 rounded-full bg-amber-ink text-warm-off-white flex items-center justify-center font-label text-label-sm shrink-0">BC</div>
+          <div class="min-w-0 flex-1">
+            <p class="font-label text-label-lg text-warm-off-white truncate">Beatriz Costa</p>
+            <p class="font-body text-label-sm text-sand truncate">Não alocado</p>
+          </div>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Warm Off-White Canvas -->
+    <main class="flex-1 bg-warm-off-white rounded-xl border border-sand flex flex-col justify-between gap-[24px] min-w-0 w-full max-w-[1260px] mx-auto px-[32px] py-[28px]">
+      <div class="flex flex-col gap-gutter-lg">
+        <!-- Top Header -->
+        <header class="flex flex-wrap items-center justify-between gap-gutter-lg border-b border-sand pb-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-md text-deep-plum font-bold ">Visão Geral</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              Acompanhe o status da sua conta e alocação operacional.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-gutter-md shrink-0">
+            <div class="flex items-center gap-gutter-sm rounded-full border border-sand bg-light-surface-container-low pl-gutter-xs pr-gutter-md py-gutter-xs">
+              <span class="w-8 h-8 rounded-full bg-amber-ink text-warm-off-white flex items-center justify-center shrink-0">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">BC</span>
+              </span>
+              <div class="flex flex-col">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-deep-plum leading-tight">Beatriz Costa</span>
+                <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant leading-tight">Não alocado</span>
+              </div>
+            </div>
+            <a href="../auth-login/Login.html" class="px-gutter-md py-gutter-sm rounded-full border border-sand bg-warm-off-white text-deep-plum hover:bg-warm-cream transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Sair</span>
+            </a>
+          </div>
+        </header>
+
+        <!-- 2-Column Card Layout -->
+        <section class="grid grid-cols-12 gap-gutter-lg items-start">
+          <!-- Left 8 Columns -->
+          <div class="col-span-12 lg:col-span-8 flex flex-col gap-gutter-lg">
+            <!-- Main Status Card -->
+            <div class="rounded-lg border border-sand bg-warm-off-white card-shadow p-[24px] flex flex-col items-center text-center gap-gutter-md">
+              <div class="w-12 h-12 rounded-full bg-coral-bg text-coral-ink flex items-center justify-center">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">person_off</span>
+              </div>
+              <div class="flex flex-col items-center gap-gutter-xs">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-deep-plum">
+                  Nenhuma função operacional atribuída
+                </h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant max-w-lg text-pretty">
+                  Sua conta está ativa no Lufus Helpdesk, mas ainda não foi alocada a um departamento, equipe ou função operacional. Solicite ao Gerente ou Administrador a definição do seu escopo.
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center justify-center gap-gutter-sm pt-gutter-xs">
+                <a href="../my-profile/MyProfile.html" class="inline-flex items-center gap-gutter-sm px-gutter-xl py-gutter-sm rounded-full bg-amber-ink text-warm-off-white hover:bg-deep-plum transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Acessar Meu Perfil</span>
+                </a>
+                <a href="#" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full border border-sand bg-light-surface-container-low text-deep-plum hover:bg-warm-cream transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu_book</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Guia de Primeiro Acesso</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Onboarding / Allocation Steps Card -->
+            <div class="rounded-lg border border-sand bg-light-surface-container-low p-gutter-lg flex flex-col gap-gutter-md card-shadow">
+              <div class="flex items-center justify-between gap-gutter-md">
+                <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-deep-plum">Acompanhamento da liberação</h2>
+                <span class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-amber-bg text-amber-ink font-label text-label-sm">Etapa 2 de 3</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+                <div class="rounded-md border border-sand bg-warm-off-white p-[24px] flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-xs text-success">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Concluído</span>
+                  </div>
+                  <p data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">1. Conta ativada</p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Seu acesso corporativo já está validado.</p>
+                </div>
+
+                <div class="rounded-md border border-amber bg-warm-off-white p-gutter-md flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-xs text-amber-ink">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">schedule</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Em andamento</span>
+                  </div>
+                  <p data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">2. Alocação pela gestão</p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Aguardando vínculo a departamento e equipe.</p>
+                </div>
+
+                <div class="rounded-md border border-sand bg-warm-off-white p-[24px] flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-xs text-light-on-surface-variant">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Aguardando</span>
+                  </div>
+                  <p data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">3. Acesso às filas</p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Tickets e demandas serão liberados após alocação.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right 4 Columns -->
+          <div class="col-span-12 lg:col-span-4 flex flex-col gap-gutter-lg">
+            <!-- Dados da conta -->
+            <div class="rounded-lg border border-sand bg-warm-off-white card-shadow p-[24px] flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-deep-plum">Dados da conta</h2>
+                <span class="w-8 h-8 rounded-full bg-amber-bg text-amber-ink flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">badge</span>
+                </span>
+              </div>
+              <dl class="flex flex-col divide-y divide-sand">
+                <div class="flex items-center justify-between py-gutter-sm gap-gutter-md">
+                  <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Status</dt>
+                  <dd>
+                    <span class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-success-bg text-success font-label text-label-sm">Ativo</span>
+                  </dd>
+                </div>
+                <div class="flex items-center justify-between py-gutter-sm gap-gutter-md">
+                  <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Departamento</dt>
+                  <dd data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">Não definido</dd>
+                </div>
+                <div class="flex items-center justify-between py-gutter-sm gap-gutter-md">
+                  <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Equipe</dt>
+                  <dd data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">Não definida</dd>
+                </div>
+                <div class="flex items-center justify-between py-gutter-sm gap-gutter-md">
+                  <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Função</dt>
+                  <dd data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">Não atribuída</dd>
+                </div>
+              </dl>
+            </div>
+
+            <!-- Suporte para alocação -->
+            <div class="rounded-lg border border-sand bg-light-surface-container-low p-gutter-lg flex flex-col gap-gutter-sm card-shadow">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-lg text-violet" aria-hidden="true">support_agent</span>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">Precisa agilizar sua alocação?</h2>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                Entre em contato com o gestor da sua área ou com a administração para vincular seu perfil à equipe correta.
+              </p>
+              <a href="#" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-amber-ink hover:underline pt-gutter-xs">
+                <span>Abrir central de ajuda</span>
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- SLA Footer Pill -->
+      <footer class="pt-gutter-sm flex justify-end">
+        <div class="inline-flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-body-lg text-violet" aria-hidden="true">schedule</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant">Horário comercial SLA</span>
+          <span class="font-mono text-mono-sm text-deep-plum tabular-nums">Seg–Sex • 08h às 18h</span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+
+</body></html>

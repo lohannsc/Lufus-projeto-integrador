@@ -1,0 +1,661 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lufus Helpdesk — Consulta (Proposta)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        // Brand & Eclipse tokens (PDF Sections 1.4 & 2.1)
+        'brand-burgundy': '#9C2800',
+        'brand-burgundy-hover': '#7A1F00',
+        'brand-blush': '#FFEDE8',
+        'eclipse-obsidian': '#141016',
+        'eclipse-coral': '#FF5C26',
+        'eclipse-teal': '#188E98',
+        'eclipse-amber': '#FFB067',
+        'eclipse-alabaster': '#EFECE8',
+
+        // Legacy/Alias tokens preserved for existing screens compatibility
+        'deep-plum': '#141016',
+        'dark-plum': '#241D28',
+        'warm-cream': '#FAF8FB',
+        'warm-off-white': '#FFFFFF',
+        'sand': '#D5CED9',
+        'amber': '#FFB067',
+        'coral': '#FF5C26',
+        'turquoise': '#188E98',
+        'blue': '#4D44E3',
+        'violet': '#4D44E3',
+        'success': '#166534',
+        'success-bg': '#DCFCE7',
+        'amber-bg': '#FEF3C7',
+        'amber-ink': '#92400E',
+        'coral-bg': '#FEF2F2',
+        'coral-ink': '#B91C1C',
+        'turquoise-bg': '#F0FDFA',
+        'turquoise-ink': '#0F766E',
+        'blue-bg': '#DBEAFE',
+        'blue-ink': '#1E40AF',
+        'violet-bg': '#EDE9FE',
+        'violet-ink': '#5B21B6',
+        'ticket-success': '#166534',
+        'ticket-success-label': '#166534',
+        'ticket-warning': '#92400E',
+        'ticket-warning-label': '#92400E',
+        'ticket-primary': '#1E40AF',
+        'ticket-primary-label': '#1E40AF',
+        'ticket-danger': '#B91C1C',
+
+        // Semantic Light Theme Tokens (PDF Section 2.1)
+        'light-primary': '#9C2800',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBD1',
+        'light-on-primary-container': '#3B0900',
+        'light-secondary': '#006971',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F0FDFA',
+        'light-on-secondary-container': '#0F766E',
+        'light-tertiary': '#141016',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEF2F2',
+        'light-on-error-container': '#B91C1C',
+        'light-warning': '#92400E',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#92400E',
+        'light-success': '#166534',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#166534',
+        'light-info': '#1E40AF',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#DBEAFE',
+        'light-on-info-container': '#1E40AF',
+        'light-background': '#FAF8FB',
+        'light-on-background': '#1E1A22',
+        'light-surface': '#FAF8FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7EEFA',
+        'light-surface-container': '#F1E8F4',
+        'light-surface-container-high': '#EAE1ED',
+        'light-surface-container-highest': '#E3DAE6',
+        'light-on-surface': '#1E1A22',
+        'light-on-surface-variant': '#4A454E',
+        'light-outline': '#7B757F',
+        'light-outline-variant': '#D5CED9',
+
+        // Dark Theme Tokens
+        'dark-primary': '#188E98',
+        'dark-on-primary': '#002023',
+        'dark-error': '#FFB4AB',
+        'dark-background': '#141016',
+        'dark-on-background': '#FFFFFF',
+        'dark-surface': '#141016',
+        'dark-surface-container-lowest': '#0D0B0E',
+        'dark-surface-container-low': '#1E1A22',
+        'dark-surface-container': '#241D28',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#D5CED9',
+        'dark-outline': '#7B757F',
+        'dark-outline-variant': '#332F38',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '7px',
+        'gutter-md': '10px',
+        'gutter-lg': '14px',
+        'gutter-xl': '18px',
+        'section': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+        'brand': ['"Bebas Neue"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['19px', { lineHeight: '25px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13.5px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12.5px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Mulish:wght@600;700;800&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .card-shadow { box-shadow: 0 0.5px 4px 0 rgba(40, 12, 26, 0.10), 0 0.5px 1.5px 0 rgba(40, 12, 26, 0.06); }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-dark-surface-container-lowest p-gutter-md gap-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Sidebar (New Menu Proposal: Visão Geral, Triagem, Consulta + Wiki) -->
+    <aside class="w-60 shrink-0 flex flex-col justify-between py-gutter-md px-gutter-sm text-dark-on-surface">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Brand + Wiki -->
+        <div class="flex items-center justify-between gap-gutter-sm px-gutter-sm">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-9 h-9 rounded-full bg-light-surface-container-lowest flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-amber-ink text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">cyclone</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="title-lg" class="font-headline text-title-lg text-dark-on-surface leading-tight">Lufus</span>
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant">Helpdesk</span>
+            </div>
+          </div>
+          <a href="#" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md">menu_book</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Wiki</span>
+          </a>
+        </div>
+
+        <!-- Navigation -->
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="px-gutter-md font-label text-label-sm uppercase tracking-wider text-dark-outline">Navegação</span>
+          <nav aria-label="Navegação principal" class="flex flex-col gap-gutter-xs">
+            <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-dark-on-surface-variant hover:bg-dark-surface-container-low transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-lg">grid_view</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Visão Geral</span>
+            </a>
+            <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-dark-on-surface-variant hover:bg-dark-surface-container-low transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-lg">inbox</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Triagem</span>
+            </a>
+            <a href="#" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-lg text-amber" style="font-variation-settings: &#39;FILL&#39; 1;">confirmation_number</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Consulta</span>
+            </a>
+          </nav>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main White Interior Canvas -->
+    <main class="flex-1 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant flex flex-col gap-[24px] min-w-0 w-full max-w-[1260px] mx-auto px-[32px] py-[28px]">
+      <!-- Top Breadcrumb + User Pill -->
+      <header class="flex items-center justify-between gap-gutter-lg border-b border-light-outline-variant pb-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Consulta</span>
+          <span class="text-light-outline">/</span>
+          <span id="breadcrumb-current" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Todos os Tickets</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <a id="btn-novo-ticket" data-role-gated="triage-or-manager" href="../triagem-tickets-modais/TicketsTriagemModais.html" class="inline-flex items-center justify-center gap-1.5 h-[36px] px-[16px] rounded-full bg-[#9C2800] hover:bg-[#7D2000] text-white font-label text-[13px] font-semibold whitespace-nowrap transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">add</span>
+            <span>Novo Ticket</span>
+          </a>
+          <a id="btn-nova-demanda" data-role-gated="triage-or-manager" href="../demandas-criar-nova-demanda-modal/CriarNovaDemandaModal.html" hidden class="inline-flex items-center justify-center gap-1.5 h-[36px] px-[16px] rounded-full bg-[#9C2800] hover:bg-[#7D2000] text-white font-label text-[13px] font-semibold whitespace-nowrap transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">add</span>
+            <span>Nova Demanda</span>
+          </a>
+          <select id="role-switcher" aria-label="Simular perfil de acesso" onchange="updateRoleVisibility(this.value)" class="h-[34px] rounded-full border border-[#D5CED9] bg-white pl-3 pr-7 font-label text-[12px] text-[#4A454E] focus:border-[#9C2800] focus:ring-0">
+            <option value="triagem" selected>Perfil: Atendente de Triagem</option>
+            <option value="gerente">Perfil: Gerente</option>
+            <option value="admin">Perfil: Administrador</option>
+            <option value="supervisor">Perfil: Supervisor</option>
+            <option value="tecnico">Perfil: Atendente Técnico</option>
+            <option value="nao-alocado">Perfil: Usuário não alocado</option>
+          </select>
+          <div class="flex items-center gap-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container-low pl-gutter-xs pr-gutter-md py-gutter-xs">
+            <span class="w-8 h-8 rounded-full bg-amber-ink text-light-on-primary flex items-center justify-center shrink-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">CD</span>
+            </span>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface leading-tight">Camila Duarte</span>
+              <span id="user-role-label" data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant leading-tight">Atendente de Triagem</span>
+            </div>
+          </div>
+          <button type="button" class="px-gutter-md py-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Sair</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Tabs: Todos os Tickets & Todas as Demandas -->
+      <div class="flex items-center justify-between gap-gutter-lg border-b border-light-outline-variant">
+        <div role="tablist" aria-label="Abas de consulta" class="flex items-center gap-gutter-lg">
+          <button id="tab-tickets" type="button" role="tab" aria-selected="true" onclick="switchConsultTab(&#39;tickets&#39;)" class="pb-gutter-sm border-b-2 border-amber-ink text-light-on-surface inline-flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-md text-amber-ink">inbox</span>
+            <span data-design-text-token="title-md" class="font-title text-title-md">Todos os Tickets</span>
+            <span class="px-gutter-sm py-0.5 rounded-full bg-light-surface-container text-light-on-surface font-mono text-mono-sm tabular-nums">142</span>
+          </button>
+          <button id="tab-demandas" type="button" role="tab" aria-selected="false" onclick="switchConsultTab(&#39;demandas&#39;)" class="pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface inline-flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-md">confirmation_number</span>
+            <span data-design-text-token="title-md" class="font-title text-title-md">Todas as Demandas</span>
+            <span class="px-gutter-sm py-0.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-mono text-mono-sm tabular-nums">265</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: TODOS OS TICKETS -->
+      <div id="panel-tickets" class="flex flex-col gap-gutter-lg">
+        <!-- KPI Summary Cards (Helpy-inspired) -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+          <div class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md card-shadow">
+            <div class="flex items-center gap-gutter-sm text-light-on-surface-variant">
+              <span class="w-7 h-7 rounded bg-light-surface-container-low border border-light-outline-variant flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md text-light-on-surface">confirmation_number</span>
+              </span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Tickets Abertos</span>
+            </div>
+            <div class="flex items-baseline gap-gutter-md">
+              <span data-design-text-token="display-lg" class="font-headline text-display-lg text-ticket-primary tabular-nums">32</span>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-success-bg text-success font-label text-label-sm tabular-nums">↑ +12%</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">desde ontem</span>
+            </div>
+          </div>
+
+          <div class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md card-shadow">
+            <div class="flex items-center gap-gutter-sm text-light-on-surface-variant">
+              <span class="w-7 h-7 rounded bg-light-surface-container-low border border-light-outline-variant flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md text-light-on-surface">schedule</span>
+              </span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Aguardando Resposta</span>
+            </div>
+            <div class="flex items-baseline gap-gutter-md">
+              <span data-design-text-token="display-lg" class="font-headline text-display-lg text-ticket-warning tabular-nums">24</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-amber-ink">Requer atenção</span>
+            </div>
+          </div>
+
+          <div class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md card-shadow">
+            <div class="flex items-center gap-gutter-sm text-light-on-surface-variant">
+              <span class="w-7 h-7 rounded bg-light-surface-container-low border border-light-outline-variant flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md text-coral">warning</span>
+              </span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Risco de SLA</span>
+            </div>
+            <div class="flex items-baseline gap-gutter-md">
+              <span data-design-text-token="display-lg" class="font-headline text-display-lg text-ticket-danger tabular-nums">5</span>
+              <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-coral-bg text-coral-ink font-label text-label-sm">Crítico</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">próximo do vencimento</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Search & Filter Bar -->
+        <section class="flex flex-wrap items-center gap-gutter-sm relative">
+          <div class="flex-1 min-w-64 flex items-center gap-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm">
+            <span class="material-symbols-outlined text-title-md text-light-outline">search</span>
+            <input type="search" placeholder="Buscar por ID do ticket, solicitante, assunto..." aria-label="Buscar tickets" class="w-full bg-transparent border-0 p-0 text-body-md text-light-on-surface placeholder:text-light-outline focus:ring-0">
+          </div>
+
+          <select aria-label="Filtrar por status" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm text-body-md text-light-on-surface focus:border-amber-ink focus:ring-0">
+            <option>Status</option>
+            <option>Aberto</option>
+            <option>Em Triagem</option>
+            <option>Em Atendimento</option>
+            <option>Concluído</option>
+          </select>
+
+          <select aria-label="Filtrar por prioridade" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm text-body-md text-light-on-surface focus:border-amber-ink focus:ring-0">
+            <option>Prioridade</option>
+            <option>Baixa</option>
+            <option>Média</option>
+            <option>Alta</option>
+          </select>
+
+          <select aria-label="Filtrar por atendente" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm text-body-md text-light-on-surface focus:border-amber-ink focus:ring-0">
+            <option>Atendente</option>
+            <option>Camila Duarte</option>
+            <option>Rafael Mendes</option>
+            <option>Lucas Nogueira</option>
+          </select>
+
+          <select aria-label="Filtrar por departamento" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm text-body-md text-light-on-surface focus:border-amber-ink focus:ring-0">
+            <option>Departamento</option>
+            <option>Infraestrutura</option>
+            <option>Central</option>
+            <option>Sistemas</option>
+          </select>
+
+          <select aria-label="Filtrar por período" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm text-body-md text-light-on-surface focus:border-amber-ink focus:ring-0">
+            <option>Período</option>
+            <option>Hoje</option>
+            <option>Últimos 7 dias</option>
+            <option>Últimos 30 dias</option>
+          </select>
+        </section>
+
+        <!-- Clean Tickets Table -->
+        <section class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden card-shadow">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant">
+                  <th class="px-[16px] py-[14px]"><span data-design-text-token="label-sm" class="font-label text-label-sm">ID do Ticket</span></th>
+                  <th class="px-[16px] py-[14px]"><span data-design-text-token="label-sm" class="font-label text-label-sm">Assunto</span></th>
+                  <th class="px-[16px] py-[14px]"><span data-design-text-token="label-sm" class="font-label text-label-sm">Solicitante</span></th>
+                  <th class="px-[16px] py-[14px]"><span data-design-text-token="label-sm" class="font-label text-label-sm">Atendente</span></th>
+                  <th class="px-[16px] py-[14px]"><span data-design-text-token="label-sm" class="font-label text-label-sm">Departamento</span></th>
+                  <th class="px-[16px] py-[14px]"><span data-design-text-token="label-sm" class="font-label text-label-sm">Prioridade</span></th>
+                  <th class="px-[16px] py-[14px] pr-[28px]"><span data-design-text-token="label-sm" class="font-label text-label-sm">Status</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant font-body text-body-md">
+                <tr class="hover:bg-light-surface-container-low/60">
+                  <td class="px-[16px] py-[14px] font-mono text-mono-md text-light-on-surface">TK-2493</td>
+                  <td class="px-[16px] py-[14px] font-title text-title-md text-light-on-surface">Falha de autenticação no Wi-Fi corporativo</td>
+                  <td class="px-[16px] py-[14px] text-light-on-surface-variant">Vanessa Ribeiro</td>
+                  <td class="px-[16px] py-[14px]">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="w-7 h-7 rounded-full bg-amber-ink text-light-on-primary flex items-center justify-center font-label text-label-sm shrink-0">CD</span>
+                      <span>Camila Duarte</span>
+                    </div>
+                  </td>
+                  <td class="px-[16px] py-[14px] text-light-on-surface-variant">Infraestrutura</td>
+                  <td class="px-[16px] py-[14px]"><span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-amber-ink"><span class="w-2 h-2 rounded-full bg-amber"></span>Média</span></td>
+                  <td class="px-[16px] py-[14px] pr-[28px]"><span class="px-gutter-sm py-0.5 rounded-full bg-blue-bg text-blue-ink font-label text-label-sm">Em atendimento</span></td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low/60">
+                  <td class="px-[16px] py-[14px] font-mono text-mono-md text-light-on-surface">TK-2494</td>
+                  <td class="px-[16px] py-[14px] font-title text-title-md text-light-on-surface">Instabilidade de rede na sala de reuniões 12</td>
+                  <td class="px-[16px] py-[14px] text-light-on-surface-variant">Fábio Teixeira</td>
+                  <td class="px-[16px] py-[14px]">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="w-7 h-7 rounded-full bg-violet text-light-on-secondary flex items-center justify-center font-label text-label-sm shrink-0">RM</span>
+                      <span>Rafael Mendes</span>
+                    </div>
+                  </td>
+                  <td class="px-[16px] py-[14px] text-light-on-surface-variant">Infraestrutura</td>
+                  <td class="px-[16px] py-[14px]"><span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-coral-ink"><span class="w-2 h-2 rounded-full bg-coral"></span>Alta</span></td>
+                  <td class="px-[16px] py-[14px] pr-[28px]"><span class="px-gutter-sm py-0.5 rounded-full bg-amber-bg text-amber-ink font-label text-label-sm">Triagem</span></td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low/60">
+                  <td class="px-[16px] py-[14px] font-mono text-mono-md text-light-on-surface">TK-2495</td>
+                  <td class="px-[16px] py-[14px] font-title text-title-md text-light-on-surface">Acesso à pasta compartilhada do financeiro</td>
+                  <td class="px-[16px] py-[14px] text-light-on-surface-variant">Marina Santos</td>
+                  <td class="px-[16px] py-[14px]">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="w-7 h-7 rounded-full bg-light-tertiary text-light-on-tertiary flex items-center justify-center font-label text-label-sm shrink-0">LN</span>
+                      <span>Lucas Nogueira</span>
+                    </div>
+                  </td>
+                  <td class="px-[16px] py-[14px] text-light-on-surface-variant">Central</td>
+                  <td class="px-[16px] py-[14px]"><span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-success"><span class="w-2 h-2 rounded-full bg-success"></span>Baixa</span></td>
+                  <td class="px-[16px] py-[14px] pr-[28px]"><span class="px-gutter-sm py-0.5 rounded-full bg-success-bg text-success font-label text-label-sm">Concluído</span></td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low/60">
+                  <td class="px-[16px] py-[14px] font-mono text-mono-md text-light-on-surface">TK-2496</td>
+                  <td class="px-[16px] py-[14px] font-title text-title-md text-light-on-surface">Configuração de impressora multifuncional 3º andar</td>
+                  <td class="px-[16px] py-[14px] text-light-on-surface-variant">Bruno Costa</td>
+                  <td class="px-[16px] py-[14px]">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="w-7 h-7 rounded-full bg-amber-ink text-light-on-primary flex items-center justify-center font-label text-label-sm shrink-0">CD</span>
+                      <span>Camila Duarte</span>
+                    </div>
+                  </td>
+                  <td class="px-[16px] py-[14px] text-light-on-surface-variant">Suporte N2</td>
+                  <td class="px-[16px] py-[14px]"><span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-success"><span class="w-2 h-2 rounded-full bg-success"></span>Baixa</span></td>
+                  <td class="px-[16px] py-[14px] pr-[28px]"><span class="px-gutter-sm py-0.5 rounded-full bg-blue-bg text-blue-ink font-label text-label-sm">Em atendimento</span></td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low/60">
+                  <td class="px-[16px] py-[14px] font-mono text-mono-md text-light-on-surface">TK-2497</td>
+                  <td class="px-[16px] py-[14px] font-title text-title-md text-light-on-surface">Renovação de certificado digital A3</td>
+                  <td class="px-[16px] py-[14px] text-light-on-surface-variant">Paulo Vieira</td>
+                  <td class="px-[16px] py-[14px]">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="w-7 h-7 rounded-full bg-violet text-light-on-secondary flex items-center justify-center font-label text-label-sm shrink-0">RM</span>
+                      <span>Rafael Mendes</span>
+                    </div>
+                  </td>
+                  <td class="px-[16px] py-[14px] text-light-on-surface-variant">Sistemas</td>
+                  <td class="px-[16px] py-[14px]"><span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-amber-ink"><span class="w-2 h-2 rounded-full bg-amber"></span>Média</span></td>
+                  <td class="px-[16px] py-[14px] pr-[28px]"><span class="px-gutter-sm py-0.5 rounded-full bg-amber-bg text-amber-ink font-label text-label-sm">Validação</span></td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low/60">
+                  <td class="px-[16px] py-[14px] font-mono text-mono-md text-light-on-surface">TK-2498</td>
+                  <td class="px-[16px] py-[14px] font-title text-title-md text-light-on-surface">Erro de sincronização no módulo de ponto</td>
+                  <td class="px-[16px] py-[14px] text-light-on-surface-variant">Fernanda Reis</td>
+                  <td class="px-[16px] py-[14px]">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="w-7 h-7 rounded-full bg-light-tertiary text-light-on-tertiary flex items-center justify-center font-label text-label-sm shrink-0">LN</span>
+                      <span>Lucas Nogueira</span>
+                    </div>
+                  </td>
+                  <td class="px-[16px] py-[14px] text-light-on-surface-variant">Sistemas</td>
+                  <td class="px-[16px] py-[14px]"><span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-coral-ink"><span class="w-2 h-2 rounded-full bg-coral"></span>Alta</span></td>
+                  <td class="px-[16px] py-[14px] pr-[28px]"><span class="px-gutter-sm py-0.5 rounded-full bg-coral-bg text-coral-ink font-label text-label-sm">SLA crítico</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="px-gutter-lg py-gutter-md border-t border-light-outline-variant flex items-center justify-between">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Mostrando 1–6 de 142 tickets</span>
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant font-label text-label-sm">Anterior</button>
+              <button type="button" class="w-8 h-8 rounded bg-light-primary text-light-on-primary font-mono text-mono-sm">1</button>
+              <button type="button" class="w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-mono-sm">2</button>
+              <button type="button" class="w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-mono-sm">3</button>
+              <button type="button" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm">Próximo</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 2: TODAS AS DEMANDAS (hidden by default) -->
+      <div id="panel-demandas" class="hidden flex-col gap-gutter-lg">
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+          <div class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md card-shadow">
+            <div class="flex items-center gap-gutter-sm text-light-on-surface-variant">
+              <span class="w-7 h-7 rounded bg-light-surface-container-low border border-light-outline-variant flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md text-light-on-surface">assignment</span>
+              </span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Demandas Ativas</span>
+            </div>
+            <div class="flex items-baseline gap-gutter-md">
+              <span data-design-text-token="display-lg" class="font-headline text-display-lg text-ticket-primary tabular-nums">48</span>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-success-bg text-success font-label text-label-sm tabular-nums">↑ +8%</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">em andamento</span>
+            </div>
+          </div>
+
+          <div class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md card-shadow">
+            <div class="flex items-center gap-gutter-sm text-light-on-surface-variant">
+              <span class="w-7 h-7 rounded bg-light-surface-container-low border border-light-outline-variant flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md text-light-on-surface">hourglass_top</span>
+              </span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Na Fila da Equipe</span>
+            </div>
+            <div class="flex items-baseline gap-gutter-md">
+              <span data-design-text-token="display-lg" class="font-headline text-display-lg text-ticket-warning tabular-nums">19</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-amber-ink">Aguardando atendente</span>
+            </div>
+          </div>
+
+          <div class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md card-shadow">
+            <div class="flex items-center gap-gutter-sm text-light-on-surface-variant">
+              <span class="w-7 h-7 rounded bg-light-surface-container-low border border-light-outline-variant flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md text-success">verified</span>
+              </span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">SLA Cumprido</span>
+            </div>
+            <div class="flex items-baseline gap-gutter-md">
+              <span data-design-text-token="display-lg" class="font-headline text-display-lg text-ticket-success tabular-nums">94%</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">últimos 30 dias</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden card-shadow">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant">
+                  <th class="px-[16px] py-[14px]"><span data-design-text-token="label-sm" class="font-label text-label-sm">ID da Demanda</span></th>
+                  <th class="px-[16px] py-[14px]"><span data-design-text-token="label-sm" class="font-label text-label-sm">Descrição</span></th>
+                  <th class="px-[16px] py-[14px]"><span data-design-text-token="label-sm" class="font-label text-label-sm">Ticket</span></th>
+                  <th class="px-[16px] py-[14px]"><span data-design-text-token="label-sm" class="font-label text-label-sm">Atendente</span></th>
+                  <th class="px-[16px] py-[14px]"><span data-design-text-token="label-sm" class="font-label text-label-sm">Prioridade</span></th>
+                  <th class="px-[16px] py-[14px] pr-[28px]"><span data-design-text-token="label-sm" class="font-label text-label-sm">Status</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant font-body text-body-md">
+                <tr class="hover:bg-light-surface-container-low/60">
+                  <td class="px-[16px] py-[14px] font-mono text-mono-md text-light-on-surface">DM-7814</td>
+                  <td class="px-[16px] py-[14px] font-title text-title-md text-light-on-surface">Reinstalar certificado do Wi-Fi corporativo</td>
+                  <td class="px-[16px] py-[14px] font-mono text-mono-sm text-amber-ink">TK-2493</td>
+                  <td class="px-[16px] py-[14px]">Camila Duarte</td>
+                  <td class="px-[16px] py-[14px]"><span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-amber-ink"><span class="w-2 h-2 rounded-full bg-amber"></span>Média</span></td>
+                  <td class="px-[16px] py-[14px] pr-[28px]"><span class="px-gutter-sm py-0.5 rounded-full bg-blue-bg text-blue-ink font-label text-label-sm">Em atendimento</span></td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low/60">
+                  <td class="px-[16px] py-[14px] font-mono text-mono-md text-light-on-surface">DM-7816</td>
+                  <td class="px-[16px] py-[14px] font-title text-title-md text-light-on-surface">Trocar porta de switch na sala 12</td>
+                  <td class="px-[16px] py-[14px] font-mono text-mono-sm text-amber-ink">TK-2494</td>
+                  <td class="px-[16px] py-[14px]">Rafael Mendes</td>
+                  <td class="px-[16px] py-[14px]"><span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-coral-ink"><span class="w-2 h-2 rounded-full bg-coral"></span>Alta</span></td>
+                  <td class="px-[16px] py-[14px] pr-[28px]"><span class="px-gutter-sm py-0.5 rounded-full bg-amber-bg text-amber-ink font-label text-label-sm">Na fila</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+      <footer class="pt-gutter-md flex justify-end">
+        <div class="inline-flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-body-lg text-violet" aria-hidden="true">schedule</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant">Horário comercial SLA</span>
+          <span class="font-mono text-mono-sm text-deep-plum tabular-nums">Seg–Sex • 08h às 18h</span>
+        </div>
+      </footer>
+      </main>
+  </div>
+
+  <script>
+    var activeConsultTab = 'tickets';
+    var activeConsultRole = 'triagem';
+    var ROLE_LABELS = {
+      'triagem': 'Atendente de Triagem',
+      'gerente': 'Gerente',
+      'admin': 'Administrador',
+      'supervisor': 'Supervisor',
+      'tecnico': 'Atendente Técnico',
+      'nao-alocado': 'Usuário não alocado'
+    };
+
+    function syncConsultActionButtons() {
+      var allowed = activeConsultRole === 'triagem' || activeConsultRole === 'gerente';
+      var btnTicket = document.getElementById('btn-novo-ticket');
+      var btnDemanda = document.getElementById('btn-nova-demanda');
+      if (btnTicket) {
+        var showTicket = allowed && activeConsultTab === 'tickets';
+        btnTicket.classList.toggle('hidden', !showTicket);
+        if (showTicket) btnTicket.removeAttribute('hidden');
+        else btnTicket.setAttribute('hidden', '');
+      }
+      if (btnDemanda) {
+        var showDemanda = allowed && activeConsultTab === 'demandas';
+        btnDemanda.classList.toggle('hidden', !showDemanda);
+        if (showDemanda) btnDemanda.removeAttribute('hidden');
+        else btnDemanda.setAttribute('hidden', '');
+      }
+    }
+
+    function updateRoleVisibility(role) {
+      activeConsultRole = role;
+      var label = document.getElementById('user-role-label');
+      if (label && ROLE_LABELS[role]) label.textContent = ROLE_LABELS[role];
+      syncConsultActionButtons();
+    }
+
+    function switchConsultTab(tab) {
+      activeConsultTab = tab;
+      var ticketsPanel = document.getElementById('panel-tickets');
+      var demandasPanel = document.getElementById('panel-demandas');
+      var ticketsTab = document.getElementById('tab-tickets');
+      var demandasTab = document.getElementById('tab-demandas');
+      var breadcrumb = document.getElementById('breadcrumb-current');
+
+      if (tab === 'demandas') {
+        ticketsPanel.classList.add('hidden');
+        ticketsPanel.classList.remove('flex');
+        demandasPanel.classList.remove('hidden');
+        demandasPanel.classList.add('flex');
+        ticketsTab.setAttribute('aria-selected', 'false');
+        demandasTab.setAttribute('aria-selected', 'true');
+        ticketsTab.className = 'pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface inline-flex items-center gap-gutter-sm';
+        demandasTab.className = 'pb-gutter-sm border-b-2 border-amber-ink text-light-on-surface inline-flex items-center gap-gutter-sm';
+        breadcrumb.textContent = 'Todas as Demandas';
+      } else {
+        demandasPanel.classList.add('hidden');
+        demandasPanel.classList.remove('flex');
+        ticketsPanel.classList.remove('hidden');
+        ticketsPanel.classList.add('flex');
+        demandasTab.setAttribute('aria-selected', 'false');
+        ticketsTab.setAttribute('aria-selected', 'true');
+        demandasTab.className = 'pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface inline-flex items-center gap-gutter-sm';
+        ticketsTab.className = 'pb-gutter-sm border-b-2 border-amber-ink text-light-on-surface inline-flex items-center gap-gutter-sm';
+        breadcrumb.textContent = 'Todos os Tickets';
+      }
+      syncConsultActionButtons();
+    }
+  </script>
+
+
+</body></html>

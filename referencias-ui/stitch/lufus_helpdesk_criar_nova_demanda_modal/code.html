@@ -1,0 +1,500 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lufus Helpdesk — Criar Nova Demanda (Modal)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        // Brand & Eclipse tokens (PDF Sections 1.4 & 2.1)
+        'brand-burgundy': '#9C2800',
+        'brand-burgundy-hover': '#7A1F00',
+        'brand-blush': '#FFEDE8',
+        'eclipse-obsidian': '#141016',
+        'eclipse-coral': '#FF5C26',
+        'eclipse-teal': '#188E98',
+        'eclipse-amber': '#FFB067',
+        'eclipse-alabaster': '#EFECE8',
+
+        // Legacy/Alias tokens preserved for existing screens compatibility
+        'deep-plum': '#141016',
+        'dark-plum': '#241D28',
+        'warm-cream': '#FAF8FB',
+        'warm-off-white': '#FFFFFF',
+        'sand': '#D5CED9',
+        'amber': '#FFB067',
+        'coral': '#FF5C26',
+        'turquoise': '#188E98',
+        'blue': '#4D44E3',
+        'violet': '#4D44E3',
+        'success': '#166534',
+        'success-bg': '#DCFCE7',
+        'amber-bg': '#FEF3C7',
+        'amber-ink': '#92400E',
+        'coral-bg': '#FEF2F2',
+        'coral-ink': '#B91C1C',
+        'turquoise-bg': '#F0FDFA',
+        'turquoise-ink': '#0F766E',
+        'blue-bg': '#DBEAFE',
+        'blue-ink': '#1E40AF',
+        'violet-bg': '#EDE9FE',
+        'violet-ink': '#5B21B6',
+        'ticket-success': '#166534',
+        'ticket-success-label': '#166534',
+        'ticket-warning': '#92400E',
+        'ticket-warning-label': '#92400E',
+        'ticket-primary': '#1E40AF',
+        'ticket-primary-label': '#1E40AF',
+        'ticket-danger': '#B91C1C',
+
+        // Semantic Light Theme Tokens (PDF Section 2.1)
+        'light-primary': '#9C2800',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBD1',
+        'light-on-primary-container': '#3B0900',
+        'light-secondary': '#006971',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F0FDFA',
+        'light-on-secondary-container': '#0F766E',
+        'light-tertiary': '#141016',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEF2F2',
+        'light-on-error-container': '#B91C1C',
+        'light-warning': '#92400E',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#92400E',
+        'light-success': '#166534',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#166534',
+        'light-info': '#1E40AF',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#DBEAFE',
+        'light-on-info-container': '#1E40AF',
+        'light-background': '#FAF8FB',
+        'light-on-background': '#1E1A22',
+        'light-surface': '#FAF8FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7EEFA',
+        'light-surface-container': '#F1E8F4',
+        'light-surface-container-high': '#EAE1ED',
+        'light-surface-container-highest': '#E3DAE6',
+        'light-on-surface': '#1E1A22',
+        'light-on-surface-variant': '#4A454E',
+        'light-outline': '#7B757F',
+        'light-outline-variant': '#D5CED9',
+
+        // Dark Theme Tokens
+        'dark-primary': '#188E98',
+        'dark-on-primary': '#002023',
+        'dark-error': '#FFB4AB',
+        'dark-background': '#141016',
+        'dark-on-background': '#FFFFFF',
+        'dark-surface': '#141016',
+        'dark-surface-container-lowest': '#0D0B0E',
+        'dark-surface-container-low': '#1E1A22',
+        'dark-surface-container': '#241D28',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#D5CED9',
+        'dark-outline': '#7B757F',
+        'dark-outline-variant': '#332F38',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '7px',
+        'gutter-md': '10px',
+        'gutter-lg': '14px',
+        'gutter-xl': '18px',
+        'section': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+        'brand': ['"Bebas Neue"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['19px', { lineHeight: '25px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13.5px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12.5px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Mulish:wght@600;700;800&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-light-on-surface font-body antialiased">
+  <div class="relative min-h-[1024px] flex bg-dark-surface-container-lowest p-gutter-md gap-gutter-md overflow-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Background Context (Dimmed Demand Queue Workspace) -->
+    <aside class="w-60 shrink-0 flex flex-col justify-between py-gutter-md px-gutter-sm text-dark-on-surface opacity-45 pointer-events-none select-none">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center gap-gutter-md px-gutter-sm">
+          <div class="w-9 h-9 rounded-full bg-light-surface-container-lowest flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-amber-ink text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">cyclone</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-lg text-dark-on-surface leading-tight">Lufus</span>
+            <span class="font-body text-label-sm text-dark-on-surface-variant">Helpdesk</span>
+          </div>
+        </div>
+        <nav class="flex flex-col gap-gutter-xs">
+          <span class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-dark-on-surface-variant">
+            <span class="material-symbols-outlined text-title-lg">grid_view</span>
+            <span class="font-label text-label-lg">Visão Geral</span>
+          </span>
+          <span class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-dark-on-surface-variant">
+            <span class="material-symbols-outlined text-title-lg">inbox</span>
+            <span class="font-label text-label-lg">Triagem</span>
+          </span>
+          <span class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant">
+            <span class="material-symbols-outlined text-title-lg text-amber" style="font-variation-settings: &#39;FILL&#39; 1;">confirmation_number</span>
+            <span class="font-label text-label-lg">Demandas</span>
+          </span>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="flex-1 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant flex flex-col gap-[24px] min-w-0 w-full max-w-[1260px] mx-auto px-[32px] py-[28px] opacity-40 pointer-events-none select-none">
+      <header class="flex items-center justify-between gap-gutter-lg border-b border-light-outline-variant pb-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-md text-light-on-surface font-bold">Atendimento Infraestrutura &amp; Redes</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">Tecnologia da Informação</p>
+        </div>
+        <span class="inline-flex items-center justify-center gap-1.5 h-[36px] px-[16px] rounded-full bg-[#9C2800] text-white font-label text-[13px] font-semibold whitespace-nowrap">
+          <span class="material-symbols-outlined text-[17px]" aria-hidden="true">add</span>
+          <span>Nova Demanda</span>
+        </span>
+      </header>
+    </main>
+
+    <!-- Backdrop & Centered Modal: Criar Nova Demanda -->
+    <div role="dialog" aria-modal="true" aria-labelledby="create-new-demand-title" class="fixed inset-0 z-50 bg-[#1E1A22]/45 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-[600px] bg-white rounded-[16px] border border-[#EAE4EE] p-[32px] shadow-2xl flex flex-col gap-[16px]">
+        <!-- Modal Header -->
+        <div class="flex items-start justify-between gap-4 pb-[10px] border-b border-[#EAE4EE]">
+          <div class="flex flex-col gap-0.5">
+            <h2 id="create-new-demand-title" class="font-headline text-[18px] font-bold text-[#1E1A22] leading-snug">Criar Nova Demanda</h2>
+            <p class="font-body text-[13px] text-[#716B78]">
+              Selecione um ticket ativo para vincular e classificar a nova demanda.
+            </p>
+          </div>
+          <a href="../proposta-atendimento-equipe/AtendimentoEquipeProposta-copy-c51195.html" aria-label="Fechar modal" class="w-8 h-8 rounded-full border border-[#EAE4EE] text-[#716B78] hover:text-[#1E1A22] hover:bg-[#FAF8FB] flex items-center justify-center shrink-0 transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </a>
+        </div>
+
+        <!-- Step 1: Active Ticket Search & Selector -->
+        <div class="flex flex-col gap-[10px]">
+          <div class="relative flex flex-col gap-1">
+            <label for="ticket-search-input" class="font-label text-[12px] font-medium text-[#4A454E]">
+              Ticket relacionado <span class="text-[#9C2800]">*</span>
+            </label>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[18px] text-[#716B78] absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+              <input id="ticket-search-input" type="text" value="TK-2493 — Falha de autenticação no Wi-Fi corporativo (Vanessa Ribeiro)" placeholder="Buscar por protocolo TK-, assunto ou solicitante..." autocomplete="off" onfocus="openTicketDropdown()" oninput="filterTickets()" class="w-full h-[36px] rounded-[10px] border border-[#D5CED9] bg-white pl-9 pr-9 font-body text-[13px] text-[#1E1A22] placeholder:text-[#716B78] focus:border-[#9C2800] focus:ring-0">
+              <button type="button" aria-label="Alternar lista de tickets ativos" onclick="toggleTicketDropdown()" class="absolute right-2.5 text-[#716B78] hover:text-[#1E1A22] flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">expand_more</span>
+              </button>
+            </div>
+
+            <!-- Searchable Active Tickets Dropdown (Excludes Encerrado & Cancelado) -->
+            <div id="ticket-dropdown" hidden class="absolute top-full left-0 right-0 mt-1 z-20 rounded-[12px] border border-[#EAE4EE] bg-white shadow-lg py-1.5 max-h-[180px] overflow-y-auto">
+              <div class="px-3 py-1 font-label text-[11px] uppercase tracking-wider text-[#716B78]">Tickets ativos / abertos</div>
+              <button type="button" onclick="selectTicket(&#39;TK-2493&#39;)" class="ticket-option w-full text-left px-3 py-2 hover:bg-[#FCF9FE] flex items-center justify-between gap-2 text-[12.5px]" data-search="tk-2493 wi-fi corporativo vanessa ribeiro">
+                <span class="truncate"><span class="font-mono font-semibold text-[#1E1A22]">TK-2493</span> — Wi-Fi corporativo (Vanessa Ribeiro)</span>
+                <span class="px-2 py-0.5 rounded-full bg-[#FFFBEB] text-[#92400E] font-label text-[11px] font-semibold shrink-0">Em triagem</span>
+              </button>
+              <button type="button" onclick="selectTicket(&#39;TK-2498&#39;)" class="ticket-option w-full text-left px-3 py-2 hover:bg-[#FCF9FE] flex items-center justify-between gap-2 text-[12.5px]" data-search="tk-2498 acesso vpn marcos paulo">
+                <span class="truncate"><span class="font-mono font-semibold text-[#1E1A22]">TK-2498</span> — Erro de acesso VPN (Marcos Paulo)</span>
+                <span class="px-2 py-0.5 rounded-full bg-[#F1E8F4] text-[#4A454E] font-label text-[11px] font-semibold shrink-0">Na fila</span>
+              </button>
+              <button type="button" onclick="selectTicket(&#39;TK-2501&#39;)" class="ticket-option w-full text-left px-3 py-2 hover:bg-[#FCF9FE] flex items-center justify-between gap-2 text-[12.5px]" data-search="tk-2501 impressora andar 4 fernanda lima">
+                <span class="truncate"><span class="font-mono font-semibold text-[#1E1A22]">TK-2501</span> — Impressora offline no 4º andar (Fernanda Lima)</span>
+                <span class="px-2 py-0.5 rounded-full bg-[#DBEAFE] text-[#1E40AF] font-label text-[11px] font-semibold shrink-0">Em atendimento</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Auto-Retrieved Ticket Context Card (Borderless Hairline Strip, Read-Only) -->
+          <div class="border-y border-[#EAE4EE] bg-[#FCF9FE] px-[14px] py-[10px] flex flex-col gap-[6px]">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2 min-w-0">
+                <span id="ticket-ctx-code" style="clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%);" class="inline-flex items-center h-[24px] pl-[10px] pr-[14px] rounded-l-[4px] bg-[#FFFBEB] text-[#92400E] font-mono text-[12px] font-semibold tracking-tight whitespace-nowrap shrink-0">TK-2493</span>
+                <span id="ticket-ctx-status" class="inline-flex items-center px-[9px] py-[1px] rounded-full bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] font-label text-[11.5px] font-semibold whitespace-nowrap">Em triagem</span>
+                <span class="font-body text-[12.5px] text-[#4A454E]">
+                  Solicitante: <span id="ticket-ctx-requester" class="font-semibold text-[#1E1A22]">Vanessa Ribeiro</span>
+                  <span id="ticket-ctx-email" class="font-mono text-[11.5px] text-[#716B78]">(vanessa.ribeiro@empresa.com.br)</span>
+                </span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <p class="font-body text-[12.5px] leading-snug text-[#4A454E] flex-1 min-w-[260px]">
+                <span class="font-semibold text-[#1E1A22]">Solicitação original:</span>
+                <span id="ticket-ctx-description">&#34;Não consigo conectar ao Wi-Fi corporativo na sala de reuniões 12 após a atualização do certificado de segurança no notebook.&#34;</span>
+              </p>
+              <span id="ticket-ctx-demands" class="inline-flex items-center px-[9px] py-[2px] rounded-full bg-[#F1E8F4] text-[#4A454E] font-label text-[11px] font-semibold whitespace-nowrap shrink-0">
+                1 demanda já vinculada
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Cascading 5-Level Classification Selectors (Active Records Only) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-[10px]">
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-[12px] font-medium text-[#4A454E]">Departamento <span class="text-[#9C2800]">*</span></span>
+            <select id="sel-departamento" onchange="updateClassification()" class="h-[34px] rounded-[8px] border border-[#D5CED9] bg-white px-3 font-body text-[13px] text-[#1E1A22] focus:border-[#9C2800] focus:ring-0">
+              <option value="ti" selected>Tecnologia da Informação</option>
+              <option value="adm">Operações Corporativas</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-[12px] font-medium text-[#4A454E]">Categoria <span class="text-[#9C2800]">*</span></span>
+            <select id="sel-categoria" onchange="updateClassification()" class="h-[34px] rounded-[8px] border border-[#D5CED9] bg-white px-3 font-body text-[13px] text-[#1E1A22] focus:border-[#9C2800] focus:ring-0">
+              <option value="redes" selected>Redes e Conectividade</option>
+              <option value="acessos">Identidade e Acessos</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-[12px] font-medium text-[#4A454E]">Subcategoria <span class="text-[#9C2800]">*</span></span>
+            <select id="sel-subcategoria" onchange="updateClassification()" class="h-[34px] rounded-[8px] border border-[#D5CED9] bg-white px-3 font-body text-[13px] text-[#1E1A22] focus:border-[#9C2800] focus:ring-0">
+              <option value="wifi" selected>Wi-Fi Corporativo</option>
+              <option value="vpn">VPN Corporativa</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-[12px] font-medium text-[#4A454E]">Tipo de Serviço <span class="text-[#9C2800]">*</span></span>
+            <select id="sel-tipo" onchange="updateClassification()" class="h-[34px] rounded-[8px] border border-[#D5CED9] bg-white px-3 font-body text-[13px] text-[#1E1A22] focus:border-[#9C2800] focus:ring-0">
+              <option value="requisicao" selected>Requisição</option>
+              <option value="incidente">Incidente</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1 sm:col-span-2">
+            <span class="font-label text-[12px] font-medium text-[#4A454E]">Serviço <span class="text-[#9C2800]">*</span></span>
+            <select id="sel-servico" onchange="updateClassification()" class="h-[34px] rounded-[8px] border border-[#D5CED9] bg-white px-3 font-body text-[13px] text-[#1E1A22] focus:border-[#9C2800] focus:ring-0">
+              <option value="certificado" selected>Configuração de certificado Wi-Fi 802.1X</option>
+              <option value="porta">Liberação de porta de switch</option>
+              <option value="perfil-vpn">Renovação de credencial VPN</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Auto-Derived Read-Only Strip -->
+        <dl class="border-y border-[#EAE4EE] bg-[#FAF8FB] px-[14px] py-[8px] grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+          <div class="flex flex-col gap-[2px] min-w-0">
+            <dt class="font-label text-[11px] text-[#716B78]">Equipe vinculada</dt>
+            <dd id="ctx-equipe" class="font-body text-[12.5px] font-semibold text-[#1E1A22] truncate">Infraestrutura &amp; Redes</dd>
+          </div>
+          <div class="flex flex-col gap-[2px] items-start">
+            <dt class="font-label text-[11px] text-[#716B78]">Prioridade padrão</dt>
+            <dd>
+              <span id="ctx-prioridade" class="inline-flex items-center px-[9px] py-[1px] rounded-full bg-[#FEF3C7] text-[#92400E] font-label text-[11.5px] font-semibold whitespace-nowrap">Média</span>
+            </dd>
+          </div>
+          <div class="flex flex-col gap-[2px]">
+            <dt class="font-label text-[11px] text-[#716B78]">SLA aplicado</dt>
+            <dd id="ctx-sla" class="font-mono text-[12.5px] font-semibold text-[#1E1A22] tabular-nums whitespace-nowrap">16h úteis</dd>
+          </div>
+        </dl>
+
+        <!-- Demand Content Fields -->
+        <div class="flex flex-col gap-[10px]">
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-[12px] font-medium text-[#4A454E]">Assunto da Demanda <span class="text-[#9C2800]">*</span></span>
+            <input type="text" required value="Reinstalar certificado do Wi-Fi corporativo na sala 12" placeholder="Resumo objetivo da demanda técnica..." class="h-[34px] rounded-[8px] border border-[#D5CED9] bg-white px-3 font-body text-[13px] text-[#1E1A22] placeholder:text-[#716B78] focus:border-[#9C2800] focus:ring-0">
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-[12px] font-medium text-[#4A454E]">Descrição da necessidade <span class="text-[#9C2800]">*</span></span>
+            <textarea required placeholder="Detalhe o escopo técnico, ambiente afetado e orientações para a equipe executora..." class="h-[80px] min-h-[80px] rounded-[10px] border border-[#D5CED9] bg-white px-3 py-2 font-body text-[13px] text-[#1E1A22] placeholder:text-[#716B78] focus:border-[#9C2800] focus:ring-0 resize-none">Validar cadeia de certificação 802.1X no notebook da solicitante e testar conectividade na sala de reuniões 12.</textarea>
+          </label>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="flex items-center justify-end gap-[10px] pt-[2px]">
+          <a href="../proposta-atendimento-equipe/AtendimentoEquipeProposta-copy-c51195.html" class="inline-flex items-center justify-center h-[36px] px-[18px] rounded-full border border-[#D5CED9] bg-white hover:bg-[#FAF8FB] font-label text-[13px] font-semibold text-[#4A454E] transition-colors">
+            Cancelar
+          </a>
+          <a href="../proposta-atendimento-equipe/AtendimentoEquipeProposta-copy-c51195.html" class="inline-flex items-center justify-center h-[36px] px-[20px] rounded-full bg-[#9C2800] hover:bg-[#7D2000] font-label text-[13px] font-semibold text-white transition-colors">
+            Criar e encaminhar demanda
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TICKETS_DATA = {
+      'TK-2493': {
+        label: 'TK-2493 — Falha de autenticação no Wi-Fi corporativo (Vanessa Ribeiro)',
+        status: 'Em triagem',
+        statusClass: 'inline-flex items-center px-[9px] py-[1px] rounded-full bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] font-label text-[11.5px] font-semibold whitespace-nowrap',
+        codeClass: 'inline-flex items-center h-[24px] pl-[10px] pr-[14px] rounded-l-[4px] bg-[#FFFBEB] text-[#92400E] font-mono text-[12px] font-semibold tracking-tight whitespace-nowrap shrink-0',
+        requester: 'Vanessa Ribeiro',
+        email: '(vanessa.ribeiro@empresa.com.br)',
+        description: '"Não consigo conectar ao Wi-Fi corporativo na sala de reuniões 12 após a atualização do certificado de segurança no notebook."',
+        demands: '1 demanda já vinculada'
+      },
+      'TK-2498': {
+        label: 'TK-2498 — Erro de acesso VPN (Marcos Paulo)',
+        status: 'Na fila',
+        statusClass: 'inline-flex items-center px-[9px] py-[1px] rounded-full bg-[#F1E8F4] border border-[#E2D6E8] text-[#4A454E] font-label text-[11.5px] font-semibold whitespace-nowrap',
+        codeClass: 'inline-flex items-center h-[24px] pl-[10px] pr-[14px] rounded-l-[4px] bg-[#F1E8F4] text-[#4A454E] font-mono text-[12px] font-semibold tracking-tight whitespace-nowrap shrink-0',
+        requester: 'Marcos Paulo',
+        email: '(marcos.paulo@empresa.com.br)',
+        description: '"Cliente VPN retorna erro de credencial expirada ao tentar conectar fora do escritório."',
+        demands: 'Nenhuma demanda vinculada'
+      },
+      'TK-2501': {
+        label: 'TK-2501 — Impressora offline no 4º andar (Fernanda Lima)',
+        status: 'Em atendimento',
+        statusClass: 'inline-flex items-center px-[9px] py-[1px] rounded-full bg-[#DBEAFE] border border-[#BFDBFE] text-[#1E40AF] font-label text-[11.5px] font-semibold whitespace-nowrap',
+        codeClass: 'inline-flex items-center h-[24px] pl-[10px] pr-[14px] rounded-l-[4px] bg-[#DBEAFE] text-[#1E40AF] font-mono text-[12px] font-semibold tracking-tight whitespace-nowrap shrink-0',
+        requester: 'Fernanda Lima',
+        email: '(fernanda.lima@empresa.com.br)',
+        description: '"A impressora multifuncional do 4º andar aparece como offline na rede desde as 08h30."',
+        demands: '2 demandas já vinculadas'
+      }
+    };
+
+    function openTicketDropdown() {
+      document.getElementById('ticket-dropdown').hidden = false;
+    }
+
+    function toggleTicketDropdown() {
+      const dd = document.getElementById('ticket-dropdown');
+      dd.hidden = !dd.hidden;
+    }
+
+    function filterTickets() {
+      openTicketDropdown();
+      const q = document.getElementById('ticket-search-input').value.trim().toLowerCase();
+      document.querySelectorAll('.ticket-option').forEach((btn) => {
+        const hay = btn.dataset.search || '';
+        btn.hidden = q.length > 0 && !hay.includes(q);
+      });
+    }
+
+    function selectTicket(code) {
+      const data = TICKETS_DATA[code];
+      if (!data) return;
+      document.getElementById('ticket-search-input').value = data.label;
+      document.getElementById('ticket-ctx-code').textContent = code;
+      document.getElementById('ticket-ctx-code').className = data.codeClass;
+      document.getElementById('ticket-ctx-status').textContent = data.status;
+      document.getElementById('ticket-ctx-status').className = data.statusClass;
+      document.getElementById('ticket-ctx-requester').textContent = data.requester;
+      document.getElementById('ticket-ctx-email').textContent = data.email;
+      document.getElementById('ticket-ctx-description').textContent = data.description;
+      document.getElementById('ticket-ctx-demands').textContent = data.demands;
+      document.getElementById('ticket-dropdown').hidden = true;
+    }
+
+    function updateClassification() {
+      const sub = document.getElementById('sel-subcategoria').value;
+      const srv = document.getElementById('sel-servico').value;
+      const equipe = document.getElementById('ctx-equipe');
+      const prio = document.getElementById('ctx-prioridade');
+      const sla = document.getElementById('ctx-sla');
+
+      if (sub === 'vpn') {
+        equipe.textContent = 'Segurança & Acessos';
+      } else {
+        equipe.textContent = 'Infraestrutura & Redes';
+      }
+
+      if (srv === 'porta') {
+        prio.textContent = 'Alta';
+        prio.className = 'inline-flex items-center px-[9px] py-[1px] rounded-full bg-[#FFEDD5] text-[#9A3412] font-label text-[11.5px] font-semibold whitespace-nowrap';
+        sla.textContent = '8h úteis';
+      } else if (srv === 'perfil-vpn') {
+        prio.textContent = 'Baixa';
+        prio.className = 'inline-flex items-center px-[9px] py-[1px] rounded-full bg-[#DCFCE7] text-[#166534] font-label text-[11.5px] font-semibold whitespace-nowrap';
+        sla.textContent = '24h úteis';
+      } else {
+        prio.textContent = 'Média';
+        prio.className = 'inline-flex items-center px-[9px] py-[1px] rounded-full bg-[#FEF3C7] text-[#92400E] font-label text-[11.5px] font-semibold whitespace-nowrap';
+        sla.textContent = '16h úteis';
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const input = document.getElementById('ticket-search-input');
+      const dd = document.getElementById('ticket-dropdown');
+      if (!dd.contains(e.target) && e.target !== input && !e.target.closest('button[aria-label="Alternar lista de tickets ativos"]')) {
+        dd.hidden = true;
+      }
+    });
+  </script>
+
+
+</body></html>

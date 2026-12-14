@@ -1,0 +1,525 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfis de Acesso e Permissões — Administração — Lufus Helpdesk</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        // Brand & Eclipse tokens (PDF Sections 1.4 & 2.1)
+        'brand-burgundy': '#9C2800',
+        'brand-burgundy-hover': '#7A1F00',
+        'brand-blush': '#FFEDE8',
+        'eclipse-obsidian': '#141016',
+        'eclipse-coral': '#FF5C26',
+        'eclipse-teal': '#188E98',
+        'eclipse-amber': '#FFB067',
+        'eclipse-alabaster': '#EFECE8',
+
+        // Legacy/Alias tokens preserved for existing screens compatibility
+        'deep-plum': '#141016',
+        'dark-plum': '#241D28',
+        'warm-cream': '#FAF8FB',
+        'warm-off-white': '#FFFFFF',
+        'sand': '#D5CED9',
+        'amber': '#FFB067',
+        'coral': '#FF5C26',
+        'turquoise': '#188E98',
+        'blue': '#4D44E3',
+        'violet': '#4D44E3',
+        'success': '#166534',
+        'success-bg': '#DCFCE7',
+        'amber-bg': '#FEF3C7',
+        'amber-ink': '#92400E',
+        'coral-bg': '#FEF2F2',
+        'coral-ink': '#B91C1C',
+        'turquoise-bg': '#F0FDFA',
+        'turquoise-ink': '#0F766E',
+        'blue-bg': '#DBEAFE',
+        'blue-ink': '#1E40AF',
+        'violet-bg': '#EDE9FE',
+        'violet-ink': '#5B21B6',
+        'ticket-success': '#166534',
+        'ticket-success-label': '#166534',
+        'ticket-warning': '#92400E',
+        'ticket-warning-label': '#92400E',
+        'ticket-primary': '#1E40AF',
+        'ticket-primary-label': '#1E40AF',
+        'ticket-danger': '#B91C1C',
+
+        // Semantic Light Theme Tokens (PDF Section 2.1)
+        'light-primary': '#9C2800',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBD1',
+        'light-on-primary-container': '#3B0900',
+        'light-secondary': '#006971',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F0FDFA',
+        'light-on-secondary-container': '#0F766E',
+        'light-tertiary': '#141016',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEF2F2',
+        'light-on-error-container': '#B91C1C',
+        'light-warning': '#92400E',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#92400E',
+        'light-success': '#166534',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#166534',
+        'light-info': '#1E40AF',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#DBEAFE',
+        'light-on-info-container': '#1E40AF',
+        'light-background': '#FAF8FB',
+        'light-on-background': '#1E1A22',
+        'light-surface': '#FAF8FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7EEFA',
+        'light-surface-container': '#F1E8F4',
+        'light-surface-container-high': '#EAE1ED',
+        'light-surface-container-highest': '#E3DAE6',
+        'light-on-surface': '#1E1A22',
+        'light-on-surface-variant': '#4A454E',
+        'light-outline': '#7B757F',
+        'light-outline-variant': '#D5CED9',
+
+        // Dark Theme Tokens
+        'dark-primary': '#188E98',
+        'dark-on-primary': '#002023',
+        'dark-error': '#FFB4AB',
+        'dark-background': '#141016',
+        'dark-on-background': '#FFFFFF',
+        'dark-surface': '#141016',
+        'dark-surface-container-lowest': '#0D0B0E',
+        'dark-surface-container-low': '#1E1A22',
+        'dark-surface-container': '#241D28',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#D5CED9',
+        'dark-outline': '#7B757F',
+        'dark-outline-variant': '#332F38',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '7px',
+        'gutter-md': '10px',
+        'gutter-lg': '14px',
+        'gutter-xl': '18px',
+        'section': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+        'brand': ['"Bebas Neue"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['19px', { lineHeight: '25px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13.5px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12.5px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Mulish:wght@600;700;800&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .card-shadow {
+      box-shadow: 0 0.5px 4px 0 rgba(40, 12, 26, 0.10), 0 0.5px 1.5px 0 rgba(40, 12, 26, 0.06);
+    }
+    .eclipse-sidebar-bg { background-color: #141016; background-image: radial-gradient(circle at 20% 10%, rgba(156, 40, 0, 0.24), transparent 52%), radial-gradient(circle at 80% 90%, rgba(24, 142, 152, 0.14), transparent 48%); }
+    .eclipse-workspace-panel { border-top-left-radius: 24px; border-bottom-left-radius: 24px; }
+    .eclipse-nav-active { background-color: rgba(255, 255, 255, 0.10); border: 1px solid rgba(255, 255, 255, 0.16); }
+    .eclipse-nav-icon-active { background-color: #0D0B0E; box-shadow: 0 0 12px rgba(24, 142, 152, 0.25); }
+    .eclipse-nav-icon-inactive { background-color: rgba(255, 255, 255, 0.08); }
+    .eclipse-sla-card { background-color: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 16px; }
+    .workspace-scale-container { width: 100%; max-width: 1260px; margin-inline: auto; padding: 28px 32px 48px; }
+  </style>
+</head>
+<body class="eclipse-sidebar-bg text-deep-plum font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Obsidian Left Sidebar (244px, 6 top-level modules only) -->
+    <aside class="w-[244px] shrink-0 text-warm-off-white flex flex-col justify-between p-gutter-lg min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <!-- Brand -->
+        <div class="flex items-center gap-gutter-sm px-gutter-xs">
+          <div class="w-9 h-9 rounded-lg bg-warm-off-white flex items-center justify-center shrink-0">
+            <div class="w-6 h-6 rounded bg-eclipse-obsidian flex items-center justify-center">
+              <svg width="16" height="16" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M28 10C18.0589 10 10 18.0589 10 28C10 37.9411 18.0589 46 28 46C35.8 46 42.4 41.0 44.9 34" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></path>
+                <path d="M28 18C22.4772 18 18 22.4772 18 28C18 33.5228 22.4772 38 28 38C32.2 38 35.8 35.3 37.2 31.6" stroke="#188E98" stroke-width="4" stroke-linecap="round"></path>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <p data-design-text-token="title-md" class="font-headline text-title-md text-warm-off-white leading-tight">Lufus</p>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-sand leading-tight">Helpdesk</p>
+          </div>
+        </div>
+
+        <!-- Primary Navigation (6 Official Modules) -->
+        <nav aria-label="Navegação principal" class="flex flex-col gap-gutter-sm">
+          <p data-design-text-token="mono-sm" class="px-gutter-xs font-mono text-mono-sm uppercase tracking-wider text-sand/70">NAVEGAÇÃO</p>
+          <ul class="flex flex-col gap-1">
+            <li><a href="../area-de-trabalho/AreaDeTrabalho.html" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-sm transition-colors duration-state-change"><span class="w-6 h-6 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">dashboard</span></span><span>Visão Geral</span></a></li>
+            <li><a href="../proposta-meus-tickets/MeusTicketsProposta.html" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-sm transition-colors duration-state-change"><span class="w-6 h-6 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">inbox</span></span><span>Triagem</span></a></li>
+            <li><a href="../proposta-atendimento-equipe/AtendimentoEquipeProposta.html" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-sm transition-colors duration-state-change"><span class="w-6 h-6 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">confirmation_number</span></span><span>Demandas</span></a></li>
+            <li><a href="../relatorios-painel-indicadores/PainelIndicadores.html" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-sm transition-colors duration-state-change"><span class="w-6 h-6 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">bar_chart</span></span><span>Relatórios</span></a></li>
+            <li><a href="../proposta-gerenciamento-departamentos/DepartamentosProposta.html" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-sm transition-colors duration-state-change"><span class="w-6 h-6 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">tune</span></span><span>Gerenciamento</span></a></li>
+            <li><a href="./PerfisAcessoPermissoes.html" aria-current="page" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-full eclipse-nav-active text-warm-off-white font-label text-label-md transition-colors duration-state-change"><span class="w-6 h-6 rounded-full eclipse-nav-icon-active flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-turquoise text-body-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">admin_panel_settings</span></span><span>Administração</span></a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Bottom Sidebar: Recursos & Horário Comercial SLA -->
+      <div class="mt-auto pt-gutter-lg flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-1">
+          <p data-design-text-token="mono-sm" class="px-gutter-xs font-mono text-mono-sm uppercase tracking-wider text-sand/70">RECURSOS</p>
+          <a href="../recursos-wiki/WikiBaseConhecimento.html" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-sm transition-colors duration-state-change"><span class="w-6 h-6 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">menu_book</span></span><span>Wiki</span></a>
+          <a href="../recursos-ajuda/AjudaSuporte.html" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-sm transition-colors duration-state-change"><span class="w-6 h-6 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">help</span></span><span>Ajuda</span></a>
+        </div>
+        <div class="eclipse-sla-card px-gutter-md py-gutter-sm flex flex-col gap-0.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-sand">Horário comercial SLA</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-warm-off-white tabular-nums">Seg–Sex · 08h às 18h</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0 bg-warm-cream eclipse-workspace-panel overflow-hidden">
+      <!-- Clean Top Contextual Header (Single Breadcrumb + Search Pill + Bell + User Chip) -->
+      <header class="h-16 bg-warm-off-white border-b border-sand px-[32px] flex items-center justify-between gap-6">
+        <div class="flex items-center gap-1.5 font-body text-body-sm text-light-on-surface-variant min-w-0">
+          <span>Administração</span>
+          <span class="material-symbols-outlined text-body-md shrink-0" aria-hidden="true">chevron_right</span>
+          <span class="font-label text-label-md text-deep-plum truncate">Perfis de Acesso e Permissões</span>
+        </div>
+
+        <div class="flex items-center gap-2 bg-warm-cream border border-sand rounded-full px-4 py-1.5 w-64">
+          <span class="material-symbols-outlined text-light-on-surface-variant text-title-md" aria-hidden="true">search</span>
+          <input type="search" placeholder="Busca global no sistema..." aria-label="Busca global" class="w-full bg-transparent border-0 p-0 font-body text-body-sm text-deep-plum placeholder:text-light-outline focus:ring-0">
+        </div>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <button type="button" aria-label="Notificações" class="relative w-9 h-9 rounded-full bg-warm-cream border border-sand flex items-center justify-center text-deep-plum hover:bg-light-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-coral"></span>
+          </button>
+          <a href="../my-profile/MyProfile.html" aria-label="Ricardo Almeida" class="flex items-center gap-2.5 pl-3 border-l border-sand">
+            <div class="w-8 h-8 rounded-full bg-deep-plum text-warm-off-white flex items-center justify-center font-label text-label-sm">RA</div>
+            <div class="hidden sm:block">
+              <p class="font-label text-label-md text-deep-plum leading-tight">Ricardo Almeida</p>
+              <p class="font-body text-label-xs text-light-on-surface-variant leading-tight">Administrador</p>
+            </div>
+          </a>
+        </div>
+      </header>
+
+      <!-- Centered 1140px Workspace Container (padding: 28px 32px) -->
+      <main class="flex-1 workspace-scale-container flex flex-col gap-[28px]">
+        <!-- Page Header (aligned to 1020px master-detail container) -->
+        <div class="w-full max-w-[1020px] mx-auto flex flex-wrap items-center justify-between gap-4">
+          <div class="max-w-xl flex flex-col gap-1">
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md leading-tight text-deep-plum">Perfis de Acesso e Permissões</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-pretty">Gerencie perfis personalizados e configure permissões granulares por módulo.</p>
+          </div>
+          <button type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-deep-plum hover:bg-dark-plum font-label text-label-sm text-warm-off-white transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">+ Novo Perfil Personalizado</span>
+          </button>
+        </div>
+
+        <!-- Master-Detail 2-Column Layout (max-width: 1020px, gap: 44px, Left: 272px, Right: 680px) -->
+        <div class="w-full max-w-[1020px] mx-auto flex flex-col lg:flex-row items-start justify-between gap-[44px]">
+
+          <!-- LEFT COLUMN (272px, padding: 20px): Compact Profile List -->
+          <section aria-label="Perfis de Acesso" class="w-full lg:w-[272px] shrink-0 bg-warm-off-white border border-sand rounded-md p-[20px] card-shadow flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="title-md" class="font-headline text-title-md text-deep-plum">Perfis de Acesso</h2>
+              <span data-design-text-token="label-xs" class="px-2.5 py-0.5 rounded-full bg-light-surface-container-high font-label text-label-xs text-deep-plum tabular-nums">5 perfis</span>
+            </div>
+
+            <div class="flex flex-col gap-2.5">
+              <div class="flex items-center gap-2 bg-warm-cream border border-sand rounded-sm px-3 py-2">
+                <span class="material-symbols-outlined text-light-on-surface-variant text-body-lg" aria-hidden="true">search</span>
+                <input type="search" placeholder="Buscar perfil..." aria-label="Buscar perfil" class="w-full bg-transparent border-0 p-0 font-body text-body-sm text-deep-plum placeholder:text-light-outline focus:ring-0">
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-surface-container-low border border-sand font-label text-label-xs text-light-on-surface-variant">
+                  <span>Situação: Todos</span>
+                  <span class="material-symbols-outlined text-label-sm" aria-hidden="true">expand_more</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Compact Profile Cards (12px gap, 14px internal padding) -->
+            <div class="flex flex-col gap-[12px]">
+              <button type="button" class="w-full text-left rounded-md border border-sand bg-warm-off-white hover:bg-light-surface-container-low p-[14px] flex flex-col gap-1.5 transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">Administrador</span>
+                  <span data-design-text-token="label-xs" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-bg text-violet-ink font-label text-label-xs shrink-0">
+                    <span class="material-symbols-outlined text-label-xs" aria-hidden="true">lock</span>
+                    <span>Protegido</span>
+                  </span>
+                </div>
+                <p data-design-text-token="label-xs" class="font-body text-label-xs text-light-on-surface-variant">Acesso irrestrito ao sistema.</p>
+              </button>
+
+              <button type="button" class="w-full text-left rounded-md border border-sand bg-warm-off-white hover:bg-light-surface-container-low p-[14px] flex flex-col gap-1.5 transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">Central</span>
+                  <span data-design-text-token="label-xs" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-bg text-violet-ink font-label text-label-xs shrink-0">
+                    <span class="material-symbols-outlined text-label-xs" aria-hidden="true">lock</span>
+                    <span>Protegido</span>
+                  </span>
+                </div>
+                <p data-design-text-token="label-xs" class="font-body text-label-xs text-light-on-surface-variant">Triagem e validação final.</p>
+              </button>
+
+              <button type="button" class="w-full text-left rounded-md border border-sand bg-warm-off-white hover:bg-light-surface-container-low p-[14px] flex flex-col gap-1.5 transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">Gerência</span>
+                  <span data-design-text-token="label-xs" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-bg text-violet-ink font-label text-label-xs shrink-0">
+                    <span class="material-symbols-outlined text-label-xs" aria-hidden="true">lock</span>
+                    <span>Protegido</span>
+                  </span>
+                </div>
+                <p data-design-text-token="label-xs" class="font-body text-label-xs text-light-on-surface-variant">Relatórios e metas de SLA.</p>
+              </button>
+
+              <button type="button" class="w-full text-left rounded-md border border-sand bg-warm-off-white hover:bg-light-surface-container-low p-[14px] flex flex-col gap-1.5 transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">Supervisor Padrão</span>
+                  <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-blue-bg text-blue-ink font-label text-label-xs shrink-0">Personalizado</span>
+                </div>
+                <p data-design-text-token="label-xs" class="font-body text-label-xs text-light-on-surface-variant">Supervisão de filas e equipe.</p>
+              </button>
+
+              <button type="button" aria-pressed="true" class="w-full text-left rounded-md border-2 border-brand-burgundy bg-light-surface-container-low p-[14px] flex flex-col gap-1.5 transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">Atendente Técnico N1</span>
+                  <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-blue-bg text-blue-ink font-label text-label-xs shrink-0">Personalizado</span>
+                </div>
+                <p data-design-text-token="label-xs" class="font-body text-label-xs text-light-on-surface-variant">Atendimento técnico em demandas.</p>
+              </button>
+            </div>
+          </section>
+
+          <!-- RIGHT COLUMN (680px, padding: 24px 28px): Airy Permission Matrix -->
+          <section aria-label="Permissões do Perfil" class="w-full lg:w-[680px] bg-warm-off-white border border-sand rounded-md py-[24px] px-[28px] card-shadow flex flex-col gap-5">
+            <!-- Card Header -->
+            <div class="pb-5 border-b border-sand flex flex-wrap items-start justify-between gap-4">
+              <div class="flex flex-col gap-1 max-w-md">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-deep-plum">Permissões do Perfil: Atendente Técnico N1</h2>
+                  <span data-design-text-token="label-xs" class="px-2.5 py-0.5 rounded-full bg-success-bg text-ticket-success-label font-label text-label-xs">Ativo</span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-pretty">Executa atendimentos técnicos em demandas da equipe, registra serviços realizados e envia para validação.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" class="px-3.5 py-1.5 rounded-full border border-sand bg-warm-off-white hover:bg-light-surface-container-high font-label text-label-xs text-deep-plum transition-colors duration-state-change">Editar Perfil</button>
+                <button type="button" class="px-3.5 py-1.5 rounded-full border border-coral/30 bg-coral-bg/60 hover:bg-coral-bg font-label text-label-xs text-coral-ink transition-colors duration-state-change">Inativar</button>
+                <button type="button" class="px-4 py-1.5 rounded-full bg-deep-plum hover:bg-dark-plum font-label text-label-xs text-warm-off-white transition-colors duration-state-change">Salvar Permissões</button>
+              </div>
+            </div>
+
+            <!-- 6 Official Modules Accordions (14px gap, 16px 20px padding) -->
+            <div class="flex flex-col gap-3.5">
+              <div class="rounded-md border border-sand bg-warm-off-white overflow-hidden">
+                <div class="px-5 py-4 flex items-center justify-between gap-3 bg-light-surface-container-low/70">
+                  <div class="flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">1. Visão Geral</span>
+                    <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-light-surface-container-high text-deep-plum font-label text-label-xs tabular-nums">2 / 3</span>
+                  </div>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <span class="w-4 h-4 rounded bg-deep-plum text-warm-off-white flex items-center justify-center">
+                      <span class="material-symbols-outlined text-label-sm" aria-hidden="true">remove</span>
+                    </span>
+                    <span data-design-text-token="label-xs" class="font-label text-label-xs text-deep-plum">Selecionar todas</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="rounded-md border border-sand bg-warm-off-white overflow-hidden">
+                <div class="px-5 py-4 flex items-center justify-between gap-3 bg-light-surface-container-low/70">
+                  <div class="flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">2. Triagem</span>
+                    <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-light-surface-container-high text-deep-plum font-label text-label-xs tabular-nums">1 / 5</span>
+                  </div>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <span class="w-4 h-4 rounded bg-deep-plum text-warm-off-white flex items-center justify-center">
+                      <span class="material-symbols-outlined text-label-sm" aria-hidden="true">remove</span>
+                    </span>
+                    <span data-design-text-token="label-xs" class="font-label text-label-xs text-deep-plum">Selecionar todas</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="rounded-md border border-deep-plum/40 bg-warm-off-white overflow-hidden">
+                <div class="px-5 py-4 flex items-center justify-between gap-3 bg-light-surface-container-low border-b border-sand">
+                  <div class="flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-title-md text-deep-plum" aria-hidden="true">expand_more</span>
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">3. Demandas</span>
+                    <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-turquoise-bg text-turquoise-ink font-label text-label-xs tabular-nums">4 / 5</span>
+                  </div>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <span class="w-4 h-4 rounded bg-deep-plum text-warm-off-white flex items-center justify-center">
+                      <span class="material-symbols-outlined text-label-sm" aria-hidden="true">remove</span>
+                    </span>
+                    <span data-design-text-token="label-xs" class="font-label text-label-xs text-deep-plum">Selecionar todas</span>
+                  </label>
+                </div>
+                <div class="divide-y divide-sand">
+                  <label class="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-light-surface-container-low/50 cursor-pointer transition-colors duration-state-change">
+                    <span class="flex items-center gap-3">
+                      <input type="checkbox" checked class="rounded border-sand text-deep-plum focus:ring-0">
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-deep-plum">Assumir Demanda</span>
+                    </span>
+                    <span data-design-text-token="mono-sm" class="px-2.5 py-0.5 rounded bg-light-surface-container-high font-mono text-mono-sm text-deep-plum">DEM_DEMANDA_ASSUME</span>
+                  </label>
+                  <label class="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-light-surface-container-low/50 cursor-pointer transition-colors duration-state-change">
+                    <span class="flex items-center gap-3">
+                      <input type="checkbox" checked class="rounded border-sand text-deep-plum focus:ring-0">
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-deep-plum">Registrar Serviços Realizados</span>
+                    </span>
+                    <span data-design-text-token="mono-sm" class="px-2.5 py-0.5 rounded bg-light-surface-container-high font-mono text-mono-sm text-deep-plum">DEM_SERVICO_REALIZADO_CREATE</span>
+                  </label>
+                  <label class="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-light-surface-container-low/50 cursor-pointer transition-colors duration-state-change">
+                    <span class="flex items-center gap-3">
+                      <input type="checkbox" checked class="rounded border-sand text-deep-plum focus:ring-0">
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-deep-plum">Enviar para validação</span>
+                    </span>
+                    <span data-design-text-token="mono-sm" class="px-2.5 py-0.5 rounded bg-light-surface-container-high font-mono text-mono-sm text-deep-plum">DEM_DEMANDA_SEND_VALIDATION</span>
+                  </label>
+                  <label class="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-light-surface-container-low/50 cursor-pointer transition-colors duration-state-change">
+                    <span class="flex items-center gap-3">
+                      <input type="checkbox" checked class="rounded border-sand text-deep-plum focus:ring-0">
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-deep-plum">Visualizar Fila da Equipe</span>
+                    </span>
+                    <span data-design-text-token="mono-sm" class="px-2.5 py-0.5 rounded bg-light-surface-container-high font-mono text-mono-sm text-deep-plum">DEM_FILA_EQUIPE_VIEW</span>
+                  </label>
+                  <label class="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-light-surface-container-low/50 cursor-pointer transition-colors duration-state-change">
+                    <span class="flex items-center gap-3">
+                      <input type="checkbox" class="rounded border-sand text-deep-plum focus:ring-0">
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-deep-plum">Reatribuir Demanda entre Integrantes</span>
+                    </span>
+                    <span data-design-text-token="mono-sm" class="px-2.5 py-0.5 rounded bg-light-surface-container-high font-mono text-mono-sm text-light-on-surface-variant">DEM_DEMANDA_REASSIGN</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="rounded-md border border-sand bg-warm-off-white overflow-hidden">
+                <div class="px-5 py-4 flex items-center justify-between gap-3 bg-light-surface-container-low/70">
+                  <div class="flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">4. Relatórios</span>
+                    <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-light-surface-container-high text-deep-plum font-label text-label-xs tabular-nums">1 / 4</span>
+                  </div>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <span class="w-4 h-4 rounded bg-deep-plum text-warm-off-white flex items-center justify-center">
+                      <span class="material-symbols-outlined text-label-sm" aria-hidden="true">remove</span>
+                    </span>
+                    <span data-design-text-token="label-xs" class="font-label text-label-xs text-deep-plum">Selecionar todas</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="rounded-md border border-sand bg-warm-off-white overflow-hidden">
+                <div class="px-5 py-4 flex items-center justify-between gap-3 bg-light-surface-container-low/70">
+                  <div class="flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">5. Gerenciamento</span>
+                    <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-light-surface-container-high text-light-on-surface-variant font-label text-label-xs tabular-nums">0 / 8</span>
+                  </div>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input type="checkbox" class="rounded border-sand text-deep-plum focus:ring-0">
+                    <span data-design-text-token="label-xs" class="font-label text-label-xs text-deep-plum">Selecionar todas</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="rounded-md border border-sand bg-warm-off-white overflow-hidden">
+                <div class="px-5 py-4 flex items-center justify-between gap-3 bg-light-surface-container-low/70">
+                  <div class="flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">6. Administração</span>
+                    <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-light-surface-container-high text-light-on-surface-variant font-label text-label-xs tabular-nums">0 / 7</span>
+                  </div>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input type="checkbox" class="rounded border-sand text-deep-plum focus:ring-0">
+                    <span data-design-text-token="label-xs" class="font-label text-label-xs text-deep-plum">Selecionar todas</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

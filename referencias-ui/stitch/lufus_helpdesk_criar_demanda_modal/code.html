@@ -1,0 +1,365 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lufus Helpdesk — Criar Demanda (Modal)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        // Brand & Eclipse tokens (PDF Sections 1.4 & 2.1)
+        'brand-burgundy': '#9C2800',
+        'brand-burgundy-hover': '#7A1F00',
+        'brand-blush': '#FFEDE8',
+        'eclipse-obsidian': '#141016',
+        'eclipse-coral': '#FF5C26',
+        'eclipse-teal': '#188E98',
+        'eclipse-amber': '#FFB067',
+        'eclipse-alabaster': '#EFECE8',
+
+        // Legacy/Alias tokens preserved for existing screens compatibility
+        'deep-plum': '#141016',
+        'dark-plum': '#241D28',
+        'warm-cream': '#FAF8FB',
+        'warm-off-white': '#FFFFFF',
+        'sand': '#D5CED9',
+        'amber': '#FFB067',
+        'coral': '#FF5C26',
+        'turquoise': '#188E98',
+        'blue': '#4D44E3',
+        'violet': '#4D44E3',
+        'success': '#166534',
+        'success-bg': '#DCFCE7',
+        'amber-bg': '#FEF3C7',
+        'amber-ink': '#92400E',
+        'coral-bg': '#FEF2F2',
+        'coral-ink': '#B91C1C',
+        'turquoise-bg': '#F0FDFA',
+        'turquoise-ink': '#0F766E',
+        'blue-bg': '#DBEAFE',
+        'blue-ink': '#1E40AF',
+        'violet-bg': '#EDE9FE',
+        'violet-ink': '#5B21B6',
+        'ticket-success': '#166534',
+        'ticket-success-label': '#166534',
+        'ticket-warning': '#92400E',
+        'ticket-warning-label': '#92400E',
+        'ticket-primary': '#1E40AF',
+        'ticket-primary-label': '#1E40AF',
+        'ticket-danger': '#B91C1C',
+
+        // Semantic Light Theme Tokens (PDF Section 2.1)
+        'light-primary': '#9C2800',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBD1',
+        'light-on-primary-container': '#3B0900',
+        'light-secondary': '#006971',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F0FDFA',
+        'light-on-secondary-container': '#0F766E',
+        'light-tertiary': '#141016',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEF2F2',
+        'light-on-error-container': '#B91C1C',
+        'light-warning': '#92400E',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#92400E',
+        'light-success': '#166534',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#166534',
+        'light-info': '#1E40AF',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#DBEAFE',
+        'light-on-info-container': '#1E40AF',
+        'light-background': '#FAF8FB',
+        'light-on-background': '#1E1A22',
+        'light-surface': '#FAF8FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7EEFA',
+        'light-surface-container': '#F1E8F4',
+        'light-surface-container-high': '#EAE1ED',
+        'light-surface-container-highest': '#E3DAE6',
+        'light-on-surface': '#1E1A22',
+        'light-on-surface-variant': '#4A454E',
+        'light-outline': '#7B757F',
+        'light-outline-variant': '#D5CED9',
+
+        // Dark Theme Tokens
+        'dark-primary': '#188E98',
+        'dark-on-primary': '#002023',
+        'dark-error': '#FFB4AB',
+        'dark-background': '#141016',
+        'dark-on-background': '#FFFFFF',
+        'dark-surface': '#141016',
+        'dark-surface-container-lowest': '#0D0B0E',
+        'dark-surface-container-low': '#1E1A22',
+        'dark-surface-container': '#241D28',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#D5CED9',
+        'dark-outline': '#7B757F',
+        'dark-outline-variant': '#332F38',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '7px',
+        'gutter-md': '10px',
+        'gutter-lg': '14px',
+        'gutter-xl': '18px',
+        'section': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+        'brand': ['"Bebas Neue"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['19px', { lineHeight: '25px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13.5px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12.5px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Mulish:wght@600;700;800&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .card-shadow {
+      box-shadow: 0 0.5px 4px 0 rgba(40, 12, 26, 0.10), 0 0.5px 1.5px 0 rgba(40, 12, 26, 0.06);
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-light-on-surface font-body antialiased">
+  <div class="relative min-h-[1024px] flex bg-dark-surface-container-lowest p-gutter-md gap-gutter-md overflow-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Background Context (Dimmed Meus Tickets Workspace) -->
+    <aside class="w-60 shrink-0 flex flex-col justify-between py-gutter-md px-gutter-sm text-dark-on-surface opacity-45 pointer-events-none select-none">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center gap-gutter-md px-gutter-sm">
+          <div class="w-9 h-9 rounded-full bg-light-surface-container-lowest flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-amber-ink text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">cyclone</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-lg text-dark-on-surface leading-tight">Lufus</span>
+            <span class="font-body text-label-sm text-dark-on-surface-variant">Helpdesk</span>
+          </div>
+        </div>
+        <nav class="flex flex-col gap-gutter-xs">
+          <span class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-dark-on-surface-variant">
+            <span class="material-symbols-outlined text-title-lg">grid_view</span>
+            <span class="font-label text-label-lg">Visão Geral</span>
+          </span>
+          <span class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant">
+            <span class="material-symbols-outlined text-title-lg text-amber">inbox</span>
+            <span class="font-label text-label-lg">Triagem</span>
+          </span>
+          <span class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-dark-on-surface-variant">
+            <span class="material-symbols-outlined text-title-lg">confirmation_number</span>
+            <span class="font-label text-label-lg">Demandas</span>
+          </span>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="flex-1 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant flex flex-col gap-[24px] min-w-0 w-full max-w-[1260px] mx-auto px-[32px] py-[28px] opacity-40 pointer-events-none select-none">
+      <header class="flex items-center justify-between gap-gutter-lg border-b border-light-outline-variant pb-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-md text-light-on-surface font-bold">Meus tickets</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">Triagem e Monitoramento</p>
+        </div>
+      </header>
+      <section class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-[14px]">
+          <span style="clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);" class="inline-flex items-center h-[30px] pl-[14px] pr-[18px] rounded-l-[4px] bg-[#DBEAFE] text-[#1E40AF] font-mono text-[13px] font-semibold">TK-2493</span>
+          <span class="font-headline text-[18px] font-bold text-[#1E1A22]">Falha de autenticação no Wi-Fi corporativo</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Backdrop & Centered Modal: Criar Demanda -->
+    <div role="dialog" aria-modal="true" aria-labelledby="create-demand-title" class="fixed inset-0 z-50 bg-[#1E1A22]/45 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-[560px] bg-white rounded-[16px] border border-[#EAE4EE] p-[32px] shadow-2xl flex flex-col gap-[20px]">
+        <!-- Modal Header -->
+        <div class="flex items-start justify-between gap-4 pb-[12px] border-b border-[#EAE4EE]">
+          <div class="flex flex-col gap-1">
+            <h2 id="create-demand-title" class="font-headline text-[18px] font-bold text-[#1E1A22]">Criar Demanda</h2>
+            <p class="font-body text-[13px] text-[#716B78]">
+              Vinculada ao Ticket <span class="font-mono text-[12.5px] font-medium text-[#1E1A22]">TK-2493</span> — Vanessa Ribeiro
+            </p>
+          </div>
+          <a href="../proposta-meus-tickets/MeusTicketsProposta-copy-44f63b.html" aria-label="Fechar modal" class="w-8 h-8 rounded-full border border-[#EAE4EE] text-[#716B78] hover:text-[#1E1A22] hover:bg-[#FAF8FB] flex items-center justify-center transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </a>
+        </div>
+
+        <!-- Cascading 5-Level Classification Selectors (Active Records Only) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-[12px]">
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-[12px] font-medium text-[#4A454E]">Departamento <span class="text-[#9C2800]">*</span></span>
+            <select id="sel-departamento" onchange="updateClassification()" class="h-[36px] rounded-[8px] border border-[#D5CED9] bg-white px-3 font-body text-[13px] text-[#1E1A22] focus:border-[#9C2800] focus:ring-0">
+              <option value="ti" selected>Tecnologia da Informação</option>
+              <option value="adm">Operações Corporativas</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-[12px] font-medium text-[#4A454E]">Categoria <span class="text-[#9C2800]">*</span></span>
+            <select id="sel-categoria" onchange="updateClassification()" class="h-[36px] rounded-[8px] border border-[#D5CED9] bg-white px-3 font-body text-[13px] text-[#1E1A22] focus:border-[#9C2800] focus:ring-0">
+              <option value="redes" selected>Redes e Conectividade</option>
+              <option value="acessos">Identidade e Acessos</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-[12px] font-medium text-[#4A454E]">Subcategoria <span class="text-[#9C2800]">*</span></span>
+            <select id="sel-subcategoria" onchange="updateClassification()" class="h-[36px] rounded-[8px] border border-[#D5CED9] bg-white px-3 font-body text-[13px] text-[#1E1A22] focus:border-[#9C2800] focus:ring-0">
+              <option value="wifi" selected>Wi-Fi Corporativo</option>
+              <option value="vpn">VPN Corporativa</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-[12px] font-medium text-[#4A454E]">Tipo de Serviço <span class="text-[#9C2800]">*</span></span>
+            <select id="sel-tipo" onchange="updateClassification()" class="h-[36px] rounded-[8px] border border-[#D5CED9] bg-white px-3 font-body text-[13px] text-[#1E1A22] focus:border-[#9C2800] focus:ring-0">
+              <option value="requisicao" selected>Requisição</option>
+              <option value="incidente">Incidente</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1 sm:col-span-2">
+            <span class="font-label text-[12px] font-medium text-[#4A454E]">Serviço <span class="text-[#9C2800]">*</span></span>
+            <select id="sel-servico" onchange="updateClassification()" class="h-[36px] rounded-[8px] border border-[#D5CED9] bg-white px-3 font-body text-[13px] text-[#1E1A22] focus:border-[#9C2800] focus:ring-0">
+              <option value="certificado" selected>Configuração de certificado Wi-Fi 802.1X</option>
+              <option value="porta">Liberação de porta de switch</option>
+              <option value="perfil-vpn">Renovação de credencial VPN</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Auto-Derived Read-Only Context Strip -->
+        <div class="rounded-[12px] bg-[#FAF8FB] border border-[#EAE4EE] px-[14px] py-[10px] grid grid-cols-3 gap-3 items-center">
+          <div class="flex flex-col gap-[2px]">
+            <span class="font-label text-[11px] text-[#716B78]">Equipe vinculada</span>
+            <span id="ctx-equipe" class="font-body text-[12.5px] font-semibold text-[#1E1A22] truncate">Infraestrutura &amp; Redes</span>
+          </div>
+          <div class="flex flex-col gap-[2px] items-start">
+            <span class="font-label text-[11px] text-[#716B78]">Prioridade padrão</span>
+            <span id="ctx-prioridade" class="inline-flex items-center px-[8px] py-[1px] rounded-full bg-[#FEF3C7] text-[#92400E] font-label text-[11.5px] font-medium">Média</span>
+          </div>
+          <div class="flex flex-col gap-[2px]">
+            <span class="font-label text-[11px] text-[#716B78]">SLA aplicado</span>
+            <span id="ctx-sla" class="font-mono text-[12.5px] font-semibold text-[#1E1A22] tabular-nums">16h úteis</span>
+          </div>
+        </div>
+
+        <!-- Demand Content Fields -->
+        <div class="flex flex-col gap-[12px]">
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-[12px] font-medium text-[#4A454E]">Assunto da Demanda <span class="text-[#9C2800]">*</span></span>
+            <input type="text" required value="Reinstalar certificado do Wi-Fi corporativo" placeholder="Resumo objetivo da demanda técnica..." class="h-[38px] rounded-[8px] border border-[#D5CED9] bg-white px-3 font-body text-[13px] text-[#1E1A22] placeholder:text-[#716B78] focus:border-[#9C2800] focus:ring-0">
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-[12px] font-medium text-[#4A454E]">Descrição da necessidade <span class="text-[#9C2800]">*</span></span>
+            <textarea required placeholder="Detalhe o escopo técnico, estação ou evidências..." class="h-[84px] min-h-[84px] rounded-[8px] border border-[#D5CED9] bg-white px-3 py-2 font-body text-[13px] text-[#1E1A22] placeholder:text-[#716B78] focus:border-[#9C2800] focus:ring-0 resize-none">Validar o ponto de rede na sala 12, remover o certificado expirado e reinstalar o perfil Wi-Fi corporativo 802.1X na estação da solicitante.</textarea>
+          </label>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="flex items-center justify-end gap-[10px] pt-[8px] border-t border-[#EAE4EE]">
+          <a href="../proposta-meus-tickets/MeusTicketsProposta-copy-44f63b.html" class="inline-flex items-center justify-center h-[36px] px-[18px] rounded-full border border-[#D5CED9] bg-white hover:bg-[#FAF8FB] font-label text-[13px] font-semibold text-[#4A454E] transition-colors">
+            Cancelar
+          </a>
+          <a href="../proposta-meus-tickets/MeusTicketsProposta-copy-44f63b.html" class="inline-flex items-center justify-center h-[36px] px-[20px] rounded-full bg-[#9C2800] hover:bg-[#7A1F00] font-label text-[13px] font-semibold text-white transition-colors">
+            Criar e encaminhar demanda
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function updateClassification() {
+      var tipo = document.getElementById('sel-tipo').value;
+      var servico = document.getElementById('sel-servico').value;
+      var subcat = document.getElementById('sel-subcategoria').value;
+      var equipeEl = document.getElementById('ctx-equipe');
+      var prioEl = document.getElementById('ctx-prioridade');
+      var slaEl = document.getElementById('ctx-sla');
+
+      equipeEl.textContent = subcat === 'vpn' ? 'Redes & VPN' : 'Infraestrutura & Redes';
+      if (tipo === 'incidente' || servico === 'porta') {
+        prioEl.textContent = 'Alta';
+        prioEl.className = 'inline-flex items-center px-[8px] py-[1px] rounded-full bg-[#FFEDD5] text-[#9A3412] font-label text-[11.5px] font-medium';
+        slaEl.textContent = '8h úteis';
+      } else {
+        prioEl.textContent = 'Média';
+        prioEl.className = 'inline-flex items-center px-[8px] py-[1px] rounded-full bg-[#FEF3C7] text-[#92400E] font-label text-[11.5px] font-medium';
+        slaEl.textContent = '16h úteis';
+      }
+    }
+  </script>
+
+
+</body></html>

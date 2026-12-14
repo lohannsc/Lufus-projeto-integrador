@@ -1,0 +1,558 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lufus Helpdesk — Formulários, Filtros e Feedback (Proposta)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        // Brand & Eclipse tokens (PDF Sections 1.4 & 2.1)
+        'brand-burgundy': '#9C2800',
+        'brand-burgundy-hover': '#7A1F00',
+        'brand-blush': '#FFEDE8',
+        'eclipse-obsidian': '#141016',
+        'eclipse-coral': '#FF5C26',
+        'eclipse-teal': '#188E98',
+        'eclipse-amber': '#FFB067',
+        'eclipse-alabaster': '#EFECE8',
+
+        // Legacy/Alias tokens preserved for existing screens compatibility
+        'deep-plum': '#141016',
+        'dark-plum': '#241D28',
+        'warm-cream': '#FAF8FB',
+        'warm-off-white': '#FFFFFF',
+        'sand': '#D5CED9',
+        'amber': '#FFB067',
+        'coral': '#FF5C26',
+        'turquoise': '#188E98',
+        'blue': '#4D44E3',
+        'violet': '#4D44E3',
+        'success': '#166534',
+        'success-bg': '#DCFCE7',
+        'amber-bg': '#FEF3C7',
+        'amber-ink': '#92400E',
+        'coral-bg': '#FEF2F2',
+        'coral-ink': '#B91C1C',
+        'turquoise-bg': '#F0FDFA',
+        'turquoise-ink': '#0F766E',
+        'blue-bg': '#DBEAFE',
+        'blue-ink': '#1E40AF',
+        'violet-bg': '#EDE9FE',
+        'violet-ink': '#5B21B6',
+        'ticket-success': '#166534',
+        'ticket-success-label': '#166534',
+        'ticket-warning': '#92400E',
+        'ticket-warning-label': '#92400E',
+        'ticket-primary': '#1E40AF',
+        'ticket-primary-label': '#1E40AF',
+        'ticket-danger': '#B91C1C',
+
+        // Semantic Light Theme Tokens (PDF Section 2.1)
+        'light-primary': '#9C2800',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBD1',
+        'light-on-primary-container': '#3B0900',
+        'light-secondary': '#006971',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F0FDFA',
+        'light-on-secondary-container': '#0F766E',
+        'light-tertiary': '#141016',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEF2F2',
+        'light-on-error-container': '#B91C1C',
+        'light-warning': '#92400E',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#92400E',
+        'light-success': '#166534',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#166534',
+        'light-info': '#1E40AF',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#DBEAFE',
+        'light-on-info-container': '#1E40AF',
+        'light-background': '#FAF8FB',
+        'light-on-background': '#1E1A22',
+        'light-surface': '#FAF8FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7EEFA',
+        'light-surface-container': '#F1E8F4',
+        'light-surface-container-high': '#EAE1ED',
+        'light-surface-container-highest': '#E3DAE6',
+        'light-on-surface': '#1E1A22',
+        'light-on-surface-variant': '#4A454E',
+        'light-outline': '#7B757F',
+        'light-outline-variant': '#D5CED9',
+
+        // Dark Theme Tokens
+        'dark-primary': '#188E98',
+        'dark-on-primary': '#002023',
+        'dark-error': '#FFB4AB',
+        'dark-background': '#141016',
+        'dark-on-background': '#FFFFFF',
+        'dark-surface': '#141016',
+        'dark-surface-container-lowest': '#0D0B0E',
+        'dark-surface-container-low': '#1E1A22',
+        'dark-surface-container': '#241D28',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#D5CED9',
+        'dark-outline': '#7B757F',
+        'dark-outline-variant': '#332F38',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '7px',
+        'gutter-md': '10px',
+        'gutter-lg': '14px',
+        'gutter-xl': '18px',
+        'section': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+        'brand': ['"Bebas Neue"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['19px', { lineHeight: '25px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13.5px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12.5px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Mulish:wght@600;700;800&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .card-shadow { box-shadow: 0 0.5px 4px 0 rgba(40, 12, 26, 0.10), 0 0.5px 1.5px 0 rgba(40, 12, 26, 0.06); }
+
+    .pill-elevated {
+      box-shadow: 0 1px 3px rgba(40, 12, 26, 0.08), 0 1px 1px rgba(40, 12, 26, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .pill-elevated-light {
+      box-shadow: 0 1px 2px rgba(40, 12, 26, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+
+    .grad-plum-primary { background: linear-gradient(180deg, #34232D 0%, #280C1A 100%); color: #FFF9F1; }
+    .grad-warm-white { background: linear-gradient(180deg, #FFFDF9 0%, #FFF9F1 100%); color: #280C1A; border: 1px solid #E5D6C5; }
+    .grad-warm-taupe { background: linear-gradient(180deg, #5B4752 0%, #3E2B36 100%); color: #FFF9F1; }
+    .grad-lufus-blue { background: linear-gradient(180deg, #1769B0 0%, #0F4C81 100%); color: #FFFFFF; }
+    .grad-lufus-success { background: linear-gradient(180deg, #15803D 0%, #166534 100%); color: #FFFFFF; }
+
+    .input-focus-ring {
+      border-color: #280C1A;
+      box-shadow: 0 0 0 3px rgba(40, 12, 26, 0.10);
+    }
+    .input-error-ring {
+      border-color: #C8322B;
+      box-shadow: 0 0 0 3px rgba(200, 50, 43, 0.10);
+    }
+
+    .alert-warning { background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 100%); color: #92400E; border: 1px solid #F59E0B; }
+    .alert-success { background: linear-gradient(180deg, #F0FDF4 0%, #DCFCE7 100%); color: #166534; border: 1px solid #4ADE80; }
+    .alert-error { background: linear-gradient(180deg, #FEF2F2 0%, #FEE2E2 100%); color: #991B1B; border: 1px solid #F87171; }
+    .chip-filter { background: linear-gradient(180deg, #FAF2E7 0%, #F3E9DC 100%); color: #280C1A; border: 1px solid #C9B5A0; }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-dark-surface-container-lowest p-gutter-md gap-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Sidebar -->
+    <aside class="w-60 shrink-0 flex flex-col justify-between py-gutter-md px-gutter-sm text-dark-on-surface">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center gap-gutter-md px-gutter-sm">
+          <div class="w-9 h-9 rounded-full bg-light-surface-container-lowest flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-amber-ink text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">cyclone</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-dark-on-surface leading-tight">Lufus</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Helpdesk</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-md font-label text-label-sm uppercase tracking-wider text-dark-outline">Navegação</span>
+            <nav class="flex flex-col gap-gutter-xs">
+              <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-dark-on-surface-variant hover:bg-dark-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg">grid_view</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Visão Geral</span>
+              </a>
+              <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-dark-on-surface-variant hover:bg-dark-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg">inbox</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Triagem</span>
+              </a>
+              <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-dark-on-surface-variant hover:bg-dark-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg">confirmation_number</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Demandas</span>
+              </a>
+              <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg text-amber" style="font-variation-settings: &#39;FILL&#39; 1;">tune</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Formulários &amp; Feedback</span>
+              </a>
+            </nav>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-md font-label text-label-sm uppercase tracking-wider text-dark-outline">Recursos</span>
+            <nav class="flex flex-col gap-gutter-xs">
+              <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-dark-on-surface-variant hover:bg-dark-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg">menu_book</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Wiki</span>
+              </a>
+              <a href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-full text-dark-on-surface-variant hover:bg-dark-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg">help</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Ajuda</span>
+              </a>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main White Interior Canvas -->
+    <main class="flex-1 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant flex flex-col gap-[24px] min-w-0 w-full max-w-[1260px] mx-auto px-[32px] py-[28px]">
+      <!-- Top Header -->
+      <header class="flex items-center justify-between gap-gutter-lg border-b border-light-outline-variant pb-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-md text-light-on-surface font-bold ">
+            2.6.5 Formulários, Filtros e Feedback
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+            Padrão unificado para campos de entrada, barra de filtros de fila, alertas de SLA e estados vazios.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <div class="flex items-center gap-gutter-md rounded-full border border-light-outline-variant bg-light-surface-container-low pl-gutter-sm pr-gutter-lg py-gutter-sm">
+            <span class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">CD</span>
+            </span>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface leading-tight">Camila Duarte</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant leading-tight">Design System</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Card 1: Campos de entrada e seleção -->
+      <section class="rounded-lg border border-light-outline-variant bg-light-surface-container-low p-gutter-xl flex flex-col gap-gutter-lg card-shadow">
+        <div class="flex items-center justify-between gap-gutter-md flex-wrap">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">
+              Campos de entrada e seleção
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              Estados padrão, em foco, com erro de validação e área de resposta para chamados e cadastros.
+            </p>
+          </div>
+          <span class="inline-flex items-center justify-center text-center leading-none px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant font-mono text-mono-sm">
+            radius: 8px · borda 1px
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-[24px]">
+          <!-- Input padrão -->
+          <div class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl flex flex-col gap-gutter-sm">
+            <label for="input-assunto" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">
+              Assunto do chamado (Padrão)
+            </label>
+            <input id="input-assunto" type="text" value="Falha na sincronização do VPN corporativo" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              Descreva o problema de forma objetiva em até 120 caracteres.
+            </span>
+          </div>
+
+          <!-- Input em foco -->
+          <div class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl flex flex-col gap-gutter-sm">
+            <label for="input-protocolo" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">
+              Protocolo vinculado (Foco ativo)
+            </label>
+            <input id="input-protocolo" type="text" value="TK-2041" class="w-full rounded border bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface input-focus-ring">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              Anel de foco em ameixa suave para navegação por teclado.
+            </span>
+          </div>
+
+          <!-- Input com erro -->
+          <div class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl flex flex-col gap-gutter-sm">
+            <label for="input-email" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">
+              E-mail do solicitante (Erro)
+            </label>
+            <input id="input-email" type="email" value="suporte.interno@lufus" class="w-full rounded border bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface input-error-ring">
+            <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-coral-ink">
+              <span class="material-symbols-outlined text-label-sm">error</span>
+              Informe um endereço de e-mail corporativo válido.
+            </span>
+          </div>
+
+          <!-- Select de equipe -->
+          <div class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl flex flex-col gap-gutter-sm">
+            <label for="select-equipe" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">
+              Equipe responsável (Select)
+            </label>
+            <div class="relative">
+              <select id="select-equipe" class="w-full appearance-none rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm pr-gutter-xl font-body text-body-md text-light-on-surface">
+                <option>Infraestrutura &amp; Redes (N2)</option>
+                <option>Atendimento Corporativo (N1)</option>
+                <option>Segurança da Informação</option>
+              </select>
+              <span class="material-symbols-outlined text-title-md text-light-on-surface-variant pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">expand_more</span>
+            </div>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              Define a fila de destino e as regras de SLA aplicáveis.
+            </span>
+          </div>
+        </div>
+
+        <!-- Textarea de resposta / nota interna -->
+        <div class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <label for="textarea-resposta" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">
+              Resposta ao solicitante / Nota interna
+            </label>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+              128 / 2.000
+            </span>
+          </div>
+          <textarea id="textarea-resposta" rows="3" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface">Certificado renovado no gateway principal. Solicitando validação de acesso remoto com o usuário antes do encerramento.</textarea>
+          <div class="flex items-center justify-between gap-gutter-md pt-gutter-xs flex-wrap">
+            <label class="inline-flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" checked class="rounded border-light-outline text-light-primary focus:ring-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Registrar como nota interna visível apenas para a equipe</span>
+            </label>
+            <button type="button" class="inline-flex items-center justify-center text-center leading-none gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full grad-lufus-blue pill-elevated font-label text-label-lg">
+              <span class="material-symbols-outlined text-title-md">send</span>
+              Enviar mensagem
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 2: Barra de filtros e busca de fila -->
+      <section class="rounded-lg border border-light-outline-variant bg-light-surface-container-low p-gutter-xl flex flex-col gap-gutter-lg card-shadow">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">
+            Barra de filtros e busca de fila
+          </h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+            Padrão para listagens de Tickets, Demandas e Usuários com busca rápida, seletores e chips removíveis.
+          </p>
+        </div>
+
+        <div class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="grid grid-cols-1 md:grid-cols-[1fr_auto_auto_auto] gap-gutter-sm items-center">
+            <div class="relative">
+              <span class="material-symbols-outlined text-title-md text-light-on-surface-variant pointer-events-none absolute left-3 top-1/2 -translate-y-1/2">search</span>
+              <input type="text" placeholder="Buscar por protocolo (TK-2041), assunto ou solicitante..." class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface">
+            </div>
+
+            <button type="button" class="inline-flex items-center justify-center text-center leading-none gap-gutter-xs px-gutter-md py-gutter-sm rounded-full grad-warm-white pill-elevated-light font-label text-label-lg">
+              Status: Todos
+              <span class="material-symbols-outlined text-title-md">expand_more</span>
+            </button>
+
+            <button type="button" class="inline-flex items-center justify-center text-center leading-none gap-gutter-xs px-gutter-md py-gutter-sm rounded-full grad-warm-white pill-elevated-light font-label text-label-lg">
+              Prioridade: Alta
+              <span class="material-symbols-outlined text-title-md">expand_more</span>
+            </button>
+
+            <button type="button" class="inline-flex items-center justify-center text-center leading-none gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full grad-warm-taupe pill-elevated font-label text-label-lg">
+              <span class="material-symbols-outlined text-title-md">filter_list</span>
+              Filtrar
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-md flex-wrap pt-gutter-xs border-t border-light-outline-variant">
+            <div class="flex items-center gap-gutter-sm flex-wrap">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Filtros ativos:</span>
+              <span data-design-text-token="label-sm" class="inline-flex items-center justify-center text-center leading-none gap-gutter-xs px-gutter-md py-gutter-xs rounded-full chip-filter pill-elevated-light font-label text-label-sm">
+                Prioridade: Alta
+                <span class="material-symbols-outlined text-label-sm">close</span>
+              </span>
+              <span data-design-text-token="label-sm" class="inline-flex items-center justify-center text-center leading-none gap-gutter-xs px-gutter-md py-gutter-xs rounded-full chip-filter pill-elevated-light font-label text-label-sm">
+                Equipe: Infraestrutura
+                <span class="material-symbols-outlined text-label-sm">close</span>
+              </span>
+            </div>
+            <button type="button" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface underline hover:opacity-80">
+              Limpar filtros
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 3: Alertas de SLA e feedback -->
+      <section class="rounded-lg border border-light-outline-variant bg-light-surface-container-low p-gutter-xl flex flex-col gap-gutter-lg card-shadow">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">
+            Alertas de SLA e feedback
+          </h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+            Banners contextuais para vencimento de SLA, confirmação de ações e falhas de envio.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-gutter-md">
+          <!-- Warning SLA -->
+          <div class="rounded-md p-gutter-lg alert-warning flex items-center justify-between gap-gutter-md flex-wrap">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-title-lg shrink-0">warning</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="title-md" class="font-label text-title-md">Prazo de SLA próximo do vencimento</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">A demanda DM-7811 vence em 18 minutos. Priorize a validação com o solicitante.</span>
+              </div>
+            </div>
+            <button type="button" class="inline-flex items-center justify-center text-center leading-none px-gutter-md py-gutter-xs rounded-full grad-warm-white pill-elevated-light font-label text-label-sm">
+              Abrir demanda
+            </button>
+          </div>
+
+          <!-- Success -->
+          <div class="rounded-md p-gutter-lg alert-success flex items-center justify-between gap-gutter-md flex-wrap">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-title-lg shrink-0">check_circle</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="title-md" class="font-label text-title-md">Atendimento concluído com sucesso</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">O chamado TK-2041 foi atualizado e a notificação foi enviada ao solicitante.</span>
+              </div>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">10/12/2026 · 06:54</span>
+          </div>
+
+          <!-- Error -->
+          <div class="rounded-md p-gutter-lg alert-error flex items-center justify-between gap-gutter-md flex-wrap">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-title-lg shrink-0">error</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="title-md" class="font-label text-title-md">Não foi possível encaminhar a demanda</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md">O analista selecionado atingiu o limite simultâneo de atendimentos ativos.</span>
+              </div>
+            </div>
+            <button type="button" class="inline-flex items-center justify-center text-center leading-none px-gutter-md py-gutter-xs rounded-full grad-warm-white pill-elevated-light font-label text-label-sm">
+              Escolher outro analista
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 4: Estado vazio e paginação -->
+      <section class="rounded-lg border border-light-outline-variant bg-light-surface-container-low p-gutter-xl flex flex-col gap-gutter-lg card-shadow">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">
+            Estado vazio e paginação de tabela
+          </h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+            Padrão para filas sem resultados e controle de paginação alinhado ao rodapé das tabelas.
+          </p>
+        </div>
+
+        <!-- Empty State -->
+        <div class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl flex flex-col items-center justify-center text-center gap-gutter-md">
+          <div class="w-12 h-12 rounded-full bg-light-surface-container flex items-center justify-center text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-headline-lg">inbox</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs max-w-prose">
+            <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">
+              Nenhum chamado encontrado para os filtros atuais
+            </h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              Ajuste os critérios de busca ou limpe os filtros aplicados para visualizar toda a fila de atendimento.
+            </p>
+          </div>
+          <button type="button" class="inline-flex items-center justify-center text-center leading-none gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full grad-warm-white pill-elevated-light font-label text-label-lg">
+            Limpar filtros
+          </button>
+        </div>
+
+        <!-- Pagination bar -->
+        <div class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-md flex-wrap">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant tabular-nums">
+            Exibindo 1–20 de 148 registros
+          </span>
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" aria-label="Página anterior" class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded-full grad-warm-white pill-elevated-light text-light-on-surface-variant">
+              <span class="material-symbols-outlined text-title-md">chevron_left</span>
+            </button>
+            <button type="button" class="inline-flex items-center justify-center text-center leading-none px-gutter-md py-gutter-xs rounded-full grad-plum-primary pill-elevated font-label text-label-sm tabular-nums">
+              1
+            </button>
+            <button type="button" class="inline-flex items-center justify-center text-center leading-none px-gutter-md py-gutter-xs rounded-full grad-warm-white pill-elevated-light font-label text-label-sm tabular-nums">
+              2
+            </button>
+            <button type="button" class="inline-flex items-center justify-center text-center leading-none px-gutter-md py-gutter-xs rounded-full grad-warm-white pill-elevated-light font-label text-label-sm tabular-nums">
+              3
+            </button>
+            <button type="button" aria-label="Próxima página" class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded-full grad-warm-white pill-elevated-light text-light-on-surface">
+              <span class="material-symbols-outlined text-title-md">chevron_right</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>

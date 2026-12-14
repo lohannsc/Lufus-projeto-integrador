@@ -1,0 +1,338 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estados Vazios Padronizados — Lufus Helpdesk</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        // Brand & Eclipse tokens (PDF Sections 1.4 & 2.1)
+        'brand-burgundy': '#9C2800',
+        'brand-burgundy-hover': '#7A1F00',
+        'brand-blush': '#FFEDE8',
+        'eclipse-obsidian': '#141016',
+        'eclipse-coral': '#FF5C26',
+        'eclipse-teal': '#188E98',
+        'eclipse-amber': '#FFB067',
+        'eclipse-alabaster': '#EFECE8',
+
+        // Legacy/Alias tokens preserved for existing screens compatibility
+        'deep-plum': '#141016',
+        'dark-plum': '#241D28',
+        'warm-cream': '#FAF8FB',
+        'warm-off-white': '#FFFFFF',
+        'sand': '#D5CED9',
+        'amber': '#FFB067',
+        'coral': '#FF5C26',
+        'turquoise': '#188E98',
+        'blue': '#4D44E3',
+        'violet': '#4D44E3',
+        'success': '#166534',
+        'success-bg': '#DCFCE7',
+        'amber-bg': '#FEF3C7',
+        'amber-ink': '#92400E',
+        'coral-bg': '#FEF2F2',
+        'coral-ink': '#B91C1C',
+        'turquoise-bg': '#F0FDFA',
+        'turquoise-ink': '#0F766E',
+        'blue-bg': '#DBEAFE',
+        'blue-ink': '#1E40AF',
+        'violet-bg': '#EDE9FE',
+        'violet-ink': '#5B21B6',
+        'ticket-success': '#166534',
+        'ticket-success-label': '#166534',
+        'ticket-warning': '#92400E',
+        'ticket-warning-label': '#92400E',
+        'ticket-primary': '#1E40AF',
+        'ticket-primary-label': '#1E40AF',
+        'ticket-danger': '#B91C1C',
+
+        // Semantic Light Theme Tokens (PDF Section 2.1)
+        'light-primary': '#9C2800',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBD1',
+        'light-on-primary-container': '#3B0900',
+        'light-secondary': '#006971',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F0FDFA',
+        'light-on-secondary-container': '#0F766E',
+        'light-tertiary': '#141016',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEF2F2',
+        'light-on-error-container': '#B91C1C',
+        'light-warning': '#92400E',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#92400E',
+        'light-success': '#166534',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#166534',
+        'light-info': '#1E40AF',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#DBEAFE',
+        'light-on-info-container': '#1E40AF',
+        'light-background': '#FAF8FB',
+        'light-on-background': '#1E1A22',
+        'light-surface': '#FAF8FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7EEFA',
+        'light-surface-container': '#F1E8F4',
+        'light-surface-container-high': '#EAE1ED',
+        'light-surface-container-highest': '#E3DAE6',
+        'light-on-surface': '#1E1A22',
+        'light-on-surface-variant': '#4A454E',
+        'light-outline': '#7B757F',
+        'light-outline-variant': '#D5CED9',
+
+        // Dark Theme Tokens
+        'dark-primary': '#188E98',
+        'dark-on-primary': '#002023',
+        'dark-error': '#FFB4AB',
+        'dark-background': '#141016',
+        'dark-on-background': '#FFFFFF',
+        'dark-surface': '#141016',
+        'dark-surface-container-lowest': '#0D0B0E',
+        'dark-surface-container-low': '#1E1A22',
+        'dark-surface-container': '#241D28',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#D5CED9',
+        'dark-outline': '#7B757F',
+        'dark-outline-variant': '#332F38',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '7px',
+        'gutter-md': '10px',
+        'gutter-lg': '14px',
+        'gutter-xl': '18px',
+        'section': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+        'brand': ['"Bebas Neue"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['19px', { lineHeight: '25px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13.5px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12.5px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Mulish:wght@600;700;800&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .card-shadow {
+      box-shadow: 0 0.5px 4px 0 rgba(40, 12, 26, 0.10), 0 0.5px 1.5px 0 rgba(40, 12, 26, 0.06);
+    }
+  </style>
+</head>
+<body class="bg-warm-cream text-deep-plum font-body antialiased">
+  <div class="p-gutter-xl flex flex-col gap-gutter-lg max-w-[1280px] mx-auto">
+
+    <!-- Page Showcase Header -->
+    <header class="flex items-center justify-between border-b border-sand pb-gutter-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <div class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="label-xs" class="px-2.5 py-0.5 rounded-full bg-deep-plum text-warm-off-white font-label text-label-xs uppercase tracking-wider">Padrão de Interface</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">Estados Vazios · Filas, Tabelas e Listas</span>
+        </div>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-md text-deep-plum text-balance font-bold ">
+          Estados Vazios Padronizados (Empty States)
+        </h1>
+      </div>
+      <div class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded bg-warm-off-white border border-sand card-shadow">
+        <span class="material-symbols-outlined text-title-md text-deep-plum" aria-hidden="true">layers</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-deep-plum">2 Variações Oficiais</span>
+      </div>
+    </header>
+
+    <!-- Two-Column Side-by-Side Workspace Containers -->
+    <main class="grid grid-cols-2 gap-[24px] items-stretch w-full max-w-[1260px] mx-auto px-[32px] py-[28px]">
+
+      <!-- =================================================================== -->
+      <!-- LEFT CARD: Estado Vazio Natural (Fila Zerada)                       -->
+      <!-- =================================================================== -->
+      <section aria-label="Estado Vazio Natural — Fila Zerada" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span data-design-text-token="label-xs" class="shrink-0 px-2.5 py-0.5 rounded-full bg-success-bg text-success font-label text-label-xs">Cenário 1</span>
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md text-deep-plum">Estado Vazio Natural (Fila Zerada)</h2>
+          </div>
+          <span data-design-text-token="mono-sm" class="shrink-0 font-mono text-mono-sm text-light-on-surface-variant">Minha Fila / Triagem</span>
+        </div>
+
+        <!-- Workspace Container -->
+        <div class="flex-1 bg-warm-off-white border border-sand rounded-md card-shadow flex flex-col overflow-hidden">
+          <!-- Compact Container Header Bar -->
+          <div class="px-gutter-lg py-gutter-md border-b border-sand bg-light-surface-container-low flex items-center justify-between">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md text-deep-plum" aria-hidden="true">inbox</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md font-semibold text-deep-plum">Minha Fila de Demandas</span>
+              <span data-design-text-token="mono-sm" class="px-2 py-0.5 rounded-full bg-warm-off-white border border-sand font-mono text-mono-sm text-light-on-surface-variant tabular-nums">0</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs text-success">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Em dia</span>
+            </div>
+          </div>
+
+          <!-- Compact Centered EmptyState Block (min-height 190px, padding 28px 24px) -->
+          <div class="flex-1 flex items-center justify-center px-[24px] py-[28px] min-h-[190px]">
+            <div class="flex flex-col items-center text-center">
+              <div class="w-10 h-10 rounded-full bg-success-bg border border-sand text-success flex items-center justify-center mb-3">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+              </div>
+
+              <h3 class="font-title text-[15px] font-semibold leading-snug text-light-on-background mb-2">
+                Nenhuma demanda pendente na sua fila
+              </h3>
+              <p class="font-body text-[13px] leading-snug text-light-on-surface-variant max-w-[340px] mb-[14px] text-pretty">
+                Você concluiu seus atendimentos no momento. Acesse a fila da equipe para assumir novos chamados.
+              </p>
+
+              <a href="../area-de-trabalho/AreaDeTrabalho.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-deep-plum text-warm-off-white font-label text-label-sm">
+                <span class="material-symbols-outlined text-[17px]" aria-hidden="true">groups</span>
+                <span data-design-text-token="label-sm">Ver Fila da Equipe</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Clean Container Footer Context -->
+          <div class="px-gutter-lg py-gutter-sm border-t border-sand bg-light-surface-container-low flex items-center justify-between">
+            <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant">Equipe: Infraestrutura &amp; Redes</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Atualizado às 16:38</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- RIGHT CARD: Estado Vazio de Busca / Filtros Sem Resultados          -->
+      <!-- =================================================================== -->
+      <section aria-label="Estado Vazio de Busca ou Filtros Sem Resultados" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span data-design-text-token="label-xs" class="shrink-0 px-2.5 py-0.5 rounded-full bg-amber-bg text-amber-ink font-label text-label-xs">Cenário 2</span>
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md text-deep-plum">Estado Vazio de Busca / Filtros</h2>
+          </div>
+          <span data-design-text-token="mono-sm" class="shrink-0 font-mono text-mono-sm text-light-on-surface-variant">Tabelas CRUD / Relatórios</span>
+        </div>
+
+        <!-- Workspace Container -->
+        <div class="flex-1 bg-warm-off-white border border-sand rounded-md card-shadow flex flex-col overflow-hidden">
+          <!-- Compact Search & Filter Bar -->
+          <div class="px-gutter-lg py-gutter-sm border-b border-sand bg-light-surface-container-low flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex-1 flex items-center gap-gutter-sm px-gutter-md py-1 rounded bg-warm-off-white border border-sand">
+                <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">search</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-deep-plum">VPN corporativa filial sul</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">0 resultados</span>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant">Filtros ativos:</span>
+              <span data-design-text-token="label-xs" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warm-off-white border border-sand font-label text-label-xs text-deep-plum">
+                Prioridade: Crítica
+              </span>
+              <span data-design-text-token="label-xs" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warm-off-white border border-sand font-label text-label-xs text-deep-plum">
+                Período: Últimos 7 dias
+              </span>
+            </div>
+          </div>
+
+          <!-- Compact Centered EmptyState Block (min-height 190px, padding 28px 24px) -->
+          <div class="flex-1 flex items-center justify-center px-[24px] py-[28px] min-h-[190px]">
+            <div class="flex flex-col items-center text-center">
+              <div class="w-10 h-10 rounded-full bg-light-surface-container-low border border-sand text-light-on-surface-variant flex items-center justify-center mb-3">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search_off</span>
+              </div>
+
+              <h3 class="font-title text-[15px] font-semibold leading-snug text-light-on-background mb-2">
+                Nenhum registro encontrado
+              </h3>
+              <p class="font-body text-[13px] leading-snug text-light-on-surface-variant max-w-[340px] mb-[14px] text-pretty">
+                Não encontramos resultados para os filtros aplicados. Tente ajustar ou limpar os critérios de busca.
+              </p>
+
+              <button type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-warm-off-white border border-sand text-deep-plum font-label text-label-sm">
+                <span class="material-symbols-outlined text-[17px]" aria-hidden="true">filter_alt_off</span>
+                <span data-design-text-token="label-sm">Limpar filtros</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Clean Container Footer Context -->
+          <div class="px-gutter-lg py-gutter-sm border-t border-sand bg-light-surface-container-low flex items-center justify-between">
+            <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant">Aplicável em listagens CRUD, consultas e relatórios</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Página 0 de 0</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+
+</body></html>

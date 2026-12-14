@@ -1,0 +1,408 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administração (Modais CRUD) — Lufus Helpdesk</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        // Brand & Eclipse tokens (PDF Sections 1.4 & 2.1)
+        'brand-burgundy': '#9C2800',
+        'brand-burgundy-hover': '#7A1F00',
+        'brand-blush': '#FFEDE8',
+        'eclipse-obsidian': '#141016',
+        'eclipse-coral': '#FF5C26',
+        'eclipse-teal': '#188E98',
+        'eclipse-amber': '#FFB067',
+        'eclipse-alabaster': '#EFECE8',
+
+        // Legacy/Alias tokens preserved for existing screens compatibility
+        'deep-plum': '#141016',
+        'dark-plum': '#241D28',
+        'warm-cream': '#FAF8FB',
+        'warm-off-white': '#FFFFFF',
+        'sand': '#D5CED9',
+        'amber': '#FFB067',
+        'coral': '#FF5C26',
+        'turquoise': '#188E98',
+        'blue': '#4D44E3',
+        'violet': '#4D44E3',
+        'success': '#166534',
+        'success-bg': '#DCFCE7',
+        'amber-bg': '#FEF3C7',
+        'amber-ink': '#92400E',
+        'coral-bg': '#FEF2F2',
+        'coral-ink': '#B91C1C',
+        'turquoise-bg': '#F0FDFA',
+        'turquoise-ink': '#0F766E',
+        'blue-bg': '#DBEAFE',
+        'blue-ink': '#1E40AF',
+        'violet-bg': '#EDE9FE',
+        'violet-ink': '#5B21B6',
+        'ticket-success': '#166534',
+        'ticket-success-label': '#166534',
+        'ticket-warning': '#92400E',
+        'ticket-warning-label': '#92400E',
+        'ticket-primary': '#1E40AF',
+        'ticket-primary-label': '#1E40AF',
+        'ticket-danger': '#B91C1C',
+
+        // Semantic Light Theme Tokens (PDF Section 2.1)
+        'light-primary': '#9C2800',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBD1',
+        'light-on-primary-container': '#3B0900',
+        'light-secondary': '#006971',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F0FDFA',
+        'light-on-secondary-container': '#0F766E',
+        'light-tertiary': '#141016',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEF2F2',
+        'light-on-error-container': '#B91C1C',
+        'light-warning': '#92400E',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#92400E',
+        'light-success': '#166534',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#166534',
+        'light-info': '#1E40AF',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#DBEAFE',
+        'light-on-info-container': '#1E40AF',
+        'light-background': '#FAF8FB',
+        'light-on-background': '#1E1A22',
+        'light-surface': '#FAF8FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7EEFA',
+        'light-surface-container': '#F1E8F4',
+        'light-surface-container-high': '#EAE1ED',
+        'light-surface-container-highest': '#E3DAE6',
+        'light-on-surface': '#1E1A22',
+        'light-on-surface-variant': '#4A454E',
+        'light-outline': '#7B757F',
+        'light-outline-variant': '#D5CED9',
+
+        // Dark Theme Tokens
+        'dark-primary': '#188E98',
+        'dark-on-primary': '#002023',
+        'dark-error': '#FFB4AB',
+        'dark-background': '#141016',
+        'dark-on-background': '#FFFFFF',
+        'dark-surface': '#141016',
+        'dark-surface-container-lowest': '#0D0B0E',
+        'dark-surface-container-low': '#1E1A22',
+        'dark-surface-container': '#241D28',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#D5CED9',
+        'dark-outline': '#7B757F',
+        'dark-outline-variant': '#332F38',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '7px',
+        'gutter-md': '10px',
+        'gutter-lg': '14px',
+        'gutter-xl': '18px',
+        'section': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+        'brand': ['"Bebas Neue"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['19px', { lineHeight: '25px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13.5px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12.5px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Mulish:wght@600;700;800&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-warm-cream text-deep-plum font-body antialiased">
+  <div class="relative min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Dimmed Background: Administração Workspace -->
+    <div class="flex-1 flex min-h-[1024px] opacity-40 pointer-events-none select-none" aria-hidden="true" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <aside class="w-64 shrink-0 bg-deep-plum text-warm-off-white flex flex-col justify-between border-r border-dark-plum">
+        <div class="p-gutter-lg flex flex-col gap-gutter-lg">
+          <div class="flex items-center gap-gutter-sm px-gutter-sm">
+            <div class="w-8 h-8 rounded bg-turquoise text-deep-plum flex items-center justify-center font-headline text-title-lg">L</div>
+            <div>
+              <p class="font-headline text-title-md text-warm-off-white">Lufus Helpdesk</p>
+              <p class="font-label text-label-sm text-sand">Administração</p>
+            </div>
+          </div>
+          <ul class="flex flex-col gap-gutter-xs">
+            <li class="px-gutter-sm py-gutter-sm rounded text-sand font-body text-body-md">Visão Geral</li>
+            <li class="px-gutter-sm py-gutter-sm rounded text-sand font-body text-body-md">Gerenciamento</li>
+            <li class="px-gutter-sm py-gutter-sm rounded bg-dark-plum text-warm-off-white font-label text-label-lg border-l-2 border-turquoise">Administração</li>
+          </ul>
+        </div>
+      </aside>
+
+      <div class="flex-1 flex flex-col min-w-0 bg-warm-cream">
+        <header class="h-16 bg-warm-off-white border-b border-sand px-[32px] flex items-center justify-between">
+          <p class="font-label text-label-lg text-deep-plum">Administração · Estrutura Organizacional e Contas</p>
+          <span class="px-gutter-md py-1.5 rounded bg-deep-plum text-warm-off-white font-label text-label-sm">+ Novo Registro</span>
+        </header>
+        <div class="px-[32px] py-[36px] max-w-[1260px] w-full mx-auto flex flex-col gap-[28px]">
+          <div class="h-24 rounded-md bg-warm-off-white border border-sand"></div>
+          <div class="h-96 rounded-md bg-warm-off-white border border-sand"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Overlay Backdrop & 3 Clean Modal Cards -->
+    <div class="absolute inset-0 z-30 bg-deep-plum/30 p-[36px] flex items-center justify-center">
+      <div class="max-w-[1260px] w-full grid grid-cols-12 gap-[28px] items-start">
+
+        <!-- =============================================================== -->
+        <!-- MODAL 1 (Left): Cadastrar Novo Usuário (/administracao/usuarios) -->
+        <!-- =============================================================== -->
+        <section role="dialog" aria-modal="true" aria-labelledby="modal-novo-usuario-titulo" class="col-span-6 bg-warm-off-white border border-sand rounded-lg shadow-xl overflow-hidden flex flex-col">
+          <!-- Modal Header -->
+          <div class="px-gutter-xl py-gutter-lg border-b border-sand flex items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center gap-gutter-sm">
+                <h2 id="modal-novo-usuario-titulo" data-design-text-token="headline-md" class="font-headline text-headline-md text-deep-plum">Novo Usuário</h2>
+                <span data-design-text-token="mono-sm" class="px-2 py-0.5 rounded bg-light-surface-container-low border border-sand font-mono text-mono-sm text-light-on-surface-variant">/administracao/usuarios</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Cadastre a conta institucional e defina o perfil de acesso.</p>
+            </div>
+            <button type="button" aria-label="Fechar modal" class="w-8 h-8 rounded flex items-center justify-center text-light-on-surface-variant">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+            </button>
+          </div>
+
+          <!-- Modal Body -->
+          <div class="p-gutter-xl flex flex-col gap-gutter-md">
+            <!-- Info Note -->
+            <div class="flex items-start gap-gutter-sm p-gutter-md rounded-md bg-light-surface-container-low border border-sand">
+              <span class="material-symbols-outlined text-title-lg text-ticket-primary-label shrink-0" aria-hidden="true">info</span>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-deep-plum">
+                A função operacional e a alocação em equipes são definidas posteriormente pelo Gerente.
+              </p>
+            </div>
+
+            <!-- Nome Completo -->
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="nome-completo-usuario" data-design-text-token="label-sm" class="font-label text-label-sm text-deep-plum">
+                Nome Completo <span class="text-ticket-danger">*</span>
+              </label>
+              <input id="nome-completo-usuario" type="text" value="Lucas Oliveira" class="w-full rounded border border-sand bg-warm-off-white px-gutter-md py-2 font-body text-body-md text-deep-plum">
+            </div>
+
+            <!-- Nome de Usuário (Gerado Automaticamente) -->
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-deep-plum">Nome de Usuário (Gerado Automaticamente)</span>
+              <div class="rounded border border-sand bg-light-surface-container-low px-gutter-md py-2 flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-deep-plum">lucas.oliveira009</span>
+                <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-turquoise-bg text-turquoise-ink font-label text-label-xs">Automático</span>
+              </div>
+              <p data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant">Sequencial global único, nunca reutilizado</p>
+            </div>
+
+            <!-- E-mail Institucional -->
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="email-institucional-usuario" data-design-text-token="label-sm" class="font-label text-label-sm text-deep-plum">
+                E-mail Institucional <span class="text-ticket-danger">*</span>
+              </label>
+              <input id="email-institucional-usuario" type="email" value="lucas.oliveira@empresa.com.br" class="w-full rounded border border-sand bg-warm-off-white px-gutter-md py-2 font-body text-body-md text-deep-plum">
+            </div>
+
+            <!-- Perfil de Acesso -->
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="perfil-acesso-usuario" data-design-text-token="label-sm" class="font-label text-label-sm text-deep-plum">
+                Perfil de Acesso <span class="text-ticket-danger">*</span>
+              </label>
+              <select id="perfil-acesso-usuario" class="w-full rounded border border-sand bg-warm-off-white px-gutter-md py-2 font-body text-body-md text-deep-plum">
+                <option>Administrador</option>
+                <option>Gerente</option>
+                <option>Supervisor</option>
+                <option selected>Atendente Técnico</option>
+                <option>Atendente de Triagem</option>
+                <option>Auditor Externo (Personalizado)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Modal Footer -->
+          <div class="px-gutter-xl py-gutter-lg border-t border-sand bg-light-surface-container-low flex items-center justify-end gap-gutter-sm">
+            <button type="button" class="px-gutter-lg py-2 rounded border border-sand bg-warm-off-white text-deep-plum font-label text-label-sm">Cancelar</button>
+            <button type="button" class="px-gutter-lg py-2 rounded bg-deep-plum text-warm-off-white font-label text-label-sm">Cadastrar Usuário</button>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- RIGHT COLUMN: Modal 2 (Top) & Modal 3 (Bottom)                  -->
+        <!-- =============================================================== -->
+        <div class="col-span-6 flex flex-col gap-gutter-xl">
+
+          <!-- MODAL 2 (Top Right): Cadastrar / Editar Equipe (/administracao/equipes) -->
+          <section role="dialog" aria-modal="true" aria-labelledby="modal-nova-equipe-titulo" class="bg-warm-off-white border border-sand rounded-lg shadow-xl overflow-hidden flex flex-col">
+            <!-- Modal Header -->
+            <div class="px-gutter-xl py-gutter-lg border-b border-sand flex items-start justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <h2 id="modal-nova-equipe-titulo" data-design-text-token="headline-md" class="font-headline text-headline-md text-deep-plum">Nova Equipe</h2>
+                <span data-design-text-token="mono-sm" class="px-2 py-0.5 rounded bg-light-surface-container-low border border-sand font-mono text-mono-sm text-light-on-surface-variant">/administracao/equipes</span>
+              </div>
+              <button type="button" aria-label="Fechar modal" class="w-8 h-8 rounded flex items-center justify-center text-light-on-surface-variant">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+              </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-gutter-xl flex flex-col gap-gutter-md">
+              <div class="grid grid-cols-2 gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="nome-equipe" data-design-text-token="label-sm" class="font-label text-label-sm text-deep-plum">
+                    Nome da Equipe <span class="text-ticket-danger">*</span>
+                  </label>
+                  <input id="nome-equipe" type="text" value="Segurança da Informação" class="w-full rounded border border-sand bg-warm-off-white px-gutter-md py-2 font-body text-body-md text-deep-plum">
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="departamento-vinculado" data-design-text-token="label-sm" class="font-label text-label-sm text-deep-plum">
+                    Departamento Vinculado <span class="text-ticket-danger">*</span>
+                  </label>
+                  <select id="departamento-vinculado" class="w-full rounded border border-sand bg-warm-off-white px-gutter-md py-2 font-body text-body-md text-deep-plum">
+                    <option selected>Tecnologia</option>
+                    <option>Operações</option>
+                    <option>Recursos Humanos</option>
+                    <option>Financeiro</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="descricao-equipe" data-design-text-token="label-sm" class="font-label text-label-sm text-deep-plum">
+                  Descrição <span class="font-body text-body-md text-light-on-surface-variant">(opcional)</span>
+                </label>
+                <textarea id="descricao-equipe" rows="2" class="w-full rounded border border-sand bg-warm-off-white px-gutter-md py-2 font-body text-body-md text-deep-plum">Equipe responsável por auditoria de acessos, gestão de vulnerabilidades e resposta a incidentes.</textarea>
+              </div>
+
+              <!-- Info Note -->
+              <div class="flex items-start gap-gutter-sm p-gutter-md rounded-md bg-light-surface-container-low border border-sand">
+                <span class="material-symbols-outlined text-title-lg text-ticket-primary-label shrink-0" aria-hidden="true">info</span>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-deep-plum">
+                  A atribuição do Supervisor é realizada pelo Gerente ou Supervisor de Departamento em Gerenciamento.
+                </p>
+              </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-gutter-xl py-gutter-lg border-t border-sand bg-light-surface-container-low flex items-center justify-end gap-gutter-sm">
+              <button type="button" class="px-gutter-lg py-2 rounded border border-sand bg-warm-off-white text-deep-plum font-label text-label-sm">Cancelar</button>
+              <button type="button" class="px-gutter-lg py-2 rounded bg-deep-plum text-warm-off-white font-label text-label-sm">Salvar Equipe</button>
+            </div>
+          </section>
+
+          <!-- MODAL 3 (Bottom Right): Confirmar Inativação (Bloqueio por Dependência) -->
+          <section role="dialog" aria-modal="true" aria-labelledby="modal-inativar-depto-titulo" class="bg-warm-off-white border border-sand rounded-lg shadow-xl overflow-hidden flex flex-col">
+            <!-- Warning Header -->
+            <div class="px-gutter-xl py-gutter-lg border-b border-sand flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-8 h-8 rounded-full bg-amber-bg text-amber-ink flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-lg" aria-hidden="true">warning</span>
+                </span>
+                <h2 id="modal-inativar-depto-titulo" data-design-text-token="headline-md" class="font-headline text-headline-md text-deep-plum">Inativar Departamento — Tecnologia</h2>
+              </div>
+              <button type="button" aria-label="Fechar modal" class="w-8 h-8 rounded flex items-center justify-center text-light-on-surface-variant">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+              </button>
+            </div>
+
+            <!-- Validation Alert Box -->
+            <div class="p-gutter-xl">
+              <div class="rounded-md border border-coral-ink/25 bg-coral-bg p-gutter-md flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-lg text-coral-ink shrink-0" aria-hidden="true">error</span>
+                <div class="flex flex-col gap-1">
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm text-coral-ink">Bloqueio por dependência ativa</p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-coral-ink">
+                    Não é possível inativar este departamento enquanto houver 3 equipes ativas vinculadas. Inative todas as equipes antes de prosseguir.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-gutter-xl py-gutter-lg border-t border-sand bg-light-surface-container-low flex items-center justify-end gap-gutter-sm">
+              <button type="button" class="px-gutter-lg py-2 rounded border border-sand bg-warm-off-white text-deep-plum font-label text-label-sm">Entendi / Fechar</button>
+              <button type="button" disabled class="px-gutter-lg py-2 rounded bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm opacity-60 cursor-not-allowed">Confirmar Inativação</button>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+</body></html>

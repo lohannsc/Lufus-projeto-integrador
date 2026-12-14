@@ -1,0 +1,617 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Área de Trabalho de Demandas (Quadro Kanban) — Lufus Helpdesk</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        // Brand & Eclipse tokens (PDF Sections 1.4 & 2.1)
+        'brand-burgundy': '#9C2800',
+        'brand-burgundy-hover': '#7A1F00',
+        'brand-blush': '#FFEDE8',
+        'eclipse-obsidian': '#141016',
+        'eclipse-coral': '#FF5C26',
+        'eclipse-teal': '#188E98',
+        'eclipse-amber': '#FFB067',
+        'eclipse-alabaster': '#EFECE8',
+
+        // Legacy/Alias tokens preserved for existing screens compatibility
+        'deep-plum': '#141016',
+        'dark-plum': '#241D28',
+        'warm-cream': '#FAF8FB',
+        'warm-off-white': '#FFFFFF',
+        'sand': '#D5CED9',
+        'amber': '#FFB067',
+        'coral': '#FF5C26',
+        'turquoise': '#188E98',
+        'blue': '#4D44E3',
+        'violet': '#4D44E3',
+        'success': '#166534',
+        'success-bg': '#DCFCE7',
+        'amber-bg': '#FEF3C7',
+        'amber-ink': '#92400E',
+        'coral-bg': '#FEF2F2',
+        'coral-ink': '#B91C1C',
+        'turquoise-bg': '#F0FDFA',
+        'turquoise-ink': '#0F766E',
+        'blue-bg': '#DBEAFE',
+        'blue-ink': '#1E40AF',
+        'violet-bg': '#EDE9FE',
+        'violet-ink': '#5B21B6',
+        'ticket-success': '#166534',
+        'ticket-success-label': '#166534',
+        'ticket-warning': '#92400E',
+        'ticket-warning-label': '#92400E',
+        'ticket-primary': '#1E40AF',
+        'ticket-primary-label': '#1E40AF',
+        'ticket-danger': '#B91C1C',
+
+        // Semantic Light Theme Tokens (PDF Section 2.1)
+        'light-primary': '#9C2800',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBD1',
+        'light-on-primary-container': '#3B0900',
+        'light-secondary': '#006971',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F0FDFA',
+        'light-on-secondary-container': '#0F766E',
+        'light-tertiary': '#141016',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEF2F2',
+        'light-on-error-container': '#B91C1C',
+        'light-warning': '#92400E',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#92400E',
+        'light-success': '#166534',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#166534',
+        'light-info': '#1E40AF',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#DBEAFE',
+        'light-on-info-container': '#1E40AF',
+        'light-background': '#FAF8FB',
+        'light-on-background': '#1E1A22',
+        'light-surface': '#FAF8FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7EEFA',
+        'light-surface-container': '#F1E8F4',
+        'light-surface-container-high': '#EAE1ED',
+        'light-surface-container-highest': '#E3DAE6',
+        'light-on-surface': '#1E1A22',
+        'light-on-surface-variant': '#4A454E',
+        'light-outline': '#7B757F',
+        'light-outline-variant': '#D5CED9',
+
+        // Dark Theme Tokens
+        'dark-primary': '#188E98',
+        'dark-on-primary': '#002023',
+        'dark-error': '#FFB4AB',
+        'dark-background': '#141016',
+        'dark-on-background': '#FFFFFF',
+        'dark-surface': '#141016',
+        'dark-surface-container-lowest': '#0D0B0E',
+        'dark-surface-container-low': '#1E1A22',
+        'dark-surface-container': '#241D28',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#D5CED9',
+        'dark-outline': '#7B757F',
+        'dark-outline-variant': '#332F38',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '7px',
+        'gutter-md': '10px',
+        'gutter-lg': '14px',
+        'gutter-xl': '18px',
+        'section': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+        'brand': ['"Bebas Neue"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['19px', { lineHeight: '25px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13.5px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12.5px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Mulish:wght@600;700;800&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .card-shadow {
+      box-shadow: 0 0.5px 4px 0 rgba(40, 12, 26, 0.10), 0 0.5px 1.5px 0 rgba(40, 12, 26, 0.06);
+    }
+    .eclipse-sidebar-bg { background-color: #141016; background-image: radial-gradient(circle at 20% 10%, rgba(156, 40, 0, 0.24), transparent 52%), radial-gradient(circle at 80% 90%, rgba(24, 142, 152, 0.14), transparent 48%); }
+    .eclipse-workspace-panel { border-top-left-radius: 24px; border-bottom-left-radius: 24px; }
+    .eclipse-nav-active { background-color: rgba(255, 255, 255, 0.10); border: 1px solid rgba(255, 255, 255, 0.16); }
+    .eclipse-nav-icon-active { background-color: #0D0B0E; box-shadow: 0 0 12px rgba(24, 142, 152, 0.25); }
+    .eclipse-nav-icon-inactive { background-color: rgba(255, 255, 255, 0.08); }
+    .eclipse-sla-card { background-color: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 16px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="eclipse-sidebar-bg text-deep-plum font-body antialiased">
+  <div class="relative min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar -->
+    <aside class="w-64 shrink-0 text-warm-off-white flex flex-col justify-between p-gutter-lg min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <!-- Brand -->
+        <div class="flex items-center gap-gutter-sm px-gutter-xs">
+          <div class="w-9 h-9 rounded-lg bg-warm-off-white flex items-center justify-center shrink-0">
+            <div class="w-6 h-6 rounded bg-eclipse-obsidian flex items-center justify-center">
+              <svg width="16" height="16" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M28 10C18.0589 10 10 18.0589 10 28C10 37.9411 18.0589 46 28 46C35.8 46 42.4 41.0 44.9 34" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></path>
+                <path d="M28 18C22.4772 18 18 22.4772 18 28C18 33.5228 22.4772 38 28 38C32.2 38 35.8 35.3 37.2 31.6" stroke="#188E98" stroke-width="4" stroke-linecap="round"></path>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <p data-design-text-token="title-md" class="font-headline text-title-md text-warm-off-white leading-tight">Lufus</p>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-sand leading-tight">Helpdesk</p>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Navegação principal" class="flex flex-col gap-gutter-sm">
+          <p data-design-text-token="mono-sm" class="px-gutter-xs font-mono text-mono-sm uppercase tracking-wider text-sand/70">NAVEGAÇÃO</p>
+          <ul class="flex flex-col gap-gutter-xs">
+            <li><a href="../area-de-trabalho/AreaDeTrabalho.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="w-8 h-8 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span></span><span>Visão Geral</span></a></li>
+            <li><a href="../proposta-meus-tickets/MeusTicketsProposta.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="w-8 h-8 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md" aria-hidden="true">inbox</span></span><span>Triagem</span></a></li>
+            <li><a href="./AreaDeTrabalhoKanban.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full eclipse-nav-active text-warm-off-white font-label text-label-lg transition-colors duration-state-change"><span class="w-8 h-8 rounded-full eclipse-nav-icon-active flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-turquoise text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">confirmation_number</span></span><span>Demandas</span></a></li>
+            <li><a href="../relatorios-painel-indicadores/PainelIndicadores.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="w-8 h-8 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md" aria-hidden="true">bar_chart</span></span><span>Relatórios</span></a></li>
+            <li><a href="../operation-management/OperationManagement.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="w-8 h-8 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span></span><span>Gerenciamento</span></a></li>
+            <li><a href="../dash-admin/DashAdmin.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="w-8 h-8 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md" aria-hidden="true">admin_panel_settings</span></span><span>Administração</span></a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="mt-auto pt-gutter-lg flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <p data-design-text-token="mono-sm" class="px-gutter-xs font-mono text-mono-sm uppercase tracking-wider text-sand/70">RECURSOS</p>
+          <a href="../recursos-wiki/WikiBaseConhecimento.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="w-8 h-8 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md" aria-hidden="true">menu_book</span></span><span>Wiki</span></a>
+          <a href="../recursos-ajuda/AjudaSuporte.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="w-8 h-8 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md" aria-hidden="true">help</span></span><span>Ajuda</span></a>
+        </div>
+        <div class="eclipse-sla-card px-gutter-md py-gutter-sm flex flex-col gap-0.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-sand">Horário comercial SLA</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-warm-off-white tabular-nums">Seg–Sex · 08h às 18h</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0 bg-warm-cream eclipse-workspace-panel overflow-hidden">
+      <!-- Top Bar -->
+      <header class="h-16 bg-warm-off-white border-b border-sand px-[32px] flex items-center shrink-0">
+        <div class="max-w-[1260px] w-full mx-auto flex items-center justify-between gap-6">
+          <div class="flex items-center gap-gutter-sm text-light-on-surface-variant">
+            <span data-design-text-token="body-md" class="font-body text-[13.5px]">Área de Trabalho</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+            <span data-design-text-token="label-lg" class="font-label text-[13.5px] font-medium text-deep-plum">Área de Trabalho de Demandas</span>
+          </div>
+
+          <div class="flex items-center gap-gutter-md">
+            <div class="relative w-60">
+              <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+              <input type="text" readonly value placeholder="Buscar tickets ou demandas..." class="w-full pl-9 pr-3 py-1.5 rounded bg-light-surface-container-low border border-sand font-body text-[13px] text-deep-plum placeholder:text-light-on-surface-variant">
+            </div>
+            <button type="button" aria-label="Notificações" class="relative w-9 h-9 rounded bg-light-surface-container-low border border-sand text-deep-plum flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+              <span class="absolute -top-1 -right-1 px-1.5 rounded-full bg-ticket-danger text-warm-off-white font-label text-label-xs tabular-nums">4</span>
+            </button>
+            <div class="flex items-center gap-gutter-sm pl-gutter-sm border-l border-sand">
+              <div class="w-8 h-8 rounded-full bg-deep-plum text-warm-off-white flex items-center justify-center font-label text-label-sm">CS</div>
+              <div>
+                <p data-design-text-token="label-sm" class="font-label text-label-sm text-deep-plum leading-tight">Carlos Silva</p>
+                <p data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant leading-tight">carlos.silva004</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <main class="flex-1 py-[36px] px-[32px] w-full max-w-[1260px] mx-auto py-[28px] gap-[24px]">
+        <div class="max-w-[1260px] w-full mx-auto flex flex-col gap-[28px]">
+
+        <!-- 1. Page Header & Controls -->
+        <section aria-label="Cabeçalho e controles de visualização" class="flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <h1 class="font-headline text-headline-md font-bold leading-snug text-deep-plum">Área de Trabalho de Demandas</h1>
+              <!-- Team Selector -->
+              <div class="relative">
+                <select aria-label="Selecionar equipe" class="pl-3 pr-8 py-1.5 rounded bg-warm-off-white border border-sand font-label text-label-sm text-deep-plum">
+                  <option selected>Equipe: Infraestrutura &amp; Redes</option>
+                  <option>Equipe: Sistemas Internos</option>
+                  <option>Equipe: Suporte N1</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- View Toggle Switch ("Lista" vs "Quadro Kanban" active) + "+ Nova Demanda" -->
+            <div class="flex items-center gap-3 flex-wrap">
+              <div class="inline-flex items-center p-1 rounded-full bg-warm-off-white border border-sand card-shadow">
+                <a href="../proposta-atendimento-equipe/AtendimentoEquipeProposta-copy-c51195.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full text-light-on-surface-variant font-label text-label-sm hover:text-deep-plum transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-body-lg" aria-hidden="true">view_list</span>
+                  <span data-design-text-token="label-sm">Lista</span>
+                </a>
+                <button type="button" aria-pressed="true" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-deep-plum text-warm-off-white font-label text-label-sm">
+                  <span class="material-symbols-outlined text-body-lg" aria-hidden="true">view_kanban</span>
+                  <span data-design-text-token="label-sm">Quadro Kanban</span>
+                </button>
+              </div>
+              <select id="role-switcher" aria-label="Simular perfil de acesso" onchange="updateRoleVisibility(this.value)" class="h-[34px] rounded-full border border-[#D5CED9] bg-white pl-3 pr-7 font-label text-[12px] text-[#4A454E] focus:border-[#9C2800] focus:ring-0">
+                <option value="triagem" selected>Perfil: Atendente de Triagem</option>
+                <option value="gerente">Perfil: Gerente</option>
+                <option value="admin">Perfil: Administrador</option>
+                <option value="supervisor">Perfil: Supervisor</option>
+                <option value="tecnico">Perfil: Atendente Técnico</option>
+                <option value="nao-alocado">Perfil: Usuário não alocado</option>
+              </select>
+              <a id="btn-nova-demanda" data-role-gated="triage-or-manager" href="../demandas-criar-nova-demanda-modal/CriarNovaDemandaModal.html" title="Disponível para Atendente de Triagem e Gerente" class="inline-flex items-center justify-center gap-1.5 h-[36px] px-[16px] rounded-full bg-[#9C2800] hover:bg-[#7D2000] text-white font-label text-[13px] font-semibold whitespace-nowrap transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[17px]" aria-hidden="true">add</span>
+                <span>Nova Demanda</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Filter Strip -->
+          <div class="bg-warm-off-white border border-sand rounded-md px-gutter-lg py-gutter-sm card-shadow flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <div class="flex items-center gap-gutter-xs">
+                <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant">Prioridade:</span>
+                <select aria-label="Filtrar por prioridade" class="py-1 pl-2.5 pr-7 rounded bg-light-surface-container-low border border-sand font-label text-label-xs text-deep-plum">
+                  <option selected>Todas</option>
+                  <option>Crítica</option>
+                  <option>Alta</option>
+                  <option>Média</option>
+                </select>
+              </div>
+
+              <div class="flex items-center gap-gutter-xs">
+                <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant">Atendente Responsável:</span>
+                <select aria-label="Filtrar por atendente responsável" class="py-1 pl-2.5 pr-7 rounded bg-light-surface-container-low border border-sand font-label text-label-xs text-deep-plum">
+                  <option selected>Todos os membros</option>
+                  <option>Carlos Silva</option>
+                  <option>Juliana Alves</option>
+                  <option>Sem responsável</option>
+                </select>
+              </div>
+
+              <div class="flex items-center gap-gutter-xs">
+                <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant">Status do SLA:</span>
+                <select aria-label="Filtrar por status do SLA" class="py-1 pl-2.5 pr-7 rounded bg-light-surface-container-low border border-sand font-label text-label-xs text-deep-plum">
+                  <option selected>Todos</option>
+                  <option>Dentro do prazo</option>
+                  <option>Próximo do vencimento</option>
+                  <option>Vencido</option>
+                </select>
+              </div>
+            </div>
+
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">13 demandas ativas</span>
+          </div>
+        </section>
+
+        <!-- 2. 5-Column Kanban Board -->
+        <section aria-label="Quadro Kanban de Demandas" class="grid grid-cols-5 gap-gutter-md items-start">
+
+          <!-- COLUMN 1: Pendente (4) -->
+          <div class="bg-light-surface-container-low border border-sand rounded-md p-gutter-sm flex flex-col gap-gutter-sm min-w-0">
+            <div class="px-gutter-xs py-gutter-xs flex items-center justify-between gap-gutter-xs border-b border-sand">
+              <div class="flex items-center gap-gutter-xs min-w-0">
+                <span class="w-2 h-2 rounded-full bg-amber shrink-0" aria-hidden="true"></span>
+                <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-deep-plum truncate">Pendente</h2>
+              </div>
+              <span data-design-text-token="mono-sm" class="px-2 py-0.5 rounded-full bg-warm-off-white border border-sand font-mono text-mono-sm text-deep-plum tabular-nums shrink-0">4</span>
+            </div>
+
+            <!-- Card 1A -->
+            <article class="bg-warm-off-white border border-sand rounded p-gutter-md card-shadow flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-plum tabular-nums">#DM-1097</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">#TK-0845</span>
+              </div>
+              <h3 data-design-text-token="label-sm" class="font-title text-label-sm text-deep-plum text-balance">Liberação de porta no firewall</h3>
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-coral-bg text-coral-ink font-label text-label-xs">Crítica</span>
+                <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-amber-bg text-amber-ink font-label text-label-xs">Próximo 80%</span>
+              </div>
+              <div class="pt-gutter-xs border-t border-sand flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant truncate">Sem responsável</span>
+                <button type="button" class="px-2.5 py-1 rounded-full bg-deep-plum text-warm-off-white font-label text-label-xs shrink-0">
+                  <span data-design-text-token="label-xs">Assumir</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Card 1B -->
+            <article class="bg-warm-off-white border border-sand rounded p-gutter-md card-shadow flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-plum tabular-nums">#DM-1098</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">#TK-0846</span>
+              </div>
+              <h3 data-design-text-token="label-sm" class="font-title text-label-sm text-deep-plum text-balance">Provisionamento de acesso Wi-Fi</h3>
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-blue-bg text-blue-ink font-label text-label-xs">Média</span>
+                <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-success-bg text-success font-label text-label-xs">No prazo</span>
+              </div>
+              <div class="pt-gutter-xs border-t border-sand flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant truncate">Sem responsável</span>
+                <button type="button" class="px-2.5 py-1 rounded-full bg-deep-plum text-warm-off-white font-label text-label-xs shrink-0">
+                  <span data-design-text-token="label-xs">Assumir</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Card 1C -->
+            <article class="bg-warm-off-white border border-sand rounded p-gutter-md card-shadow flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-plum tabular-nums">#DM-1099</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">#TK-0847</span>
+              </div>
+              <h3 data-design-text-token="label-sm" class="font-title text-label-sm text-deep-plum text-balance">Troca de switch andar 4</h3>
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-amber-bg text-amber-ink font-label text-label-xs">Alta</span>
+                <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-coral-bg text-coral-ink font-label text-label-xs">Vencido</span>
+              </div>
+              <div class="pt-gutter-xs border-t border-sand flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant truncate">Sem responsável</span>
+                <button type="button" class="px-2.5 py-1 rounded-full bg-deep-plum text-warm-off-white font-label text-label-xs shrink-0">
+                  <span data-design-text-token="label-xs">Assumir</span>
+                </button>
+              </div>
+            </article>
+          </div>
+
+          <!-- COLUMN 2: Em atendimento (5) -->
+          <div class="bg-light-surface-container-low border border-sand rounded-md p-gutter-sm flex flex-col gap-gutter-sm min-w-0">
+            <div class="px-gutter-xs py-gutter-xs flex items-center justify-between gap-gutter-xs border-b border-sand">
+              <div class="flex items-center gap-gutter-xs min-w-0">
+                <span class="w-2 h-2 rounded-full bg-ticket-primary shrink-0" aria-hidden="true"></span>
+                <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-deep-plum truncate">Em atendimento</h2>
+              </div>
+              <span data-design-text-token="mono-sm" class="px-2 py-0.5 rounded-full bg-warm-off-white border border-sand font-mono text-mono-sm text-deep-plum tabular-nums shrink-0">5</span>
+            </div>
+
+            <!-- Card 2A -->
+            <article class="bg-warm-off-white border border-sand rounded p-gutter-md card-shadow flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-plum tabular-nums">#DM-1094</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">#TK-0842</span>
+              </div>
+              <h3 data-design-text-token="label-sm" class="font-title text-label-sm text-deep-plum text-balance">Configuração de VPN corporativa</h3>
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-amber-bg text-amber-ink font-label text-label-xs">Alta</span>
+                <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-amber-bg text-amber-ink font-label text-label-xs">Próximo 80%</span>
+              </div>
+              <div class="pt-gutter-xs border-t border-sand flex items-center gap-gutter-xs">
+                <div class="w-6 h-6 rounded-full bg-deep-plum text-warm-off-white flex items-center justify-center font-label text-label-xs shrink-0">CS</div>
+                <span data-design-text-token="label-xs" class="font-label text-label-xs text-deep-plum truncate">Carlos Silva</span>
+              </div>
+            </article>
+
+            <!-- Card 2B -->
+            <article class="bg-warm-off-white border border-sand rounded p-gutter-md card-shadow flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-plum tabular-nums">#DM-1088</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">#TK-0835</span>
+              </div>
+              <h3 data-design-text-token="label-sm" class="font-title text-label-sm text-deep-plum text-balance">Restauração de backup VM-04</h3>
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-coral-bg text-coral-ink font-label text-label-xs">Crítica</span>
+                <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-coral-bg text-coral-ink font-label text-label-xs">Vencido</span>
+              </div>
+              <div class="pt-gutter-xs border-t border-sand flex items-center gap-gutter-xs">
+                <div class="w-6 h-6 rounded-full bg-violet text-warm-off-white flex items-center justify-center font-label text-label-xs shrink-0">JA</div>
+                <span data-design-text-token="label-xs" class="font-label text-label-xs text-deep-plum truncate">Juliana Alves</span>
+              </div>
+            </article>
+
+            <!-- Card 2C -->
+            <article class="bg-warm-off-white border border-sand rounded p-gutter-md card-shadow flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-plum tabular-nums">#DM-1091</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">#TK-0839</span>
+              </div>
+              <h3 data-design-text-token="label-sm" class="font-title text-label-sm text-deep-plum text-balance">Renovação de certificado SSL</h3>
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-blue-bg text-blue-ink font-label text-label-xs">Média</span>
+                <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-success-bg text-success font-label text-label-xs">Dentro do prazo</span>
+              </div>
+              <div class="pt-gutter-xs border-t border-sand flex items-center gap-gutter-xs">
+                <div class="w-6 h-6 rounded-full bg-turquoise-ink text-warm-off-white flex items-center justify-center font-label text-label-xs shrink-0">RM</div>
+                <span data-design-text-token="label-xs" class="font-label text-label-xs text-deep-plum truncate">Rafael Moura</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- COLUMN 3: Para retomada (1) -->
+          <div class="bg-light-surface-container-low border border-sand rounded-md p-gutter-sm flex flex-col gap-gutter-sm min-w-0">
+            <div class="px-gutter-xs py-gutter-xs flex items-center justify-between gap-gutter-xs border-b border-sand">
+              <div class="flex items-center gap-gutter-xs min-w-0">
+                <span class="w-2 h-2 rounded-full bg-violet shrink-0" aria-hidden="true"></span>
+                <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-deep-plum truncate">Para retomada</h2>
+              </div>
+              <span data-design-text-token="mono-sm" class="px-2 py-0.5 rounded-full bg-warm-off-white border border-sand font-mono text-mono-sm text-deep-plum tabular-nums shrink-0">1</span>
+            </div>
+
+            <!-- Card 3A -->
+            <article class="bg-warm-off-white border border-sand rounded p-gutter-md card-shadow flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-plum tabular-nums">#DM-1082</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">#TK-0829</span>
+              </div>
+              <h3 data-design-text-token="label-sm" class="font-title text-label-sm text-deep-plum text-balance">Ajuste de rota BGP filial</h3>
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-amber-bg text-amber-ink font-label text-label-xs">Alta</span>
+                <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-success-bg text-success font-label text-label-xs">Dentro do prazo</span>
+              </div>
+              <div class="pt-gutter-xs border-t border-sand flex items-center gap-gutter-xs">
+                <div class="w-6 h-6 rounded-full bg-deep-plum text-warm-off-white flex items-center justify-center font-label text-label-xs shrink-0">CS</div>
+                <span data-design-text-token="label-xs" class="font-label text-label-xs text-deep-plum truncate">Carlos Silva</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- COLUMN 4: Em validação (2) -->
+          <div class="bg-light-surface-container-low border border-sand rounded-md p-gutter-sm flex flex-col gap-gutter-sm min-w-0">
+            <div class="px-gutter-xs py-gutter-xs flex items-center justify-between gap-gutter-xs border-b border-sand">
+              <div class="flex items-center gap-gutter-xs min-w-0">
+                <span class="w-2 h-2 rounded-full bg-turquoise shrink-0" aria-hidden="true"></span>
+                <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-deep-plum truncate">Em validação</h2>
+              </div>
+              <span data-design-text-token="mono-sm" class="px-2 py-0.5 rounded-full bg-warm-off-white border border-sand font-mono text-mono-sm text-deep-plum tabular-nums shrink-0">2</span>
+            </div>
+
+            <!-- Card 4A -->
+            <article class="bg-warm-off-white border border-sand rounded p-gutter-md card-shadow flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-plum tabular-nums">#DM-1076</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">#TK-0821</span>
+              </div>
+              <h3 data-design-text-token="label-sm" class="font-title text-label-sm text-deep-plum text-balance">Migração de DNS interno</h3>
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-blue-bg text-blue-ink font-label text-label-xs">Média</span>
+                <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-success-bg text-success font-label text-label-xs">Dentro do prazo</span>
+              </div>
+              <div class="pt-gutter-xs border-t border-sand flex items-center gap-gutter-xs">
+                <div class="w-6 h-6 rounded-full bg-violet text-warm-off-white flex items-center justify-center font-label text-label-xs shrink-0">JA</div>
+                <span data-design-text-token="label-xs" class="font-label text-label-xs text-deep-plum truncate">Juliana Alves</span>
+              </div>
+            </article>
+
+            <!-- Card 4B -->
+            <article class="bg-warm-off-white border border-sand rounded p-gutter-md card-shadow flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-plum tabular-nums">#DM-1079</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">#TK-0824</span>
+              </div>
+              <h3 data-design-text-token="label-sm" class="font-title text-label-sm text-deep-plum text-balance">Atualização de firmware AP-09</h3>
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-light-surface-container-low border border-sand text-light-on-surface-variant font-label text-label-xs">Baixa</span>
+                <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-success-bg text-success font-label text-label-xs">Dentro do prazo</span>
+              </div>
+              <div class="pt-gutter-xs border-t border-sand flex items-center gap-gutter-xs">
+                <div class="w-6 h-6 rounded-full bg-turquoise-ink text-warm-off-white flex items-center justify-center font-label text-label-xs shrink-0">RM</div>
+                <span data-design-text-token="label-xs" class="font-label text-label-xs text-deep-plum truncate">Rafael Moura</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- COLUMN 5: Em revisão (1) -->
+          <div class="bg-light-surface-container-low border border-sand rounded-md p-gutter-sm flex flex-col gap-gutter-sm min-w-0">
+            <div class="px-gutter-xs py-gutter-xs flex items-center justify-between gap-gutter-xs border-b border-sand">
+              <div class="flex items-center gap-gutter-xs min-w-0">
+                <span class="w-2 h-2 rounded-full bg-coral shrink-0" aria-hidden="true"></span>
+                <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-deep-plum truncate">Em revisão</h2>
+              </div>
+              <span data-design-text-token="mono-sm" class="px-2 py-0.5 rounded-full bg-warm-off-white border border-sand font-mono text-mono-sm text-deep-plum tabular-nums shrink-0">1</span>
+            </div>
+
+            <!-- Card 5A -->
+            <article class="bg-warm-off-white border border-sand rounded p-gutter-md card-shadow flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-plum tabular-nums">#DM-1071</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">#TK-0814</span>
+              </div>
+              <h3 data-design-text-token="label-sm" class="font-title text-label-sm text-deep-plum text-balance">Auditoria de logs de proxy</h3>
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-amber-bg text-amber-ink font-label text-label-xs">Alta</span>
+                <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-amber-bg text-amber-ink font-label text-label-xs">Próximo 80%</span>
+              </div>
+              <div class="pt-gutter-xs border-t border-sand flex items-center gap-gutter-xs">
+                <div class="w-6 h-6 rounded-full bg-deep-plum text-warm-off-white flex items-center justify-center font-label text-label-xs shrink-0">CS</div>
+                <span data-design-text-token="label-xs" class="font-label text-label-xs text-deep-plum truncate">Carlos Silva</span>
+              </div>
+            </article>
+          </div>
+
+        </section>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script>
+    function updateRoleVisibility(role) {
+      var allowed = role === 'triagem' || role === 'gerente';
+      document.querySelectorAll('[data-role-gated="triage-or-manager"]').forEach(function(el) {
+        if (allowed) {
+          el.classList.remove('hidden');
+          el.removeAttribute('hidden');
+        } else {
+          el.classList.add('hidden');
+          el.setAttribute('hidden', '');
+        }
+      });
+    }
+  </script>
+
+
+</body></html>

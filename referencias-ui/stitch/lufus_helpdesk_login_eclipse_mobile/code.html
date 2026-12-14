@@ -1,0 +1,343 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login (Mobile) — Lufus Helpdesk</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        // Brand & Eclipse tokens (PDF Sections 1.4 & 2.1)
+        'brand-burgundy': '#9C2800',
+        'brand-burgundy-hover': '#7A1F00',
+        'brand-blush': '#FFEDE8',
+        'eclipse-obsidian': '#141016',
+        'eclipse-coral': '#FF5C26',
+        'eclipse-teal': '#188E98',
+        'eclipse-amber': '#FFB067',
+        'eclipse-alabaster': '#EFECE8',
+
+        // Legacy/Alias tokens preserved for existing screens compatibility
+        'deep-plum': '#141016',
+        'dark-plum': '#241D28',
+        'warm-cream': '#FAF8FB',
+        'warm-off-white': '#FFFFFF',
+        'sand': '#D5CED9',
+        'amber': '#FFB067',
+        'coral': '#FF5C26',
+        'turquoise': '#188E98',
+        'blue': '#4D44E3',
+        'violet': '#4D44E3',
+        'success': '#166534',
+        'success-bg': '#DCFCE7',
+        'amber-bg': '#FEF3C7',
+        'amber-ink': '#92400E',
+        'coral-bg': '#FEF2F2',
+        'coral-ink': '#B91C1C',
+        'turquoise-bg': '#F0FDFA',
+        'turquoise-ink': '#0F766E',
+        'blue-bg': '#DBEAFE',
+        'blue-ink': '#1E40AF',
+        'violet-bg': '#EDE9FE',
+        'violet-ink': '#5B21B6',
+        'ticket-success': '#166534',
+        'ticket-success-label': '#166534',
+        'ticket-warning': '#92400E',
+        'ticket-warning-label': '#92400E',
+        'ticket-primary': '#1E40AF',
+        'ticket-primary-label': '#1E40AF',
+        'ticket-danger': '#B91C1C',
+
+        // Semantic Light Theme Tokens (PDF Section 2.1)
+        'light-primary': '#9C2800',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBD1',
+        'light-on-primary-container': '#3B0900',
+        'light-secondary': '#006971',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F0FDFA',
+        'light-on-secondary-container': '#0F766E',
+        'light-tertiary': '#141016',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEF2F2',
+        'light-on-error-container': '#B91C1C',
+        'light-warning': '#92400E',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#92400E',
+        'light-success': '#166534',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#166534',
+        'light-info': '#1E40AF',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#DBEAFE',
+        'light-on-info-container': '#1E40AF',
+        'light-background': '#FAF8FB',
+        'light-on-background': '#1E1A22',
+        'light-surface': '#FAF8FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7EEFA',
+        'light-surface-container': '#F1E8F4',
+        'light-surface-container-high': '#EAE1ED',
+        'light-surface-container-highest': '#E3DAE6',
+        'light-on-surface': '#1E1A22',
+        'light-on-surface-variant': '#4A454E',
+        'light-outline': '#7B757F',
+        'light-outline-variant': '#D5CED9',
+
+        // Dark Theme Tokens
+        'dark-primary': '#188E98',
+        'dark-on-primary': '#002023',
+        'dark-error': '#FFB4AB',
+        'dark-background': '#141016',
+        'dark-on-background': '#FFFFFF',
+        'dark-surface': '#141016',
+        'dark-surface-container-lowest': '#0D0B0E',
+        'dark-surface-container-low': '#1E1A22',
+        'dark-surface-container': '#241D28',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#D5CED9',
+        'dark-outline': '#7B757F',
+        'dark-outline-variant': '#332F38',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '7px',
+        'gutter-md': '10px',
+        'gutter-lg': '14px',
+        'gutter-xl': '18px',
+        'section': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+        'brand': ['"Bebas Neue"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['19px', { lineHeight: '25px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13.5px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12.5px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Mulish:wght@600;700;800&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .eclipse-canvas {
+      background-color: #141016;
+      background-image:
+        radial-gradient(circle at 20% 25%, rgba(89, 59, 131, 0.22), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(16, 189, 181, 0.14), transparent 45%);
+    }
+    .eclipse-frame {
+      width: calc(100% - 40px);
+      max-width: 390px;
+      margin: 24px auto;
+      border-radius: 29px;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(255, 249, 241, 0.24), rgba(16, 189, 181, 0.22), rgba(255, 249, 241, 0.08));
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .eclipse-card {
+      border-radius: 28px;
+      overflow: hidden;
+      background-color: rgba(20, 16, 22, 0.88);
+    }
+    .eclipse-alabaster-top {
+      background-color: #EFECE8;
+      padding: 32px 24px;
+      border-radius: 28px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+    .eclipse-dark-bottom {
+      background-color: transparent;
+      padding: 32px 24px;
+    }
+    .eclipse-form-narrow {
+      width: 82%;
+      max-width: 280px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    input.eclipse-input {
+      background-color: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #FFF9F1;
+      height: 52px;
+    }
+    .eclipse-input::placeholder {
+      color: rgba(229, 214, 197, 0.72);
+    }
+    .eclipse-input:focus {
+      outline: none;
+      border-color: #10BDB5;
+      box-shadow: 0 0 0 2px rgba(16, 189, 181, 0.25);
+    }
+    .eclipse-btn-primary {
+      background-color: #FFFFFF;
+      color: #141016;
+      min-height: 52px;
+    }
+    .eclipse-btn-primary:hover {
+      background-color: #EFECE8;
+    }
+    .eclipse-brand-square {
+      background-color: #0D0B0E;
+    }
+    .eclipse-brand-title {
+      letter-spacing: 0.08em;
+    }
+  </style>
+</head>
+<body class="eclipse-canvas text-warm-off-white font-body antialiased">
+  <main class="min-h-[884px] flex items-center justify-center" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div class="eclipse-frame">
+      <div class="eclipse-card flex flex-col">
+
+        <!-- Top Light Panel — Solid Warm Alabaster #EFECE8 (Brand Lockup Only) -->
+        <aside aria-label="Identidade da marca Lufus Helpdesk" class="eclipse-alabaster-top text-deep-plum flex items-center justify-center gap-3.5">
+          <div class="w-12 h-[52px] rounded-md eclipse-brand-square flex items-center justify-center shadow-sm shrink-0">
+            <svg width="28" height="28" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M28 10C18.0589 10 10 18.0589 10 28C10 37.9411 18.0589 46 28 46C35.8 46 42.4 41.0 44.9 34" stroke="#FFF9F1" stroke-width="3.2" stroke-linecap="round"></path>
+              <path d="M28 16C21.3726 16 16 21.3726 16 28C16 34.6274 21.3726 40 28 40C33.2 40 37.6 36.7 39.3 32" stroke="#10BDB5" stroke-width="3.2" stroke-linecap="round"></path>
+              <path d="M28 22C24.6863 22 22 24.6863 22 28C22 31.3137 24.6863 34 28 34C30.6 34 32.8 32.3 33.6 30" stroke="#FFF9F1" stroke-width="3.2" stroke-linecap="round"></path>
+              <circle cx="28" cy="28" r="2.6" fill="#10BDB5"></circle>
+            </svg>
+          </div>
+          <p data-design-text-token="title-lg" class="font-brand font-normal text-[26px] leading-none eclipse-brand-title uppercase text-light-on-background">
+            LUFUS HELPDESK
+          </p>
+        </aside>
+
+        <!-- Bottom Dark Obsidian/Purple Section (Heading + Eclipse Dark Form) -->
+        <section aria-label="Formulário de Login" class="eclipse-dark-bottom flex flex-col justify-center gap-5">
+          <div class="text-center">
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-warm-off-white">Login</h1>
+          </div>
+
+          <form id="login-form" class="eclipse-form-narrow flex flex-col gap-4">
+            <div class="relative">
+              <span class="material-symbols-outlined text-title-lg text-sand absolute left-4 top-1/2 -translate-y-1/2" aria-hidden="true">person</span>
+              <input id="login-user" type="text" placeholder="Usuário" aria-label="Usuário" class="eclipse-input w-full rounded-full pl-11 pr-4 font-body text-body-md">
+            </div>
+
+            <div class="relative">
+              <span class="material-symbols-outlined text-title-lg text-sand absolute left-4 top-1/2 -translate-y-1/2" aria-hidden="true">lock</span>
+              <input id="login-pass" type="password" placeholder="Senha" aria-label="Senha" class="eclipse-input w-full rounded-full pl-11 pr-11 font-body text-body-md">
+              <button type="button" id="toggle-pass" aria-label="Mostrar ou ocultar senha" class="absolute right-4 top-1/2 -translate-y-1/2 text-sand hover:text-warm-off-white">
+                <span class="material-symbols-outlined text-title-lg" id="toggle-pass-icon" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 px-1">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" class="w-4 h-4 rounded-full bg-transparent border-sand text-turquoise focus:ring-turquoise">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-sand">Lembrar de mim</span>
+              </label>
+              <a href="../eclipse-auth-recuperar-senha-mobile/EclipseRecuperarSenhaMobile.html" class="font-label text-label-sm text-sand hover:text-warm-off-white underline-offset-4 hover:underline">
+                <span data-design-text-token="label-sm">Esqueceu a senha?</span>
+              </a>
+            </div>
+
+            <p id="login-error" hidden data-design-text-token="label-sm" class="text-center font-label text-label-sm text-coral">
+              Preencha usuário e senha para entrar.
+            </p>
+
+            <button type="submit" class="eclipse-btn-primary w-full rounded-full font-headline text-title-md transition-colors duration-state-change">
+              <span data-design-text-token="title-md">Entrar</span>
+            </button>
+          </form>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var passInput = document.getElementById('login-pass');
+      var toggleBtn = document.getElementById('toggle-pass');
+      var toggleIcon = document.getElementById('toggle-pass-icon');
+      toggleBtn.addEventListener('click', function () {
+        var isPwd = passInput.type === 'password';
+        passInput.type = isPwd ? 'text' : 'password';
+        toggleIcon.textContent = isPwd ? 'visibility_off' : 'visibility';
+      });
+
+      var form = document.getElementById('login-form');
+      var userInput = document.getElementById('login-user');
+      var err = document.getElementById('login-error');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!userInput.value.trim() || !passInput.value.trim()) {
+          err.removeAttribute('hidden');
+        } else {
+          err.setAttribute('hidden', '');
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>

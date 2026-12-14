@@ -1,0 +1,599 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ajuda e Suporte — Recursos — Lufus Helpdesk</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        // Brand & Eclipse tokens (PDF Sections 1.4 & 2.1)
+        'brand-burgundy': '#9C2800',
+        'brand-burgundy-hover': '#7A1F00',
+        'brand-blush': '#FFEDE8',
+        'eclipse-obsidian': '#141016',
+        'eclipse-coral': '#FF5C26',
+        'eclipse-teal': '#188E98',
+        'eclipse-amber': '#FFB067',
+        'eclipse-alabaster': '#EFECE8',
+
+        // Legacy/Alias tokens preserved for existing screens compatibility
+        'deep-plum': '#141016',
+        'dark-plum': '#241D28',
+        'warm-cream': '#FAF8FB',
+        'warm-off-white': '#FFFFFF',
+        'sand': '#D5CED9',
+        'amber': '#FFB067',
+        'coral': '#FF5C26',
+        'turquoise': '#188E98',
+        'blue': '#4D44E3',
+        'violet': '#4D44E3',
+        'success': '#166534',
+        'success-bg': '#DCFCE7',
+        'amber-bg': '#FEF3C7',
+        'amber-ink': '#92400E',
+        'coral-bg': '#FEF2F2',
+        'coral-ink': '#B91C1C',
+        'turquoise-bg': '#F0FDFA',
+        'turquoise-ink': '#0F766E',
+        'blue-bg': '#DBEAFE',
+        'blue-ink': '#1E40AF',
+        'violet-bg': '#EDE9FE',
+        'violet-ink': '#5B21B6',
+        'ticket-success': '#166534',
+        'ticket-success-label': '#166534',
+        'ticket-warning': '#92400E',
+        'ticket-warning-label': '#92400E',
+        'ticket-primary': '#1E40AF',
+        'ticket-primary-label': '#1E40AF',
+        'ticket-danger': '#B91C1C',
+
+        // Semantic Light Theme Tokens (PDF Section 2.1)
+        'light-primary': '#9C2800',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBD1',
+        'light-on-primary-container': '#3B0900',
+        'light-secondary': '#006971',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F0FDFA',
+        'light-on-secondary-container': '#0F766E',
+        'light-tertiary': '#141016',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEF2F2',
+        'light-on-error-container': '#B91C1C',
+        'light-warning': '#92400E',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#92400E',
+        'light-success': '#166534',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#166534',
+        'light-info': '#1E40AF',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#DBEAFE',
+        'light-on-info-container': '#1E40AF',
+        'light-background': '#FAF8FB',
+        'light-on-background': '#1E1A22',
+        'light-surface': '#FAF8FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7EEFA',
+        'light-surface-container': '#F1E8F4',
+        'light-surface-container-high': '#EAE1ED',
+        'light-surface-container-highest': '#E3DAE6',
+        'light-on-surface': '#1E1A22',
+        'light-on-surface-variant': '#4A454E',
+        'light-outline': '#7B757F',
+        'light-outline-variant': '#D5CED9',
+
+        // Dark Theme Tokens
+        'dark-primary': '#188E98',
+        'dark-on-primary': '#002023',
+        'dark-error': '#FFB4AB',
+        'dark-background': '#141016',
+        'dark-on-background': '#FFFFFF',
+        'dark-surface': '#141016',
+        'dark-surface-container-lowest': '#0D0B0E',
+        'dark-surface-container-low': '#1E1A22',
+        'dark-surface-container': '#241D28',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#D5CED9',
+        'dark-outline': '#7B757F',
+        'dark-outline-variant': '#332F38',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '7px',
+        'gutter-md': '10px',
+        'gutter-lg': '14px',
+        'gutter-xl': '18px',
+        'section': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+        'brand': ['"Bebas Neue"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['19px', { lineHeight: '25px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13.5px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12.5px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Mulish:wght@600;700;800&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .card-shadow {
+      box-shadow: 0 0.5px 4px 0 rgba(40, 12, 26, 0.10), 0 0.5px 1.5px 0 rgba(40, 12, 26, 0.06);
+    }
+    [hidden] {
+      display: none !important;
+    }
+    .eclipse-sidebar-bg {
+      background-color: #141016;
+      background-image:
+        radial-gradient(circle at 20% 10%, rgba(156, 40, 0, 0.24), transparent 52%),
+        radial-gradient(circle at 80% 90%, rgba(24, 142, 152, 0.14), transparent 48%);
+    }
+    .eclipse-workspace-panel {
+      border-top-left-radius: 24px;
+      border-bottom-left-radius: 24px;
+    }
+    .eclipse-nav-active {
+      background-color: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .eclipse-nav-icon-active {
+      background-color: #0D0B0E;
+      box-shadow: 0 0 12px rgba(24, 142, 152, 0.25);
+    }
+    .eclipse-nav-icon-inactive {
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+    .eclipse-sla-card {
+      background-color: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+    }
+  </style>
+</head>
+<body class="eclipse-sidebar-bg text-deep-plum font-body antialiased">
+  <div class="relative min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar -->
+    <aside class="w-64 shrink-0 text-warm-off-white flex flex-col justify-between p-gutter-lg min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <!-- Brand -->
+        <div class="flex items-center gap-gutter-sm px-gutter-xs">
+          <div class="w-9 h-9 rounded-lg bg-warm-off-white flex items-center justify-center shrink-0">
+            <div class="w-6 h-6 rounded bg-eclipse-obsidian flex items-center justify-center">
+              <svg width="16" height="16" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M28 10C18.0589 10 10 18.0589 10 28C10 37.9411 18.0589 46 28 46C35.8 46 42.4 41.0 44.9 34" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></path>
+                <path d="M28 18C22.4772 18 18 22.4772 18 28C18 33.5228 22.4772 38 28 38C32.2 38 35.8 35.3 37.2 31.6" stroke="#188E98" stroke-width="4" stroke-linecap="round"></path>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <p data-design-text-token="title-md" class="font-headline text-title-md text-warm-off-white leading-tight">Lufus</p>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-sand leading-tight">Helpdesk</p>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Navegação principal" class="flex flex-col gap-gutter-sm">
+          <p data-design-text-token="mono-sm" class="px-gutter-xs font-mono text-mono-sm uppercase tracking-wider text-sand/70">NAVEGAÇÃO</p>
+          <ul class="flex flex-col gap-gutter-xs">
+            <li><a href="../area-de-trabalho/AreaDeTrabalho.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="w-8 h-8 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span></span><span>Visão Geral</span></a></li>
+            <li><a href="../proposta-meus-tickets/MeusTicketsProposta.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="w-8 h-8 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md" aria-hidden="true">inbox</span></span><span>Triagem</span></a></li>
+            <li><a href="../proposta-atendimento-equipe/AtendimentoEquipeProposta.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="w-8 h-8 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span></span><span>Demandas</span></a></li>
+            <li><a href="../relatorios-painel-indicadores/PainelIndicadores.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="w-8 h-8 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md" aria-hidden="true">bar_chart</span></span><span>Relatórios</span></a></li>
+            <li><a href="../operation-management/OperationManagement.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="w-8 h-8 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span></span><span>Gerenciamento</span></a></li>
+            <li><a href="../dash-admin/DashAdmin.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change"><span class="w-8 h-8 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md" aria-hidden="true">admin_panel_settings</span></span><span>Administração</span></a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Bottom Recursos & Horário Comercial SLA Card -->
+      <div class="mt-auto pt-gutter-lg flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <p data-design-text-token="mono-sm" class="px-gutter-xs font-mono text-mono-sm uppercase tracking-wider text-sand/70">RECURSOS</p>
+          <a href="../recursos-wiki/WikiBaseConhecimento.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-md transition-colors duration-state-change">
+            <span class="w-8 h-8 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu_book</span>
+            </span>
+            <span data-design-text-token="body-md">Wiki</span>
+          </a>
+          <a href="./AjudaSuporte.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full eclipse-nav-active text-warm-off-white font-label text-label-lg transition-colors duration-state-change">
+            <span class="w-8 h-8 rounded-full eclipse-nav-icon-active flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-turquoise text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">help</span>
+            </span>
+            <span data-design-text-token="label-lg">Ajuda</span>
+          </a>
+        </div>
+
+        <div class="eclipse-sla-card px-gutter-md py-gutter-sm flex flex-col gap-0.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-sand">Horário comercial SLA</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-warm-off-white tabular-nums">Seg–Sex · 08h às 18h</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0 bg-warm-cream eclipse-workspace-panel overflow-hidden">
+      <!-- Top Bar -->
+      <header class="h-16 bg-warm-off-white border-b border-sand px-[32px] flex items-center justify-between gap-gutter-lg shrink-0">
+        <div class="flex items-center gap-gutter-sm text-light-on-surface-variant">
+          <span data-design-text-token="body-md" class="font-body text-body-md">Recursos</span>
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">chevron_right</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-deep-plum">Ajuda e Suporte</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="relative w-64">
+            <span class="material-symbols-outlined text-body-lg text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+            <input type="text" readonly value placeholder="Buscar tickets ou demandas..." class="w-full pl-9 pr-3 py-1.5 rounded bg-light-surface-container-low border border-sand font-body text-body-md text-deep-plum placeholder:text-light-on-surface-variant">
+          </div>
+          <button type="button" aria-label="Notificações" class="relative w-9 h-9 rounded bg-light-surface-container-low border border-sand text-deep-plum flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+            <span class="absolute -top-1 -right-1 px-1.5 rounded-full bg-ticket-danger text-warm-off-white font-label text-label-xs tabular-nums">4</span>
+          </button>
+          <div class="flex items-center gap-gutter-sm pl-gutter-sm border-l border-sand">
+            <div class="w-8 h-8 rounded-full bg-deep-plum text-warm-off-white flex items-center justify-center font-label text-label-sm">CS</div>
+            <div>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-deep-plum leading-tight">Carlos Silva</p>
+              <p data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant leading-tight">carlos.silva004</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <main class="flex-1 py-[36px] px-[32px] w-full max-w-[1260px] mx-auto py-[28px] gap-[24px]">
+        <div class="max-w-[1260px] w-full mx-auto flex flex-col gap-[28px]">
+        <!-- Page Header -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-md text-deep-plum text-balance">Ajuda e Suporte</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+              Tire dúvidas sobre o fluxo operacional, consulte canais institucionais ou converse com o suporte da plataforma.
+            </p>
+          </div>
+        </div>
+
+        <!-- Two-Column Split Workspace (60% Left / 40% Right) -->
+        <div class="grid grid-cols-12 gap-[28px] items-start">
+
+          <!-- =============================================================== -->
+          <!-- LEFT COLUMN (60% -> 7/12): Canais de Atendimento & FAQ          -->
+          <!-- =============================================================== -->
+          <section class="col-span-7 flex flex-col gap-gutter-xl" aria-label="Canais de Atendimento e Perguntas Frequentes">
+
+            <!-- Top Institutional Support Card -->
+            <div class="bg-warm-off-white border border-sand rounded-md p-[24px] card-shadow flex flex-col gap-gutter-lg">
+              <div class="flex flex-wrap items-start justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-deep-plum">Canais de Atendimento Interno</h2>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                    Atendimento dedicado para dúvidas operacionais, permissões e incidentes na plataforma.
+                  </p>
+                </div>
+                <a href="../recursos-estados-sistema/RecursosAcessoNegado.html" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2 rounded-full bg-light-surface-container-low border border-sand text-deep-plum font-label text-label-sm hover:bg-light-surface-container-high transition-colors duration-state-change">
+                  <span data-design-text-token="label-sm">Acessar Wiki Operacional →</span>
+                </a>
+              </div>
+
+              <div class="grid grid-cols-3 gap-gutter-md pt-gutter-md border-t border-sand">
+                <div class="p-gutter-md rounded bg-light-surface-container-low border border-sand flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-xs text-light-on-surface-variant">
+                    <span class="material-symbols-outlined text-body-lg text-deep-plum" aria-hidden="true">schedule</span>
+                    <span data-design-text-token="label-xs" class="font-label text-label-xs uppercase tracking-wider">Horário de Atendimento</span>
+                  </div>
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm text-deep-plum">Segunda a Sexta, das 08h às 18h</p>
+                </div>
+
+                <div class="p-gutter-md rounded bg-light-surface-container-low border border-sand flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-xs text-light-on-surface-variant">
+                    <span class="material-symbols-outlined text-body-lg text-deep-plum" aria-hidden="true">mail</span>
+                    <span data-design-text-token="label-xs" class="font-label text-label-xs uppercase tracking-wider">E-mail Interno</span>
+                  </div>
+                  <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-plum break-all">suporte.lufus@organizacao.com.br</p>
+                </div>
+
+                <div class="p-gutter-md rounded bg-light-surface-container-low border border-sand flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-xs text-light-on-surface-variant">
+                    <span class="material-symbols-outlined text-body-lg text-deep-plum" aria-hidden="true">call</span>
+                    <span data-design-text-token="label-xs" class="font-label text-label-xs uppercase tracking-wider">Ramal / Telefone</span>
+                  </div>
+                  <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-plum tabular-nums">Ramal 4120 · (11) 3040-4120</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Accordion FAQ List -->
+            <div class="bg-warm-off-white border border-sand rounded-md p-[24px] card-shadow flex flex-col gap-gutter-lg">
+              <div class="flex items-center justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-deep-plum">Perguntas Frequentes</h2>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                    Respostas rápidas sobre o ciclo de vida de tickets, demandas e regras de SLA.
+                  </p>
+                </div>
+                <span data-design-text-token="mono-sm" class="px-2.5 py-0.5 rounded-full bg-light-surface-container-low border border-sand font-mono text-mono-sm text-light-on-surface-variant tabular-nums">4 tópicos</span>
+              </div>
+
+              <div class="flex flex-col gap-gutter-sm" id="faq-accordion">
+                <!-- FAQ 1 (Expanded by default) -->
+                <div class="rounded border border-sand bg-light-surface-container-low overflow-hidden">
+                  <button type="button" aria-expanded="true" data-faq-toggle class="w-full px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md text-left">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-deep-plum text-balance">1. Qual a diferença entre Ticket e Demanda?</span>
+                    <span class="material-symbols-outlined text-title-lg text-deep-plum shrink-0 faq-chevron" aria-hidden="true">expand_less</span>
+                  </button>
+                  <div class="px-gutter-lg pb-gutter-lg pt-gutter-xs border-t border-sand bg-warm-off-white faq-panel">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                      O <strong>Ticket</strong> representa o chamado bruto recebido na Central de Triagem (via e-mail automático ou registro manual). Após análise e classificação, ele origina uma ou mais <strong>Demandas</strong> operacionais, que possuem equipe responsável, Tipo de Serviço, cálculo de SLA e histórico de execução técnica.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- FAQ 2 -->
+                <div class="rounded border border-sand bg-light-surface-container-low overflow-hidden">
+                  <button type="button" aria-expanded="false" data-faq-toggle class="w-full px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md text-left">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-deep-plum text-balance">2. Como funciona o cálculo de SLA em horas úteis e alertas de 80%?</span>
+                    <span class="material-symbols-outlined text-title-lg text-deep-plum shrink-0 faq-chevron" aria-hidden="true">expand_more</span>
+                  </button>
+                  <div hidden class="px-gutter-lg pb-gutter-lg pt-gutter-xs border-t border-sand bg-warm-off-white faq-panel">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                      O SLA contabiliza apenas as horas dentro do expediente configurado no Calendário Operacional da equipe (descontando intervalos, finais de semana e feriados). Ao atingir 80% do tempo útil disponível, o sistema dispara um alerta preventivo para o atendente e para o supervisor responsável.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- FAQ 3 -->
+                <div class="rounded border border-sand bg-light-surface-container-low overflow-hidden">
+                  <button type="button" aria-expanded="false" data-faq-toggle class="w-full px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md text-left">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-deep-plum text-balance">3. Como registrar Serviços Realizados e enviar uma Demanda para validação?</span>
+                    <span class="material-symbols-outlined text-title-lg text-deep-plum shrink-0 faq-chevron" aria-hidden="true">expand_more</span>
+                  </button>
+                  <div hidden class="px-gutter-lg pb-gutter-lg pt-gutter-xs border-t border-sand bg-warm-off-white faq-panel">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                      Dentro da tela de Detalhes da Demanda, acesse a seção <strong>Serviços Realizados</strong>, adicione os procedimentos executados com suas observações técnicas e clique em <strong>Enviar para Validação</strong>. A demanda será encaminhada ao Supervisor ou solicitante conforme o fluxo do serviço.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- FAQ 4 -->
+                <div class="rounded border border-sand bg-light-surface-container-low overflow-hidden">
+                  <button type="button" aria-expanded="false" data-faq-toggle class="w-full px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md text-left">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-deep-plum text-balance">4. O que acontece com minhas demandas quando entro em folga ou mudo de equipe?</span>
+                    <span class="material-symbols-outlined text-title-lg text-deep-plum shrink-0 faq-chevron" aria-hidden="true">expand_more</span>
+                  </button>
+                  <div hidden class="px-gutter-lg pb-gutter-lg pt-gutter-xs border-t border-sand bg-warm-off-white faq-panel">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                      Em folgas programadas no Calendário Operacional, você fica bloqueado para novas atribuições automáticas ou manuais, e demandas ativas devem ser redistribuídas pelo Supervisor. Ao mudar de equipe, demandas em aberto permanecem vinculadas à equipe de origem para continuidade do SLA.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- RIGHT COLUMN (40% -> 5/12): Chat com o Suporte Interno          -->
+          <!-- =============================================================== -->
+          <section class="col-span-5 flex flex-col" aria-label="Chat com o Suporte Interno">
+            <div class="bg-warm-off-white border border-sand rounded-md card-shadow flex flex-col overflow-hidden">
+
+              <!-- Chat Header -->
+              <div class="px-gutter-xl py-gutter-lg border-b border-sand bg-light-surface-container-low flex items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-md">
+                  <div class="relative shrink-0">
+                    <div class="w-10 h-10 rounded-full bg-deep-plum text-warm-off-white flex items-center justify-center font-headline text-title-md">
+                      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">support_agent</span>
+                    </div>
+                    <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-ticket-success border-2 border-warm-off-white" aria-hidden="true"></span>
+                  </div>
+                  <div class="flex flex-col">
+                    <div class="flex items-center gap-gutter-xs">
+                      <h2 data-design-text-token="title-md" class="font-headline text-title-md text-deep-plum">Suporte Lufus Helpdesk</h2>
+                      <span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-success-bg text-success font-label text-label-xs">Online</span>
+                    </div>
+                    <p data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant tabular-nums">Tempo médio de resposta: ~5 min</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Chat Message History Area -->
+              <div id="chat-messages" class="p-gutter-xl flex flex-col gap-gutter-lg bg-warm-off-white min-h-[380px]">
+                <!-- Agent Bubble 1 -->
+                <div class="flex flex-col items-start gap-gutter-xs max-w-[88%]">
+                  <div class="px-gutter-lg py-gutter-md rounded-md bg-light-surface-container-low border border-sand text-deep-plum">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-pretty">
+                      Olá, Carlos! Como podemos ajudar você hoje com a operação do Lufus?
+                    </p>
+                  </div>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">16:34</span>
+                </div>
+
+                <!-- User Bubble -->
+                <div class="flex flex-col items-end gap-gutter-xs self-end max-w-[88%]">
+                  <div class="px-gutter-lg py-gutter-md rounded-md bg-deep-plum text-warm-off-white">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-pretty">
+                      Estou com dúvida sobre como transferir uma demanda com SLA pendente.
+                    </p>
+                  </div>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">16:36 · Você</span>
+                </div>
+
+                <!-- Agent Bubble 2 -->
+                <div class="flex flex-col items-start gap-gutter-xs max-w-[88%]">
+                  <div class="px-gutter-lg py-gutter-md rounded-md bg-light-surface-container-low border border-sand text-deep-plum">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-pretty">
+                      Demandas com SLA pendente ficam bloqueadas para transferência até o Gerente configurar o prazo daquele Tipo de Serviço. Você já pode visualizá-la na fila normalmente.
+                    </p>
+                  </div>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">16:37</span>
+                </div>
+              </div>
+
+              <!-- Quick Suggestion Chips + Chat Input Footer -->
+              <div class="p-gutter-lg border-t border-sand bg-light-surface-container-low flex flex-col gap-gutter-md">
+                <!-- Quick Suggestion Chips -->
+                <div class="flex flex-wrap items-center gap-gutter-xs">
+                  <button type="button" data-quick-chip="Erro de permissão ao acessar um módulo" class="px-gutter-md py-1 rounded-full bg-warm-off-white border border-sand text-deep-plum font-label text-label-xs hover:bg-light-surface-container-high transition-colors duration-state-change">
+                    <span data-design-text-token="label-xs">Erro de permissão</span>
+                  </button>
+                  <button type="button" data-quick-chip="Dúvida sobre cálculo de SLA" class="px-gutter-md py-1 rounded-full bg-warm-off-white border border-sand text-deep-plum font-label text-label-xs hover:bg-light-surface-container-high transition-colors duration-state-change">
+                    <span data-design-text-token="label-xs">Dúvida sobre SLA</span>
+                  </button>
+                  <button type="button" data-quick-chip="Gostaria de reportar um problema técnico" class="px-gutter-md py-1 rounded-full bg-warm-off-white border border-sand text-deep-plum font-label text-label-xs hover:bg-light-surface-container-high transition-colors duration-state-change">
+                    <span data-design-text-token="label-xs">Reportar problema</span>
+                  </button>
+                </div>
+
+                <!-- Input Row -->
+                <form id="chat-form" class="flex items-center gap-gutter-sm">
+                  <button type="button" aria-label="Anexar arquivo" class="w-9 h-9 rounded bg-warm-off-white border border-sand text-light-on-surface-variant hover:text-deep-plum flex items-center justify-center shrink-0 transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">attach_file</span>
+                  </button>
+                  <input id="chat-input" type="text" placeholder="Digite sua mensagem para o suporte..." class="flex-1 px-gutter-md py-2 rounded bg-warm-off-white border border-sand font-body text-body-md text-deep-plum placeholder:text-light-on-surface-variant">
+                  <button type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2 rounded-full bg-deep-plum text-warm-off-white font-label text-label-sm shrink-0">
+                    <span data-design-text-token="label-sm">Enviar</span>
+                    <span class="material-symbols-outlined text-body-lg" aria-hidden="true">send</span>
+                  </button>
+                </form>
+              </div>
+
+            </div>
+          </section>
+
+        </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Accordion FAQ toggle
+      var toggles = document.querySelectorAll('[data-faq-toggle]');
+      toggles.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var expanded = btn.getAttribute('aria-expanded') === 'true';
+          var panel = btn.parentElement.querySelector('.faq-panel');
+          var chevron = btn.querySelector('.faq-chevron');
+          btn.setAttribute('aria-expanded', String(!expanded));
+          if (expanded) {
+            panel.setAttribute('hidden', '');
+            chevron.textContent = 'expand_more';
+          } else {
+            panel.removeAttribute('hidden');
+            chevron.textContent = 'expand_less';
+          }
+        });
+      });
+
+      // Quick suggestion chips & chat send
+      var chatInput = document.getElementById('chat-input');
+      var chatForm = document.getElementById('chat-form');
+      var chatMessages = document.getElementById('chat-messages');
+
+      document.querySelectorAll('[data-quick-chip]').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          chatInput.value = chip.getAttribute('data-quick-chip');
+          chatInput.focus();
+        });
+      });
+
+      chatForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var text = chatInput.value.trim();
+        if (!text) return;
+
+        var wrapper = document.createElement('div');
+        wrapper.className = 'flex flex-col items-end gap-gutter-xs self-end max-w-[88%]';
+
+        var bubble = document.createElement('div');
+        bubble.className = 'px-gutter-lg py-gutter-md rounded-md bg-deep-plum text-warm-off-white';
+
+        var p = document.createElement('p');
+        p.setAttribute('data-design-text-token', 'body-md');
+        p.className = 'font-body text-body-md text-pretty';
+        p.textContent = text;
+
+        var time = document.createElement('span');
+        time.setAttribute('data-design-text-token', 'mono-sm');
+        time.className = 'font-mono text-mono-sm text-light-on-surface-variant tabular-nums';
+        time.textContent = 'Agora · Você';
+
+        bubble.appendChild(p);
+        wrapper.appendChild(bubble);
+        wrapper.appendChild(time);
+        chatMessages.appendChild(wrapper);
+        chatInput.value = '';
+      });
+    })();
+  </script>
+
+
+</body></html>

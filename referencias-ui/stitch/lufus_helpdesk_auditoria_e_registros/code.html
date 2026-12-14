@@ -1,0 +1,502 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auditoria e Registros — Administração — Lufus Helpdesk</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        // Brand & Eclipse tokens (PDF Sections 1.4 & 2.1)
+        'brand-burgundy': '#9C2800',
+        'brand-burgundy-hover': '#7A1F00',
+        'brand-blush': '#FFEDE8',
+        'eclipse-obsidian': '#141016',
+        'eclipse-coral': '#FF5C26',
+        'eclipse-teal': '#188E98',
+        'eclipse-amber': '#FFB067',
+        'eclipse-alabaster': '#EFECE8',
+
+        // Legacy/Alias tokens preserved for existing screens compatibility
+        'deep-plum': '#141016',
+        'dark-plum': '#241D28',
+        'warm-cream': '#FAF8FB',
+        'warm-off-white': '#FFFFFF',
+        'sand': '#D5CED9',
+        'amber': '#FFB067',
+        'coral': '#FF5C26',
+        'turquoise': '#188E98',
+        'blue': '#4D44E3',
+        'violet': '#4D44E3',
+        'success': '#166534',
+        'success-bg': '#DCFCE7',
+        'amber-bg': '#FEF3C7',
+        'amber-ink': '#92400E',
+        'coral-bg': '#FEF2F2',
+        'coral-ink': '#B91C1C',
+        'turquoise-bg': '#F0FDFA',
+        'turquoise-ink': '#0F766E',
+        'blue-bg': '#DBEAFE',
+        'blue-ink': '#1E40AF',
+        'violet-bg': '#EDE9FE',
+        'violet-ink': '#5B21B6',
+        'ticket-success': '#166534',
+        'ticket-success-label': '#166534',
+        'ticket-warning': '#92400E',
+        'ticket-warning-label': '#92400E',
+        'ticket-primary': '#1E40AF',
+        'ticket-primary-label': '#1E40AF',
+        'ticket-danger': '#B91C1C',
+
+        // Semantic Light Theme Tokens (PDF Section 2.1)
+        'light-primary': '#9C2800',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBD1',
+        'light-on-primary-container': '#3B0900',
+        'light-secondary': '#006971',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F0FDFA',
+        'light-on-secondary-container': '#0F766E',
+        'light-tertiary': '#141016',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEF2F2',
+        'light-on-error-container': '#B91C1C',
+        'light-warning': '#92400E',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#92400E',
+        'light-success': '#166534',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#166534',
+        'light-info': '#1E40AF',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#DBEAFE',
+        'light-on-info-container': '#1E40AF',
+        'light-background': '#FAF8FB',
+        'light-on-background': '#1E1A22',
+        'light-surface': '#FAF8FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7EEFA',
+        'light-surface-container': '#F1E8F4',
+        'light-surface-container-high': '#EAE1ED',
+        'light-surface-container-highest': '#E3DAE6',
+        'light-on-surface': '#1E1A22',
+        'light-on-surface-variant': '#4A454E',
+        'light-outline': '#7B757F',
+        'light-outline-variant': '#D5CED9',
+
+        // Dark Theme Tokens
+        'dark-primary': '#188E98',
+        'dark-on-primary': '#002023',
+        'dark-error': '#FFB4AB',
+        'dark-background': '#141016',
+        'dark-on-background': '#FFFFFF',
+        'dark-surface': '#141016',
+        'dark-surface-container-lowest': '#0D0B0E',
+        'dark-surface-container-low': '#1E1A22',
+        'dark-surface-container': '#241D28',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#D5CED9',
+        'dark-outline': '#7B757F',
+        'dark-outline-variant': '#332F38',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '7px',
+        'gutter-md': '10px',
+        'gutter-lg': '14px',
+        'gutter-xl': '18px',
+        'section': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+        'brand': ['"Bebas Neue"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['19px', { lineHeight: '25px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13.5px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12.5px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Mulish:wght@600;700;800&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .card-shadow {
+      box-shadow: 0 0.5px 4px 0 rgba(40, 12, 26, 0.10), 0 0.5px 1.5px 0 rgba(40, 12, 26, 0.06);
+    }
+    .eclipse-sidebar-bg { background-color: #141016; background-image: radial-gradient(circle at 20% 10%, rgba(156, 40, 0, 0.24), transparent 52%), radial-gradient(circle at 80% 90%, rgba(24, 142, 152, 0.14), transparent 48%); }
+    .eclipse-workspace-panel { border-top-left-radius: 24px; border-bottom-left-radius: 24px; }
+    .eclipse-nav-active { background-color: rgba(255, 255, 255, 0.10); border: 1px solid rgba(255, 255, 255, 0.16); }
+    .eclipse-nav-icon-active { background-color: #0D0B0E; box-shadow: 0 0 12px rgba(24, 142, 152, 0.25); }
+    .eclipse-nav-icon-inactive { background-color: rgba(255, 255, 255, 0.08); }
+    .eclipse-sla-card { background-color: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 16px; }
+    .workspace-scale-container { width: 100%; max-width: 1260px; margin-inline: auto; padding: 28px 32px 48px; }
+  </style>
+</head>
+<body class="eclipse-sidebar-bg text-deep-plum font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Obsidian Left Sidebar (244px, 6 top-level modules only) -->
+    <aside class="w-[244px] shrink-0 text-warm-off-white flex flex-col justify-between p-gutter-lg min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <!-- Brand -->
+        <div class="flex items-center gap-gutter-sm px-gutter-xs">
+          <div class="w-9 h-9 rounded-lg bg-warm-off-white flex items-center justify-center shrink-0">
+            <div class="w-6 h-6 rounded bg-eclipse-obsidian flex items-center justify-center">
+              <svg width="16" height="16" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M28 10C18.0589 10 10 18.0589 10 28C10 37.9411 18.0589 46 28 46C35.8 46 42.4 41.0 44.9 34" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></path>
+                <path d="M28 18C22.4772 18 18 22.4772 18 28C18 33.5228 22.4772 38 28 38C32.2 38 35.8 35.3 37.2 31.6" stroke="#188E98" stroke-width="4" stroke-linecap="round"></path>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <p data-design-text-token="title-md" class="font-headline text-title-md text-warm-off-white leading-tight">Lufus</p>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-sand leading-tight">Helpdesk</p>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Navegação principal" class="flex flex-col gap-gutter-sm">
+          <p data-design-text-token="mono-sm" class="px-gutter-xs font-mono text-mono-sm uppercase tracking-wider text-sand/70">NAVEGAÇÃO</p>
+          <ul class="flex flex-col gap-1">
+            <li><a href="../area-de-trabalho/AreaDeTrabalho.html" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-sm transition-colors duration-state-change"><span class="w-6 h-6 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">dashboard</span></span><span>Visão Geral</span></a></li>
+            <li><a href="../proposta-meus-tickets/MeusTicketsProposta.html" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-sm transition-colors duration-state-change"><span class="w-6 h-6 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">inbox</span></span><span>Triagem</span></a></li>
+            <li><a href="../proposta-atendimento-equipe/AtendimentoEquipeProposta.html" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-sm transition-colors duration-state-change"><span class="w-6 h-6 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">confirmation_number</span></span><span>Demandas</span></a></li>
+            <li><a href="../relatorios-painel-indicadores/PainelIndicadores.html" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-sm transition-colors duration-state-change"><span class="w-6 h-6 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">bar_chart</span></span><span>Relatórios</span></a></li>
+            <li><a href="../proposta-gerenciamento-departamentos/DepartamentosProposta.html" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-sm transition-colors duration-state-change"><span class="w-6 h-6 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">tune</span></span><span>Gerenciamento</span></a></li>
+            <li><a href="./AuditoriaRegistros.html" aria-current="page" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-full eclipse-nav-active text-warm-off-white font-label text-label-md transition-colors duration-state-change"><span class="w-6 h-6 rounded-full eclipse-nav-icon-active flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-turquoise text-body-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">admin_panel_settings</span></span><span>Administração</span></a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Bottom Sidebar: Recursos & Horário Comercial SLA -->
+      <div class="mt-auto pt-gutter-lg flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-1">
+          <p data-design-text-token="mono-sm" class="px-gutter-xs font-mono text-mono-sm uppercase tracking-wider text-sand/70">RECURSOS</p>
+          <a href="../recursos-wiki/WikiBaseConhecimento.html" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-sm transition-colors duration-state-change"><span class="w-6 h-6 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">menu_book</span></span><span>Wiki</span></a>
+          <a href="../recursos-ajuda/AjudaSuporte.html" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-sm transition-colors duration-state-change"><span class="w-6 h-6 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">help</span></span><span>Ajuda</span></a>
+        </div>
+        <div class="eclipse-sla-card px-gutter-md py-gutter-sm flex flex-col gap-0.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-sand">Horário comercial SLA</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-warm-off-white tabular-nums">Seg–Sex · 08h às 18h</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0 bg-warm-cream eclipse-workspace-panel overflow-hidden">
+      <!-- Top Bar -->
+      <header class="h-16 bg-warm-off-white border-b border-sand px-[32px] flex items-center justify-between gap-gutter-lg shrink-0">
+        <div class="flex items-center gap-gutter-xs font-body text-body-md text-light-on-surface-variant min-w-0">
+          <span data-design-text-token="body-md">Administração</span>
+          <span class="material-symbols-outlined text-body-md shrink-0" aria-hidden="true">chevron_right</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-deep-plum truncate">Auditoria e Registros</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <div class="flex items-center gap-gutter-sm bg-warm-cream border border-sand rounded px-gutter-md py-gutter-xs w-64">
+            <span class="material-symbols-outlined text-light-on-surface-variant text-title-lg" aria-hidden="true">search</span>
+            <input type="search" placeholder="Busca global no sistema..." aria-label="Busca global" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-deep-plum placeholder:text-light-outline focus:ring-0">
+          </div>
+          <button type="button" aria-label="Notificações" class="relative w-9 h-9 rounded bg-warm-cream border border-sand flex items-center justify-center text-deep-plum hover:bg-light-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-coral"></span>
+          </button>
+          <a href="../my-profile/MyProfile.html" aria-label="Ricardo Almeida" class="flex items-center gap-gutter-sm pl-gutter-sm border-l border-sand">
+            <div class="w-8 h-8 rounded-full bg-deep-plum text-warm-off-white flex items-center justify-center font-label text-label-sm">RA</div>
+            <div class="hidden sm:block">
+              <p data-design-text-token="label-lg" class="font-label text-label-lg text-deep-plum leading-tight">Ricardo Almeida</p>
+              <p data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant leading-tight">Administrador</p>
+            </div>
+          </a>
+        </div>
+      </header>
+
+      <!-- Centered 1140px Workspace Container (padding: 28px 32px) -->
+      <main class="flex-1 workspace-scale-container flex flex-col gap-[28px]">
+        <!-- 1. Page Header -->
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md leading-tight text-deep-plum">Auditoria e Registros</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Consulta imutável de acessos, alterações cadastrais e eventos operacionais do sistema.</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-light-surface-container-low border border-sand font-label text-label-xs text-deep-plum">
+            <span class="material-symbols-outlined text-body-md text-deep-plum" aria-hidden="true">lock</span>
+            <span data-design-text-token="label-xs">Registros imutáveis · Somente leitura</span>
+          </span>
+        </div>
+
+        <!-- 2. Three Official Navigation Tabs -->
+        <div class="border-b border-sand flex items-center gap-6" role="tablist" aria-label="Áreas de auditoria">
+          <button type="button" role="tab" aria-selected="false" class="pb-2.5 font-label text-label-md text-light-on-surface-variant border-b-2 border-transparent hover:text-deep-plum">
+            <span data-design-text-token="label-md">Registros de Acesso</span>
+          </button>
+          <button type="button" role="tab" aria-selected="true" class="pb-2.5 font-label text-label-md text-deep-plum border-b-2 border-deep-plum">
+            <span data-design-text-token="label-md">Histórico de Alterações</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="pb-2.5 font-label text-label-md text-light-on-surface-variant border-b-2 border-transparent hover:text-deep-plum">
+            <span data-design-text-token="label-md">Auditoria Operacional</span>
+          </button>
+        </div>
+
+        <!-- 3. Card-within-Card KPI Strip (4 cards) -->
+        <section class="bg-warm-off-white border border-sand rounded-md p-[24px] card-shadow flex flex-col gap-[16px]" aria-label="Indicadores de auditoria">
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="font-headline text-[15px] text-deep-plum">Resumo de Eventos de Auditoria</h2>
+            <span class="font-label text-label-xs text-light-on-surface-variant">Últimos 30 dias</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+          <div class="h-full bg-light-surface-container-low/50 border border-sand rounded-md p-4 flex flex-col justify-between gap-2">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Total de Eventos</span>
+            <div class="flex items-baseline justify-between gap-2">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-background tabular-nums">1.284</span>
+              <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant">Últimos 30 dias</span>
+            </div>
+          </div>
+
+          <div class="h-full bg-light-surface-container-low/50 border border-sand rounded-md p-4 flex flex-col justify-between gap-2">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Alterações Admin</span>
+            <div class="flex items-baseline justify-between gap-2">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-background tabular-nums">142</span>
+              <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant">Cadastros e perfis</span>
+            </div>
+          </div>
+
+          <div class="h-full bg-light-surface-container-low/50 border border-sand rounded-md p-4 flex flex-col justify-between gap-2">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Eventos Operacionais</span>
+            <div class="flex items-baseline justify-between gap-2">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-background tabular-nums">1.124</span>
+              <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant">Triagem e demandas</span>
+            </div>
+          </div>
+
+          <div class="h-full bg-light-surface-container-low/50 border border-sand rounded-md p-4 flex flex-col justify-between gap-2">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Falhas de Acesso</span>
+            <div class="flex items-baseline justify-between gap-2">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-background tabular-nums">18</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-coral-bg text-coral-ink font-label text-label-xs">Bloqueios</span>
+            </div>
+          </div>
+          </div>
+        </section>
+
+        <!-- 4. 9 + 3 Grid: Left 9 Cols (Filtros + Tabela Imutável), Right 3 Cols (Submenu Administração) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-[24px] items-start">
+          <!-- LEFT 9 COLUMNS -->
+          <section class="lg:col-span-9 bg-warm-off-white border border-sand rounded-md card-shadow overflow-hidden flex flex-col min-w-0">
+            <!-- Filter Bar -->
+            <div class="px-5 py-3.5 border-b border-sand bg-light-surface-container-low grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+              <div class="sm:col-span-4 relative">
+                <span class="material-symbols-outlined text-body-lg text-light-on-surface-variant absolute left-2.5 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+                <input type="text" placeholder="Buscar usuário ou protocolo..." class="w-full pl-8 pr-2.5 py-1.5 rounded border border-sand bg-warm-off-white font-body text-body-sm text-deep-plum placeholder:text-light-on-surface-variant">
+              </div>
+              <div class="sm:col-span-2">
+                <select aria-label="Período" class="w-full rounded border border-sand bg-warm-off-white pl-2.5 pr-7 py-1.5 font-body text-body-sm text-deep-plum">
+                  <option selected>7 dias</option>
+                  <option>30 dias</option>
+                  <option>Hoje</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <select aria-label="Módulo" class="w-full rounded border border-sand bg-warm-off-white pl-2.5 pr-7 py-1.5 font-body text-body-sm text-deep-plum">
+                  <option selected>Módulo</option>
+                  <option>Administração</option>
+                  <option>Gerenciamento</option>
+                  <option>Demandas</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <select aria-label="Tipo de Evento" class="w-full rounded border border-sand bg-warm-off-white pl-2.5 pr-7 py-1.5 font-body text-body-sm text-deep-plum">
+                  <option selected>Evento</option>
+                  <option>Criação</option>
+                  <option>Edição</option>
+                  <option>Permissão</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <select aria-label="Usuário Responsável" class="w-full rounded border border-sand bg-warm-off-white pl-2.5 pr-7 py-1.5 font-body text-body-sm text-deep-plum">
+                  <option selected>Usuário</option>
+                  <option>Ricardo Almeida</option>
+                  <option>Fernanda Rocha</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Immutable Audit Log Table -->
+            <div class="overflow-x-visible">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-sand bg-light-surface-container-low">
+                    <th class="pl-5 pr-3 py-[14px] font-label text-label-xs uppercase tracking-wider text-light-on-surface-variant whitespace-nowrap">Data / Horário</th>
+                    <th class="px-[16px] py-[14px] font-label text-label-xs uppercase tracking-wider text-light-on-surface-variant whitespace-nowrap">Responsável</th>
+                    <th class="px-[16px] py-[14px] font-label text-label-xs uppercase tracking-wider text-light-on-surface-variant whitespace-nowrap">Módulo</th>
+                    <th class="px-[16px] py-[14px] font-label text-label-xs uppercase tracking-wider text-light-on-surface-variant whitespace-nowrap">Evento</th>
+                    <th class="w-[26%] px-[16px] py-[14px] font-label text-label-xs uppercase tracking-wider text-light-on-surface-variant">Registro</th>
+                    <th class="pl-3 py-[14px] font-label text-label-xs uppercase tracking-wider text-light-on-surface-variant text-right whitespace-nowrap pr-[28px]">Ação</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-sand/70">
+                  <tr>
+                    <td data-design-text-token="mono-sm" class="pl-5 pr-3 py-[14px] font-mono text-mono-sm text-deep-plum tabular-nums whitespace-nowrap">11/12 16:12</td>
+                    <td data-design-text-token="label-sm" class="px-[16px] py-[14px] font-label text-label-sm text-deep-plum whitespace-nowrap">Ricardo Almeida</td>
+                    <td class="px-[16px] py-[14px] whitespace-nowrap"><span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-violet-bg text-violet-ink font-label text-label-xs">Administração</span></td>
+                    <td data-design-text-token="label-xs" class="px-[16px] py-[14px] font-label text-label-xs text-deep-plum whitespace-nowrap">Permissão</td>
+                    <td data-design-text-token="mono-sm" class="px-[16px] py-[14px] font-mono text-mono-sm text-deep-plum">Perfil: Auditor Externo</td>
+                    <td class="pl-3 py-[14px] text-right whitespace-nowrap pr-[28px]"><button type="button" aria-label="Ver detalhes" class="w-7 h-7 rounded inline-flex items-center justify-center border border-sand bg-warm-off-white text-deep-plum hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-body-md" aria-hidden="true">visibility</span></button></td>
+                  </tr>
+                  <tr>
+                    <td data-design-text-token="mono-sm" class="pl-5 pr-3 py-[14px] font-mono text-mono-sm text-deep-plum tabular-nums whitespace-nowrap">11/12 15:48</td>
+                    <td data-design-text-token="label-sm" class="px-[16px] py-[14px] font-label text-label-sm text-deep-plum whitespace-nowrap">Fernanda Rocha</td>
+                    <td class="px-[16px] py-[14px] whitespace-nowrap"><span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-turquoise-bg text-turquoise-ink font-label text-label-xs">Gerenciamento</span></td>
+                    <td data-design-text-token="label-xs" class="px-[16px] py-[14px] font-label text-label-xs text-deep-plum whitespace-nowrap">Atribuição</td>
+                    <td data-design-text-token="mono-sm" class="px-[16px] py-[14px] font-mono text-mono-sm text-deep-plum">maria.silva001</td>
+                    <td class="pl-3 py-[14px] text-right whitespace-nowrap pr-[28px]"><button type="button" aria-label="Ver detalhes" class="w-7 h-7 rounded inline-flex items-center justify-center border border-sand bg-warm-off-white text-deep-plum hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-body-md" aria-hidden="true">visibility</span></button></td>
+                  </tr>
+                  <tr>
+                    <td data-design-text-token="mono-sm" class="pl-5 pr-3 py-[14px] font-mono text-mono-sm text-deep-plum tabular-nums whitespace-nowrap">11/12 14:22</td>
+                    <td data-design-text-token="label-sm" class="px-[16px] py-[14px] font-label text-label-sm text-deep-plum whitespace-nowrap">Ricardo Almeida</td>
+                    <td class="px-[16px] py-[14px] whitespace-nowrap"><span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-violet-bg text-violet-ink font-label text-label-xs">Administração</span></td>
+                    <td data-design-text-token="label-xs" class="px-[16px] py-[14px] font-label text-label-xs text-deep-plum whitespace-nowrap">Criação</td>
+                    <td data-design-text-token="mono-sm" class="px-[16px] py-[14px] font-mono text-mono-sm text-deep-plum">lucas.oliveira009</td>
+                    <td class="pl-3 py-[14px] text-right whitespace-nowrap pr-[28px]"><button type="button" aria-label="Ver detalhes" class="w-7 h-7 rounded inline-flex items-center justify-center border border-sand bg-warm-off-white text-deep-plum hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-body-md" aria-hidden="true">visibility</span></button></td>
+                  </tr>
+                  <tr>
+                    <td data-design-text-token="mono-sm" class="pl-5 pr-3 py-[14px] font-mono text-mono-sm text-deep-plum tabular-nums whitespace-nowrap">11/12 11:09</td>
+                    <td data-design-text-token="label-sm" class="px-[16px] py-[14px] font-label text-label-sm text-deep-plum whitespace-nowrap">Mariana Alves</td>
+                    <td class="px-[16px] py-[14px] whitespace-nowrap"><span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-blue-bg text-blue-ink font-label text-label-xs">Demandas</span></td>
+                    <td data-design-text-token="label-xs" class="px-[16px] py-[14px] font-label text-label-xs text-deep-plum whitespace-nowrap">Edição</td>
+                    <td data-design-text-token="mono-sm" class="px-[16px] py-[14px] font-mono text-mono-sm text-deep-plum">#DM-1094</td>
+                    <td class="pl-3 py-[14px] text-right whitespace-nowrap pr-[28px]"><button type="button" aria-label="Ver detalhes" class="w-7 h-7 rounded inline-flex items-center justify-center border border-sand bg-warm-off-white text-deep-plum hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-body-md" aria-hidden="true">visibility</span></button></td>
+                  </tr>
+                  <tr>
+                    <td data-design-text-token="mono-sm" class="pl-5 pr-3 py-[14px] font-mono text-mono-sm text-deep-plum tabular-nums whitespace-nowrap">10/12 17:45</td>
+                    <td data-design-text-token="label-sm" class="px-[16px] py-[14px] font-label text-label-sm text-deep-plum whitespace-nowrap">Ricardo Almeida</td>
+                    <td class="px-[16px] py-[14px] whitespace-nowrap"><span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-violet-bg text-violet-ink font-label text-label-xs">Administração</span></td>
+                    <td data-design-text-token="label-xs" class="px-[16px] py-[14px] font-label text-label-xs text-deep-plum whitespace-nowrap">Inativação</td>
+                    <td data-design-text-token="mono-sm" class="px-[16px] py-[14px] font-mono text-mono-sm text-deep-plum">Status: Aguardando Terceiro</td>
+                    <td class="pl-3 py-[14px] text-right whitespace-nowrap pr-[28px]"><button type="button" aria-label="Ver detalhes" class="w-7 h-7 rounded inline-flex items-center justify-center border border-sand bg-warm-off-white text-deep-plum hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-body-md" aria-hidden="true">visibility</span></button></td>
+                  </tr>
+                  <tr>
+                    <td data-design-text-token="mono-sm" class="pl-5 pr-3 py-[14px] font-mono text-mono-sm text-deep-plum tabular-nums whitespace-nowrap">10/12 10:03</td>
+                    <td data-design-text-token="label-sm" class="px-[16px] py-[14px] font-label text-label-sm text-deep-plum whitespace-nowrap">Ricardo Almeida</td>
+                    <td class="px-[16px] py-[14px] whitespace-nowrap"><span data-design-text-token="label-xs" class="px-2 py-0.5 rounded-full bg-turquoise-bg text-turquoise-ink font-label text-label-xs">Gerenciamento</span></td>
+                    <td data-design-text-token="label-xs" class="px-[16px] py-[14px] font-label text-label-xs text-deep-plum whitespace-nowrap">Reativação</td>
+                    <td data-design-text-token="mono-sm" class="px-[16px] py-[14px] font-mono text-mono-sm text-deep-plum">Serviço: Reset MFA</td>
+                    <td class="pl-3 py-[14px] text-right whitespace-nowrap pr-[28px]"><button type="button" aria-label="Ver detalhes" class="w-7 h-7 rounded inline-flex items-center justify-center border border-sand bg-warm-off-white text-deep-plum hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-body-md" aria-hidden="true">visibility</span></button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- RIGHT 3 COLUMNS: Lightweight Administração Submenu -->
+          <aside aria-label="Submenu de Administração" class="lg:col-span-3 bg-warm-off-white border border-sand rounded-md p-4 card-shadow flex flex-col gap-3">
+            <div class="flex items-center justify-between border-b border-sand/70 pb-2.5">
+              <div>
+                <p data-design-text-token="label-xs" class="font-mono text-label-xs uppercase tracking-wider text-light-on-surface-variant">ADMINISTRAÇÃO</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Navegação do módulo</p>
+              </div>
+              <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">admin_panel_settings</span>
+            </div>
+
+            <div class="flex flex-col gap-0.5">
+              <p data-design-text-token="label-xs" class="px-2 pb-1 font-label text-label-xs uppercase tracking-wider text-light-on-surface-variant">Contas e Segurança</p>
+              <a href="../admin-user-accounts/AdminUserAccounts.html" class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-sm text-light-on-surface-variant hover:bg-warm-cream hover:text-deep-plum font-body text-body-sm transition-colors duration-state-change">
+                <span>Contas de Usuário</span>
+                <span class="px-2 py-0.5 rounded-full bg-warm-cream border border-sand/70 font-mono text-label-xs text-light-on-surface-variant tabular-nums">40</span>
+              </a>
+              <a href="../administracao-perfis/PerfisAcessoPermissoes.html" class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-sm text-light-on-surface-variant hover:bg-warm-cream hover:text-deep-plum font-body text-body-sm transition-colors duration-state-change">
+                <span>Perfis e Permissões</span>
+                <span class="px-2 py-0.5 rounded-full bg-warm-cream border border-sand/70 font-mono text-label-xs text-light-on-surface-variant tabular-nums">5</span>
+              </a>
+            </div>
+
+            <hr class="border-sand/70">
+
+            <div class="flex flex-col gap-0.5">
+              <p data-design-text-token="label-xs" class="px-2 pb-1 font-label text-label-xs uppercase tracking-wider text-light-on-surface-variant">Sistema e Auditoria</p>
+              <a href="../administracao-status/StatusAtendimento.html" class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-sm text-light-on-surface-variant hover:bg-warm-cream hover:text-deep-plum font-body text-body-sm transition-colors duration-state-change">
+                <span>Status de Atendimento</span>
+                <span class="px-2 py-0.5 rounded-full bg-warm-cream border border-sand/70 font-mono text-label-xs text-light-on-surface-variant tabular-nums">9</span>
+              </a>
+              <a href="./AuditoriaRegistros.html" aria-current="page" class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-sm bg-brand-blush text-brand-burgundy font-label text-label-md transition-colors duration-state-change">
+                <span class="flex items-center gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-brand-burgundy shrink-0"></span>
+                  <span>Logs de Auditoria</span>
+                </span>
+                <span class="px-2 py-0.5 rounded-full bg-warm-off-white border border-brand-burgundy/20 font-mono text-label-xs text-brand-burgundy tabular-nums">1.284</span>
+              </a>
+              <a href="../admin-system-settings/AdminSystemSettings.html" class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-sm text-light-on-surface-variant hover:bg-warm-cream hover:text-deep-plum font-body text-body-sm transition-colors duration-state-change">
+                <span>Configurações do Sistema</span>
+              </a>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

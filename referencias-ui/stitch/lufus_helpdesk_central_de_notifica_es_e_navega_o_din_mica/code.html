@@ -1,0 +1,483 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Central de Notificações e Navegação Dinâmica — Lufus Helpdesk</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        // Brand & Eclipse tokens (PDF Sections 1.4 & 2.1)
+        'brand-burgundy': '#9C2800',
+        'brand-burgundy-hover': '#7A1F00',
+        'brand-blush': '#FFEDE8',
+        'eclipse-obsidian': '#141016',
+        'eclipse-coral': '#FF5C26',
+        'eclipse-teal': '#188E98',
+        'eclipse-amber': '#FFB067',
+        'eclipse-alabaster': '#EFECE8',
+
+        // Legacy/Alias tokens preserved for existing screens compatibility
+        'deep-plum': '#141016',
+        'dark-plum': '#241D28',
+        'warm-cream': '#FAF8FB',
+        'warm-off-white': '#FFFFFF',
+        'sand': '#D5CED9',
+        'amber': '#FFB067',
+        'coral': '#FF5C26',
+        'turquoise': '#188E98',
+        'blue': '#4D44E3',
+        'violet': '#4D44E3',
+        'success': '#166534',
+        'success-bg': '#DCFCE7',
+        'amber-bg': '#FEF3C7',
+        'amber-ink': '#92400E',
+        'coral-bg': '#FEF2F2',
+        'coral-ink': '#B91C1C',
+        'turquoise-bg': '#F0FDFA',
+        'turquoise-ink': '#0F766E',
+        'blue-bg': '#DBEAFE',
+        'blue-ink': '#1E40AF',
+        'violet-bg': '#EDE9FE',
+        'violet-ink': '#5B21B6',
+        'ticket-success': '#166534',
+        'ticket-success-label': '#166534',
+        'ticket-warning': '#92400E',
+        'ticket-warning-label': '#92400E',
+        'ticket-primary': '#1E40AF',
+        'ticket-primary-label': '#1E40AF',
+        'ticket-danger': '#B91C1C',
+
+        // Semantic Light Theme Tokens (PDF Section 2.1)
+        'light-primary': '#9C2800',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBD1',
+        'light-on-primary-container': '#3B0900',
+        'light-secondary': '#006971',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F0FDFA',
+        'light-on-secondary-container': '#0F766E',
+        'light-tertiary': '#141016',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEF2F2',
+        'light-on-error-container': '#B91C1C',
+        'light-warning': '#92400E',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#92400E',
+        'light-success': '#166534',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#166534',
+        'light-info': '#1E40AF',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#DBEAFE',
+        'light-on-info-container': '#1E40AF',
+        'light-background': '#FAF8FB',
+        'light-on-background': '#1E1A22',
+        'light-surface': '#FAF8FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7EEFA',
+        'light-surface-container': '#F1E8F4',
+        'light-surface-container-high': '#EAE1ED',
+        'light-surface-container-highest': '#E3DAE6',
+        'light-on-surface': '#1E1A22',
+        'light-on-surface-variant': '#4A454E',
+        'light-outline': '#7B757F',
+        'light-outline-variant': '#D5CED9',
+
+        // Dark Theme Tokens
+        'dark-primary': '#188E98',
+        'dark-on-primary': '#002023',
+        'dark-error': '#FFB4AB',
+        'dark-background': '#141016',
+        'dark-on-background': '#FFFFFF',
+        'dark-surface': '#141016',
+        'dark-surface-container-lowest': '#0D0B0E',
+        'dark-surface-container-low': '#1E1A22',
+        'dark-surface-container': '#241D28',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#D5CED9',
+        'dark-outline': '#7B757F',
+        'dark-outline-variant': '#332F38',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '7px',
+        'gutter-md': '10px',
+        'gutter-lg': '14px',
+        'gutter-xl': '18px',
+        'section': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+        'brand': ['"Bebas Neue"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['19px', { lineHeight: '25px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13.5px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12.5px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Mulish:wght@600;700;800&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .card-shadow {
+      box-shadow: 0 0.5px 4px 0 rgba(40, 12, 26, 0.10), 0 0.5px 1.5px 0 rgba(40, 12, 26, 0.06);
+    }
+    .drawer-shadow {
+      box-shadow: -8px 0 28px -4px rgba(40, 12, 26, 0.16);
+    }
+  </style>
+</head>
+<body class="bg-warm-cream text-deep-plum font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left / Center Showcase: Menu do Usuário & Barra Lateral Adaptativa (PA-12) -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header with Open User Dropdown Menu (Minha Conta) -->
+      <header class="h-16 bg-warm-off-white border-b border-sand px-[32px] flex items-center justify-between gap-gutter-md relative z-20">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-8 h-8 rounded bg-deep-plum text-turquoise flex items-center justify-center font-headline text-title-lg">L</div>
+          <div>
+            <p data-design-text-token="title-md" class="font-headline text-title-md text-deep-plum">Overlays Globais &amp; Navegação Dinâmica (PA-12)</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <button type="button" aria-label="Notificações" class="relative w-9 h-9 rounded bg-deep-plum text-warm-off-white flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+            <span class="absolute -top-1 -right-1 px-1.5 rounded-full bg-ticket-danger text-warm-off-white font-label text-label-xs tabular-nums">4</span>
+          </button>
+
+          <!-- User Menu Trigger + Open Dropdown -->
+          <div class="relative">
+            <button type="button" aria-expanded="true" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-lg bg-light-surface-container-low border border-deep-plum/30">
+              <div class="w-8 h-8 rounded-full bg-deep-plum text-warm-off-white flex items-center justify-center font-label text-label-sm">RA</div>
+              <div class="text-left">
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-deep-plum leading-tight">Ricardo Almeida</p>
+                <p data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant leading-tight">Minha Conta</p>
+              </div>
+              <span class="material-symbols-outlined text-body-lg text-deep-plum" aria-hidden="true">expand_more</span>
+            </button>
+
+            <!-- Open User Dropdown Menu -->
+            <div role="menu" aria-label="Menu do Usuário" class="absolute right-0 mt-gutter-xs w-64 rounded-xl border border-sand bg-warm-off-white card-shadow overflow-hidden z-30">
+              <div class="p-gutter-md border-b border-sand bg-light-surface-container-low flex flex-col gap-gutter-xs">
+                <p data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">Ricardo Almeida</p>
+                <div>
+                  <span data-design-text-token="label-xs" class="px-gutter-sm py-0.5 rounded-full bg-violet-bg text-violet-ink font-label text-label-xs">Administrador · Sistema</span>
+                </div>
+              </div>
+              <div class="p-gutter-xs flex flex-col">
+                <a href="../my-profile/MyProfile.html" role="menuitem" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded hover:bg-light-surface-container-low font-body text-body-md text-deep-plum transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">person</span>
+                  <span data-design-text-token="body-md">Meu Perfil</span>
+                </a>
+                <a href="../my-profile/MyProfile.html" role="menuitem" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded hover:bg-light-surface-container-low font-body text-body-md text-deep-plum transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">settings</span>
+                  <span data-design-text-token="body-md">Configurações Pessoais</span>
+                </a>
+                <div class="my-gutter-xs border-t border-sand"></div>
+                <a href="../proposta-sessao-encerrada/SessaoEncerradaProposta.html" role="menuitem" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded hover:bg-coral-bg/50 font-label text-label-sm text-coral-ink transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+                  <span data-design-text-token="label-sm">Sair</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Area: Variações da Barra Lateral Dinâmica (PA-12) -->
+      <main class="flex-1 flex flex-col gap-[24px] w-full max-w-[1260px] mx-auto px-[32px] py-[28px]">
+        <div class="max-w-xl">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-md text-deep-plum font-bold ">Barra Lateral Adaptativa (PA-12)</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            Cada perfil visualiza exclusivamente os módulos permitidos ao seu nível de acesso, sem itens bloqueados ou cadeados.
+          </p>
+        </div>
+
+        <!-- 3 Side-by-Side Dynamic Sidebar Variations -->
+        <section aria-label="Variações da barra lateral por perfil" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
+          <!-- Sidebar A: Gerente -->
+          <div class="h-full rounded-xl bg-deep-plum text-warm-off-white border border-dark-plum p-gutter-md flex flex-col justify-between gap-gutter-lg card-shadow">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-xs pb-gutter-sm border-b border-dark-plum">
+                <span data-design-text-token="title-md" class="font-headline text-title-md text-warm-off-white">Sidebar A</span>
+                <span data-design-text-token="label-xs" class="px-gutter-sm py-0.5 rounded-full bg-turquoise-bg text-turquoise-ink font-label text-label-xs">Gerente</span>
+              </div>
+              <ul class="flex flex-col gap-gutter-xs">
+                <li class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded bg-dark-plum text-warm-off-white font-label text-label-sm border-l-2 border-turquoise">
+                  <span class="material-symbols-outlined text-title-md text-turquoise" aria-hidden="true">dashboard</span>
+                  <span>Visão Geral</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded text-sand font-body text-body-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">inbox</span>
+                  <span>Triagem</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded text-sand font-body text-body-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span>
+                  <span>Demandas</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded text-sand font-body text-body-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">bar_chart</span>
+                  <span>Relatórios</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded text-sand font-body text-body-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+                  <span>Gerenciamento</span>
+                </li>
+              </ul>
+            </div>
+            <div class="pt-gutter-sm border-t border-dark-plum flex flex-col gap-gutter-xs">
+              <p data-design-text-token="label-xs" class="px-gutter-sm font-label text-label-xs uppercase tracking-wider text-sand/70">Recursos</p>
+              <div class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs text-sand font-body text-body-md">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu_book</span>
+                <span>Wiki</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs text-sand font-body text-body-md">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">help</span>
+                <span>Ajuda</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sidebar B: Atendente Técnico -->
+          <div class="h-full rounded-xl bg-deep-plum text-warm-off-white border border-dark-plum p-gutter-md flex flex-col justify-between gap-gutter-lg card-shadow">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-xs pb-gutter-sm border-b border-dark-plum">
+                <span data-design-text-token="title-md" class="font-headline text-title-md text-warm-off-white">Sidebar B</span>
+                <span data-design-text-token="label-xs" class="px-gutter-sm py-0.5 rounded-full bg-blue-bg text-blue-ink font-label text-label-xs">Atendente</span>
+              </div>
+              <ul class="flex flex-col gap-gutter-xs">
+                <li class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded text-sand font-body text-body-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+                  <span>Visão Geral</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded text-sand font-body text-body-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">inbox</span>
+                  <span>Triagem</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded bg-dark-plum text-warm-off-white font-label text-label-sm border-l-2 border-turquoise">
+                  <span class="material-symbols-outlined text-title-md text-turquoise" aria-hidden="true">confirmation_number</span>
+                  <span>Demandas</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded text-sand font-body text-body-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+                  <span>Gerenciamento</span>
+                </li>
+              </ul>
+            </div>
+            <div class="pt-gutter-sm border-t border-dark-plum flex flex-col gap-gutter-xs">
+              <p data-design-text-token="label-xs" class="px-gutter-sm font-label text-label-xs uppercase tracking-wider text-sand/70">Recursos</p>
+              <div class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs text-sand font-body text-body-md">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu_book</span>
+                <span>Wiki</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs text-sand font-body text-body-md">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">help</span>
+                <span>Ajuda</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sidebar C: Administrador -->
+          <div class="h-full rounded-xl bg-deep-plum text-warm-off-white border border-dark-plum p-gutter-md flex flex-col justify-between gap-gutter-lg card-shadow">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-xs pb-gutter-sm border-b border-dark-plum">
+                <span data-design-text-token="title-md" class="font-headline text-title-md text-warm-off-white">Sidebar C</span>
+                <span data-design-text-token="label-xs" class="px-gutter-sm py-0.5 rounded-full bg-violet-bg text-violet-ink font-label text-label-xs">Admin</span>
+              </div>
+              <ul class="flex flex-col gap-gutter-xs">
+                <li class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded text-sand font-body text-body-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+                  <span>Visão Geral</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded text-sand font-body text-body-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">inbox</span>
+                  <span>Triagem</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded text-sand font-body text-body-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">confirmation_number</span>
+                  <span>Demandas</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded text-sand font-body text-body-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+                  <span>Gerenciamento</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded bg-dark-plum text-warm-off-white font-label text-label-sm border-l-2 border-turquoise">
+                  <span class="material-symbols-outlined text-title-md text-turquoise" aria-hidden="true">admin_panel_settings</span>
+                  <span>Administração</span>
+                </li>
+              </ul>
+            </div>
+            <div class="pt-gutter-sm border-t border-dark-plum flex flex-col gap-gutter-xs">
+              <p data-design-text-token="label-xs" class="px-gutter-sm font-label text-label-xs uppercase tracking-wider text-sand/70">Recursos</p>
+              <div class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs text-sand font-body text-body-md">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu_book</span>
+                <span>Wiki</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs text-sand font-body text-body-md">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">help</span>
+                <span>Ajuda</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Right-Side Slide-Over Drawer: Central de Notificações -->
+    <aside role="dialog" aria-modal="false" aria-labelledby="notif-drawer-title" class="w-96 shrink-0 bg-warm-off-white border-l border-sand flex flex-col justify-between drawer-shadow min-h-[1024px] z-30" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <!-- Drawer Header -->
+        <div class="px-gutter-lg py-gutter-md border-b border-sand bg-light-surface-container-low flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <h2 id="notif-drawer-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-deep-plum">Notificações</h2>
+            <span data-design-text-token="label-xs" class="px-gutter-sm py-0.5 rounded-full bg-coral-bg text-coral-ink font-label text-label-xs tabular-nums">4 não lidas</span>
+          </div>
+          <button type="button" class="font-label text-label-xs text-ticket-primary-label hover:underline">Marcar todas como lidas</button>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="px-gutter-lg pt-gutter-sm border-b border-sand flex items-center gap-gutter-lg" role="tablist" aria-label="Filtro de leitura">
+          <button type="button" role="tab" aria-selected="true" class="pb-gutter-sm border-b-2 border-deep-plum font-label text-label-sm text-deep-plum">Todas</button>
+          <button type="button" role="tab" aria-selected="false" class="pb-gutter-sm border-b-2 border-transparent font-label text-label-sm text-light-on-surface-variant hover:text-deep-plum">Não lidas (4)</button>
+          <button type="button" role="tab" aria-selected="false" class="pb-gutter-sm border-b-2 border-transparent font-label text-label-sm text-light-on-surface-variant hover:text-deep-plum">Lidas</button>
+        </div>
+
+        <!-- Type Filter Pills -->
+        <div class="px-gutter-lg py-gutter-sm border-b border-sand flex flex-wrap items-center gap-gutter-xs bg-light-surface-container-low/40">
+          <button type="button" class="px-gutter-sm py-1 rounded-full bg-deep-plum text-warm-off-white font-label text-label-xs">Todos os tipos</button>
+          <button type="button" class="px-gutter-sm py-1 rounded-full border border-sand bg-warm-off-white text-deep-plum font-label text-label-xs">Alerta preventivo SLA</button>
+          <button type="button" class="px-gutter-sm py-1 rounded-full border border-sand bg-warm-off-white text-deep-plum font-label text-label-xs">SLA vencido</button>
+          <button type="button" class="px-gutter-sm py-1 rounded-full border border-sand bg-warm-off-white text-deep-plum font-label text-label-xs">Catálogo de Serviços</button>
+        </div>
+
+        <!-- Notification Cards List -->
+        <div class="p-gutter-md flex flex-col gap-gutter-sm">
+          <!-- Item 1: Unread · Warning -->
+          <a href="../proposta-detalhes-demanda-v2/DetalhesDemandaPropostaV2.html" class="rounded-lg border border-ticket-warning-label/40 bg-amber-bg/35 hover:bg-amber-bg/55 p-gutter-md flex items-start gap-gutter-sm transition-colors duration-state-change">
+            <span class="w-2 h-2 rounded-full bg-ticket-warning-label mt-1.5 shrink-0" aria-label="Não lida"></span>
+            <div class="flex flex-col gap-1 min-w-0">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="label-xs" class="font-label text-label-xs text-amber-ink uppercase">Alerta preventivo SLA</span>
+                <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant">Há 10 min</span>
+              </div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">Alerta de SLA (80% consumido) — Demanda #DM-1094</p>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Prazo vence em 45 min</p>
+            </div>
+          </a>
+
+          <!-- Item 2: Unread · Critical -->
+          <a href="../proposta-detalhes-demanda-v2/DetalhesDemandaPropostaV2.html" class="rounded-lg border border-coral/40 bg-coral-bg/35 hover:bg-coral-bg/55 p-gutter-md flex items-start gap-gutter-sm transition-colors duration-state-change">
+            <span class="w-2 h-2 rounded-full bg-ticket-danger mt-1.5 shrink-0" aria-label="Não lida"></span>
+            <div class="flex flex-col gap-1 min-w-0">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="label-xs" class="font-label text-label-xs text-coral-ink uppercase">SLA vencido</span>
+                <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant">Há 25 min</span>
+              </div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">SLA Vencido — Demanda #DM-1088</p>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-coral-ink">Encaminhada para Fila Vencida</p>
+            </div>
+          </a>
+
+          <!-- Item 3: Unread · Info -->
+          <a href="../gerenciamento-catalogo/CatalogoServicos.html" class="rounded-lg border border-blue/30 bg-blue-bg/35 hover:bg-blue-bg/55 p-gutter-md flex items-start gap-gutter-sm transition-colors duration-state-change">
+            <span class="w-2 h-2 rounded-full bg-ticket-primary mt-1.5 shrink-0" aria-label="Não lida"></span>
+            <div class="flex flex-col gap-1 min-w-0">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="label-xs" class="font-label text-label-xs text-blue-ink uppercase">Catálogo de Serviços</span>
+                <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant">Há 1h</span>
+              </div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-deep-plum">Serviço pendente de classificação</p>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">‘Instalação de certificado A3’</p>
+              <span data-design-text-token="label-xs" class="font-label text-label-xs text-ticket-primary-label underline pt-0.5">Acessar catálogo de serviços</span>
+            </div>
+          </a>
+
+          <!-- Item 4: Read -->
+          <a href="../ticket-details/TicketDetails.html" class="rounded-lg border border-sand bg-light-surface-container-low/50 hover:bg-light-surface-container-low p-gutter-md flex items-start gap-gutter-sm transition-colors duration-state-change">
+            <span class="w-2 h-2 rounded-full bg-sand mt-1.5 shrink-0" aria-label="Lida"></span>
+            <div class="flex flex-col gap-1 min-w-0">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant uppercase">Lida</span>
+                <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-surface-variant">Ontem</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-deep-plum">Alerta de SLA (80% consumido) — Ticket #TK-2026-0839</p>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- Drawer Footer -->
+      <div class="p-gutter-md border-t border-sand bg-light-surface-container-low text-center">
+        <a href="../proposta-notificacoes/NotificacoesProposta.html" class="font-label text-label-sm text-deep-plum hover:underline">Ver todas as notificações (5)</a>
+      </div>
+    </aside>
+  </div>
+
+
+</body></html>

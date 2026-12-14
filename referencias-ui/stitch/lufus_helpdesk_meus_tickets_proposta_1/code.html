@@ -1,0 +1,595 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meus Tickets — Triagem e Monitoramento — Lufus Helpdesk</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        // Brand & Eclipse tokens (PDF Sections 1.4 & 2.1)
+        'brand-burgundy': '#9C2800',
+        'brand-burgundy-hover': '#7A1F00',
+        'brand-blush': '#FFEDE8',
+        'eclipse-obsidian': '#141016',
+        'eclipse-coral': '#FF5C26',
+        'eclipse-teal': '#188E98',
+        'eclipse-amber': '#FFB067',
+        'eclipse-alabaster': '#EFECE8',
+
+        // Legacy/Alias tokens preserved for existing screens compatibility
+        'deep-plum': '#141016',
+        'dark-plum': '#241D28',
+        'warm-cream': '#FAF8FB',
+        'warm-off-white': '#FFFFFF',
+        'sand': '#D5CED9',
+        'amber': '#FFB067',
+        'coral': '#FF5C26',
+        'turquoise': '#188E98',
+        'blue': '#4D44E3',
+        'violet': '#4D44E3',
+        'success': '#166534',
+        'success-bg': '#DCFCE7',
+        'amber-bg': '#FEF3C7',
+        'amber-ink': '#92400E',
+        'coral-bg': '#FEF2F2',
+        'coral-ink': '#B91C1C',
+        'turquoise-bg': '#F0FDFA',
+        'turquoise-ink': '#0F766E',
+        'blue-bg': '#DBEAFE',
+        'blue-ink': '#1E40AF',
+        'violet-bg': '#EDE9FE',
+        'violet-ink': '#5B21B6',
+        'ticket-success': '#166534',
+        'ticket-success-label': '#166534',
+        'ticket-warning': '#92400E',
+        'ticket-warning-label': '#92400E',
+        'ticket-primary': '#1E40AF',
+        'ticket-primary-label': '#1E40AF',
+        'ticket-danger': '#B91C1C',
+
+        // Semantic Light Theme Tokens (PDF Section 2.1)
+        'light-primary': '#9C2800',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBD1',
+        'light-on-primary-container': '#3B0900',
+        'light-secondary': '#006971',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F0FDFA',
+        'light-on-secondary-container': '#0F766E',
+        'light-tertiary': '#141016',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEF2F2',
+        'light-on-error-container': '#B91C1C',
+        'light-warning': '#92400E',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#92400E',
+        'light-success': '#166534',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#166534',
+        'light-info': '#1E40AF',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#DBEAFE',
+        'light-on-info-container': '#1E40AF',
+        'light-background': '#FAF8FB',
+        'light-on-background': '#1E1A22',
+        'light-surface': '#FAF8FB',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7EEFA',
+        'light-surface-container': '#F1E8F4',
+        'light-surface-container-high': '#EAE1ED',
+        'light-surface-container-highest': '#E3DAE6',
+        'light-on-surface': '#1E1A22',
+        'light-on-surface-variant': '#4A454E',
+        'light-outline': '#7B757F',
+        'light-outline-variant': '#D5CED9',
+
+        // Dark Theme Tokens
+        'dark-primary': '#188E98',
+        'dark-on-primary': '#002023',
+        'dark-error': '#FFB4AB',
+        'dark-background': '#141016',
+        'dark-on-background': '#FFFFFF',
+        'dark-surface': '#141016',
+        'dark-surface-container-lowest': '#0D0B0E',
+        'dark-surface-container-low': '#1E1A22',
+        'dark-surface-container': '#241D28',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#D5CED9',
+        'dark-outline': '#7B757F',
+        'dark-outline-variant': '#332F38',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '22px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '7px',
+        'gutter-md': '10px',
+        'gutter-lg': '14px',
+        'gutter-xl': '18px',
+        'section': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+        'brand': ['"Bebas Neue"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['19px', { lineHeight: '25px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13.5px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.15px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12.5px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Mulish:wght@600;700;800&amp;family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .card-shadow {
+      box-shadow: 0 0.5px 4px 0 rgba(40, 12, 26, 0.10), 0 0.5px 1.5px 0 rgba(40, 12, 26, 0.06);
+    }
+    .eclipse-sidebar-bg {
+      background-color: #141016;
+      background-image: radial-gradient(circle at 20% 10%, rgba(156, 40, 0, 0.24), transparent 52%), radial-gradient(circle at 80% 90%, rgba(24, 142, 152, 0.14), transparent 48%);
+    }
+    .eclipse-workspace-panel {
+      border-top-left-radius: 24px;
+      border-bottom-left-radius: 24px;
+    }
+    .eclipse-nav-active {
+      background-color: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .eclipse-nav-icon-active {
+      background-color: #0D0B0E;
+      box-shadow: 0 0 12px rgba(24, 142, 152, 0.25);
+    }
+    .eclipse-nav-icon-inactive {
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+    .eclipse-sla-card {
+      background-color: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+    }
+    .workspace-scale-container { width: 100%; max-width: 1260px; margin-inline: auto; padding: 28px 32px 48px; }
+  </style>
+</head>
+<body class="eclipse-sidebar-bg text-deep-plum font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Obsidian Left Sidebar (244px, 6 top-level modules) -->
+    <aside class="w-[244px] shrink-0 text-warm-off-white flex flex-col justify-between p-gutter-lg">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm px-gutter-xs">
+          <div class="w-9 h-9 rounded-lg bg-warm-off-white flex items-center justify-center shrink-0">
+            <div class="w-6 h-6 rounded bg-eclipse-obsidian flex items-center justify-center">
+              <svg width="16" height="16" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M28 10C18.0589 10 10 18.0589 10 28C10 37.9411 18.0589 46 28 46C35.8 46 42.4 41.0 44.9 34" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></path>
+                <path d="M28 18C22.4772 18 18 22.4772 18 28C18 33.5228 22.4772 38 28 38C32.2 38 35.8 35.3 37.2 31.6" stroke="#188E98" stroke-width="4" stroke-linecap="round"></path>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <p data-design-text-token="title-md" class="font-headline text-title-md text-warm-off-white leading-tight">Lufus</p>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-sand leading-tight">Helpdesk</p>
+          </div>
+        </div>
+
+        <nav aria-label="Navegação principal" class="flex flex-col gap-gutter-sm">
+          <p data-design-text-token="mono-sm" class="px-gutter-xs font-mono text-mono-sm uppercase tracking-wider text-sand/70">NAVEGAÇÃO</p>
+          <ul class="flex flex-col gap-1">
+            <li><a href="../area-de-trabalho/AreaDeTrabalho.html" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-sm transition-colors duration-state-change"><span class="w-6 h-6 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">dashboard</span></span><span>Visão Geral</span></a></li>
+            <li><a href="./MeusTicketsProposta.html" aria-current="page" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-full eclipse-nav-active text-warm-off-white font-label text-label-md transition-colors duration-state-change"><span class="w-6 h-6 rounded-full eclipse-nav-icon-active flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-turquoise text-body-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">inbox</span></span><span>Triagem</span></a></li>
+            <li><a href="../proposta-atendimento-equipe/AtendimentoEquipeProposta.html" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-sm transition-colors duration-state-change"><span class="w-6 h-6 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">confirmation_number</span></span><span>Demandas</span></a></li>
+            <li><a href="../relatorios-painel-indicadores/PainelIndicadores.html" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-sm transition-colors duration-state-change"><span class="w-6 h-6 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">bar_chart</span></span><span>Relatórios</span></a></li>
+            <li><a href="../proposta-gerenciamento-departamentos/DepartamentosProposta.html" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-sm transition-colors duration-state-change"><span class="w-6 h-6 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">tune</span></span><span>Gerenciamento</span></a></li>
+            <li><a href="../dash-admin/DashAdmin.html" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-sm transition-colors duration-state-change"><span class="w-6 h-6 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">admin_panel_settings</span></span><span>Administração</span></a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="mt-auto pt-gutter-lg flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-1">
+          <p data-design-text-token="mono-sm" class="px-gutter-xs font-mono text-mono-sm uppercase tracking-wider text-sand/70">RECURSOS</p>
+          <a href="../recursos-wiki/WikiBaseConhecimento.html" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-sm transition-colors duration-state-change"><span class="w-6 h-6 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">menu_book</span></span><span>Wiki</span></a>
+          <a href="../recursos-ajuda/AjudaSuporte.html" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-full text-sand hover:bg-white/5 hover:text-warm-off-white font-body text-body-sm transition-colors duration-state-change"><span class="w-6 h-6 rounded-full eclipse-nav-icon-inactive flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-body-sm" aria-hidden="true">help</span></span><span>Ajuda</span></a>
+        </div>
+        <div class="eclipse-sla-card px-gutter-md py-gutter-sm flex flex-col gap-0.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-sand">Horário comercial SLA</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-warm-off-white tabular-nums">Seg–Sex · 08h às 18h</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace (Natural Vertical Scroll) -->
+    <div class="flex-1 flex flex-col min-w-0 bg-warm-cream eclipse-workspace-panel">
+      <main class="flex-1 workspace-scale-container flex flex-col gap-[28px]">
+        <!-- 1. Page Header -->
+        <header class="flex flex-wrap items-center justify-between gap-4 pb-2 border-b border-sand/70">
+          <div class="flex flex-col gap-0.5">
+            <h1 class="font-headline text-headline-md font-bold leading-snug text-deep-plum">Meus tickets</h1>
+            <p class="font-body text-[13.5px] text-light-on-surface-variant">Triagem e Monitoramento</p>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <a href="../my-profile/MyProfile.html" class="flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-warm-off-white border border-sand card-shadow">
+              <div class="w-7 h-7 rounded-full bg-deep-plum text-warm-off-white flex items-center justify-center font-label text-label-xs">CD</div>
+              <div class="leading-tight">
+                <p class="font-label text-label-sm text-deep-plum">Camila Duarte</p>
+                <p class="font-body text-label-xs text-light-on-surface-variant">Atendente de Triagem</p>
+              </div>
+            </a>
+            <a href="../eclipse-auth-sessao-encerrada/EclipseSessaoEncerrada.html" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-sand bg-warm-off-white hover:bg-light-surface-container-high font-label text-label-sm text-deep-plum transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">logout</span>
+              <span>Sair</span>
+            </a>
+          </div>
+        </header>
+
+        <!-- 2. Upper Card — Ticket Queue & Filters (24px padding) -->
+        <section aria-label="Fila de tickets e filtros" class="bg-warm-off-white border border-sand rounded-md p-6 card-shadow flex flex-col gap-5">
+          <!-- Top Bar: 4 View Tabs + Search Input -->
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-sand pb-3">
+            <div role="tablist" aria-label="Visões da fila" class="flex flex-wrap items-center gap-6">
+              <button type="button" role="tab" aria-selected="true" class="pb-2 border-b-2 border-brand-burgundy font-label text-label-lg text-deep-plum transition-colors duration-state-change">Minha Fila</button>
+              <button type="button" role="tab" aria-selected="false" class="pb-2 border-b-2 border-transparent font-label text-label-lg text-light-on-surface-variant hover:text-deep-plum transition-colors duration-state-change">Triagem</button>
+              <button type="button" role="tab" aria-selected="false" class="pb-2 border-b-2 border-transparent font-label text-label-lg text-light-on-surface-variant hover:text-deep-plum transition-colors duration-state-change">Validação</button>
+              <button type="button" role="tab" aria-selected="false" class="pb-2 border-b-2 border-transparent font-label text-label-lg text-light-on-surface-variant hover:text-deep-plum transition-colors duration-state-change">Tickets Vencidos</button>
+            </div>
+
+            <div class="relative w-full sm:w-64">
+              <span class="material-symbols-outlined text-title-md text-light-outline absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+              <input type="search" placeholder="Buscar ticket..." aria-label="Buscar ticket" class="w-full rounded-full border border-sand bg-warm-cream pl-9 pr-4 py-1.5 font-body text-body-sm text-deep-plum placeholder:text-light-outline focus:border-deep-plum focus:ring-0">
+            </div>
+          </div>
+
+          <!-- Status Filter Pills Bar (Soft Pastel Pills) -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" aria-pressed="true" class="px-3.5 py-1.5 rounded-full bg-deep-plum text-warm-off-white font-label text-label-xs transition-colors duration-state-change">Todos</button>
+            <button type="button" aria-pressed="false" class="px-3.5 py-1.5 rounded-full bg-light-surface-container-high text-light-on-surface-variant hover:text-deep-plum font-label text-label-xs transition-colors duration-state-change">Na fila</button>
+            <button type="button" aria-pressed="false" class="px-3.5 py-1.5 rounded-full bg-violet-bg text-violet-ink font-label text-label-xs transition-colors duration-state-change">Em triagem</button>
+            <button type="button" aria-pressed="false" class="px-3.5 py-1.5 rounded-full bg-blue-bg text-blue-ink font-label text-label-xs transition-colors duration-state-change">Em andamento</button>
+            <button type="button" aria-pressed="false" class="px-3.5 py-1.5 rounded-full bg-amber-bg text-amber-ink font-label text-label-xs transition-colors duration-state-change">Em validação</button>
+            <button type="button" aria-pressed="false" class="px-3.5 py-1.5 rounded-full bg-success-bg text-success font-label text-label-xs transition-colors duration-state-change">Encerrado</button>
+            <button type="button" aria-pressed="false" class="px-3.5 py-1.5 rounded-full bg-coral-bg text-coral-ink font-label text-label-xs transition-colors duration-state-change">Cancelado</button>
+          </div>
+
+          <!-- Clean, Well-Spaced Data Table -->
+          <div class="overflow-x-auto rounded-md border border-sand">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-light-surface-container-low/70 border-b border-sand font-label text-label-xs uppercase tracking-wide text-light-on-surface-variant">
+                  <th class="py-3.5 px-[16px]">Ticket</th>
+                  <th class="py-3.5 px-[16px]">Assunto</th>
+                  <th class="py-3.5 px-[16px]">Demandas</th>
+                  <th class="py-3.5 px-[16px]">Prioridade</th>
+                  <th class="py-3.5 px-[16px]">Responsável</th>
+                  <th class="py-3.5 px-[16px] text-right pr-[28px]">Ações</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-sand/70 font-body text-body-sm">
+                <!-- Selected Row -->
+                <tr class="bg-light-surface-container-low/50">
+                  <td class="py-4 px-[16px] font-mono text-mono-sm text-deep-plum whitespace-nowrap">TK-2493</td>
+                  <td class="py-4 px-[16px] font-label text-label-md text-deep-plum">Falha de autenticação no Wi-Fi corporativo</td>
+                  <td class="py-4 px-[16px] text-light-on-surface-variant whitespace-nowrap">1 criada</td>
+                  <td class="py-4 px-[16px] whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-full bg-amber-bg text-amber-ink font-label text-label-xs">Média</span></td>
+                  <td class="py-4 px-[16px] text-deep-plum whitespace-nowrap">Camila Duarte</td>
+                  <td class="py-4 px-[16px] text-right whitespace-nowrap pr-[28px]">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" class="px-3 py-1 rounded-full bg-deep-plum text-warm-off-white font-label text-label-xs">Assumir</button>
+                      <button type="button" class="px-3 py-1 rounded-full border border-sand bg-warm-off-white hover:bg-light-surface-container-high text-deep-plum font-label text-label-xs transition-colors duration-state-change">Analisar</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="hover:bg-warm-cream/80 transition-colors duration-state-change">
+                  <td class="py-4 px-[16px] font-mono text-mono-sm text-deep-plum whitespace-nowrap">TK-2494</td>
+                  <td class="py-4 px-[16px] text-deep-plum">Solicitação de acesso ao módulo financeiro ERP</td>
+                  <td class="py-4 px-[16px] text-light-on-surface-variant whitespace-nowrap">0 criadas</td>
+                  <td class="py-4 px-[16px] whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-full bg-light-surface-container-high text-light-on-surface-variant font-label text-label-xs">Sem prioridade</span></td>
+                  <td class="py-4 px-[16px] text-light-on-surface-variant whitespace-nowrap">Não alocado</td>
+                  <td class="py-4 px-[16px] text-right whitespace-nowrap pr-[28px]">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" class="px-3 py-1 rounded-full bg-deep-plum text-warm-off-white font-label text-label-xs">Assumir</button>
+                      <button type="button" class="px-3 py-1 rounded-full border border-sand bg-warm-off-white hover:bg-light-surface-container-high text-deep-plum font-label text-label-xs transition-colors duration-state-change">Analisar</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="hover:bg-warm-cream/80 transition-colors duration-state-change">
+                  <td class="py-4 px-[16px] font-mono text-mono-sm text-deep-plum whitespace-nowrap">TK-2495</td>
+                  <td class="py-4 px-[16px] text-deep-plum">Configuração de VPN para trabalho remoto</td>
+                  <td class="py-4 px-[16px] text-light-on-surface-variant whitespace-nowrap">2 criadas</td>
+                  <td class="py-4 px-[16px] whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-full bg-coral-bg text-coral-ink font-label text-label-xs">Alta</span></td>
+                  <td class="py-4 px-[16px] text-deep-plum whitespace-nowrap">Camila Duarte</td>
+                  <td class="py-4 px-[16px] text-right whitespace-nowrap pr-[28px]">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" class="px-3 py-1 rounded-full bg-deep-plum text-warm-off-white font-label text-label-xs">Assumir</button>
+                      <button type="button" class="px-3 py-1 rounded-full border border-sand bg-warm-off-white hover:bg-light-surface-container-high text-deep-plum font-label text-label-xs transition-colors duration-state-change">Analisar</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="hover:bg-warm-cream/80 transition-colors duration-state-change">
+                  <td class="py-4 px-[16px] font-mono text-mono-sm text-deep-plum whitespace-nowrap">TK-2496</td>
+                  <td class="py-4 px-[16px] text-deep-plum">Troca de switch com intermitência no 3º andar</td>
+                  <td class="py-4 px-[16px] text-light-on-surface-variant whitespace-nowrap">1 criada</td>
+                  <td class="py-4 px-[16px] whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-full bg-turquoise-bg text-turquoise-ink font-label text-label-xs">Baixa</span></td>
+                  <td class="py-4 px-[16px] text-light-on-surface-variant whitespace-nowrap">Não alocado</td>
+                  <td class="py-4 px-[16px] text-right whitespace-nowrap pr-[28px]">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" class="px-3 py-1 rounded-full bg-deep-plum text-warm-off-white font-label text-label-xs">Assumir</button>
+                      <button type="button" class="px-3 py-1 rounded-full border border-sand bg-warm-off-white hover:bg-light-surface-container-high text-deep-plum font-label text-label-xs transition-colors duration-state-change">Analisar</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 3. Lower Full-Width Section (Selected Ticket Workspace) -->
+        <section aria-label="Detalhes do ticket selecionado" class="flex flex-col gap-6">
+          <!-- Ticket Header Strip -->
+          <div class="bg-warm-off-white border border-sand rounded-md p-6 card-shadow flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-3">
+              <span class="inline-flex items-center px-3 py-1 rounded-full bg-blue-bg text-blue-ink font-label text-label-xs">Em andamento</span>
+            </div>
+
+            <div class="flex flex-col md:flex-row md:items-start justify-between gap-5">
+              <div class="flex items-start gap-4 min-w-0">
+                <div class="w-11 h-11 rounded-md bg-light-surface-container-low border border-sand flex items-center justify-center shrink-0 text-deep-plum">
+                  <span class="material-symbols-outlined text-headline-md" aria-hidden="true">mail</span>
+                </div>
+                <div class="flex flex-col gap-1.5 min-w-0">
+                  <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-deep-plum leading-snug"><span class="font-mono">TK-2493</span> — Falha de autenticação no Wi-Fi corporativo</h2>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Solicitante: <span class="text-deep-plum font-label">Vanessa Ribeiro</span> · Data de criação: <span class="tabular-nums font-mono font-medium text-[12.5px] tabular-nums">09/12/2026 17:59</span></p>
+                </div>
+              </div>
+
+              <div class="flex flex-col items-start md:items-end gap-2.5 shrink-0">
+                <button type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-brand-burgundy hover:bg-brand-burgundy-hover text-light-on-primary font-label text-label-md transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">task_alt</span>
+                  <span>Atender/Encerrar</span>
+                </button>
+                <span class="inline-flex items-center px-3 py-1 rounded-full bg-amber-bg text-amber-ink font-label text-label-xs">Prioridade: Média</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Split Body (8 + 4 Columns) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Left 8 Columns: Atividade / Detalhes Tabs -->
+            <div class="lg:col-span-8 bg-warm-off-white border border-sand rounded-md p-6 card-shadow flex flex-col gap-6">
+              <div role="tablist" aria-label="Seções do ticket" class="flex items-center gap-6 border-b border-sand">
+                <button type="button" role="tab" id="tab-atividade" aria-selected="true" aria-controls="panel-atividade" class="pb-3 border-b-2 border-brand-burgundy font-label text-label-lg text-deep-plum transition-colors duration-state-change">Atividade</button>
+                <button type="button" role="tab" id="tab-detalhes" aria-selected="false" aria-controls="panel-detalhes" class="pb-3 border-b-2 border-transparent font-label text-label-lg text-light-on-surface-variant hover:text-deep-plum transition-colors duration-state-change">Detalhes</button>
+              </div>
+
+              <!-- Panel: Atividade -->
+              <div id="panel-atividade" role="tabpanel" aria-labelledby="tab-atividade" class="flex flex-col gap-6">
+                <!-- Textarea Box with Avatar -->
+                <div class="rounded-md border border-sand bg-warm-cream/60 p-5 flex flex-col gap-4">
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-deep-plum text-warm-off-white flex items-center justify-center font-label text-label-xs shrink-0">CD</div>
+                    <div>
+                      <p class="font-label text-label-sm text-deep-plum">Camila Duarte</p>
+                      <p class="font-body text-label-xs text-light-on-surface-variant">Triagem e Monitoramento · Central de Atendimento</p>
+                    </div>
+                  </div>
+                  <textarea rows="4" aria-label="Registrar atendimento do ticket" placeholder="Registre seu atendimento..." class="w-full rounded-sm border border-sand bg-warm-off-white p-3.5 font-body text-body-sm text-deep-plum placeholder:text-light-outline focus:border-deep-plum focus:ring-0"></textarea>
+                  <div class="flex items-center justify-end">
+                    <button type="button" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-brand-burgundy hover:bg-brand-burgundy-hover text-light-on-primary font-label text-label-sm transition-colors duration-state-change">
+                      <span class="material-symbols-outlined text-body-sm" aria-hidden="true">send</span>
+                      <span>Enviar</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Histórico Feed -->
+                <div class="flex flex-col gap-4 pt-2 border-t border-sand/70">
+                  <h3 class="font-headline text-title-lg text-deep-plum">Histórico</h3>
+
+                  <div class="flex flex-col gap-5">
+                    <!-- Attendant Bubble -->
+                    <article class="flex items-start gap-3.5">
+                      <div class="w-9 h-9 rounded-full bg-deep-plum text-warm-off-white flex items-center justify-center font-label text-label-xs shrink-0 mt-0.5">CD</div>
+                      <div class="flex-1 flex flex-col gap-1.5 min-w-0">
+                        <div class="rounded-md bg-warm-cream border border-sand p-4 flex flex-col gap-2">
+                          <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-label text-label-sm text-deep-plum">Camila Duarte</span>
+                            <span class="font-body text-label-xs text-light-on-surface-variant">Triagem e Monitoramento · Central de Atendimento</span>
+                          </div>
+                          <p class="font-body text-body-sm text-deep-plum leading-relaxed">Triagem concluída. Demanda DM-7814 gerada para a equipe de Infraestrutura &amp; Redes realizar a reinstalação do certificado digital no equipamento da solicitante.</p>
+                        </div>
+                        <span class="font-mono text-label-xs text-light-on-surface-variant tabular-nums pl-1">09/12/2026, 18:12</span>
+                      </div>
+                    </article>
+
+                    <!-- System Bubble -->
+                    <article class="flex items-start gap-3.5">
+                      <div class="flex-1 flex flex-col gap-1.5 min-w-0">
+                        <div class="rounded-md bg-light-surface-container-low/70 border border-sand p-4 flex items-center justify-between gap-4">
+                          <p class="font-body text-body-sm text-deep-plum leading-relaxed">Ticket <span class="font-mono">TK-2493</span> recebido via e-mail corporativo e atribuído para triagem de Camila Duarte.</p>
+                          <span class="px-3 py-1 rounded-full bg-deep-plum text-warm-off-white font-label text-label-xs shrink-0">Sistema</span>
+                        </div>
+                        <span class="font-mono text-label-xs text-light-on-surface-variant tabular-nums pl-1">09/12/2026, 17:59</span>
+                      </div>
+                    </article>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Panel: Detalhes (Original Email & Requestor Info) -->
+              <div id="panel-detalhes" role="tabpanel" aria-labelledby="tab-detalhes" class="hidden flex-col gap-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="rounded-md border border-sand bg-warm-cream/60 p-4 flex flex-col gap-1">
+                    <span class="font-label text-label-xs uppercase tracking-wide text-light-on-surface-variant">Solicitante</span>
+                    <span class="font-body text-body-sm text-deep-plum">Vanessa Ribeiro · Controladoria</span>
+                  </div>
+                  <div class="rounded-md border border-sand bg-warm-cream/60 p-4 flex flex-col gap-1">
+                    <span class="font-label text-label-xs uppercase tracking-wide text-light-on-surface-variant">E-mail de origem</span>
+                    <span class="font-mono text-mono-sm text-deep-plum">vanessa.ribeiro@empresa.com.br</span>
+                  </div>
+                </div>
+
+                <div class="rounded-md border border-sand bg-warm-cream/60 p-5 flex flex-col gap-2">
+                  <span class="font-label text-label-xs uppercase tracking-wide text-light-on-surface-variant">Mensagem Original do E-mail</span>
+                  <p class="font-body text-body-sm text-deep-plum leading-relaxed">Olá, equipe. Desde hoje cedo meu notebook corporativo solicita repetidamente usuário e senha ao tentar conectar na rede Wi-Fi Corporativa e exibe erro de certificado inválido. Estou trabalhando na estação 3B via cabo de rede temporariamente e preciso de apoio para regularizar o acesso antes da reunião de amanhã.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right 4 Columns: Demandas criadas (1) Panel -->
+            <aside aria-label="Demandas vinculadas ao ticket" class="lg:col-span-4 bg-warm-off-white border border-sand rounded-md p-6 card-shadow flex flex-col gap-5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-headline text-title-lg text-deep-plum">Demandas criadas (1)</h3>
+              </div>
+
+              <!-- Active Demand Item Card -->
+              <a href="../proposta-detalhes-demanda-v2/DetalhesDemandaPropostaV2.html" class="rounded-md border border-sand bg-warm-cream/70 hover:bg-light-surface-container-low/60 p-4 flex flex-col gap-3 transition-colors duration-state-change">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono text-mono-sm text-deep-plum">DM-7814</span>
+                  <span class="px-2 py-0.5 rounded-full bg-blue-bg text-blue-ink font-label text-label-xs">Em atendimento</span>
+                </div>
+                <p class="font-title text-title-md text-deep-plum leading-snug">Certificado Wi-Fi</p>
+                <div class="flex items-center justify-between gap-2 text-label-xs text-light-on-surface-variant">
+                  <span>Camila Duarte</span>
+                  <span class="font-mono tabular-nums text-deep-plum">60%</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden">
+                  <div class="h-full bg-eclipse-teal rounded-full" style="width: 60%;"></div>
+                </div>
+              </a>
+
+              <!-- 3 Interactive Dashed/Light Placeholder Slots -->
+              <div class="flex flex-col gap-3">
+                <button type="button" class="w-full rounded-md border border-dashed border-sand bg-warm-cream/40 hover:bg-light-surface-container-low/50 p-3.5 flex items-center justify-between gap-3 text-left transition-colors duration-state-change">
+                  <span class="font-body text-body-sm text-light-on-surface-variant">Nova demanda vinculada</span>
+                  <span class="w-8 h-8 rounded-full bg-light-surface-container-high text-deep-plum flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
+                  </span>
+                </button>
+                <button type="button" class="w-full rounded-md border border-dashed border-sand bg-warm-cream/40 hover:bg-light-surface-container-low/50 p-3.5 flex items-center justify-between gap-3 text-left transition-colors duration-state-change">
+                  <span class="font-body text-body-sm text-light-on-surface-variant">Nova demanda vinculada</span>
+                  <span class="w-8 h-8 rounded-full bg-light-surface-container-high text-deep-plum flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
+                  </span>
+                </button>
+                <button type="button" class="w-full rounded-md border border-dashed border-sand bg-warm-cream/40 hover:bg-light-surface-container-low/50 p-3.5 flex items-center justify-between gap-3 text-left transition-colors duration-state-change">
+                  <span class="font-body text-body-sm text-light-on-surface-variant">Nova demanda vinculada</span>
+                  <span class="w-8 h-8 rounded-full bg-light-surface-container-high text-deep-plum flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
+                  </span>
+                </button>
+              </div>
+
+              <!-- Bottom Progress Bar -->
+              <div class="flex flex-col gap-2 pt-3 border-t border-sand/70">
+                <div class="flex items-center justify-between text-label-sm">
+                  <span class="font-label text-deep-plum">Progresso do atendimento</span>
+                  <span class="font-mono text-deep-plum tabular-nums">60%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-container-high overflow-hidden" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso do atendimento">
+                  <div class="h-full bg-eclipse-teal rounded-full" style="width: 60%;"></div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tabAtividade = document.getElementById('tab-atividade');
+      const tabDetalhes = document.getElementById('tab-detalhes');
+      const panelAtividade = document.getElementById('panel-atividade');
+      const panelDetalhes = document.getElementById('panel-detalhes');
+
+      function activateTab(activeBtn, inactiveBtn, activePanel, inactivePanel) {
+        activeBtn.setAttribute('aria-selected', 'true');
+        activeBtn.classList.add('border-brand-burgundy', 'text-deep-plum');
+        activeBtn.classList.remove('border-transparent', 'text-light-on-surface-variant');
+
+        inactiveBtn.setAttribute('aria-selected', 'false');
+        inactiveBtn.classList.remove('border-brand-burgundy', 'text-deep-plum');
+        inactiveBtn.classList.add('border-transparent', 'text-light-on-surface-variant');
+
+        activePanel.classList.remove('hidden');
+        activePanel.classList.add('flex');
+        inactivePanel.classList.add('hidden');
+        inactivePanel.classList.remove('flex');
+      }
+
+      tabAtividade.addEventListener('click', function () {
+        activateTab(tabAtividade, tabDetalhes, panelAtividade, panelDetalhes);
+      });
+
+      tabDetalhes.addEventListener('click', function () {
+        activateTab(tabDetalhes, tabAtividade, panelDetalhes, panelAtividade);
+      });
+    })();
+  </script>
+
+
+</body></html>

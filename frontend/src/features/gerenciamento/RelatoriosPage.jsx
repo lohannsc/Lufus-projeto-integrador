@@ -4,6 +4,7 @@ import Card, { CardHeader } from '@/components/ui/Card'
 import EmptyState from '@/components/ui/EmptyState'
 import Select from '@/components/ui/Select'
 import StatCard from '@/components/ui/StatCard'
+import Tabs from '@/components/ui/Tabs'
 import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/Table'
 import { useSession } from '@/app/session/session-context'
 import { useDemandas, useDepartamentos, useEquipes, useTickets } from '@/services/queries'
@@ -43,6 +44,13 @@ import { PERIODOS, ehGerente, equipesComIndicadores, tempoMedioUtil, veRelatorio
 
 const TODOS = ''
 
+// Abas sublinhadas abaixo da faixa de KPIs (proposta Stitch de Relatórios):
+// cada relatório longo fica na sua aba, sem empilhar seções na mesma página.
+const ABAS = [
+  { value: 'categorias', label: 'Desempenho por categoria' },
+  { value: 'servicos', label: 'Serviços realizados' },
+]
+
 export default function RelatoriosPage() {
   const { user } = useSession()
   return (
@@ -65,6 +73,8 @@ function Relatorios({ user }) {
   const equipes = useEquipes()
   const departamentos = useDepartamentos()
   const consultas = [tickets, demandas, equipes, departamentos]
+  const [aba, setAba] = useState(ABAS[0].value)
+  const abas = <Tabs label="Relatórios" items={ABAS} value={aba} onChange={setAba} />
 
   return (
     <>
@@ -82,10 +92,14 @@ function Relatorios({ user }) {
             departamentos={departamentos.data}
             atualizando={consultas.some((q) => q.isFetching)}
             onAtualizar={() => consultas.forEach((q) => q.refetch())}
+            abas={abas}
+            mostrarCategorias={aba === 'categorias'}
           />
         )}
       </AguardarConsultas>
-      <ProdutividadeServicos supervisor={!ehGerente(user) && user.funcao === 'supervisor'} />
+      {aba === 'servicos' && (
+        <ProdutividadeServicos supervisor={!ehGerente(user) && user.funcao === 'supervisor'} />
+      )}
     </>
   )
 }
@@ -98,6 +112,8 @@ function Indicadores({
   departamentos,
   atualizando,
   onAtualizar,
+  abas,
+  mostrarCategorias,
 }) {
   const [periodo, setPeriodo] = useState(PERIODOS[1].value)
   const [departamento, setDepartamento] = useState(TODOS)
@@ -175,7 +191,6 @@ function Indicadores({
         <StatCard
           label="Cumprimento de SLA"
           value={textoPercentual(sla)}
-          valueTone={sla ? (sla.percentual >= 90 ? 'success' : 'warning') : 'default'}
           helper={
             sla
               ? `${sla.noPrazo} de ${plural(sla.total, 'demanda')} no prazo`
@@ -193,21 +208,25 @@ function Indicadores({
         />
       </section>
 
-      <Card
-        as="section"
-        aria-label="Desempenho por categoria de serviço"
-        className="flex flex-col gap-gutter-lg"
-      >
-        <CardHeader
-          icon="category"
-          title="Desempenho por categoria de serviço"
-          subtitle="Demandas geradas no período, agrupadas pela categoria da classificação."
-        />
-        <TabelaCategorias geradas={geradas} encerradas={encerradas} />
-        {escopo != null && (
-          <Nota>Indicadores restritos às equipes do seu escopo de supervisão.</Nota>
-        )}
-      </Card>
+      {abas}
+
+      {mostrarCategorias && (
+        <Card
+          as="section"
+          aria-label="Desempenho por categoria de serviço"
+          className="flex flex-col gap-gutter-lg"
+        >
+          <CardHeader
+            icon="category"
+            title="Desempenho por categoria de serviço"
+            subtitle="Demandas geradas no período, agrupadas pela categoria da classificação."
+          />
+          <TabelaCategorias geradas={geradas} encerradas={encerradas} />
+          {escopo != null && (
+            <Nota>Indicadores restritos às equipes do seu escopo de supervisão.</Nota>
+          )}
+        </Card>
+      )}
     </>
   )
 }

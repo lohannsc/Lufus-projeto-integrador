@@ -105,105 +105,102 @@ function Conteudo({ usuarios, departamentos, equipes, perfis, funcoes }) {
         </div>
       </section>
 
-      <div className="grid grid-cols-1 items-stretch gap-gutter-xl xl:grid-cols-12">
-        <Bloco title="Contas por função operacional" className="xl:col-span-5">
-          <DistribuicaoFuncoes
-            grupos={contasPorFuncao(funcoes, usuarios)}
-            total={usuarios.length}
-          />
-        </Bloco>
-
-        <Bloco title="Acesso rápido" className="xl:col-span-7">
-          <nav aria-label="Acesso rápido" className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2">
-            <Atalho
-              to={PATHS.administracaoUsuarios}
-              titulo="Administração de Usuários"
-              detalhe={`${plural(usuarios.length, 'conta')} · ${plural(ativos, 'ativa')}`}
-              tone="success"
+      {/* Grade 8 + 4 (proposta Stitch): conteúdo à esquerda, atalhos à direita. */}
+      <div className="grid grid-cols-1 items-start gap-x-[32px] gap-y-[28px] xl:grid-cols-12">
+        <div className="flex min-w-0 flex-col gap-[28px] xl:col-span-8">
+          <Bloco title="Contas por função operacional">
+            <DistribuicaoFuncoes
+              grupos={contasPorFuncao(funcoes, usuarios)}
+              total={usuarios.length}
             />
-            <Atalho
-              to={PATHS.administracaoDepartamentos}
-              titulo="Departamentos e Central de Atendimento"
-              detalhe={plural(departamentos.length, 'departamento')}
-              tone="turquoise"
-            />
-            <Atalho
-              to={PATHS.administracaoEquipes}
-              titulo="Equipes e Escopos"
-              detalhe={plural(tecnicas.length, 'equipe técnica', 'equipes técnicas')}
-              tone="violet"
-            />
-            <Atalho
-              to={PATHS.administracaoStatus}
-              titulo="Status de Atendimento"
-              detalhe="Ciclo de vida de Tickets e Demandas"
-              tone="amber"
-            />
-            <Atalho
-              to={PATHS.administracaoAuditoria}
-              titulo="Auditoria e Registros"
-              detalhe="Trilha de registros do sistema"
-              tone="turquoise"
-              className="sm:col-span-2"
-            />
-          </nav>
-        </Bloco>
-      </div>
-
-      <div className="grid grid-cols-1 items-start gap-gutter-xl xl:grid-cols-12">
-        <Bloco
-          title="Contas por perfil de acesso"
-          subtitle="Separação entre perfil de permissão e alocação operacional."
-          action={
-            <Button as={Link} to={PATHS.administracaoPerfis} variant="secondary" size="sm">
-              Gerenciar perfis
-            </Button>
-          }
-          className="xl:col-span-7"
-          flush
-        >
-          <Table>
-            <THead>
-              <tr>
-                <TH>Perfil de acesso</TH>
-                <TH>Contas ativas</TH>
-                <TH>Contas inativas</TH>
-                <TH align="right">Acesso</TH>
-              </tr>
-            </THead>
-            <TBody>
-              {contasPorPerfil(perfis, usuarios).map((linha) => (
-                <TR key={linha.id}>
-                  <TD className="text-body-md">{linha.nome}</TD>
-                  <TD variant="mono">{linha.ativos}</TD>
-                  <TD variant="mono">{linha.inativos}</TD>
-                  <TD align="right">
-                    <Button
-                      as={Link}
-                      to={PATHS.administracaoUsuarios}
-                      variant="link"
-                      aria-label={`Ver contas: ${linha.nome}`}
-                    >
-                      Ver contas
-                    </Button>
-                  </TD>
-                </TR>
-              ))}
-            </TBody>
-          </Table>
-        </Bloco>
-
-        <Bloco
-          title="Registros recentes"
-          action={
-            <Button as={Link} to={PATHS.administracaoAuditoria} variant="link">
-              Ver tudo
-            </Button>
-          }
-          className="xl:col-span-5"
-        >
-          <RegistrosRecentes />
-        </Bloco>
+          </Bloco>
+          <Bloco
+            title="Contas por perfil de acesso"
+            subtitle="Separação entre perfil de permissão e alocação operacional."
+            action={
+              <Button as={Link} to={PATHS.administracaoPerfis} variant="secondary" size="sm">
+                Gerenciar perfis
+              </Button>
+            }
+            flush
+          >
+            <Table>
+              <THead>
+                <tr>
+                  <TH>Perfil de acesso</TH>
+                  <TH>Contas ativas</TH>
+                  <TH>Contas inativas</TH>
+                  <TH align="right">Acesso</TH>
+                </tr>
+              </THead>
+              <TBody>
+                {contasPorPerfil(perfis, usuarios).map((linha) => (
+                  <TR key={linha.id}>
+                    <TD className="text-body-md">{linha.nome}</TD>
+                    <TD variant="mono">{linha.ativos}</TD>
+                    <TD variant="mono">{linha.inativos}</TD>
+                    <TD align="right">
+                      <Button
+                        as={Link}
+                        to={PATHS.administracaoUsuarios}
+                        variant="link"
+                        aria-label={`Ver contas: ${linha.nome}`}
+                      >
+                        Ver contas
+                      </Button>
+                    </TD>
+                  </TR>
+                ))}
+              </TBody>
+            </Table>
+          </Bloco>
+          <Bloco
+            title="Registros recentes"
+            action={
+              <Button as={Link} to={PATHS.administracaoAuditoria} variant="link">
+                Ver tudo
+              </Button>
+            }
+          >
+            <RegistrosRecentes />
+          </Bloco>
+        </div>
+        <div className="flex min-w-0 flex-col gap-[28px] xl:col-span-4">
+          <Bloco title="Acesso rápido">
+            <nav aria-label="Acesso rápido" className="flex flex-col gap-gutter-sm">
+              <Atalho
+                to={PATHS.administracaoUsuarios}
+                titulo="Administração de Usuários"
+                detalhe={`${plural(usuarios.length, 'conta')} · ${plural(ativos, 'ativa')}`}
+                tone="success"
+              />
+              <Atalho
+                to={PATHS.administracaoDepartamentos}
+                titulo="Departamentos e Central de Atendimento"
+                detalhe={plural(departamentos.length, 'departamento')}
+                tone="turquoise"
+              />
+              <Atalho
+                to={PATHS.administracaoEquipes}
+                titulo="Equipes e Escopos"
+                detalhe={plural(tecnicas.length, 'equipe técnica', 'equipes técnicas')}
+                tone="violet"
+              />
+              <Atalho
+                to={PATHS.administracaoStatus}
+                titulo="Status de Atendimento"
+                detalhe="Ciclo de vida de Tickets e Demandas"
+                tone="amber"
+              />
+              <Atalho
+                to={PATHS.administracaoAuditoria}
+                titulo="Auditoria e Registros"
+                detalhe="Trilha de registros do sistema"
+                tone="turquoise"
+              />
+            </nav>
+          </Bloco>
+        </div>
       </div>
     </div>
   )
@@ -264,7 +261,9 @@ function Indicador({ label, value, helper, tone = 'muted' }) {
       <span className="min-h-[2lh] font-body text-body-sm text-lufus-muted sm:min-h-0">
         {label}
       </span>
-      <span className="font-headline text-headline-lg text-lufus-plum tabular-nums">{value}</span>
+      <span className="font-headline text-headline-lg text-light-on-surface tabular-nums">
+        {value}
+      </span>
       {helper && (
         <span className={cn('self-end font-label text-label-sm', TONS[tone])}>{helper}</span>
       )}

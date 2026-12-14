@@ -295,7 +295,11 @@ describe('Relatórios', () => {
 describe('Relatório de produtividade de Serviços realizados', () => {
   afterEach(() => vi.restoreAllMocks())
 
-  const secao = () => screen.findByRole('region', { name: 'Serviços realizados' })
+  // Relatórios em abas: "Serviços realizados" é a segunda aba.
+  const secao = async () => {
+    fireEvent.click(await screen.findByRole('button', { name: 'Serviços realizados' }))
+    return screen.findByRole('region', { name: 'Serviços realizados' })
+  }
   const valorDe = (cards, rotulo) =>
     within(cards).getByText(rotulo).parentElement.textContent.replace(rotulo, '')
   const periodo = (valor) =>

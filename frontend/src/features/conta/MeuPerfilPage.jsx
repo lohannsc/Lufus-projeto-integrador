@@ -23,13 +23,13 @@ export default function MeuPerfilPage() {
   const { user } = useSession()
 
   return (
-    <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
-      <div className="flex flex-col gap-4 xl:col-span-6">
+    <div className="grid grid-cols-1 items-start gap-x-[32px] gap-y-[28px] xl:grid-cols-12">
+      <div className="flex min-w-0 flex-col gap-[28px] xl:col-span-7">
         <SemDados titulo="Desempenho pessoal" label="Indicadores de desempenho pessoal" />
         <SemDados titulo="Histórico operacional" label="Histórico operacional" />
       </div>
 
-      <div className="flex flex-col gap-4 xl:col-span-6">
+      <div className="flex min-w-0 flex-col gap-[28px] xl:col-span-5">
         {user.real ? <Card className="flex flex-col gap-3"><Avatar name={user.name} src={user.avatar} size="lg" /><h2 className="font-title text-title-lg">{user.name}</h2><p>{user.email}</p><p>Usuário: {user.username}</p><p>Perfil: {user.perfisNomes.join(', ')}</p><p>Função: {user.funcaoNome ?? 'Não alocado'}</p><p>Equipes: {nomes(user.equipes)}</p><p>Equipes supervisionadas: {nomes(user.supervisao.equipes)}</p><p>Departamentos: {[...new Set([...user.equipes, ...user.supervisao.equipes].map(e => e.departamento_nome).filter(Boolean).concat(user.supervisao.departamentos.map(d => d.nome)))].join(", ") || "—"}</p><p>Role JWT: {user.role}</p><p className="text-body-sm">Edição de nome e foto ainda não disponível na API real.</p></Card> : <DadosPessoais user={user} />}
         {!user.real && <InformacoesProfissionais user={user} />}
         <Card

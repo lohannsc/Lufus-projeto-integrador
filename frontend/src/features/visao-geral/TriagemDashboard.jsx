@@ -67,22 +67,29 @@ function Conteudo({ user, tickets, validacao }) {
             label="Aguardando análise"
             value={aguardandoAnalise.length}
             helper="Status: Na fila"
+            helperVariant="pill"
+            helperTone="warning"
           />
           <StatCard
             label="Em acompanhamento"
             value={acompanhamento.length}
             helper="Na minha fila de tickets"
+            helperVariant="pill"
+            helperTone="info"
           />
           <StatCard
             label="Em validação"
             value={validacao.length}
             helper="Prontas para revisão"
+            helperVariant="pill"
             helperTone={validacao.length ? 'primary' : 'default'}
           />
           <StatCard
             label="Encerrados (7 dias)"
             value={encerrados.length}
             helper="Tickets encerrados pela Central"
+            helperVariant="pill"
+            helperTone="success"
           />
         </Indicadores>
       }
@@ -93,7 +100,7 @@ function Conteudo({ user, tickets, validacao }) {
             title="Tickets aguardando análise"
             subtitle="Solicitações recebidas por e-mail que ainda precisam ser classificadas."
             action={
-              <Button as={Link} to={PATHS.triagem} size="sm">
+              <Button as={Link} to={PATHS.triagem} variant="link">
                 Abrir Triagem
               </Button>
             }
@@ -159,7 +166,7 @@ function Conteudo({ user, tickets, validacao }) {
       }
       aside={
         <>
-          <PainelDesempenho>
+          <PainelDesempenho etiqueta="Central de Triagem">
             <Metrica label="Tickets triados" value={triados.length} />
             <Metrica label="Tempo médio" value={null} />
           </PainelDesempenho>

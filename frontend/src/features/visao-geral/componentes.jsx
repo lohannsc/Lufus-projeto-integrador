@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import Badge from '@/components/ui/Badge'
-import Card, { CardHeader, IconBubble } from '@/components/ui/Card'
+import Card, { IconBubble } from '@/components/ui/Card'
 import EmptyState from '@/components/ui/EmptyState'
 import Icon from '@/components/ui/Icon'
 import Spinner from '@/components/ui/Spinner'
@@ -52,67 +52,76 @@ export function Indicadores({ label, children }) {
   )
 }
 
-/** Card de seção com cabeçalho do Design System. */
-export function Painel({ label, className, children, ...header }) {
+/**
+ * Card de seção dos dashboards, no estilo das propostas do Stitch: título e
+ * subtítulo à esquerda, ação como link textual à direita (o chamador passa um
+ * Button `variant="link"`) e linha divisória abaixo do cabeçalho.
+ * Props `icon`/`iconTone` dos chamadores são ignoradas (sem ícone no cabeçalho).
+ */
+export function Painel({ label, className, children, title, subtitle, action }) {
   return (
-    <Card
-      aria-label={label ?? header.title}
-      className={cn('flex flex-col gap-gutter-lg', className)}
-    >
-      <CardHeader {...header} />
+    <Card aria-label={label ?? title} className={cn('flex flex-col gap-gutter-lg', className)}>
+      <header className="flex flex-wrap items-start justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-md">
+        <div className="min-w-48 flex-1">
+          <h2 className="font-title text-title-lg text-light-on-surface">{title}</h2>
+          {subtitle && (
+            <p className="font-body text-body-sm text-light-on-surface-variant">{subtitle}</p>
+          )}
+        </div>
+        {action && <div className="shrink-0">{action}</div>}
+      </header>
       {children}
     </Card>
   )
 }
 
 /**
- * Métrica compacta dos painéis de desempenho (fundo lilás claro). O número
- * usa sempre o grafite neutro (#1E1A22, `text-light-on-surface`): a cor não é
- * usada como decoração do valor principal.
+ * Linha rótulo → valor dos painéis de desempenho (lista com divisórias, como
+ * nas propostas do Stitch). O valor usa sempre o grafite neutro (#1E1A22,
+ * `text-light-on-surface`): a cor não é usada como decoração. Sem dados, o
+ * valor é "—" com a indicação "Sem dados disponíveis" sob o rótulo.
  */
 export function Metrica({ label, value }) {
   const ausente = value == null
   return (
-    <div className="flex min-w-0 flex-col gap-0.5 rounded bg-light-surface-container-low p-3">
-      <span className="block font-label text-label-sm text-light-on-surface-variant">{label}</span>
+    <div className="flex items-center justify-between gap-gutter-md py-3 first:pt-0 last:pb-0">
+      <span className="flex min-w-0 flex-col">
+        <span className="font-body text-body-md text-light-on-surface">{label}</span>
+        {ausente && (
+          <span className="font-label text-label-sm text-light-on-surface-variant">
+            Sem dados disponíveis
+          </span>
+        )}
+      </span>
       <span
         className={cn(
-          'font-headline text-headline-sm tabular-nums',
+          'shrink-0 font-label text-label-lg font-semibold tabular-nums',
           ausente ? 'text-light-on-surface-variant' : 'text-light-on-surface',
         )}
       >
         {ausente ? SEM_DADOS : value}
       </span>
-      {ausente && (
-        <span className="block font-label text-label-sm text-light-on-surface-variant">
-          Sem dados disponíveis
-        </span>
-      )}
     </div>
   )
 }
 
 /**
- * Painel "Meu desempenho" com duas métricas. Exibido somente para Supervisor,
- * Atendente de Triagem e Atendente Técnico (não para Administrador e Gerente).
+ * Painel "Meu desempenho": lista rótulo → valor com divisórias e etiqueta
+ * discreta no cabeçalho (a função do usuário), como nas propostas do Stitch.
+ * Exibido somente para Supervisor, Atendente de Triagem e Atendente Técnico
+ * (não para Administrador e Gerente).
  */
-export function PainelDesempenho({
-  title = 'Meu desempenho',
-  icon = 'insights',
-  iconTone = 'secondary',
-  descricao,
-  children,
-}) {
+export function PainelDesempenho({ title = 'Meu desempenho', etiqueta, descricao, children }) {
   return (
     <Card aria-label={title} className="flex flex-col gap-gutter-md">
-      <header className="flex items-center justify-between gap-2">
+      <header className="flex items-center justify-between gap-2 border-b border-light-outline-variant pb-gutter-md">
         <h2 className="font-title text-title-lg text-light-on-surface">{title}</h2>
-        <IconBubble icon={icon} tone={iconTone} />
+        {etiqueta && <Badge tone="outline">{etiqueta}</Badge>}
       </header>
       {descricao && (
         <p className="font-body text-body-sm text-light-on-surface-variant">{descricao}</p>
       )}
-      <div className="grid grid-cols-2 gap-gutter-xl">{children}</div>
+      <div className="flex flex-col divide-y divide-light-outline-variant">{children}</div>
     </Card>
   )
 }

@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
+import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
-import Card from '@/components/ui/Card'
-import EmptyState from '@/components/ui/EmptyState'
+import Card, { IconBubble } from '@/components/ui/Card'
 import StatusBadge from '@/components/ui/StatusBadge'
 import { PATHS } from '@/app/paths'
 import { useDepartamentos } from '@/services/queries'
@@ -10,7 +10,10 @@ import { DashboardGrid, PainelLateral } from './componentes'
 /*
  * Tela 16 — Visão Geral do usuário sem função operacional
  * (dashboard_usu_rio_n_o_alocado; RN §8.1 e §12.3). Sem indicadores nem
- * operações: apenas a situação da conta e o caminho para Meu Perfil.
+ * operações: apenas a situação da conta, o caminho para Meu Perfil e a
+ * Central de Ajuda (PA-11.1: orientação para quem está Não alocado). Etiqueta
+ * "Não alocado" e botões lado a lado, como na proposta do Stitch; mantém a
+ * grade 8 + 4 com "Dados da conta" à direita.
  * Os dados vêm da sessão (GET /sessao); o nome do Departamento, de
  * GET /departamentos.
  */
@@ -24,17 +27,29 @@ export default function NaoAtribuidoDashboard({ user }) {
   return (
     <DashboardGrid
       main={
-        <Card padding="none">
-          <EmptyState
-            icon="person_off"
-            title="Nenhuma função operacional atribuída"
-            description="Sua conta está ativa na Lufus Helpdesk, mas ainda não foi alocada a um departamento, equipe ou função operacional. Solicite ao Gerente ou Administrador a definição do seu escopo."
-            action={
-              <Button as={Link} to={PATHS.meuPerfil} size="sm">
-                Acessar Meu Perfil
-              </Button>
-            }
-          />
+        <Card
+          as="section"
+          aria-label="Situação da conta"
+          className="flex flex-col items-center gap-3 px-gutter-xl py-10 text-center"
+        >
+          <IconBubble icon="person_off" tone="neutral" />
+          <Badge tone="outline">Não alocado</Badge>
+          <h2 className="font-title text-title-lg text-light-on-surface">
+            Nenhuma função operacional atribuída
+          </h2>
+          <p className="max-w-md font-body text-body-sm text-light-on-surface-variant">
+            Sua conta está ativa na Lufus Helpdesk, mas ainda não foi alocada a um departamento,
+            equipe ou função operacional. Solicite ao Gerente ou Administrador a definição do seu
+            escopo.
+          </p>
+          <div className="mt-1 flex flex-wrap justify-center gap-gutter-sm">
+            <Button as={Link} to={PATHS.meuPerfil} size="sm" icon="person">
+              Acessar Meu Perfil
+            </Button>
+            <Button as={Link} to={PATHS.ajuda} size="sm" variant="secondary" icon="help_outline">
+              Central de Ajuda
+            </Button>
+          </div>
         </Card>
       }
       aside={

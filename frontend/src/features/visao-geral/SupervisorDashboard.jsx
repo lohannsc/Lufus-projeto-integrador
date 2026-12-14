@@ -92,6 +92,8 @@ function Conteudo({ user, demandas, equipes, limites, referencias }) {
             label={porDepartamento ? 'Demandas do departamento' : 'Demandas da equipe'}
             value={ativas.length}
             helper={`${semResponsavel(ativas).length} não atribuídas`}
+            helperVariant="pill"
+            helperTone={semResponsavel(ativas).length ? 'warning' : 'default'}
           />
           <StatCard
             label="Em atendimento"
@@ -141,8 +143,7 @@ function Conteudo({ user, demandas, equipes, limites, referencias }) {
         <>
           <PainelDesempenho
             title="Meu desempenho"
-            icon="insights"
-            iconTone="primary"
+            etiqueta="Supervisor"
             descricao="Como supervisor, você pode assumir demandas sem restrição de limite simultâneo."
           >
             <Metrica
@@ -199,7 +200,7 @@ function DistribuicaoMembros({ membros, limites, variasEquipes }) {
       title="Distribuição entre membros"
       subtitle={`Carga simultânea por atendente técnico${limiteTexto}.`}
       action={
-        <Button as={Link} to={PATHS.demandasEquipe} size="sm">
+        <Button as={Link} to={PATHS.demandasEquipe} variant="link">
           Fila da equipe
         </Button>
       }

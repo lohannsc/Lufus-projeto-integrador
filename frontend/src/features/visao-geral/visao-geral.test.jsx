@@ -186,6 +186,13 @@ describe('Visão Geral por função operacional', () => {
     const validar = screen.getByRole('region', { name: 'Validar demandas' })
     expect(within(validar).getAllByRole('listitem')).toHaveLength(2)
 
+    // Proposta Stitch: texto auxiliar em pílula e "Meu desempenho" em lista com etiqueta.
+    expect(screen.getByText('Status: Na fila').className).toContain('rounded-full')
+    const desempenho = screen.getByRole('region', { name: 'Meu desempenho' })
+    expect(within(desempenho).getByText('Central de Triagem')).toBeTruthy()
+    expect(desempenho.textContent).toContain('Tempo médio')
+    expect(desempenho.textContent).toContain('—')
+
     const emTriagem = screen.getByRole('region', { name: 'Tickets em triagem' })
     const itens = within(emTriagem).getAllByRole('listitem')
     expect(itens.map((li) => li.textContent.slice(0, 7))).toEqual(['TK-2494'])
@@ -280,8 +287,16 @@ describe('Visão Geral por função operacional', () => {
     expect(conta.textContent).toContain('DepartamentoNão definido')
     expect(conta.textContent).toContain('EquipeNão definida')
     expect(screen.queryAllByRole('article')).toHaveLength(0)
+    // Proposta Stitch: etiqueta "Não alocado" e atalho para a Central de Ajuda (PA-11.1).
+    const situacao = screen.getByRole('region', { name: 'Situação da conta' })
+    expect(within(situacao).getByText('Não alocado')).toBeTruthy()
+    expect(
+      within(situacao)
+        .getByRole('link', { name: /Central de Ajuda/ })
+        .getAttribute('href'),
+    ).toBe('/ajuda')
 
-    fireEvent.click(screen.getByRole('link', { name: 'Acessar Meu Perfil' }))
+    fireEvent.click(screen.getByRole('link', { name: /Acessar Meu Perfil/ }))
     expect(await heading('Meu Perfil')).toBeTruthy()
   })
 

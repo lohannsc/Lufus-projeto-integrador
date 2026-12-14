@@ -68,6 +68,8 @@ function Conteudo({ tickets, demandas, departamentos, referencias }) {
             label="Tickets abertos"
             value={ticketsAbertos.length}
             helper={`${comStatus(ticketsAbertos, 'na-fila').length} na fila`}
+            helperVariant="pill"
+            helperTone="warning"
           />
           <StatCard
             label="Demandas em andamento"
@@ -82,7 +84,8 @@ function Conteudo({ tickets, demandas, departamentos, referencias }) {
             label="Demandas vencidas"
             value={atrasadas}
             helper={atrasadas ? 'Requer priorização' : 'Nenhuma demanda vencida'}
-            helperTone={atrasadas ? 'error' : 'default'}
+            helperVariant="pill"
+            helperTone={atrasadas ? 'error' : 'success'}
           />
           <StatCard
             label="SLA global"
@@ -98,12 +101,7 @@ function Conteudo({ tickets, demandas, departamentos, referencias }) {
             title="Distribuição operacional por departamento"
             subtitle="Demandas ativas, cumprimento de SLA e pendências por área."
             action={
-              <Button
-                as={Link}
-                to={PATHS.gerenciamentoConsultaDepartamentos}
-                variant="secondary"
-                size="sm"
-              >
+              <Button as={Link} to={PATHS.gerenciamentoConsultaDepartamentos} variant="link">
                 Consultar departamentos
               </Button>
             }

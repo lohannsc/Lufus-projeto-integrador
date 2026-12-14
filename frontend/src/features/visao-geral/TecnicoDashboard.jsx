@@ -95,11 +95,14 @@ function Conteudo({ equipe, minhas, daEquipe, finalizadoras }) {
                 ? `${plural(ativas.length, 'demanda ativa', 'demandas ativas')}`
                 : `Limite simultâneo: ${ativas.length} / ${limite}`
             }
+            helperVariant="pill"
           />
           <StatCard
             label="Em validação"
             value={aguardandoValidacao.length}
             helper="Com a Central de Atendimento"
+            helperVariant="pill"
+            helperTone="info"
           />
           <StatCard
             label="Em revisão"
@@ -107,11 +110,15 @@ function Conteudo({ equipe, minhas, daEquipe, finalizadoras }) {
             helper={
               emRevisao.length ? 'Devolvidas pela Central de Atendimento' : 'Nenhuma devolvida'
             }
+            helperVariant="pill"
+            helperTone={emRevisao.length ? 'warning' : 'default'}
           />
           <StatCard
             label="Meu SLA"
             value={textoPercentual(meuSla)}
             helper="Encerradas nos últimos 30 dias"
+            helperVariant="pill"
+            helperTone="success"
           />
         </Indicadores>
       }
@@ -122,7 +129,7 @@ function Conteudo({ equipe, minhas, daEquipe, finalizadoras }) {
             title="Próximos prazos"
             subtitle="Demandas ordenadas por urgência de SLA em horas úteis."
             action={
-              <Button as={Link} to={PATHS.demandas} size="sm">
+              <Button as={Link} to={PATHS.demandas} variant="link">
                 Minha Fila
               </Button>
             }
@@ -184,7 +191,7 @@ function Conteudo({ equipe, minhas, daEquipe, finalizadoras }) {
             )}
           </PainelLateral>
 
-          <PainelDesempenho icon="trending_up" iconTone="primary">
+          <PainelDesempenho etiqueta="Atendente Técnico">
             <Metrica
               label="Encerradas (mês)"
               value={noMesCorrente(encerradas, 'data_encerramento', agora).length}

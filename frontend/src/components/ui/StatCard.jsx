@@ -1,4 +1,5 @@
 import Card from './Card'
+import { BADGE_TONES } from './tones'
 import { cn } from '@/lib/cn'
 
 const valueTones = {
@@ -27,6 +28,9 @@ const helperTones = {
  * novas propostas.
  * `valueKind="text"`: valor textual (ex.: nome de um serviço) no tamanho de
  * título, para não competir com os números em destaque dos demais indicadores.
+ * `helperVariant="pill"`: o texto auxiliar aparece em pílula colorida (tom de
+ * `helperTone`; "default" vira neutro), como nas propostas do Stitch. O texto
+ * é o mesmo; só a apresentação muda.
  */
 export default function StatCard({
   label,
@@ -35,6 +39,7 @@ export default function StatCard({
   valueTone = 'default',
   valueKind = 'number',
   helperTone = 'default',
+  helperVariant = 'text',
   className,
 }) {
   return (
@@ -50,11 +55,23 @@ export default function StatCard({
       >
         {value}
       </span>
-      {helper && (
-        <span className={cn('mt-auto pt-1 font-label text-label-sm', helperTones[helperTone])}>
-          {helper}
-        </span>
-      )}
+      {helper &&
+        (helperVariant === 'pill' ? (
+          <span className="mt-auto pt-1.5">
+            <span
+              className={cn(
+                'inline-flex w-fit max-w-full rounded-full px-2.5 py-0.5 font-label text-badge',
+                BADGE_TONES[helperTone === 'default' ? 'neutral' : helperTone],
+              )}
+            >
+              {helper}
+            </span>
+          </span>
+        ) : (
+          <span className={cn('mt-auto pt-1 font-label text-label-sm', helperTones[helperTone])}>
+            {helper}
+          </span>
+        ))}
     </Card>
   )
 }

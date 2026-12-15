@@ -16,7 +16,7 @@ direta leva a `/acesso-negado`.
 | Administrador | ✓ | | | | | ✓ |
 | Gerente | ✓ | ✓ (contingência) | ✓ | ✓ | ✓ | |
 | Supervisor | ✓ | | ✓ | ✓ | ✓ (no seu escopo) | |
-| Atendente de Triagem | ✓ | ✓ | ✓ (consulta) | ✓ | | |
+| Atendente de Triagem | ✓ | ✓ | ✓ (Minha Fila e Fila da equipe, sem assumir) | ✓ | | |
 | Atendente Técnico | ✓ | | ✓ | ✓ | | |
 | Usuário não alocado | ✓ | | | | | |
 
@@ -31,28 +31,30 @@ direta leva a `/acesso-negado`.
 | Item | Rota | Conteúdo |
 | --- | --- | --- |
 | **Visão Geral** | `/` | Painel por perfil, com saudação "Oi, {nome}". Nunca chamar de "Dashboard". |
-| **Triagem** | `/triagem` | Triagem e Monitoramento (`/triagem`), Minha Fila de Tickets (`/triagem/minha-fila`), Validação de Demandas (`/triagem/validacao`), Fila Vencida (`/triagem/vencida`). Detalhes do Ticket: `/triagem/tickets/:id`. |
-| **Atendimento** | `/demandas` | Minha Fila de Demandas (`/demandas`) e Fila da equipe (`/demandas/equipe`). Detalhes da Demanda: `/demandas/:id`. |
+| **Triagem** | `/triagem` | Triagem e Monitoramento (`/triagem`), Minha Fila de Tickets (`/triagem/minha-fila`), Validação de Demandas (`/triagem/validacao`), Fila Vencida (`/triagem/vencida`), Finalização (`/triagem/finalizacao`: tickets com todas as demandas Validadas, com `Encerrar ticket`). Detalhes do Ticket: `/triagem/tickets/:id`. |
+| **Atendimento** | `/demandas` | Minha Fila de Demandas (`/demandas`) e Fila da equipe (`/demandas/equipe`), para o Supervisor e todos os atendentes; o Gerente vê só a Fila da equipe. Nos cards, um clique seleciona e o duplo clique abre o modal de detalhes. Detalhes da Demanda: `/demandas/:id`. |
 | **Consulta** | `/consulta` | Abas Tickets, Demandas, Departamentos e Equipes (`?aba=tickets`, `demandas`, `departamentos`, `equipes`). Somente leitura. |
 
 ### Consulta (`/consulta`)
 
-- **Tickets:** indicadores, busca, filtros de status (incluindo "Sem status") e
-  prioridade. Cada linha abre os detalhes do Ticket: `/triagem/tickets/:id` para
+- **Layout:** as 4 abas usam a mesma grade de cards de 3 zonas (1, 2 ou 3 colunas).
+- **Tickets:** busca, filtros de status (incluindo "Sem status") e
+  prioridade. Cada card abre os detalhes do Ticket: `/triagem/tickets/:id` para
   quem tem a área Triagem, `/consulta/tickets/:id` para os demais.
 - **Demandas:** busca e filtros de status, prioridade, departamento, equipe e
-  situação do SLA. Cada linha abre `/demandas/:id`. "+ Nova demanda" aparece só
+  situação do SLA. Cada card abre `/demandas/:id`. "+ Nova demanda" aparece só
   para Atendente de Triagem e Gerente (contingência). Não existe "+ Novo
   Ticket": os Tickets nascem apenas de e-mails recebidos (PA-3.1).
 - **Departamentos:** cards de 3 zonas (cabeçalho, dados e rodapé) com a
   supervisão do departamento, as equipes vinculadas e as pessoas alocadas.
   Supervisor e Gerente veem o atalho "Gerenciar", que leva a
   `/gerenciamento/departamentos/:id`.
-- **Equipes:** supervisor, integrantes, demandas ativas e SLA (no escopo do
-  usuário) e limite simultâneo. Para quem tem gestão, "Gerenciar" leva a
-  `/gerenciamento/equipes/:id`.
-- **Escopo:** Gerente e Atendente de Triagem veem todos os registros. O Supervisor vê as demandas das equipes e departamentos que
-  supervisiona; o Atendente Técnico, as das próprias equipes.
+- **Equipes:** departamento, supervisor, limite simultâneo e membros. O card ou
+  "Ver integrantes" abre o modal com a composição. Demandas ativas, SLA, carga
+  por pessoa e "Abrir detalhes da equipe" (`/gerenciamento/equipes/:id`) só
+  aparecem para a gestão, no próprio escopo.
+- **Visibilidade:** todos com acesso à Consulta veem todos os Tickets e
+  Demandas; só os filtros da tela reduzem a lista.
 - **Acesso:** Gerente, Supervisor, Atendente de Triagem e Atendente Técnico.
 
 ## 2. Gestão (ancorada na base do menu lateral)

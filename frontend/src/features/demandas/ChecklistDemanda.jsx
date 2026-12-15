@@ -68,7 +68,7 @@ export default function ChecklistDemanda({ demanda, className }) {
 
   return (
     <ColunaRegistros
-      rotulo="Checklist"
+      rotulo="Serviços realizados"
       titulo="Serviços realizados"
       contagem={`${realizados} / ${todos.length}`}
       className={className}

@@ -263,9 +263,7 @@ export function ColunaRegistros({
       <div className={cn('flex items-center justify-between gap-2 border-b pb-3', DIVISORIA)}>
         <h2 className="font-headline text-title-lg text-light-on-surface">{titulo}</h2>
         {contagem != null && (
-          <span className="font-label text-label-md text-light-on-surface-variant tabular-nums">
-            {contagem}
-          </span>
+          <span className="font-label text-label-md text-light-on-surface-variant">{contagem}</span>
         )}
       </div>
       {adicionar && (
@@ -300,7 +298,7 @@ export function ColunaRegistros({
             <span className="font-label text-label-sm text-light-on-surface-variant">
               {progresso.rotulo}
             </span>
-            <span className="font-label text-label-md text-light-on-surface tabular-nums">
+            <span className="font-label text-label-md text-light-on-surface">
               {progresso.texto ?? `${progresso.valor}%`}
             </span>
           </div>

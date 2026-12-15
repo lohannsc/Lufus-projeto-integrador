@@ -46,7 +46,7 @@ export function Tab({
       className={cn(
         '-mb-px flex items-center gap-2 border-b-2 font-label transition-colors duration-state-change ease-state-change',
         'focus-visible:ring-2 focus-visible:ring-light-primary/40 focus-visible:outline-none',
-        // Abas: Plus Jakarta Sans 14px (tabela tipográfica oficial).
+        // Abas: Radio Canada Big 14px (tabela tipográfica oficial).
         size === 'lg' ? 'pb-3 text-label-lg leading-none' : 'pb-2.5 text-label-lg leading-none',
         active
           ? 'border-light-primary font-semibold text-light-primary'

@@ -23,14 +23,14 @@
     -webkit-text-size-adjust: 100%;
   }
 
-  /* Corpo, formulários e UI em Plus Jakarta Sans (via --font-body). */
+  /* Corpo, formulários e UI em Radio Canada Big (via --font-body). */
   body {
     font-family: var(--font-body);
     font-weight: 400;
     /*
      * Espaçamento natural da fonte. Numerais tabulares não são globais: em
      * algumas fontes alargam também os espaços e a pontuação. Use
-     * `tabular-nums` só em KPIs, contadores e colunas numéricas.
+     * `tabular-nums` só em KPIs e colunas numéricas, nunca em frases.
      */
     letter-spacing: 0;
     word-spacing: normal;
@@ -41,8 +41,8 @@
   }
 
   /*
-   * Tipografia oficial (15/12/2026): títulos sem classe tipográfica usam
-   * Plus Jakarta Sans com peso 700. As classes `font-*` e `text-*`
+   * Títulos sem classe tipográfica usam
+   * Mulish com peso 700. As classes `font-*` e `text-*`
    * dos componentes continuam prevalecendo sobre esta regra de base.
    */
   h1,

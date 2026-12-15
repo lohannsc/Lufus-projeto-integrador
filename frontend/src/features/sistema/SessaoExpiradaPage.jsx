@@ -28,6 +28,7 @@ export default function SessaoExpiradaPage() {
           Voltar para o login
         </Button>
       }
+      marca
       canvas="amber"
       frame="amber"
     />

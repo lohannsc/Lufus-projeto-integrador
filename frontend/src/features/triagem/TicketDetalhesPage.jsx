@@ -375,12 +375,12 @@ function ItemDemanda({ demanda, operador, encaminha, onAcompanhar }) {
     : status === 'aguardando-validacao'
       ? responsavel
         ? `Concluída por ${responsavel}`
-        : 'Não atribuído'
+        : 'Sem responsável'
       : status === 'vencida'
-        ? `Responsável anterior: ${demanda.responsavel_anterior?.nome_completo ?? 'Não atribuído'}`
+        ? `Responsável anterior: ${demanda.responsavel_anterior?.nome_completo ?? 'Sem responsável'}`
         : responsavel
           ? `Atendente: ${responsavel}`
-          : 'Não atribuído'
+          : 'Sem responsável'
   const tomSla = { vencido: 'text-light-error', proximo: 'text-light-warning' }[
     demanda.sla.situacao
   ]
@@ -528,7 +528,7 @@ function HistoricoResponsaveis({ ticket }) {
           {registros.map((r) => (
             <li key={r.id_atribuicao_ticket} className="flex flex-col gap-0.5 py-2">
               <span className="flex flex-wrap items-center gap-1.5 text-light-on-surface">
-                {r.usuario?.nome_completo ?? 'Não atribuído'}
+                {r.usuario?.nome_completo ?? 'Sem responsável'}
                 {r.data_fim == null && <Badge tone="info">Atual</Badge>}
               </span>
               <span className="text-light-on-surface-variant">

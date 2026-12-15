@@ -6,7 +6,7 @@ import Checkbox from '@/components/ui/Checkbox'
 import Field from '@/components/ui/Field'
 import IconButton from '@/components/ui/IconButton'
 import Input from '@/components/ui/Input'
-import Modal from '@/components/ui/Modal'
+import Modal, { ModalRodape } from '@/components/ui/Modal'
 import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/Table'
 import { useToast } from '@/components/ui/toast-context'
 import { useSession } from '@/app/session/session-context'
@@ -419,7 +419,7 @@ function RestaurarModal({ onRestaurado, onClose }) {
     >
       <div className="flex flex-col gap-gutter-lg">
         <ErroOperacao error={restaurar.error} />
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <ModalRodape>
           <Button variant="secondary" onClick={onClose} disabled={restaurar.isPending}>
             Cancelar
           </Button>
@@ -437,7 +437,7 @@ function RestaurarModal({ onRestaurado, onClose }) {
           >
             Restaurar padrões
           </Button>
-        </div>
+        </ModalRodape>
       </div>
     </Modal>
   )

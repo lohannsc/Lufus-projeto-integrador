@@ -13,7 +13,7 @@ import { cn } from '@/lib/cn'
  * Faixa de contexto: trilha "← Voltar / item" e, opcionalmente, `contexto` à
  * direita (ex.: data de criação).
  * Nível 1: etiqueta (chevron do protocolo ou outra etiqueta), título (H1
- *   compacto, Plus Jakarta Sans 18px/700), status em texto e ações à direita.
+ *   compacto, Mulish 19px/600), status em texto e ações à direita.
  * Nível 2: faixa de metadados com divisórias finas (`metadados`).
  * Nível 3: descrição ou conteúdo contextual integrado (`descricao`).
  *

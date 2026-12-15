@@ -6,22 +6,33 @@ import { cn } from '@/lib/cn'
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-// Largura, raio e respiro do painel. `detalhe`: 780px, raio 16px e padding 28px.
-const PADRAO = 'rounded-xl p-5 sm:p-6'
+// Padrão único do painel: raio 16px e padding 28px (20px em telas estreitas); só a largura varia.
+const PADRAO = 'rounded-[16px] p-5 sm:p-[28px]'
 const tamanhos = {
   sm: `max-w-sm ${PADRAO}`,
   md: `max-w-md ${PADRAO}`,
   lg: `max-w-lg ${PADRAO}`,
   xl: `max-w-2xl ${PADRAO}`,
-  detalhe: 'max-w-[780px] rounded-[16px] p-5 sm:p-[28px]',
+  conta: `max-w-[520px] ${PADRAO}`,
+  alocacao: `max-w-[540px] ${PADRAO}`,
+  detalhe: `max-w-[780px] ${PADRAO}`,
 }
 
 // Modais abertos, do mais antigo ao mais recente: só o de cima responde ao teclado.
 const abertos = []
 
+/** Rodapé padrão dos modais: filete acima e ações à direita (cancelar, depois confirmar). */
+export function ModalRodape({ children }) {
+  return (
+    <div className="flex flex-wrap items-center justify-end gap-2 border-t border-lufus-sand pt-4">
+      {children}
+    </div>
+  )
+}
+
 /**
  * Diálogo modal no padrão dos protótipos: fundo obsidiana translúcido,
- * painel branco com raio `xl` e sombra forte.
+ * painel branco com raio 16px e sombra forte.
  * Fecha com Esc, clique fora ou botão de fechar; mantém o foco dentro do painel
  * e devolve o foco ao elemento de origem ao fechar.
  */
@@ -123,11 +134,7 @@ export default function Modal({
           <IconButton icon="close" label="Fechar" onClick={onClose} />
         </div>
         {children}
-        {footer && (
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-lufus-sand pt-4">
-            {footer}
-          </div>
-        )}
+        {footer && <ModalRodape>{footer}</ModalRodape>}
       </div>
     </div>,
     document.body,

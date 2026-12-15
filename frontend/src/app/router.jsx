@@ -157,8 +157,7 @@ export const routes = [
                           // Saudação no lugar de "Visão Geral — {Perfil}"; o papel abre o subtítulo.
                           title: (user) => `Oi, ${user.name}`,
                           subtitle: homeSubtitle,
-                          // Barra superior: "Visão Geral › {Papel}"; aba do navegador: "Visão Geral".
-                          localizacao: papelNaVisaoGeral,
+                          // A saudação fica na barra superior; a aba do navegador mostra "Visão Geral".
                           tituloDocumento: 'Visão Geral',
                         },
                       },

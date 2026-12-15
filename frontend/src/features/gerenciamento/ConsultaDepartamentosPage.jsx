@@ -157,7 +157,7 @@ function CardDepartamento({ departamento, equipes, demandas, finalizadoras, comI
         {/* Zona 2: grade de dados (rótulo acima, valor abaixo). */}
         <ZonaCorpo as="dl" className="grid grid-cols-1 content-start gap-gutter-md sm:grid-cols-2">
           <DadoCard rotulo="Equipes">{nomes(equipes)}</DadoCard>
-          <DadoCard rotulo="Supervisão do departamento">
+          <DadoCard rotulo="Supervisor de departamento">
             {nomes(departamento.supervisores, 'nome_completo')}
           </DadoCard>
         </ZonaCorpo>

@@ -7,7 +7,7 @@ import Card from '@/components/ui/Card'
 import Field from '@/components/ui/Field'
 import Icon from '@/components/ui/Icon'
 import Input from '@/components/ui/Input'
-import Modal from '@/components/ui/Modal'
+import Modal, { ModalRodape } from '@/components/ui/Modal'
 import { useToast } from '@/components/ui/toast-context'
 import { PATHS } from '@/app/paths'
 import { useSession } from '@/app/session/session-context'
@@ -248,14 +248,14 @@ function EditarPerfil({ user, onClose }) {
             </p>
           </div>
         </div>
-        <div className="flex justify-end gap-2 border-t border-[#eae4ee] pt-3">
+        <ModalRodape>
           <Button variant="secondary" onClick={onClose}>
             Cancelar
           </Button>
           <Button type="submit" loading={atualizar.isPending}>
             Salvar alterações
           </Button>
-        </div>
+        </ModalRodape>
       </form>
     </Modal>
   )

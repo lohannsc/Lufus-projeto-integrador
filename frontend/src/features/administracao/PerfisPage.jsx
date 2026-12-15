@@ -346,7 +346,7 @@ function Modulo({ modulo, marcadas, abertoInicial, bloqueado, exclusivoDeOutro, 
   return (
     <section
       aria-label={modulo.nome}
-      className="overflow-hidden rounded-md border border-light-outline-variant"
+      className="overflow-hidden rounded-md border border-[#eae4ee]"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 bg-light-surface-container-low px-gutter-md py-gutter-sm">
         <button
@@ -358,9 +358,7 @@ function Modulo({ modulo, marcadas, abertoInicial, bloqueado, exclusivoDeOutro, 
         >
           <Icon name={aberto ? 'expand_more' : 'chevron_right'} size={20} />
           {modulo.nome}
-          <Badge tone={total ? 'primary' : 'neutral'} className="tabular-nums">
-            {`${total} de ${codigos.length}`}
-          </Badge>
+          <Badge tone={total ? 'primary' : 'neutral'}>{`${total} de ${codigos.length}`}</Badge>
         </button>
         {!bloqueado && (
           <Checkbox

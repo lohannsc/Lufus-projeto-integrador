@@ -221,7 +221,7 @@ export function MetadadosDemanda({ demanda }) {
           valor: <StatusBadge type="prioridade" value={demanda.prioridade.nome} />,
         },
         { rotulo: 'Equipe', valor: demanda.equipe.nome },
-        { rotulo: 'Atendente', valor: demanda.responsavel?.nome_completo ?? 'Não atribuído' },
+        { rotulo: 'Atendente', valor: demanda.responsavel?.nome_completo ?? 'Sem responsável' },
         { rotulo: 'Vencimento', mono: true, valor: dataHora(demanda.sla.vencimento) },
       ]}
     />
@@ -446,7 +446,7 @@ function CorpoEmAtendimento({ demanda }) {
             </LinhaResumo>
             <LinhaResumo label="Solicitante">{demanda.ticket.nome_solicitante}</LinhaResumo>
             <LinhaResumo label="Atendente">
-              {demanda.responsavel?.nome_completo ?? 'Não atribuído'}
+              {demanda.responsavel?.nome_completo ?? 'Sem responsável'}
             </LinhaResumo>
             <LinhaResumo label="Serviço">
               {demanda.servico?.nome ?? demanda.subcategoria.nome}

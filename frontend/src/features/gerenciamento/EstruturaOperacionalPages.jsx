@@ -62,7 +62,7 @@ function Departamentos({ user }) {
                   <TH>Departamento</TH>
                   <TH>Equipes vinculadas</TH>
                   <TH>Usuários vinculados</TH>
-                  <TH>Supervisão</TH>
+                  <TH>Supervisor de departamento</TH>
                   <TH>Status</TH>
                 </tr>
               </THead>

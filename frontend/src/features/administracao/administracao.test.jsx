@@ -54,55 +54,54 @@ afterEach(() => {
 })
 
 describe('Acesso', () => {
-  it('Início reúne as duas frentes e leva às seis páginas', async () => {
+  const navegacoes = () =>
+    screen.getAllByRole('navigation').map((n) => n.getAttribute('aria-label'))
+
+  it('Início mostra os indicadores, sem repetir o Menu rápido', async () => {
     const router = abrirComo(U.renata)
     await heading('Administração')
-    const estrutura = await screen.findByRole('navigation', {
-      name: 'Estrutura Organizacional e Contas',
-    })
-    const configuracoes = screen.getByRole('navigation', { name: 'Configurações Administrativas' })
-    const destinos = (nav) =>
-      within(nav)
-        .getAllByRole('link')
-        .map((l) => l.getAttribute('href'))
-    expect(destinos(estrutura)).toEqual([
-      '/administracao/usuarios',
-      '/administracao/departamentos',
-      '/administracao/equipes',
-    ])
-    expect(destinos(configuracoes)).toEqual([
-      '/administracao/perfis',
-      '/administracao/status',
-      '/administracao/auditoria',
-    ])
-    fireEvent.click(within(configuracoes).getByRole('link', { name: /Perfis de Acesso/ }))
+    expect(await screen.findByRole('region', { name: 'Indicadores da Administração' })).toBeTruthy()
+    expect(navegacoes()).not.toContain('Menu rápido')
+    fireEvent.click(screen.getByRole('link', { name: 'Sistema' }))
     expect(await heading('Administração — Perfis de Acesso')).toBeTruthy()
     expect(router.state.location.pathname).toBe('/administracao/perfis')
   })
 
-  it('a navegação interna tem as frentes e as páginas da frente aberta', async () => {
+  it('uma linha de abas no topo e o Menu rápido com as páginas da frente aberta', async () => {
     abrirComo(U.renata, '/administracao/usuarios')
     await heading('Administração — Usuários')
-    const rotulos = (nome) =>
-      within(screen.getByRole('navigation', { name: nome }))
-        .getAllByRole('link')
-        .map((l) => l.lastChild.textContent)
-    expect(rotulos('Seções da Administração')).toEqual([
+    const abas = within(screen.getByRole('navigation', { name: 'Seções da Administração' }))
+    expect(abas.getAllByRole('link').map((l) => l.lastChild.textContent)).toEqual([
       'Início',
-      'Estrutura Organizacional e Contas',
-      'Configurações Administrativas',
+      'Operação',
+      'Sistema',
     ])
-    expect(rotulos('Páginas: Estrutura Organizacional e Contas')).toEqual([
-      'Usuários',
-      'Departamentos',
-      'Equipes',
+    const menu = () =>
+      within(screen.getByRole('navigation', { name: 'Menu rápido' })).getAllByRole('link')
+    const destinos = () => menu().map((l) => l.getAttribute('href'))
+    const atual = () => menu().filter((l) => l.getAttribute('aria-current') === 'page')
+    expect(destinos()).toEqual([
+      '/administracao/usuarios',
+      '/administracao/departamentos',
+      '/administracao/equipes',
     ])
-    fireEvent.click(screen.getByRole('link', { name: 'Configurações Administrativas' }))
+    expect(atual()).toEqual([menu()[0]])
+    // Acima do card principal da página.
+    const principal = await regiao('Usuários')
+    expect(
+      menu()[0].compareDocumentPosition(principal) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+
+    fireEvent.click(menu()[1])
+    await heading('Administração — Departamentos')
+    expect(atual()).toEqual([menu()[1]])
+
+    fireEvent.click(screen.getByRole('link', { name: 'Sistema' }))
     await heading('Administração — Perfis de Acesso')
-    expect(rotulos('Páginas: Configurações Administrativas')).toEqual([
-      'Perfis de Acesso',
-      'Status de Atendimento',
-      'Auditoria e Registros',
+    expect(destinos()).toEqual([
+      '/administracao/perfis',
+      '/administracao/status',
+      '/administracao/auditoria',
     ])
   })
 
@@ -210,35 +209,105 @@ describe('Usuários', () => {
 })
 
 describe('Usuários — administração de contas (IS-11)', () => {
-  it('Novo usuário cria a conta com nomeSobrenomeNNN e a lista na tabela', async () => {
+  const abrirNovo = async () => {
     abrirComo(U.renata, '/administracao/usuarios')
     const tabela = within(await regiao('Usuários')).getByRole('table')
-    const total = linhas(tabela).length
     fireEvent.click(screen.getByRole('button', { name: 'Novo usuário' }))
     const dialogo = await screen.findByRole('dialog', { name: 'Novo usuário' })
-    fireEvent.click(within(dialogo).getByRole('button', { name: 'Criar usuário' }))
-    expect(within(dialogo).getByText('Informe o nome completo.')).toBeTruthy()
-    fireEvent.change(campo(dialogo, 'Nome completo'), { target: { value: 'Júlia Araújo' } })
-    expect(within(dialogo).getByText('juliaAraujoNNN')).toBeTruthy()
-    fireEvent.change(campo(dialogo, 'E-mail'), { target: { value: 'julia.araujo@empresa.com.br' } })
-    fireEvent.click(within(dialogo).getByRole('button', { name: 'Criar usuário' }))
+    const perfil = campo(dialogo, 'Perfil de Acesso')
+    await waitFor(() => expect(within(perfil).getAllByRole('option')).toHaveLength(6))
+    const cadastrar = () =>
+      fireEvent.click(within(dialogo).getByRole('button', { name: 'Cadastrar usuário' }))
+    const preencher = (rotulo, value) =>
+      fireEvent.change(campo(dialogo, rotulo), { target: { value } })
+    return { tabela, dialogo, perfil, cadastrar, preencher }
+  }
+
+  it('Novo usuário: campos do modal, sem função, Departamento nem Equipe', async () => {
+    const { dialogo, perfil } = await abrirNovo()
     expect(
-      await screen.findByText('Conta de Júlia Araújo criada (usuário juliaAraujo013).'),
-    ).toBeTruthy()
-    await waitFor(() => expect(linhas(tabela)).toHaveLength(total + 1))
-    const nova = linhas(tabela).find((l) => l.textContent.includes('Júlia Araújo'))
-    expect(nova.textContent).toContain('Não alocado')
+      within(perfil)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual([
+      'Selecione o perfil',
+      'Administrador',
+      'Gerente',
+      'Supervisor',
+      'Atendente Técnico',
+      'Atendente de Triagem',
+    ])
+    expect(within(dialogo).getAllByRole('combobox')).toHaveLength(1)
+    expect(campo(dialogo, 'Login / Nome de usuário').readOnly).toBe(true)
+    expect(dialogo.textContent).toContain('nunca é reutilizada')
+    expect(dialogo.textContent).toContain('é feita depois, pelo Gerente')
   })
 
-  it('cadastro com e-mail em uso mostra a recusa da API', async () => {
+  it('Novo usuário não oferece perfil de acesso inativo', async () => {
+    getDb().perfisAcesso.find((p) => p.codigo === 'supervisor').ativo = false
     abrirComo(U.renata, '/administracao/usuarios')
     fireEvent.click(await screen.findByRole('button', { name: 'Novo usuário' }))
     const dialogo = await screen.findByRole('dialog', { name: 'Novo usuário' })
-    fireEvent.change(campo(dialogo, 'Nome completo'), { target: { value: 'Camila Duarte' } })
-    fireEvent.change(campo(dialogo, 'E-mail'), {
-      target: { value: 'camila.duarte@empresa.com.br' },
-    })
-    fireEvent.click(within(dialogo).getByRole('button', { name: 'Criar usuário' }))
+    const perfil = campo(dialogo, 'Perfil de Acesso')
+    await waitFor(() => expect(within(perfil).getAllByRole('option')).toHaveLength(5))
+    expect(within(perfil).queryByRole('option', { name: 'Supervisor' })).toBeNull()
+  })
+
+  it('Novo usuário valida os obrigatórios e o formato do e-mail, sem gravar', async () => {
+    const total = getDb().usuarios.length
+    const { dialogo, cadastrar, preencher } = await abrirNovo()
+    cadastrar()
+    for (const erro of [
+      'Informe o nome completo.',
+      'Informe o e-mail.',
+      'Selecione o perfil de acesso.',
+    ]) {
+      expect(within(dialogo).getByText(erro)).toBeTruthy()
+    }
+    preencher('E-mail institucional', 'julia.araujo')
+    cadastrar()
+    expect(within(dialogo).getByText('Informe um e-mail válido.')).toBeTruthy()
+    expect(getDb().usuarios).toHaveLength(total)
+  })
+
+  it('Novo usuário: prévia do login em tempo real, gravação, Auditoria e aviso', async () => {
+    const { tabela, dialogo, cadastrar, preencher } = await abrirNovo()
+    const total = linhas(tabela).length
+    const login = campo(dialogo, 'Login / Nome de usuário')
+    preencher('Nome completo', 'Júlia')
+    expect(login.value).toBe('')
+    preencher('Nome completo', 'Júlia Araújo')
+    expect(login.value).toBe('juliaAraujo013')
+    preencher('Nome completo', 'Júlia Araújo de Sá')
+    expect(login.value).toBe('juliaSa013')
+    preencher('E-mail institucional', 'julia.sa@empresa.com.br')
+    preencher('Perfil de Acesso', '4')
+    cadastrar()
+    expect(
+      await screen.findByText('Conta de Júlia Araújo de Sá criada (usuário juliaSa013).'),
+    ).toBeTruthy()
+    await waitFor(() => expect(linhas(tabela)).toHaveLength(total + 1))
+    const nova = linhas(tabela).find((l) => l.textContent.includes('Júlia Araújo de Sá'))
+    expect(nova.textContent).toContain('Atendente Técnico')
+    expect(nova.textContent).toContain('Não alocado')
+    const db = getDb()
+    const criada = db.usuarios.find((u) => u.username === 'juliaSa013')
+    expect(criada).toMatchObject({ ids_perfil_acesso: [4], id_funcao_operacional: null })
+    expect(
+      db.eventos.some(
+        (e) =>
+          e.tipo === 'USUARIO_CADASTRADO' &&
+          e.descricao === 'Conta de Júlia Araújo de Sá cadastrada',
+      ),
+    ).toBe(true)
+  })
+
+  it('cadastro com e-mail em uso mostra a recusa da API', async () => {
+    const { dialogo, cadastrar, preencher } = await abrirNovo()
+    preencher('Nome completo', 'Camila Duarte')
+    preencher('E-mail institucional', 'camila.duarte@empresa.com.br')
+    preencher('Perfil de Acesso', '4')
+    cadastrar()
     expect(await within(dialogo).findByText('Já existe uma conta com este e-mail.')).toBeTruthy()
   })
 
@@ -296,33 +365,20 @@ describe('Usuários — administração de contas (IS-11)', () => {
     expect(dados.textContent).toContain('beatrizCosta006')
   })
 
-  it('Novo usuário com perfis acumulados (Administrador + Gerente) fica Não alocado (P-01, M-17)', async () => {
-    abrirComo(U.renata, '/administracao/usuarios')
-    const tabela = within(await regiao('Usuários')).getByRole('table')
-    fireEvent.click(screen.getByRole('button', { name: 'Novo usuário' }))
-    const dialogo = await screen.findByRole('dialog', { name: 'Novo usuário' })
+  it('edição acumula perfis (Administrador + Gerente) e a conta segue Não alocada (P-01, M-17)', async () => {
+    abrirComo(U.renata, `/administracao/usuarios/${U.beatriz}`)
+    fireEvent.click(await screen.findByRole('button', { name: 'Editar dados cadastrais' }))
+    const dialogo = await screen.findByRole('dialog', { name: 'Editar dados cadastrais' })
     const perfis = within(dialogo).getByRole('group', { name: 'Perfis de acesso (opcional)' })
-    // Nenhum perfil marcado por padrão.
-    await waitFor(() => expect(within(perfis).getAllByRole('checkbox')).toHaveLength(5))
-    expect(
-      within(perfis)
-        .getAllByRole('checkbox')
-        .some((c) => c.checked),
-    ).toBe(false)
+    fireEvent.click(await within(perfis).findByRole('checkbox', { name: 'Atendente Técnico' }))
     fireEvent.click(within(perfis).getByRole('checkbox', { name: 'Administrador' }))
     fireEvent.click(within(perfis).getByRole('checkbox', { name: 'Gerente' }))
-    fireEvent.change(campo(dialogo, 'Nome completo'), { target: { value: 'Otávio Prado' } })
-    fireEvent.change(campo(dialogo, 'E-mail'), { target: { value: 'otavio.prado@empresa.com.br' } })
-    fireEvent.click(within(dialogo).getByRole('button', { name: 'Criar usuário' }))
-    expect(await screen.findByText(/Conta de Otávio Prado criada/)).toBeTruthy()
-    const criada = getDb().usuarios.find((u) => u.email === 'otavio.prado@empresa.com.br')
-    expect(criada).toMatchObject({ ids_perfil_acesso: [1, 2], id_funcao_operacional: null })
-    await waitFor(() =>
-      expect(linhas(tabela).some((l) => l.textContent.includes('Otávio Prado'))).toBe(true),
-    )
-    const linha = linhas(tabela).find((l) => l.textContent.includes('Otávio Prado'))
-    expect(linha.textContent).toContain('Administrador, Gerente')
-    expect(linha.textContent).toContain('Não alocado')
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Salvar' }))
+    expect(await screen.findByText('Dados cadastrais atualizados.')).toBeTruthy()
+    expect(getDb().usuarios.find((u) => u.id_usuario === U.beatriz)).toMatchObject({
+      ids_perfil_acesso: [1, 2],
+      id_funcao_operacional: null,
+    })
   })
 
   it('edição troca os perfis (inclusive para nenhum) sem mudar a função', async () => {
@@ -567,11 +623,11 @@ describe('Perfis de acesso', () => {
     const matriz = await regiao('Permissões do perfil Auditor externo')
     expect(within(matriz).getByText('Personalizado')).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('link', { name: 'Estrutura Organizacional e Contas' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Operação' }))
     await regiao('Usuários')
     clicar('Novo usuário')
     dialogo = await screen.findByRole('dialog', { name: 'Novo usuário' })
-    expect(await within(dialogo).findByRole('checkbox', { name: 'Auditor externo' })).toBeTruthy()
+    expect(await within(dialogo).findByRole('option', { name: 'Auditor externo' })).toBeTruthy()
   })
 
   it('o endereço antigo das permissões abre o perfil; perfil inexistente avisa', async () => {
@@ -657,7 +713,7 @@ describe('Status e Auditoria', () => {
     expect(within(detalhes).queryByRole('button', { name: /editar|excluir/i })).toBeNull()
     clicar('Fechar detalhes', within(detalhes))
 
-    const abas = screen.getByRole('navigation', { name: 'Tipos de registro' })
+    const abas = screen.getByRole('group', { name: 'Tipos de registro' })
     clicar('Auditoria Operacional', within(abas))
     lista = await regiao('Eventos de auditoria')
     await waitFor(() => expect(lista.textContent).toContain(`${operacionais} eventos encontrados`))

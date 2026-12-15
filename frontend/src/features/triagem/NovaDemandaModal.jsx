@@ -2,7 +2,7 @@ import { useState } from 'react'
 import Button from '@/components/ui/Button'
 import Field from '@/components/ui/Field'
 import Input from '@/components/ui/Input'
-import Modal from '@/components/ui/Modal'
+import Modal, { ModalRodape } from '@/components/ui/Modal'
 import Select from '@/components/ui/Select'
 import Spinner from '@/components/ui/Spinner'
 import Textarea from '@/components/ui/Textarea'
@@ -338,7 +338,7 @@ function Formulario({
       </section>
 
       <ErroOperacao error={criar.error} />
-      <div className="flex flex-wrap items-center justify-end gap-2">
+      <ModalRodape>
         <Button variant="secondary" onClick={onClose} disabled={criar.isPending}>
           Cancelar
         </Button>
@@ -359,7 +359,7 @@ function Formulario({
         >
           Criar e encaminhar
         </Button>
-      </div>
+      </ModalRodape>
     </form>
   )
 }

@@ -138,7 +138,7 @@ function ResumoFila({ equipe, demandas }) {
           <Contador rotulo="Aguardando na fila" valor={aguardando} />
           <Contador rotulo="Em atendimento" valor={comStatus(demandas, 'em-atendimento').length} />
           <Contador rotulo="Em revisão" valor={comStatus(demandas, 'em-revisao').length} />
-          <Contador rotulo="Não atribuídas" valor={semResponsavel(demandas).length} />
+          <Contador rotulo="Sem responsável" valor={semResponsavel(demandas).length} />
           <Contador rotulo="SLA vencido" valor={vencidas} alerta={vencidas > 0} />
         </dl>
       </Card>
@@ -194,7 +194,7 @@ function Contador({ rotulo, valor, alerta = false }) {
       <dt className="font-body text-body-sm text-light-on-surface-variant">{rotulo}</dt>
       <dd
         className={cn(
-          'font-label text-label-md font-semibold tabular-nums',
+          'font-label text-label-md font-semibold',
           alerta ? 'text-light-error' : 'text-light-on-surface',
         )}
       >
@@ -225,7 +225,7 @@ function Ocupacao({ demandas, limite }) {
           {linhas.map(([nome, total]) => (
             <li key={nome} className="flex items-center justify-between gap-2 py-1.5">
               <span className="font-body text-body-sm text-light-on-surface">{nome}</span>
-              <span className="font-label text-label-md text-light-on-surface tabular-nums">
+              <span className="font-label text-label-md text-light-on-surface">
                 {limite == null ? total : `${total} / ${limite}`}
               </span>
             </li>

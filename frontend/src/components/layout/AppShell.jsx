@@ -47,7 +47,7 @@ export default function AppShell() {
   const handle = useMatches().findLast((match) => match.handle?.title)?.handle ?? {}
   const title = typeof handle.title === 'function' ? handle.title(user) : handle.title
   const subtitle = typeof handle.subtitle === 'function' ? handle.subtitle(user) : handle.subtitle
-  // Opcionais: texto da barra superior e da aba quando diferem do título (ex.: Visão Geral).
+  // Opcionais: texto da barra superior e da aba quando diferem do título (ex.: Fila da equipe).
   const localizacao =
     typeof handle.localizacao === 'function' ? handle.localizacao(user) : handle.localizacao
   const tituloDocumento = handle.tituloDocumento ?? title
@@ -56,11 +56,10 @@ export default function AppShell() {
   // Área do menu em que a página está, para a localização no cabeçalho.
   const itemAtivo = [...MAIN_NAV, ...RECURSOS_NAV].find((item) => isNavItemActive(item, pathname))
   const area = itemAtivo?.label
-  // Entrada do módulo: sem trilha na barra superior. A Visão Geral mantém a sua,
-  // que informa o papel do usuário (o título é a saudação).
-  const raiz = pathname !== PATHS.visaoGeral && pathname === (itemAtivo?.base ?? itemAtivo?.to)
+  // Entrada do módulo (inclusive a Visão Geral, com a saudação): sem trilha na barra superior.
+  const raiz = pathname === (itemAtivo?.base ?? itemAtivo?.to)
 
-  // Detalhes (cabeçalho com dados) e saudações: o H1 abre o conteúdo, e a barra
+  // Detalhes (cabeçalho com dados) e Fila da equipe (saudação): o H1 abre o conteúdo, e a barra
   // superior mostra a trilha. Nas demais páginas o H1 fica na própria barra.
   const tituloNoConteudo = Boolean(handle.Cabecalho || handle.localizacao)
 

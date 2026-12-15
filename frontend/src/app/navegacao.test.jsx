@@ -514,13 +514,29 @@ describe('trilha da barra superior', () => {
       'Gerenciamento — Departamentos',
       ['Gerenciamento', 'Departamentos'],
     ],
-    [U.helena, '/', /^Oi, /, ['Visão Geral', 'Gerente']],
-    [U.camila, '/', /^Oi, /, ['Visão Geral', 'Atendente']],
   ])('usuário %i em %s: dois níveis', async (id, path, titulo, niveis) => {
     entrarComo(id)
     renderApp(path)
     await heading(titulo)
     expect([trilha().firstChild.textContent, trilha().lastChild.textContent]).toEqual(niveis)
+  })
+
+  it.each([
+    [U.renata, 'Oi, Renata Almeida', /^Administrador · /],
+    [U.helena, 'Oi, Helena Oliveira', /^Gerente · /],
+    [U.bruno, 'Oi, Bruno Santos', /^Supervisor.* · /],
+    [U.lucas, 'Oi, Lucas Ferreira', /^Atendente.* · /],
+    [U.paulo, 'Oi, Paulo Henrique', /^Atendente · Suas demandas atribuídas/],
+    [U.beatriz, 'Oi, Beatriz Costa', /Acompanhe o status da sua conta/],
+  ])('usuário %i na Visão Geral: saudação na barra, sem trilha', async (id, saudacao, apoio) => {
+    entrarComo(id)
+    renderApp('/')
+    const h1 = await heading(saudacao)
+    const [barra] = screen.getAllByRole('banner') // os cards do conteúdo também têm <header>
+    expect(barra.contains(h1)).toBe(true)
+    expect(within(barra).getByText(apoio)).toBeTruthy()
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(trilha()).toBeNull()
   })
 
   it('detalhes do Ticket mostram o código', async () => {

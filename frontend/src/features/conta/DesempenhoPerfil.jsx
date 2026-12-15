@@ -125,7 +125,7 @@ function DesenvolvimentoMensal({ meses }) {
               <span className="font-label text-label-md font-semibold text-light-on-surface">
                 {mes.nome}
               </span>
-              <span className="font-body text-label-sm text-light-on-surface-variant tabular-nums">
+              <span className="font-body text-label-sm text-light-on-surface-variant">
                 {`${plural(mes.total, 'atendida')} · SLA ${mes.sla == null ? SEM_DADOS : `${mes.sla}%`}`}
               </span>
             </span>
@@ -518,7 +518,7 @@ function DemandasAtendidas({ demandas, variacao }) {
           <p className="font-headline text-headline-lg font-bold text-light-on-surface tabular-nums">
             {lista.length}
           </p>
-          <p className="font-label text-label-md text-light-on-surface-variant tabular-nums">
+          <p className="font-label text-label-md text-light-on-surface-variant">
             SLA {textoPercentual(sla)}
           </p>
         </div>
@@ -559,7 +559,7 @@ function EstatisticasServicos({ demandas }) {
       </div>
       <Link
         to="?aba=estatisticas"
-        className="flex h-10 shrink-0 items-center justify-center rounded-full bg-lufus-offwhite px-[18px] font-label text-label-md font-semibold text-lufus-plum hover:bg-white focus-visible:ring-2 focus-visible:ring-lufus-turquoise focus-visible:outline-none"
+        className="flex h-10 shrink-0 items-center justify-center rounded-full bg-lufus-offwhite px-[18px] font-label text-label-md font-semibold whitespace-nowrap text-lufus-plum hover:bg-white focus-visible:ring-2 focus-visible:ring-lufus-turquoise focus-visible:outline-none"
       >
         Ver estatísticas completas
       </Link>
@@ -574,7 +574,7 @@ function ItemEscuro({ icon, rotulo, children }) {
         <Icon name={icon} size={16} className="shrink-0 text-lufus-turquoise" />
         <span className="truncate">{rotulo}</span>
       </span>
-      <span className="font-label text-label-sm font-semibold tabular-nums">{children}</span>
+      <span className="font-label text-label-sm font-semibold">{children}</span>
     </li>
   )
 }

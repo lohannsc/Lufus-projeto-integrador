@@ -4,7 +4,7 @@ import Button from '@/components/ui/Button'
 import Checkbox from '@/components/ui/Checkbox'
 import Icon from '@/components/ui/Icon'
 import Input from '@/components/ui/Input'
-import Modal from '@/components/ui/Modal'
+import Modal, { ModalRodape } from '@/components/ui/Modal'
 import Select from '@/components/ui/Select'
 import Spinner from '@/components/ui/Spinner'
 import {
@@ -251,14 +251,14 @@ function FormularioServico({ demanda, catalogo, itensDoRegistro, onClose }) {
         </p>
       )}
       <ErroOperacao error={adicionar.error ?? marcar.error} />
-      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#eae4ee] pt-gutter-md">
+      <ModalRodape>
         <Button variant="secondary" onClick={onClose} disabled={adicionar.isPending}>
           Cancelar
         </Button>
         <Button type="submit" loading={adicionar.isPending || marcar.isPending}>
           Adicionar serviço
         </Button>
-      </div>
+      </ModalRodape>
     </form>
   )
 }

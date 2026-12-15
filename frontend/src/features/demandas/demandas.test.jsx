@@ -258,7 +258,7 @@ describe('Fila Geral da Equipe', () => {
       true,
     )
     expect(within(resumo).getByRole('heading', { name: 'Resumo da fila' })).toBeTruthy()
-    expect(resumo.textContent).toContain('Não atribuídas')
+    expect(resumo.textContent).toContain('Sem responsável')
     expect(resumo.textContent).toContain('SLA da fila')
 
     // Card compacto: faixa do atendente (ou cinza sem atendente), título, ticket,
@@ -303,7 +303,9 @@ describe('Fila Geral da Equipe', () => {
 
     // Checklist (mesmo componente dos Detalhes) na coluna direita, sempre visível
     // (coluna "Serviços realizados"), com o registro da responsável atual editável.
-    const checklist = await within(emAtendimento).findByRole('region', { name: 'Checklist' })
+    const checklist = await within(emAtendimento).findByRole('region', {
+      name: 'Serviços realizados',
+    })
     expect(checklist.parentElement.contains(informacoes)).toBe(true)
     expect(within(checklist).getByRole('heading', { name: 'Serviços realizados' })).toBeTruthy()
     expect(within(checklist).getByRole('group', { name: 'Meu registro' })).toBeTruthy()
@@ -475,7 +477,7 @@ describe('Detalhes da Demanda', () => {
     const sla = await screen.findByRole('region', { name: 'SLA em horas úteis' })
     expect(sla.textContent).toContain('não é reiniciado')
 
-    const checklist = screen.getByRole('region', { name: 'Checklist' })
+    const checklist = screen.getByRole('region', { name: 'Serviços realizados' })
     const meu = within(checklist).getByRole('group', { name: 'Meu registro' })
     expect(within(meu).getByText('Registro atual')).toBeTruthy()
     // Modal "Adicionar Serviço Realizado": busca no Catálogo e inclusão no próprio registro.
@@ -521,7 +523,7 @@ describe('Detalhes da Demanda', () => {
 
   it('Checklist: marca, exclui com Desfazer e cadastra novo serviço pelos modais', async () => {
     abrirComo(U.camila, demandaPath(7811))
-    const checklist = await screen.findByRole('region', { name: 'Checklist' })
+    const checklist = await screen.findByRole('region', { name: 'Serviços realizados' })
     const meu = within(checklist).getByRole('group', { name: 'Meu registro' })
 
     // Marcador visual, sem texto de status.
@@ -575,7 +577,7 @@ describe('Detalhes da Demanda', () => {
 
   it('Checklist: registros anteriores e a Gestão apenas visualizam', async () => {
     abrirComo(U.helena, demandaPath(7811))
-    const checklist = await screen.findByRole('region', { name: 'Checklist' })
+    const checklist = await screen.findByRole('region', { name: 'Serviços realizados' })
     const registro = within(checklist).getByRole('group', { name: 'Registro de Camila Duarte' })
     expect(within(registro).getByText('Registro atual')).toBeTruthy()
     expect(within(checklist).queryByRole('checkbox')).toBeNull()
@@ -588,7 +590,7 @@ describe('Detalhes da Demanda', () => {
 
   it('Checklist: registro do responsável anterior fica Somente leitura', async () => {
     abrirComo(U.bruno, demandaPath(7802))
-    const checklist = await screen.findByRole('region', { name: 'Checklist' })
+    const checklist = await screen.findByRole('region', { name: 'Serviços realizados' })
     const anterior = within(checklist).getByRole('group', { name: 'Registro de Camila Duarte' })
     expect(within(anterior).getByText('Somente leitura')).toBeTruthy()
     expect(within(anterior).queryByRole('checkbox')).toBeNull()

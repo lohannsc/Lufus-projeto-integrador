@@ -3,7 +3,8 @@ import Button from '@/components/ui/Button'
 import Checkbox from '@/components/ui/Checkbox'
 import Field from '@/components/ui/Field'
 import Input from '@/components/ui/Input'
-import Modal from '@/components/ui/Modal'
+import Select from '@/components/ui/Select'
+import Modal, { ModalRodape } from '@/components/ui/Modal'
 import { useToast } from '@/components/ui/toast-context'
 import {
   useCriarUsuario,
@@ -12,8 +13,9 @@ import {
   useReativarUsuario,
   useReferencias,
 } from '@/services/queries'
+import { Nota } from '@/features/gerenciamento/componentes'
 import { ErroOperacao } from '@/features/triagem/componentes'
-import { previaUsername } from './regras'
+import { proximoUsername } from '@/lib/username'
 
 /*
  * Administração de usuários (IS-11): cadastro, edição básica, inativação e
@@ -22,11 +24,10 @@ import { previaUsername } from './regras'
  * API (src/mocks/domain/usuarios.js); a interface só coleta os dados e exibe o
  * retorno, inclusive as recusas.
  *
- * - O cadastro pede nome completo e e-mail (D-15) e, opcionalmente, zero, um
- *   ou vários perfis de acesso (P-01, M-17). A função operacional é
- *   independente dos perfis (M-16) e fica a cargo do Gerente: a conta começa
- *   Não alocada.
- * - Edição: nome completo, e-mail e perfis de acesso. O nome de usuário não muda.
+ * - O cadastro pede nome completo, e-mail institucional (D-15) e um perfil de
+ *   acesso, obrigatório (15/12/2026). A função operacional é independente do
+ *   perfil (M-16) e fica a cargo do Gerente: a conta começa Não alocada.
+ * - Edição: nome completo, e-mail e perfis de acesso (0..N, acumuláveis; P-01, M-17). O nome de usuário não muda.
  */
 
 /** Perfis de acesso opcionais (0..N), inclusive acumulados. */
@@ -57,7 +58,7 @@ function CamposPerfis({ selecionados, alternar }) {
   )
 }
 
-function CamposConta({ dados, erros, alterar }) {
+function CamposConta({ dados, erros, alterar, children }) {
   return (
     <>
       <Field label="Nome completo" required error={erros.nome_completo}>
@@ -72,7 +73,8 @@ function CamposConta({ dados, erros, alterar }) {
           />
         )}
       </Field>
-      <Field label="E-mail" required error={erros.email}>
+      {children}
+      <Field label="E-mail institucional" required error={erros.email}>
         {({ id, describedBy, invalid }) => (
           <Input
             id={id}
@@ -89,8 +91,10 @@ function CamposConta({ dados, erros, alterar }) {
   )
 }
 
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
 /** Validação mínima de preenchimento; as demais regras são da API. */
-function useFormConta(inicial) {
+function useFormConta(inicial, { perfilObrigatorio = false } = {}) {
   const [dados, setDados] = useState(inicial)
   const [erros, setErros] = useState({})
   return {
@@ -110,7 +114,11 @@ function useFormConta(inicial) {
     validar: () => {
       const faltando = {
         nome_completo: !dados.nome_completo.trim() && 'Informe o nome completo.',
-        email: !dados.email.trim() && 'Informe o e-mail.',
+        email: !dados.email.trim()
+          ? 'Informe o e-mail.'
+          : !EMAIL.test(dados.email.trim()) && 'Informe um e-mail válido.',
+        ids_perfil_acesso:
+          perfilObrigatorio && !dados.ids_perfil_acesso.length && 'Selecione o perfil de acesso.',
       }
       const encontrados = Object.fromEntries(Object.entries(faltando).filter(([, v]) => v))
       setErros(encontrados)
@@ -121,36 +129,80 @@ function useFormConta(inicial) {
 
 function Rodape({ onClose, pending, rotulo }) {
   return (
-    <div className="flex flex-wrap items-center justify-end gap-2">
+    <ModalRodape>
       <Button variant="secondary" onClick={onClose} disabled={pending}>
         Cancelar
       </Button>
       <Button type="submit" loading={pending}>
         {rotulo}
       </Button>
-    </div>
+    </ModalRodape>
   )
 }
 
-/** Nome de usuário gerado pelo sistema; o número final é definido na criação. */
-function PreviaUsername({ nome }) {
-  const previa = previaUsername(nome)
+/** Login gerado pelo sistema, somente leitura; o número é confirmado na criação. */
+function PreviaLogin({ nome, usuarios }) {
   return (
-    <div className="flex flex-col gap-1 rounded-sm border border-light-outline-variant bg-light-surface-container-low px-4 py-2.5">
-      <span className="font-label text-label-sm text-light-on-surface-variant">
-        Nome de usuário (gerado automaticamente)
-      </span>
-      <output className="font-label text-label-md text-light-on-surface">
-        {previa ?? 'Informe nome e sobrenome'}
-      </output>
+    <Field
+      label="Login / Nome de usuário"
+      hint="Gerado automaticamente (nomeSobrenomeNNN). A numeração é sequencial e nunca é reutilizada."
+    >
+      {({ id, describedBy }) => (
+        <Input
+          id={id}
+          readOnly
+          tabIndex={-1}
+          aria-describedby={describedBy}
+          value={proximoUsername(usuarios, nome) ?? ''}
+          placeholder="Informe nome e sobrenome"
+        />
+      )}
+    </Field>
+  )
+}
+
+/** Perfil de acesso do cadastro: um, entre os perfis ativos do sistema. */
+function CampoPerfil({ dados, erros, alterar }) {
+  const referencias = useReferencias()
+  const perfis = (referencias.data?.perfis_acesso ?? []).filter((p) => p.ativo !== false)
+  return (
+    <div className="flex flex-col gap-gutter-sm">
+      <Field label="Perfil de Acesso" required error={erros.ids_perfil_acesso}>
+        {({ id, describedBy, invalid }) => (
+          <Select
+            id={id}
+            aria-describedby={describedBy}
+            invalid={invalid}
+            value={dados.ids_perfil_acesso[0] ?? ''}
+            onChange={(event) =>
+              alterar('ids_perfil_acesso', event.target.value ? [Number(event.target.value)] : [])
+            }
+          >
+            <option value="">Selecione o perfil</option>
+            {perfis.map((perfil) => (
+              <option key={perfil.id_perfil_acesso} value={perfil.id_perfil_acesso}>
+                {perfil.nome}
+              </option>
+            ))}
+          </Select>
+        )}
+      </Field>
+      <ErroOperacao error={referencias.error} />
+      <Nota>
+        A conta começa Não alocada. A alocação operacional (função, Departamento e Equipe) é feita
+        depois, pelo Gerente, em Gerenciamento.
+      </Nota>
     </div>
   )
 }
 
-export function NovoUsuarioModal({ onClose }) {
+export function NovoUsuarioModal({ usuarios, onClose }) {
   const toast = useToast()
   const criar = useCriarUsuario()
-  const form = useFormConta({ nome_completo: '', email: '', ids_perfil_acesso: [] })
+  const form = useFormConta(
+    { nome_completo: '', email: '', ids_perfil_acesso: [] },
+    { perfilObrigatorio: true },
+  )
 
   function enviar(event) {
     event.preventDefault()
@@ -167,15 +219,17 @@ export function NovoUsuarioModal({ onClose }) {
     <Modal
       open
       onClose={onClose}
+      size="conta"
       title="Novo usuário"
-      description="O nome de usuário é gerado automaticamente (nomeSobrenomeNNN). A conta começa Não alocada; a função e a alocação são definidas pelo Gerente."
+      description="Cadastre a conta e o perfil de acesso ao sistema."
     >
       <form noValidate onSubmit={enviar} className="flex flex-col gap-gutter-lg">
-        <CamposConta {...form} />
-        <PreviaUsername nome={form.dados.nome_completo} />
-        <CamposPerfis selecionados={form.dados.ids_perfil_acesso} alternar={form.alternarPerfil} />
+        <CamposConta {...form}>
+          <PreviaLogin nome={form.dados.nome_completo} usuarios={usuarios} />
+        </CamposConta>
+        <CampoPerfil {...form} />
         <ErroOperacao error={criar.error} />
-        <Rodape onClose={onClose} pending={criar.isPending} rotulo="Criar usuário" />
+        <Rodape onClose={onClose} pending={criar.isPending} rotulo="Cadastrar usuário" />
       </form>
     </Modal>
   )
@@ -208,6 +262,7 @@ export function EditarUsuarioModal({ usuario, onClose }) {
     <Modal
       open
       onClose={onClose}
+      size="conta"
       title="Editar dados cadastrais"
       description={`Usuário ${usuario.username}: o nome de usuário não é alterado.`}
     >
@@ -256,7 +311,7 @@ export function SituacaoContaModal({ usuario, onClose }) {
             : 'A conta volta sem função operacional e sem vínculos de Departamento ou Equipe; o perfil de acesso e o nome de usuário são mantidos. A alocação é feita depois, pelo Gerente.'}
         </p>
         <ErroOperacao error={operacao.error} />
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <ModalRodape>
           <Button variant="secondary" onClick={onClose} disabled={operacao.isPending}>
             Voltar
           </Button>
@@ -267,7 +322,7 @@ export function SituacaoContaModal({ usuario, onClose }) {
           >
             {usuario.ativo ? 'Inativar conta' : 'Reativar conta'}
           </Button>
-        </div>
+        </ModalRodape>
       </div>
     </Modal>
   )

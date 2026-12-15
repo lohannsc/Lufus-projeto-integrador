@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { BrandInlineLockup } from '@/components/brand/BrandLogo'
 import EclipseCanvas from '@/components/layout/EclipseCanvas'
 import Icon from '@/components/ui/Icon'
 import { cn } from '@/lib/cn'
@@ -29,6 +30,7 @@ const eyebrowTones = {
  * - `canvas`: variação do fundo Eclipse (default | teal | amber).
  * - `frame`: variação da moldura luminosa (soft | teal | amber).
  * - `description`: frase, ou lista de frases (uma por linha).
+ * - `marca`: exibe a logo no topo do painel branco (tela 7; as demais não a exibem).
  * - `action`: elemento exibido abaixo da descrição (tela 7: voltar ao login).
  */
 export default function SystemMessage({
@@ -42,6 +44,7 @@ export default function SystemMessage({
   description,
   close,
   action,
+  marca = false,
   canvas = 'default',
   frame = 'soft',
 }) {
@@ -60,7 +63,7 @@ export default function SystemMessage({
             <div className="flex max-w-xs flex-col items-center gap-4">
               <span
                 className={cn(
-                  'font-label text-label-sm font-semibold tracking-[0.04em] uppercase',
+                  'font-label text-label-sm font-semibold uppercase',
                   eyebrowTones[eyebrowTone],
                 )}
               >
@@ -90,10 +93,8 @@ export default function SystemMessage({
               </Link>
             )}
 
-            <div
-              // Sem logomarca nem URL no painel branco: só ícone, título, texto e ação.
-              className="my-6 flex flex-col items-center gap-gutter-lg"
-            >
+            {marca && <BrandInlineLockup />}
+            <div className="my-6 flex flex-col items-center gap-gutter-lg">
               <div
                 className={cn(
                   'flex h-24 w-24 items-center justify-center rounded-full shadow-sm',

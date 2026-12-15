@@ -6,28 +6,62 @@ import { PATHS } from '@/app/paths'
  * (mocks/domain/usuarios.js e mocks/domain/administracao.js).
  */
 
-/** As duas frentes da Administração e suas páginas (Sitemap v1.1, 2ª etapa). */
+/** As duas frentes da Administração e as páginas do Menu rápido de cada uma. */
 export const FRENTES = [
   {
-    id: 'estrutura',
-    label: 'Estrutura Organizacional e Contas',
+    id: 'operacao',
+    label: 'Operação',
     icone: 'corporate_fare',
-    descricao: 'Quem acessa o Lufus e como a operação está organizada.',
     paginas: [
-      { to: PATHS.administracaoUsuarios, label: 'Usuários', icone: 'group' },
-      { to: PATHS.administracaoDepartamentos, label: 'Departamentos', icone: 'apartment' },
-      { to: PATHS.administracaoEquipes, label: 'Equipes', icone: 'groups' },
+      {
+        to: PATHS.administracaoUsuarios,
+        titulo: 'Usuários',
+        detalhe: 'Contas e perfis de acesso',
+        icon: 'manage_accounts',
+        tone: 'success',
+      },
+      {
+        to: PATHS.administracaoDepartamentos,
+        titulo: 'Departamentos',
+        detalhe: 'Estrutura da operação',
+        icon: 'corporate_fare',
+        tone: 'turquoise',
+      },
+      {
+        to: PATHS.administracaoEquipes,
+        titulo: 'Equipes',
+        detalhe: 'Equipes por departamento',
+        icon: 'groups',
+        tone: 'violet',
+      },
     ],
   },
   {
-    id: 'configuracoes',
-    label: 'Configurações Administrativas',
+    id: 'sistema',
+    label: 'Sistema',
     icone: 'settings',
-    descricao: 'O que cada perfil pode fazer, os status e a trilha de registros.',
     paginas: [
-      { to: PATHS.administracaoPerfis, label: 'Perfis de Acesso', icone: 'shield_person' },
-      { to: PATHS.administracaoStatus, label: 'Status de Atendimento', icone: 'rule' },
-      { to: PATHS.administracaoAuditoria, label: 'Auditoria e Registros', icone: 'receipt_long' },
+      {
+        to: PATHS.administracaoPerfis,
+        titulo: 'Perfis de Acesso',
+        detalhe: 'Permissões por módulo',
+        icon: 'admin_panel_settings',
+        tone: 'amber',
+      },
+      {
+        to: PATHS.administracaoStatus,
+        titulo: 'Status de Atendimento',
+        detalhe: 'Ciclo de vida de Tickets e Demandas',
+        icon: 'rule',
+        tone: 'info',
+      },
+      {
+        to: PATHS.administracaoAuditoria,
+        titulo: 'Auditoria e Registros',
+        detalhe: 'Trilha de registros do sistema',
+        icon: 'history',
+        tone: 'neutral',
+      },
     ],
   },
 ]
@@ -49,23 +83,6 @@ export function filtrarSituacao(usuarios, situacao) {
   if (situacao === 'ativos') return usuarios.filter(contaAtiva)
   if (situacao === 'inativos') return usuarios.filter((u) => !u.ativo)
   return usuarios
-}
-
-/**
- * Prévia do nome de usuário (nomeSobrenomeNNN). O número é definido pela API
- * ao criar a conta, por isso aparece como NNN. Nulo enquanto faltar o sobrenome.
- */
-export function previaUsername(nomeCompleto) {
-  const partes = nomeCompleto
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .replace(/[^A-Za-z\s]/g, ' ')
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean)
-  if (partes.length < 2) return null
-  const ultimo = partes.at(-1)
-  return `${partes[0]}${ultimo.charAt(0).toUpperCase()}${ultimo.slice(1)}NNN`
 }
 
 /**

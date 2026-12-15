@@ -2,7 +2,7 @@ import { useState } from 'react'
 import Button from '@/components/ui/Button'
 import Field from '@/components/ui/Field'
 import Input from '@/components/ui/Input'
-import Modal from '@/components/ui/Modal'
+import Modal, { ModalRodape } from '@/components/ui/Modal'
 import Select from '@/components/ui/Select'
 import Textarea from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/toast-context'
@@ -130,14 +130,14 @@ export function CadastroModal({
           </Field>
         )}
         <ErroOperacao error={salvar.error} />
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <ModalRodape>
           <Button variant="secondary" onClick={onClose} disabled={salvar.isPending}>
             Cancelar
           </Button>
           <Button type="submit" loading={salvar.isPending}>
             {registro ? 'Salvar' : `Criar ${tipo}`}
           </Button>
-        </div>
+        </ModalRodape>
       </form>
     </Modal>
   )

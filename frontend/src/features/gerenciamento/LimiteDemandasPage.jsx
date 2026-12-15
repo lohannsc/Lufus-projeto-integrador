@@ -220,13 +220,13 @@ function Ocupacao({ equipe }) {
       <dl className="flex flex-col gap-gutter-sm font-label text-label-md">
         <div className="flex items-center justify-between gap-2 rounded-sm bg-light-surface-container-low p-gutter-md">
           <dt className="text-light-on-surface">{`Técnicos no limite (${limite}/${limite})`}</dt>
-          <dd className="font-label text-label-md text-light-warning tabular-nums">
+          <dd className="font-label text-label-md text-light-warning">
             {plural(cheios.length, 'atendente')}
           </dd>
         </div>
         <div className="flex items-center justify-between gap-2 rounded-sm bg-light-surface-container-low p-gutter-md">
           <dt className="text-light-on-surface">{`Técnicos disponíveis (< ${limite})`}</dt>
-          <dd className="font-label text-label-md text-light-success tabular-nums">
+          <dd className="font-label text-label-md text-light-success">
             {plural(equipe.atendentes.length - cheios.length, 'atendente')}
           </dd>
         </div>
@@ -242,8 +242,8 @@ function Ocupacao({ equipe }) {
               <span
                 className={
                   a.demandas_ativas >= limite
-                    ? 'font-label text-label-md text-light-warning tabular-nums'
-                    : 'font-label text-label-md text-light-on-surface-variant tabular-nums'
+                    ? 'font-label text-label-md text-light-warning'
+                    : 'font-label text-label-md text-light-on-surface-variant'
                 }
               >
                 {`${a.demandas_ativas} / ${limite}`}

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import Button from '@/components/ui/Button'
 import Field from '@/components/ui/Field'
 import Icon from '@/components/ui/Icon'
-import Modal from '@/components/ui/Modal'
+import Modal, { ModalRodape } from '@/components/ui/Modal'
 import Select from '@/components/ui/Select'
 import Textarea from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/toast-context'
@@ -261,14 +261,14 @@ export function RedistribuirModal({ demanda, onClose }) {
           )}
         </Field>
         <ErroOperacao error={operacao.error} />
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <ModalRodape>
           <Button variant="secondary" onClick={onClose} disabled={operacao.isPending}>
             Voltar
           </Button>
           <Button type="submit" loading={operacao.isPending}>
             Redistribuir
           </Button>
-        </div>
+        </ModalRodape>
       </form>
     </Modal>
   )
@@ -362,14 +362,14 @@ export function TransferirModal({ demanda, onClose }) {
           )}
         </Field>
         <ErroOperacao error={transferir.error} />
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <ModalRodape>
           <Button variant="secondary" onClick={onClose} disabled={transferir.isPending}>
             Voltar
           </Button>
           <Button type="submit" loading={transferir.isPending}>
             Transferir
           </Button>
-        </div>
+        </ModalRodape>
       </form>
     </Modal>
   )

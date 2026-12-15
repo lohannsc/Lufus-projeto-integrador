@@ -11,13 +11,14 @@ import { cn } from '@/lib/cn'
  * (abaixo de `lg`), nome da página com o subtítulo, identificação do usuário
  * (leva a Meu Perfil) e "Sair", como em references/imagens/demandas_minha_fila_de_demandas_png.
  *
- * - Entrada de um módulo (`raiz`) ou página sem área: só o nome (H1).
+ * - Entrada de um módulo (`raiz`) ou página sem área: só o nome (H1). Na Visão
+ *   Geral, o nome é a saudação "Oi, {Nome}".
  * - Página interna: trilha "Área › Página", em que a página é o H1.
  * - `tituloNoConteudo`: o H1 e o subtítulo ficam no topo do conteúdo
- *   (saudação e páginas de detalhe); aqui aparece só a trilha.
+ *   (Fila da equipe e páginas de detalhe); aqui aparece só a trilha.
  * `Localizacao`: componente com o nome da página quando ele depende dos dados
  *   (ex.: o código do Ticket em "Consulta › TK-2493").
- * `localizacao`: texto da trilha quando difere do título (ex.: o papel).
+ * `localizacao`: texto da trilha quando difere do título (ex.: Fila da equipe).
  * `back`: { label, to } — primeiro nível da trilha como link de retorno
  *   (ex.: Alterar senha).
  * `showUser`: o protótipo de Alteração de senha não exibe a identificação.

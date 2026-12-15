@@ -166,11 +166,11 @@ export function LinhaResumo({ label, children, mono = false, data = false }) {
 
 /**
  * Responsável pelo Ticket com o indicador "Em atendimento" (Documento Mestre
- * §7.5), ou "Não atribuído" quando não há responsável.
+ * §7.5), ou "Sem responsável" quando não há responsável.
  */
 export function ResponsavelTicket({ ticket }) {
   const responsavel = ticket.responsavel_triagem
-  if (!responsavel) return <span className="text-light-on-surface-variant">Não atribuído</span>
+  if (!responsavel) return <span className="text-light-on-surface-variant">Sem responsável</span>
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5">
       <span>{responsavel.nome_completo}</span>

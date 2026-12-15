@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Card from '@/components/ui/Card'
 import EmptyState from '@/components/ui/EmptyState'
-import { Tab, TabList } from '@/components/ui/Tabs'
+import FilterChips from '@/components/ui/FilterChips'
 import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/Table'
 import { useCatalogoServicos } from '@/services/queries'
 import { AguardarConsultas } from '@/features/triagem/componentes'
@@ -11,7 +11,7 @@ import { contem } from './regras'
 /*
  * Gerenciamento — Catálogo de Serviços (Sitemap v1.1, Configurações gerenciais).
  * Catálogo dos serviços do Checklist ("Serviços realizados"), independente da
- * classificação da Demanda (Documento Mestre §12.7), em três abas:
+ * classificação da Demanda (Documento Mestre §12.7), em três visões (pílulas):
  * - Grupos de Serviços;
  * - Serviços (com o grupo e a disponibilidade para inclusão no Checklist);
  * - Pendentes de classificação (serviços cadastrados sem grupo).
@@ -20,9 +20,9 @@ import { contem } from './regras'
  */
 
 const ABAS = [
-  { valor: 'grupos', rotulo: 'Grupos de Serviços', icone: 'folder' },
-  { valor: 'servicos', rotulo: 'Serviços', icone: 'build' },
-  { valor: 'pendentes', rotulo: 'Pendentes de classificação', icone: 'pending_actions' },
+  { value: 'grupos', label: 'Grupos de Serviços' },
+  { value: 'servicos', label: 'Serviços' },
+  { value: 'pendentes', label: 'Pendentes de classificação' },
 ]
 
 export default function CatalogoServicosPage() {
@@ -53,19 +53,12 @@ function Catalogo({ catalogo }) {
   return (
     <Card as="section" aria-label="Catálogo de Serviços" padding="none" className="flex flex-col">
       <div className="flex flex-col gap-gutter-md p-gutter-xl">
-        <TabList label="Abas do catálogo" size="sm">
-          {ABAS.map((a) => (
-            <Tab
-              key={a.valor}
-              size="sm"
-              icon={a.icone}
-              active={aba === a.valor}
-              onClick={() => setAba(a.valor)}
-            >
-              {a.rotulo} <span className="tabular-nums">({contagem[a.valor]})</span>
-            </Tab>
-          ))}
-        </TabList>
+        <FilterChips
+          label="Visão do catálogo"
+          value={aba}
+          onChange={setAba}
+          items={ABAS.map((a) => ({ ...a, count: contagem[a.value] }))}
+        />
         <BarraLista>
           <Busca
             label="Buscar no catálogo"
@@ -132,7 +125,7 @@ function Servicos({ servicos, busca }) {
         <tr>
           <TH>Serviço</TH>
           <TH>Grupo</TH>
-          <TH>Disponível no Checklist</TH>
+          <TH>Disponível em Serviços realizados</TH>
           <TH>Situação</TH>
         </tr>
       </THead>

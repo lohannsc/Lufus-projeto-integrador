@@ -9,6 +9,7 @@ import { PATHS } from '@/app/paths'
 import { useAuditoria } from '@/services/queries'
 import { AguardarConsultas } from '@/features/triagem/componentes'
 import { dataHora } from '@/features/triagem/regras'
+import { MenuRapido } from '@/features/visao-geral/componentes'
 import { cn } from '@/lib/cn'
 import EventoModal from './EventoModal'
 import { FRENTES } from './regras'
@@ -19,13 +20,13 @@ import { FRENTES } from './regras'
  * feito pelo guard da rota (RequireArea "administracao"), já existente.
  */
 
-/** Navegação em dois níveis: início e as duas frentes; depois, as páginas da frente. */
+/** Uma linha de abas (Início, Operação e Sistema) e, nas sub-páginas, o Menu rápido da frente. */
 export function AdministracaoNav() {
   const { pathname } = useLocation()
   const ativa = ({ to }) => pathname === to || pathname.startsWith(`${to}/`)
   const frente = FRENTES.find((f) => f.paginas.some(ativa))
   return (
-    <div className="flex flex-col gap-gutter-md">
+    <>
       <TabList label="Seções da Administração">
         <Tab as={Link} to={PATHS.administracao} icon="home" active={!frente}>
           Início
@@ -37,15 +38,12 @@ export function AdministracaoNav() {
         ))}
       </TabList>
       {frente && (
-        <TabList label={`Páginas: ${frente.label}`} size="sm">
-          {frente.paginas.map((p) => (
-            <Tab key={p.to} as={Link} to={p.to} size="sm" icon={p.icone} active={ativa(p)}>
-              {p.label}
-            </Tab>
-          ))}
-        </TabList>
+        <MenuRapido
+          apoio="Administração"
+          itens={frente.paginas.map((p) => ({ ...p, ativo: ativa(p) }))}
+        />
       )}
-    </div>
+    </>
   )
 }
 

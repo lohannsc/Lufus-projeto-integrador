@@ -92,7 +92,7 @@ function FluxoOperacional() {
         {ETAPAS_FLUXO.map((etapa, indice) => (
           <li
             key={etapa.nome}
-            className="flex flex-col gap-1 rounded-md border border-light-outline-variant p-gutter-md"
+            className="flex flex-col gap-1 rounded-md border border-[#eae4ee] p-gutter-md"
           >
             <span className="font-label text-label-sm text-light-on-surface-variant">
               Etapa {indice + 1}

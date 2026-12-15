@@ -266,7 +266,7 @@ export function adicionarServicoRealizado(
 
 /** Item do registro atual do usuário, com a Demanda em atendimento. */
 function itemEditavel(db, usuario, idItem) {
-  const item = requireById(db, 'itensChecklist', idItem, 'Item do checklist')
+  const item = requireById(db, 'itensChecklist', idItem, 'Serviço realizado')
   const registro = byId(db, 'checklists', item.id_checklist)
   const demanda = byId(db, 'demandas', registro.id_demanda)
   exigirResponsavelEmAtendimento(db, demanda, usuario)

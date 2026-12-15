@@ -11,7 +11,7 @@ export default function SegmentedControl({ label, items, value, onChange, classN
       role="group"
       aria-label={label}
       className={cn(
-        'inline-flex items-center overflow-hidden rounded-md border border-light-outline-variant',
+        'inline-flex h-[34px] shrink-0 items-center overflow-hidden rounded-full border border-light-outline-variant',
         className,
       )}
     >
@@ -26,14 +26,14 @@ export default function SegmentedControl({ label, items, value, onChange, classN
             title={item.label}
             onClick={() => onChange?.(item.value)}
             className={cn(
-              'flex items-center justify-center px-3 py-2 transition-colors duration-state-change ease-state-change',
+              'flex h-full items-center justify-center px-3.5 transition-colors duration-state-change ease-state-change',
               'focus-visible:ring-2 focus-visible:ring-light-primary/40 focus-visible:outline-none focus-visible:ring-inset',
               active
                 ? 'bg-light-primary text-light-on-primary'
                 : 'bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container-low',
             )}
           >
-            <Icon name={item.icon} size={20} />
+            <Icon name={item.icon} size={18} />
           </button>
         )
       })}

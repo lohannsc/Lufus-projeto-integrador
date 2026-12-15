@@ -294,6 +294,22 @@ describe('Alocação pelo Gerente (IS-12)', () => {
     expect(usuario).toMatchObject({ perfis: [], funcao: { codigo: 'triagem' } })
   })
 
+  it('Triagem sem Equipe informada é vinculada à Central, respeitando o último vínculo nela', async () => {
+    como(U.helena)
+    const { usuario } = await organizacao.alocarUsuario(U.beatriz, { funcao: 'triagem' })
+    expect(usuario).toMatchObject({ funcao: { codigo: 'triagem' }, equipes: [{ id_equipe: 1 }] })
+    // Último vínculo na Central em outra Equipe: volta para ela, sem movimentação.
+    db().equipeAtendentes.push({
+      id_equipe_atendente: 999,
+      id_equipe: 2,
+      id_usuario: U.paulo,
+      data_inicio_vinculo: '2026-01-05T11:00:00.000Z',
+      data_fim_vinculo: '2026-02-05T11:00:00.000Z',
+    })
+    const volta = await organizacao.alocarUsuario(U.paulo, { funcao: 'triagem' })
+    expect(volta.usuario.equipes).toMatchObject([{ id_equipe: 2 }])
+  })
+
   it('valida Equipe técnica, Equipe da Central e escopo de Supervisor em um único nível', async () => {
     como(U.helena)
     expect(

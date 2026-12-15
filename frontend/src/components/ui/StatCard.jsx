@@ -24,7 +24,7 @@ const helperTones = {
 /**
  * Card de indicador em grade fixa de 3 faixas (padrao-cards.png):
  * 1. rótulo no topo, com altura reservada para duas linhas;
- * 2. valor em destaque (Plus Jakarta Sans, numerais tabulares) centralizado entre as faixas;
+ * 2. valor em destaque (Mulish, numerais tabulares) centralizado entre as faixas;
  * 3. texto auxiliar ou pílula ancorados na base.
  * Superfície branca, borda 1px #EAE4EE, raio 12px e sombra sutil. Ocupa toda a
  * célula da grade (cards da mesma linha com a mesma altura).

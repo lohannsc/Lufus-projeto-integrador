@@ -110,13 +110,10 @@ export function descreverAlocacao(usuario, departamentos) {
         ? { texto: 'Central' }
         : { texto: 'Sem vínculo com a Central (obrigatório)', pendente: true }
     case 'supervisor': {
-      const escopo = [
-        ...usuario.supervisao.departamentos.map((d) => `Departamento ${d.nome}`),
-        ...usuario.supervisao.equipes.map((e) => `Equipe ${e.nome}`),
-      ]
-      return escopo.length
-        ? { texto: `Supervisão: ${escopo.join('; ')}` }
-        : { texto: 'Sem escopo de supervisão', pendente: true }
+      const { departamentos: deps, equipes } = usuario.supervisao
+      if (deps.length) return { texto: `Supervisor de departamento: ${nomes(deps)}` }
+      if (equipes.length) return { texto: `Supervisor de equipe: ${nomes(equipes)}` }
+      return { texto: 'Sem escopo de supervisão', pendente: true }
     }
     case 'gerente':
     case 'administrador':

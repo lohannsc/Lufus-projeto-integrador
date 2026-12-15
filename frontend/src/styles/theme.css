@@ -164,18 +164,15 @@
   --spacing-sidebar-width: 244px;
 
   /*
-   * ---------- Famílias tipográficas (tipografia oficial de 13/12/2026) ----------
-   * Plus Jakarta Sans: títulos, KPIs e hierarquia de destaque (display, headline, title).
-   * Plus Jakarta Sans: corpo, valores, formulários, abas, botões, labels e
-   * metadados (sans, body, label).
-   * Red Hat Mono: protocolos, códigos e dados técnicos (mono).
-   * Bebas Neue: exclusivamente a palavra LUFUS nos lockups da marca (brand).
-   * Os aliases antigos (headline, title, body, label) continuam apontando para
-   * as famílias globais, para que as classes existentes sigam o novo padrão.
+   * ---------- Famílias tipográficas ----------
+   * As de references/html/login_eclipse_split/code.html:
+   * Mulish: títulos e KPIs (display, headline, title).
+   * Radio Canada Big: corpo, formulários, abas, botões e rótulos (sans, body, label).
+   * Red Hat Mono: códigos TK-/DM-, datas e horários/SLA (mono).
+   * Bebas Neue: só a marca LUFUS HELPDESK no login e nas telas Eclipse (brand).
    */
-  --font-display:
-    'Plus Jakarta Sans', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-sans: var(--font-display);
+  --font-display: 'Mulish', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Radio Canada Big', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'Red Hat Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-headline: var(--font-display);
   --font-title: var(--font-display);
@@ -186,7 +183,7 @@
   /*
    * ---------- Escala tipográfica ----------
    * Os tokens do Tailwind (`text-*`) leem a escala centralizada em :root
-   * (`--type-*`, abaixo). Correspondência com a tabela oficial de 13/12/2026:
+   * (`--type-*`, abaixo). Correspondência com a escala do code.html:
    *   headline-lg → KPI principal · kpi-sm → KPI secundário
    *   headline-md → H1 · headline-compact → H1 compacto (detalhes)
    *   headline-sm → H2 · headline-xs → H2 interno (subníveis)
@@ -194,28 +191,29 @@
    *   body-md → corpo principal/inputs · body-sm → corpo secundário
    *   label-lg → abas e navegação · label-md → botões, tabelas e menus
    *   label-sm → labels e metadados · badge → badges e microtexto
-   *   mono-sm → dados técnicos · brand → palavra LUFUS
-   *   display-lg: legado, sem equivalente na tabela; alinhado ao KPI principal.
-   * A marca (`text-brand`, Bebas Neue 28px, letter-spacing 0.06em) tem tamanho
+   *   mono-sm → dados técnicos · brand → LUFUS HELPDESK
+   * Sem equivalente na referência: kpi-sm, headline-compact, headline-xs,
+   * subtitle, input-auth e badge seguem o estilo mais próximo.
+   * A marca (`text-brand`, Bebas Neue 26px, letter-spacing 0.05em) tem tamanho
    * fixo: é identidade visual, não texto de conteúdo, e por isso não acompanha
    * a preferência --escala-texto.
    */
-  --text-brand: 28px;
+  --text-brand: 26px;
   --text-brand--line-height: 1;
-  --text-brand--letter-spacing: 0.06em;
+  --text-brand--letter-spacing: 0.05em;
   --text-brand--font-weight: 400;
   --text-kpi-sm: var(--type-kpi-secondary-size);
   --text-kpi-sm--line-height: var(--type-kpi-secondary-line-height);
-  --text-kpi-sm--letter-spacing: var(--type-kpi-letter-spacing);
+  --text-kpi-sm--letter-spacing: var(--type-kpi-secondary-letter-spacing);
   --text-kpi-sm--font-weight: var(--type-kpi-secondary-weight);
   --text-headline-compact: var(--type-h1-compact-size);
-  --text-headline-compact--line-height: var(--type-h1-line-height);
-  --text-headline-compact--letter-spacing: var(--type-h1-letter-spacing);
-  --text-headline-compact--font-weight: var(--type-h1-weight);
+  --text-headline-compact--line-height: var(--type-h1-compact-line-height);
+  --text-headline-compact--letter-spacing: var(--type-h1-compact-letter-spacing);
+  --text-headline-compact--font-weight: var(--type-h1-compact-weight);
   --text-headline-auth: var(--type-h1-auth-size);
-  --text-headline-auth--line-height: var(--type-h1-line-height);
-  --text-headline-auth--letter-spacing: var(--type-h1-letter-spacing);
-  --text-headline-auth--font-weight: var(--type-h1-weight);
+  --text-headline-auth--line-height: var(--type-h1-auth-line-height);
+  --text-headline-auth--letter-spacing: var(--type-h1-auth-letter-spacing);
+  --text-headline-auth--font-weight: var(--type-h1-auth-weight);
   --text-subtitle: var(--type-subtitle-size);
   --text-subtitle--line-height: var(--type-body-line-height);
   --text-subtitle--letter-spacing: var(--type-body-letter-spacing);
@@ -229,8 +227,8 @@
   --text-headline-xs--letter-spacing: var(--type-h3-letter-spacing);
   --text-headline-xs--font-weight: var(--type-h3-weight);
   --text-display-lg: var(--type-display-size);
-  --text-display-lg--line-height: var(--type-kpi-line-height);
-  --text-display-lg--letter-spacing: var(--type-kpi-letter-spacing);
+  --text-display-lg--line-height: var(--type-display-line-height);
+  --text-display-lg--letter-spacing: var(--type-display-letter-spacing);
   --text-display-lg--font-weight: var(--type-kpi-weight);
   --text-headline-lg: var(--type-kpi-size);
   --text-headline-lg--line-height: var(--type-kpi-line-height);
@@ -260,10 +258,10 @@
   --text-body-sm--line-height: var(--type-body-secondary-line-height);
   --text-body-sm--letter-spacing: var(--type-body-letter-spacing);
   --text-body-sm--font-weight: var(--type-body-weight);
-  --text-label-lg: var(--type-h4-size);
-  --text-label-lg--line-height: var(--type-h4-line-height);
-  --text-label-lg--letter-spacing: var(--type-h4-letter-spacing);
-  --text-label-lg--font-weight: var(--type-h4-weight);
+  --text-label-lg: var(--type-action-size);
+  --text-label-lg--line-height: var(--type-action-line-height);
+  --text-label-lg--letter-spacing: var(--type-action-letter-spacing);
+  --text-label-lg--font-weight: var(--type-action-weight);
   --text-label-md: var(--type-ui-size);
   --text-label-md--line-height: var(--type-ui-line-height);
   --text-label-md--letter-spacing: var(--type-ui-letter-spacing);
@@ -278,7 +276,7 @@
   --text-badge--font-weight: var(--type-badge-weight);
   --text-mono-sm: var(--type-mono-size);
   --text-mono-sm--line-height: var(--type-mono-line-height);
-  --text-mono-sm--letter-spacing: 0em;
+  --text-mono-sm--letter-spacing: 0px;
   --text-mono-sm--font-weight: var(--type-mono-weight);
 
   /* ---------- Movimento ---------- */
@@ -305,80 +303,95 @@
 }
 
 /*
- * Escala tipográfica oficial (15/12/2026). Plus Jakarta Sans em toda a
- * interface; Bebas Neue só na palavra LUFUS; Red Hat Mono só em datas,
- * horários/durações de SLA e códigos TK-/DM-.
- * Os tamanhos são os da tabela oficial; a área de trabalho interna continua
- * reduzida pelo zoom de 0.85 do AppShell.
+ * Escala tipográfica de references/html/login_eclipse_split/code.html: tamanho,
+ * altura de linha (px da linha / px da letra), espaçamento e peso.
+ * A área de trabalho interna continua reduzida pelo zoom de 0.85 do AppShell.
  * --escala-texto: preferência de tamanho do texto (Configurações →
  * Acessibilidade; ver preferencias.css). Todo token de tamanho a multiplica.
  */
 :root {
   --escala-texto: 1;
-  /* KPI principal — 28px, numerais tabulares, grafite #1E1A22 */
+  /* KPI principal (headline-lg), numerais tabulares, grafite #1E1A22 */
   --type-kpi-size: calc(28px * var(--escala-texto));
+  --type-kpi-line-height: calc(34 / 28);
+  --type-kpi-letter-spacing: -0.3px;
   --type-kpi-weight: 700;
-  --type-kpi-line-height: 1.15;
-  --type-kpi-letter-spacing: -0.01em;
-  /* KPI secundário — 20px, numerais tabulares */
+  /* KPI secundário, numerais tabulares */
   --type-kpi-secondary-size: calc(20px * var(--escala-texto));
+  --type-kpi-secondary-line-height: calc(25 / 20);
+  --type-kpi-secondary-letter-spacing: -0.1px;
   --type-kpi-secondary-weight: 700;
-  --type-kpi-secondary-line-height: 1.2;
-  /* Legado (display-lg): alinhado ao KPI principal. */
-  --type-display-size: calc(28px * var(--escala-texto));
-  /* H1, título de tela — 22px; 24px nas telas de acesso e de sistema */
+  /* Destaque (display-lg) */
+  --type-display-size: calc(36px * var(--escala-texto));
+  --type-display-line-height: calc(42 / 36);
+  --type-display-letter-spacing: -0.4px;
+  /* H1, título de tela e modal (headline-md) */
   --type-h1-size: calc(22px * var(--escala-texto));
-  --type-h1-auth-size: calc(24px * var(--escala-texto));
+  --type-h1-line-height: calc(28 / 22);
+  --type-h1-letter-spacing: -0.2px;
   --type-h1-weight: 700;
-  --type-h1-line-height: 1.3;
-  --type-h1-letter-spacing: -0.01em;
-  /* Subtítulo das páginas, abaixo do H1 — 15px/500, #4A454E */
+  /* H1 do login e das telas de sistema (headline-lg) */
+  --type-h1-auth-size: calc(28px * var(--escala-texto));
+  --type-h1-auth-line-height: calc(34 / 28);
+  --type-h1-auth-letter-spacing: -0.3px;
+  --type-h1-auth-weight: 700;
+  /* Título dos cabeçalhos de detalhe (headline-sm) */
+  --type-h1-compact-size: calc(19px * var(--escala-texto));
+  --type-h1-compact-line-height: calc(25 / 19);
+  --type-h1-compact-letter-spacing: -0.1px;
+  --type-h1-compact-weight: 600;
+  /* Subtítulo das páginas, abaixo do H1 (body-md), #4A454E */
   --type-subtitle-size: calc(15px * var(--escala-texto));
-  --type-subtitle-weight: 500;
-  /* Título dos cabeçalhos de detalhe — 18px */
-  --type-h1-compact-size: calc(18px * var(--escala-texto));
-  /* H2, título de card, seção e modal — 16px */
-  --type-h2-size: calc(16px * var(--escala-texto));
-  --type-h2-weight: 700;
-  --type-h2-line-height: 1.35;
-  --type-h2-letter-spacing: 0em;
-  /* H3, subtítulo de grupo — 15px (14px em itens de lista: h4) */
-  --type-h2-sub-size: calc(15px * var(--escala-texto));
-  --type-h3-size: calc(15px * var(--escala-texto));
+  --type-subtitle-weight: 400;
+  /* H2, título de card e seção (headline-sm) */
+  --type-h2-size: calc(19px * var(--escala-texto));
+  --type-h2-line-height: calc(25 / 19);
+  --type-h2-letter-spacing: -0.1px;
+  --type-h2-weight: 600;
+  /* H2 interno (title-lg) */
+  --type-h2-sub-size: calc(17px * var(--escala-texto));
+  /* H3, subtítulo de grupo (title-lg) */
+  --type-h3-size: calc(17px * var(--escala-texto));
+  --type-h3-line-height: calc(23 / 17);
+  --type-h3-letter-spacing: 0px;
   --type-h3-weight: 600;
-  --type-h3-line-height: 1.4;
-  --type-h3-letter-spacing: 0em;
-  /* Título de item, abas e botões grandes (title-md, label-lg) — 14px */
-  --type-h4-size: calc(14px * var(--escala-texto));
+  /* Título de item e lista (title-md) */
+  --type-h4-size: calc(15px * var(--escala-texto));
+  --type-h4-line-height: calc(21 / 15);
+  --type-h4-letter-spacing: 0px;
   --type-h4-weight: 600;
-  --type-h4-line-height: 1.4;
-  --type-h4-letter-spacing: 0em;
-  /* Corpo principal e inputs — 14px; 15px nos inputs das telas de acesso */
-  --type-body-size: calc(14px * var(--escala-texto));
-  --type-input-auth-size: calc(15px * var(--escala-texto));
+  /* Abas, navegação e botões grandes (label-lg) */
+  --type-action-size: calc(14px * var(--escala-texto));
+  --type-action-line-height: calc(19 / 14);
+  --type-action-letter-spacing: 0px;
+  --type-action-weight: 600;
+  /* Corpo principal e inputs (body-md) */
+  --type-body-size: calc(15px * var(--escala-texto));
+  --type-body-line-height: calc(21 / 15);
+  --type-body-letter-spacing: 0px;
   --type-body-weight: 400;
-  --type-body-line-height: 1.5;
-  --type-body-letter-spacing: 0em;
-  /* Apoio: células de tabela e descrições — 13px */
-  --type-body-secondary-size: calc(13px * var(--escala-texto));
-  --type-body-secondary-line-height: 1.5;
-  /* Botões e links (peso 600, altura 1 no Button) e valores — 13,5px */
-  --type-ui-size: calc(13.5px * var(--escala-texto));
+  /* Inputs do login (body-md) */
+  --type-input-auth-size: calc(15px * var(--escala-texto));
+  /* Apoio: células de tabela e descrições (body-sm) */
+  --type-body-secondary-size: calc(13.5px * var(--escala-texto));
+  --type-body-secondary-line-height: calc(19 / 13.5);
+  /* Botões, links e valores (label-md; 600 nos botões) */
+  --type-ui-size: calc(13px * var(--escala-texto));
+  --type-ui-line-height: calc(17 / 13);
+  --type-ui-letter-spacing: 0.1px;
   --type-ui-weight: 500;
-  --type-ui-line-height: 1.45;
-  --type-ui-letter-spacing: 0em;
-  /* Rótulos e metadados — 12px */
+  /* Rótulos e metadados (label-sm) */
   --type-label-size: calc(12px * var(--escala-texto));
+  --type-label-line-height: calc(16 / 12);
+  --type-label-letter-spacing: 0.15px;
   --type-label-weight: 500;
-  --type-label-line-height: 1.35;
-  --type-label-letter-spacing: 0em;
-  /* Badges — 12px */
+  /* Badges (label-sm com peso 600) */
   --type-badge-size: calc(12px * var(--escala-texto));
+  --type-badge-line-height: calc(16 / 12);
+  --type-badge-letter-spacing: 0.15px;
   --type-badge-weight: 600;
-  --type-badge-line-height: 1.2;
-  --type-badge-letter-spacing: 0em;
-  /* Dados técnicos (Red Hat Mono): data, horário/SLA e códigos — 12,5px */
+  /* Dados técnicos (mono-sm): códigos, datas e horários/SLA */
   --type-mono-size: calc(12.5px * var(--escala-texto));
+  --type-mono-line-height: calc(17 / 12.5);
   --type-mono-weight: 500;
-  --type-mono-line-height: 1.4;
 }

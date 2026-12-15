@@ -13,9 +13,8 @@ import { useReferencias, useUsuarios } from '@/services/queries'
 import { AguardarConsultas } from '@/features/triagem/componentes'
 import { BarraLista, Busca, Nota, Situacao } from '@/features/gerenciamento/componentes'
 import { contem } from '@/features/gerenciamento/regras'
-import { PATHS } from '@/app/paths'
 import StatCard from '@/components/ui/StatCard'
-import { AcessoRapido, BlocoAcesso, Destaque } from '@/features/visao-geral/componentes'
+import { Destaque } from '@/features/visao-geral/componentes'
 import { PaginaAdministracao } from './componentes'
 import { SITUACOES, filtrarSituacao, nomeDaFuncao, nomesDosPerfis } from './regras'
 import { NovoUsuarioModal, SituacaoContaModal } from './UsuarioModais'
@@ -26,8 +25,8 @@ import { NovoUsuarioModal, SituacaoContaModal } from './UsuarioModais'
  * Perfil e função aparecem em colunas separadas (RN §8.1).
  *
  * Novo usuário, Inativar e Reativar (IS-11; regras em mocks/domain/usuarios.js).
- * O cadastro (D-15) pede nome e e-mail e, opcionalmente, zero, um ou vários
- * perfis de acesso (P-01, M-17); a conta nova fica Não alocada (M-16).
+ * O cadastro (D-15) pede nome, e-mail e um perfil de acesso; a conta nova fica
+ * Não alocada (M-16). Perfis acumulados são definidos na edição (P-01, M-17).
  */
 
 const TODOS = ''
@@ -63,7 +62,7 @@ function Lista({ usuarios, perfis }) {
   const semFuncao = usuarios.filter((u) => u.funcao == null).length
   return (
     <div className="flex flex-col gap-[28px]">
-      {/* Proposta v2 "Contas de usuário": destaque com KPIs, acesso rápido e lista. */}
+      {/* Proposta v2 "Contas de usuário": destaque com KPIs e lista. */}
       <Destaque
         titulo="Contas de usuário"
         descricao="Situação atual das contas cadastradas no sistema."
@@ -80,20 +79,6 @@ function Lista({ usuarios, perfis }) {
           helperTone={semFuncao ? 'warning' : 'default'}
         />
       </Destaque>
-      <AcessoRapido
-        titulo="Ações rápidas de contas"
-        apoio="Governança"
-        label="Ações rápidas de contas"
-      >
-        <BlocoAcesso
-          to={PATHS.administracaoPerfis}
-          icon="admin_panel_settings"
-          rotulo="Perfis de acesso"
-        />
-        <BlocoAcesso to={PATHS.administracaoDepartamentos} icon="domain" rotulo="Departamentos" />
-        <BlocoAcesso to={PATHS.administracaoEquipes} icon="groups" rotulo="Equipes" />
-        <BlocoAcesso to={PATHS.administracaoAuditoria} icon="receipt_long" rotulo="Auditoria" />
-      </AcessoRapido>
       <Card as="section" aria-label="Usuários" padding="none" className="flex flex-col">
         <header className="border-b border-light-outline-variant bg-light-surface-container-low px-gutter-xl py-gutter-md">
           <h2 className="font-title text-title-lg text-light-on-surface">Lista de contas</h2>
@@ -101,7 +86,7 @@ function Lista({ usuarios, perfis }) {
         <div className="flex flex-col gap-gutter-md p-gutter-xl">
           <BarraLista
             acao={
-              <Button icon="person_add" onClick={() => setNovo(true)}>
+              <Button icon="add" onClick={() => setNovo(true)}>
                 Novo usuário
               </Button>
             }
@@ -213,7 +198,7 @@ function Lista({ usuarios, perfis }) {
             Gerenciamento.
           </Nota>
         </div>
-        {novo && <NovoUsuarioModal onClose={() => setNovo(false)} />}
+        {novo && <NovoUsuarioModal usuarios={usuarios} onClose={() => setNovo(false)} />}
         {situacaoDe && (
           <SituacaoContaModal usuario={situacaoDe} onClose={() => setSituacaoDe(null)} />
         )}

@@ -70,27 +70,26 @@ describe('Navegação e acesso', () => {
       'Configurações gerenciais',
       'Relatórios',
     ])
-    expect(
-      within(nav('Páginas: Estrutura e alocação'))
-        .getAllByRole('link')
-        .map((l) => l.lastChild.textContent),
-    ).toEqual(['Alocação de Usuários', 'Departamentos', 'Equipes'])
+    const menu = () => within(nav('Menu rápido')).getAllByRole('link')
+    const destinos = () => menu().map((l) => l.getAttribute('href'))
+    expect(destinos()).toEqual([
+      '/gerenciamento/alocacoes',
+      '/gerenciamento/departamentos',
+      '/gerenciamento/equipes',
+    ])
+    expect(menu().map((l) => l.getAttribute('aria-current'))).toEqual(['page', null, null])
 
     fireEvent.click(grupos[1])
     await heading('Gerenciamento — Configuração de SLA')
-    expect(
-      within(nav('Páginas: Configurações gerenciais'))
-        .getAllByRole('link')
-        .map((l) => l.lastChild.textContent),
-    ).toEqual([
-      'Configurações de SLA',
-      'Calendário Operacional',
-      'Limite de Demandas',
-      'Classificação de Demandas',
-      'Catálogo de Serviços',
+    expect(destinos()).toEqual([
+      '/gerenciamento/configuracoes/sla',
+      '/gerenciamento/configuracoes/calendario',
+      '/gerenciamento/configuracoes/limites',
+      '/gerenciamento/configuracoes/classificacao/categorias',
+      '/gerenciamento/configuracoes/catalogo',
     ])
 
-    fireEvent.click(screen.getByRole('link', { name: 'Classificação de Demandas' }))
+    fireEvent.click(screen.getByRole('link', { name: /^Classificação de Demandas/ }))
     await heading('Gerenciamento — Classificação de Demandas')
     expect(router.state.location.pathname).toBe(
       '/gerenciamento/configuracoes/classificacao/categorias',
@@ -98,7 +97,7 @@ describe('Navegação e acesso', () => {
     expect(
       within(nav('Níveis da classificação'))
         .getAllByRole('link')
-        .map((l) => l.lastChild.textContent),
+        .map((l) => l.textContent),
     ).toEqual(['Categorias', 'Subcategorias', 'Tipos de Serviço', 'Serviços'])
 
     fireEvent.click(
@@ -106,6 +105,8 @@ describe('Navegação e acesso', () => {
     )
     await heading('Gerenciamento — Relatórios Operacionais')
     expect(router.state.location.pathname).toBe('/gerenciamento/relatorios')
+    // Grupo com uma página só: sem Menu rápido.
+    expect(screen.queryByRole('navigation', { name: 'Menu rápido' })).toBeNull()
   })
 
   it('Administrador não acessa o Gerenciamento', async () => {
@@ -572,6 +573,11 @@ describe('Relatório de produtividade de Serviços realizados', () => {
 })
 
 describe('Estrutura e alocação', () => {
+  const textos = (select) =>
+    within(select)
+      .getAllByRole('option')
+      .map((o) => o.textContent)
+
   it('Alocação mostra perfil, função e pendências; ações do Gerente (IS-12)', async () => {
     abrirComo(U.helena, '/gerenciamento/operacional/alocacoes')
     const tabela = within(await regiao('Usuários e alocações')).getByRole('table')
@@ -589,7 +595,7 @@ describe('Estrutura e alocação', () => {
       'Tecnologia da Informação · Infraestrutura & Redes',
     )
     expect(linha('Carlos Menezes').textContent).toContain(
-      'Supervisão: Departamento Tecnologia da Informação',
+      'Supervisor de departamento: Tecnologia da Informação',
     )
     expect(
       within(linha('Lucas Ferreira')).getByRole('button', {
@@ -623,14 +629,24 @@ describe('Estrutura e alocação', () => {
     fireEvent.change(within(dialogo).getByLabelText('Função operacional', { exact: false }), {
       target: { value: 'tecnico' },
     })
-    // Sem Equipe: a API recusa (o Atendente Técnico precisa de uma Equipe).
     fireEvent.click(within(dialogo).getByRole('button', { name: 'Alocar função' }))
-    expect(
-      await within(dialogo).findByText('O Atendente Técnico precisa de uma Equipe.'),
-    ).toBeTruthy()
+    expect(within(dialogo).getByText('Selecione o departamento.')).toBeTruthy()
+    expect(within(dialogo).getByText('Selecione a equipe.')).toBeTruthy()
+    const departamento = within(dialogo).getByLabelText('Departamento', { exact: false })
     const equipe = within(dialogo).getByLabelText('Equipe', { exact: false })
-    // Somente Equipes técnicas (as da Central não aparecem para o Técnico).
-    expect(within(equipe).queryByRole('option', { name: /Triagem/ })).toBeNull()
+    expect(equipe.disabled).toBe(true)
+    // Somente departamentos operacionais (a Central não aparece para o Técnico).
+    expect(textos(departamento)).toEqual([
+      'Selecione o departamento',
+      'Tecnologia da Informação',
+      'Sistemas Corporativos',
+    ])
+    // A Equipe depende do Departamento; trocá-lo limpa a escolha.
+    fireEvent.change(departamento, { target: { value: '3' } })
+    expect(textos(equipe)).toEqual(['Selecione a equipe', 'ERP & Fiscal', 'Acessos e Permissões'])
+    fireEvent.change(equipe, { target: { value: '6' } })
+    fireEvent.change(departamento, { target: { value: '2' } })
+    expect(equipe.value).toBe('')
     fireEvent.change(equipe, { target: { value: '4' } })
     fireEvent.click(within(dialogo).getByRole('button', { name: 'Alocar função' }))
     expect(await screen.findByText('Alocação de Beatriz Costa atualizada.')).toBeTruthy()
@@ -660,12 +676,9 @@ describe('Estrutura e alocação', () => {
     await waitFor(() => expect(impacto.textContent).toContain('4 demandas ficarão sem responsável'))
     expect(impacto.textContent).toContain('Em validação): DM-7799')
     expect(impacto.textContent).toMatch(/Para retomada: .*DM-7811/)
-    fireEvent.change(
-      within(dialogo).getByLabelText('Equipe da Central de Triagem', { exact: false }),
-      {
-        target: { value: '1' },
-      },
-    )
+    // Vínculo automático com a Central, sem campo de Equipe.
+    expect(within(dialogo).getByLabelText('Departamento', { exact: false }).value).toBe('Central')
+    expect(within(dialogo).queryByLabelText('Equipe', { exact: false })).toBeNull()
     fireEvent.click(within(dialogo).getByRole('button', { name: 'Salvar alocação' }))
     expect(
       await screen.findByText(
@@ -679,6 +692,84 @@ describe('Estrutura e alocação', () => {
     expect(status(7799)).toBe('aguardando-validacao')
     expect(status(7811)).toBe('pendente-em-atendimento')
     expect(dm(7811).id_usuario_responsavel).toBeNull()
+    expect(
+      db.equipeAtendentes.find((v) => v.id_usuario === U.camila && v.data_fim_vinculo == null),
+    ).toMatchObject({ id_equipe: 1 })
+    expect(db.eventos.some((e) => e.descricao === 'Alocação de Camila Duarte alterada')).toBe(true)
+  })
+
+  const abrirAlocacao = async (nome) => {
+    abrirComo(U.helena, '/gerenciamento/alocacoes')
+    const tabela = within(await regiao('Usuários e alocações')).getByRole('table')
+    const linha = linhas(tabela).find((l) => l.textContent.includes(nome))
+    fireEvent.click(within(linha).getByRole('button', { name: new RegExp(`de ${nome}$`) }))
+    const dialogo = await screen.findByRole('dialog')
+    const campo = (rotulo) => within(dialogo).queryByLabelText(rotulo, { exact: false })
+    const mudar = (rotulo, value) => fireEvent.change(campo(rotulo), { target: { value } })
+    return { dialogo, campo, mudar }
+  }
+
+  it('modal mostra nome, e-mail e Perfil de Acesso somente leitura', async () => {
+    const { dialogo } = await abrirAlocacao('Beatriz Costa')
+    const pessoa = within(dialogo).getByRole('region', { name: 'Usuário' })
+    expect(pessoa.textContent).toContain('Beatriz Costa')
+    expect(pessoa.textContent).toContain('beatriz.costa@empresa.com.br')
+    expect(pessoa.textContent).toContain('Perfil de AcessoAtendente Técnico')
+    expect(within(pessoa).queryByRole('combobox')).toBeNull()
+  })
+
+  it('Supervisor: o nível define os campos e a alocação por departamento é gravada', async () => {
+    const { dialogo, campo, mudar } = await abrirAlocacao('Beatriz Costa')
+    expect(campo('Nível de supervisão')).toBeNull()
+    mudar('Função operacional', 'supervisor')
+    expect(textos(campo('Nível de supervisão'))).toEqual([
+      'Supervisor de departamento',
+      'Supervisor de equipe',
+    ])
+    expect(campo('Departamento')).toBeTruthy()
+    expect(campo('Equipe')).toBeNull()
+    mudar('Nível de supervisão', 'equipe')
+    expect(campo('Equipe')).toBeTruthy()
+    mudar('Nível de supervisão', 'departamento')
+    mudar('Departamento', '3')
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Alocar função' }))
+    expect(await screen.findByText('Alocação de Beatriz Costa atualizada.')).toBeTruthy()
+    const db = getDb()
+    expect(db.departamentoSupervisores.filter((v) => v.id_usuario === U.beatriz)).toMatchObject([
+      { id_departamento: 3, data_fim_vinculo: null },
+    ])
+    expect(db.equipeSupervisores.some((v) => v.id_usuario === U.beatriz)).toBe(false)
+  })
+
+  it('Supervisor com duas equipes: as demais aparecem e só são encerradas se desmarcadas', async () => {
+    const vigentes = () =>
+      getDb()
+        .equipeSupervisores.filter((v) => v.id_usuario === U.rafael && v.data_fim_vinculo == null)
+        .map((v) => v.id_equipe)
+    const primeira = await abrirAlocacao('Rafael Lima')
+    expect(primeira.campo('Nível de supervisão').value).toBe('equipe')
+    expect(
+      within(primeira.dialogo).getByRole('checkbox', { name: 'Acessos e Permissões' }).checked,
+    ).toBe(true)
+    fireEvent.click(within(primeira.dialogo).getByRole('button', { name: 'Salvar alocação' }))
+    expect(await screen.findByText('Alocação de Rafael Lima atualizada.')).toBeTruthy()
+    expect(vigentes()).toEqual([6, 7])
+    cleanup()
+    const segunda = await abrirAlocacao('Rafael Lima')
+    fireEvent.click(within(segunda.dialogo).getByRole('checkbox', { name: 'Acessos e Permissões' }))
+    fireEvent.click(within(segunda.dialogo).getByRole('button', { name: 'Salvar alocação' }))
+    // Há demanda ativa na equipe desmarcada: a API recusa e nada muda.
+    expect(
+      await within(segunda.dialogo).findByText(
+        /tem Demandas ativas em Equipes fora do novo escopo/,
+      ),
+    ).toBeTruthy()
+    expect(vigentes()).toEqual([6, 7])
+    for (const d of getDb().demandas) {
+      if (d.id_usuario_responsavel === U.rafael) d.id_usuario_responsavel = null
+    }
+    fireEvent.click(within(segunda.dialogo).getByRole('button', { name: 'Salvar alocação' }))
+    await waitFor(() => expect(vigentes()).toEqual([6]))
   })
 
   it('oferece as três funções básicas, independentemente dos perfis (M-17); Gerente e Administrador nunca', async () => {
@@ -718,6 +809,8 @@ describe('Estrutura e alocação', () => {
     expect(within(dialogo).getByRole('alert').textContent).toBe(
       'A função operacional de contas com perfil Administrador não é alterada pela Alocação.',
     )
+    expect(within(dialogo).getByLabelText('Alcance').value).toBe('Toda a operação')
+    expect(within(dialogo).queryByRole('combobox')).toBeNull()
     expect(within(dialogo).queryByRole('button', { name: 'Salvar alocação' })).toBeNull()
     fireEvent.click(within(dialogo).getAllByRole('button', { name: 'Fechar' }).at(-1))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
@@ -743,7 +836,12 @@ describe('Estrutura e alocação', () => {
     fireEvent.change(within(dialogo).getByLabelText('Função operacional', { exact: false }), {
       target: { value: 'supervisor' },
     })
-    fireEvent.click(within(dialogo).getByRole('checkbox', { name: /Suporte Interno/ }))
+    fireEvent.change(within(dialogo).getByLabelText('Nível de supervisão', { exact: false }), {
+      target: { value: 'equipe' },
+    })
+    fireEvent.change(within(dialogo).getByLabelText('Equipe', { exact: false }), {
+      target: { value: '5' },
+    })
     fireEvent.click(within(dialogo).getByRole('button', { name: 'Salvar alocação' }))
     expect(
       await within(dialogo).findByText(/tem Demandas ativas em Equipes fora do novo escopo/),
@@ -811,7 +909,7 @@ describe('Estrutura e alocação', () => {
     )
     expect(screen.getByRole('link', { name: 'Ver todos os departamentos' })).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('link', { name: 'Equipes' }))
+    fireEvent.click(within(nav('Menu rápido')).getByRole('link', { name: /^Equipes/ }))
     const equipes = within(await regiao('Equipes')).getByRole('table')
     const infra = linhas(equipes).find((l) => l.textContent.startsWith('Infraestrutura & Redes'))
     expect(infra.textContent).toContain(

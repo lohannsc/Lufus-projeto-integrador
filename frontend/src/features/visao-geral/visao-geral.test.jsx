@@ -182,8 +182,8 @@ describe('Visão Geral por função operacional', () => {
         .map((li) => li.textContent),
     ).toEqual([
       'DM-7811Restabelecer acesso à VPN corporativa · Camila DuarteAbrir',
-      'DM-7818Trocar porta do switch da sala 12 · Não atribuídoAlocar',
-      'DM-7802Liberar regra de firewall do ERP · Não atribuídoAlocar',
+      'DM-7818Trocar porta do switch da sala 12 · Sem responsávelAlocar',
+      'DM-7802Liberar regra de firewall do ERP · Sem responsávelAlocar',
     ])
   })
 

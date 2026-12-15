@@ -13,6 +13,7 @@ const variants = {
   default:
     'rounded-sm border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface ' +
     'focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 ' +
+    'read-only:bg-light-surface-container-low read-only:text-light-on-surface-variant ' +
     'disabled:bg-light-surface-container-low disabled:text-light-on-surface-variant ' +
     'aria-invalid:border-light-error aria-invalid:focus:ring-light-error/20',
   dark:

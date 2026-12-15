@@ -254,7 +254,7 @@ export default function FilaDemandas({
                           aria-current={n === paginaAtual ? 'page' : undefined}
                           onClick={() => setPagina(n)}
                           className={cn(
-                            'flex h-7 w-7 items-center justify-center rounded-full font-label text-label-sm tabular-nums',
+                            'flex h-7 w-7 items-center justify-center rounded-full font-label text-label-sm',
                             n === paginaAtual
                               ? 'bg-light-on-surface text-light-surface-container-lowest'
                               : 'border border-[#eae4ee] bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low',
@@ -285,7 +285,7 @@ export default function FilaDemandas({
 
 function ListaDemandas({ demandas }) {
   return (
-    <div className="overflow-hidden rounded-md border border-light-outline-variant">
+    <div className="overflow-hidden rounded-md border border-[#eae4ee]">
       <Table>
         <THead>
           <tr>

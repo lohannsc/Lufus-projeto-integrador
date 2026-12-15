@@ -1,11 +1,20 @@
 import { cn } from '@/lib/cn'
 
-/** Pílula de filtro ("Todos (148)", "Ativos (136)"). */
-export function FilterChip({ selected = false, className, children, ...props }) {
+/** Pílula de filtro ("Todos (148)", "Ativos (136)"). `as={Link}`: 3º nível por rota. */
+export function FilterChip({
+  as: Component = 'button',
+  selected = false,
+  className,
+  children,
+  ...props
+}) {
+  const extra =
+    Component === 'button'
+      ? { type: 'button', 'aria-pressed': selected }
+      : { 'aria-current': selected ? 'page' : undefined }
   return (
-    <button
-      type="button"
-      aria-pressed={selected}
+    <Component
+      {...extra}
       className={cn(
         'inline-flex h-[34px] shrink-0 items-center rounded-full px-3.5 font-label text-[calc(13px*var(--escala-texto))] leading-none font-semibold whitespace-nowrap shadow-sm',
         'transition-all duration-state-change ease-state-change active:scale-[0.99]',
@@ -18,7 +27,7 @@ export function FilterChip({ selected = false, className, children, ...props }) 
       {...props}
     >
       {children}
-    </button>
+    </Component>
   )
 }
 

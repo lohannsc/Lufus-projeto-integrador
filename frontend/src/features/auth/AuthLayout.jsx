@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { BrandHero } from '@/components/brand/BrandLogo'
+import { BrandHero, BrandInlineLockup } from '@/components/brand/BrandLogo'
 import EclipseCanvas from '@/components/layout/EclipseCanvas'
 import Icon from '@/components/ui/Icon'
 import { PATHS } from '@/app/paths'
@@ -46,12 +46,13 @@ export function BrandAside() {
 }
 
 /**
- * Painel direito das demais telas: ilustração, título e orientação. Abaixo de
+ * Painel direito das demais telas: marca, ilustração, título e orientação. Abaixo de
  * `lg` o painel claro fica no topo e o formulário escuro na base.
  */
 export function GuidanceAside({ illustration, title, children, width = 'max-w-[230px]' }) {
   return (
     <div className="order-first flex min-h-[260px] flex-col items-center justify-center rounded-xl bg-light-surface-container-lowest p-8 text-center text-light-on-surface sm:min-h-[320px] lg:order-none lg:col-span-5 lg:min-h-[440px] lg:p-10">
+      <BrandInlineLockup />
       <div className="my-4 flex flex-col items-center gap-gutter-lg lg:my-8">
         <div className="relative flex h-28 w-36 items-center justify-center" aria-hidden="true">
           {illustration}

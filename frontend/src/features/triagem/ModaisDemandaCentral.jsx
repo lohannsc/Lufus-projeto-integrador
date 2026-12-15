@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Button from '@/components/ui/Button'
 import Field from '@/components/ui/Field'
-import Modal from '@/components/ui/Modal'
+import Modal, { ModalRodape } from '@/components/ui/Modal'
 import Select from '@/components/ui/Select'
 import Textarea from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/toast-context'
@@ -123,12 +123,12 @@ export function CancelarDemandaModal({ demanda, onClose }) {
             estarão finalizadas e o Ticket ficará Em validação, pronto para o encerramento pela
             Central de Triagem ou pelo Gerente. Deseja continuar?
           </p>
-          <div className="flex flex-wrap items-center justify-end gap-2">
+          <ModalRodape>
             <Button variant="secondary" onClick={() => setAviso(null)}>
               Voltar
             </Button>
             <Button onClick={continuarAposAviso}>Continuar com o cancelamento</Button>
-          </div>
+          </ModalRodape>
         </div>
       </Modal>
     )
@@ -139,7 +139,7 @@ export function CancelarDemandaModal({ demanda, onClose }) {
       open
       onClose={onClose}
       title={`Cancelar ${demanda.codigo}`}
-      description="Use quando a demanda não será mais atendida. Ela passa a Cancelado; histórico, assentamentos e checklist são preservados."
+      description="Use quando a demanda não será mais atendida. Ela passa a Cancelado; histórico, assentamentos e serviços realizados são preservados."
     >
       <form noValidate onSubmit={confirmar} className="flex flex-col gap-gutter-lg">
         <Field label="Justificativa" required error={erro}>
@@ -157,14 +157,14 @@ export function CancelarDemandaModal({ demanda, onClose }) {
           )}
         </Field>
         <ErroOperacao error={cancelar.error} />
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <ModalRodape>
           <Button variant="secondary" onClick={onClose} disabled={cancelar.isPending}>
             Voltar
           </Button>
           <Button type="submit" loading={cancelar.isPending || verificando}>
             Cancelar demanda
           </Button>
-        </div>
+        </ModalRodape>
       </form>
     </Modal>
   )
@@ -237,14 +237,14 @@ export function EncaminharAtendenteModal({ demanda, onClose }) {
           )}
         </Field>
         <ErroOperacao error={encaminhar.error} />
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <ModalRodape>
           <Button variant="secondary" onClick={onClose} disabled={encaminhar.isPending}>
             Voltar
           </Button>
           <Button type="submit" loading={encaminhar.isPending}>
             Encaminhar
           </Button>
-        </div>
+        </ModalRodape>
       </form>
     </Modal>
   )

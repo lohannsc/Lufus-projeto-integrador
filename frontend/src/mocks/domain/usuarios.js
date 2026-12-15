@@ -11,6 +11,7 @@ import {
   requireById,
   temPerfil,
 } from './base'
+import { palavrasDoNome, proximoUsername } from '@/lib/username'
 import { registrarEvento, rotuloUsuario } from './auditoria'
 import { desatribuirPorMudancaDeFuncao, FUNCOES_QUE_ATENDEM } from './demandas'
 import { codigoDemanda } from './views'
@@ -44,7 +45,9 @@ import { codigoDemanda } from './views'
  *   dos perfis da conta. Proteção mantida: o Gerente não altera a função de
  *   contas com perfil Administrador ou Gerente (PERFIL_PROTEGIDO).
  * - Atendente Técnico: uma Equipe técnica (fora da Central de Triagem).
- * - Atendente de Triagem: uma Equipe da Central de Triagem.
+ * - Atendente de Triagem: vínculo automático com a Central de Triagem; sem
+ *   Equipe informada, vale o último vínculo da pessoa na Central ou, na falta
+ *   dele, a primeira Equipe ativa da Central.
  * - Supervisor: um único nível de escopo, com um ou mais vínculos de Equipe
  *   técnica OU de Departamento operacional (PA-4, P10).
  * - Movimentação de atendente entre Equipes depende de decisão (RN §9.1 ×
@@ -77,18 +80,11 @@ function exigirGerente(db, usuario) {
 
 // Identificador nomeSobrenomeNNN (RN §8.3; M-14) ----------------------------
 
-const semAcentos = (texto) => texto.normalize('NFD').replace(/[̀-ͯ]/g, '')
-const palavras = (nome) =>
-  semAcentos(nome)
-    .replace(/[^A-Za-z\s]/g, ' ')
-    .split(/\s+/)
-    .filter(Boolean)
-
 /** Nome completo com ao menos nome e sobrenome (letras). */
 function validarNome(nome) {
   const texto = nome?.trim().replace(/\s+/g, ' ')
   if (!texto) throw invalid('Informe o nome completo.')
-  if (palavras(texto).length < 2) throw invalid('Informe nome e sobrenome.')
+  if (palavrasDoNome(texto).length < 2) throw invalid('Informe nome e sobrenome.')
   return texto
 }
 
@@ -114,22 +110,6 @@ function validarEmail(db, email, idIgnorado = null) {
     throw conflict('EMAIL_EM_USO', 'Já existe uma conta com este e-mail.')
   }
   return texto
-}
-
-/**
- * Próximo identificador: primeiro nome + último sobrenome (camelCase, sem
- * acentos) e o próximo número da sequência global de três dígitos. A
- * sequência parte do maior número já emitido, inclusive de contas inativas.
- */
-export function gerarUsername(db, nomeCompleto) {
-  const partes = palavras(nomeCompleto).map((p) => p.toLowerCase())
-  const capital = (p) => p.charAt(0).toUpperCase() + p.slice(1)
-  const base = `${partes[0]}${capital(partes.at(-1))}`
-  const maior = db.usuarios.reduce((max, u) => {
-    const numero = Number(/(\d+)$/.exec(u.username ?? '')?.[1] ?? 0)
-    return Math.max(max, numero)
-  }, 0)
-  return `${base}${String(maior + 1).padStart(3, '0')}`
 }
 
 // Auditoria (PA-14.1: módulos Usuários, Perfis de Acesso e Alocação) ---------
@@ -212,7 +192,7 @@ export function criarUsuario({ db, usuario, agora }, dados = {}) {
   const novo = insert(db, 'usuarios', {
     id_operacao: db.operacao.id_operacao,
     nome_completo: nome,
-    username: gerarUsername(db, nome),
+    username: proximoUsername(db.usuarios, nome),
     email,
     avatar: null,
     // Zero, um ou vários perfis (P-01, M-17).
@@ -402,11 +382,30 @@ function exigirFuncaoAtribuivel(funcao) {
   }
 }
 
+/** Último vínculo de atendente da categoria (técnica ou Central), vigente ou encerrado. */
+function ultimoVinculo(db, alvo, central) {
+  return db.equipeAtendentes
+    .filter((v) => v.id_usuario === alvo.id_usuario)
+    .filter((v) => daCentral(db, byId(db, 'equipes', v.id_equipe)) === central)
+    .sort(
+      (a, b) =>
+        (a.data_fim_vinculo == null) - (b.data_fim_vinculo == null) ||
+        a.data_inicio_vinculo.localeCompare(b.data_inicio_vinculo) ||
+        a.id_equipe_atendente - b.id_equipe_atendente,
+    )
+    .at(-1)
+}
+
+/** Equipe do vínculo automático do Atendente de Triagem com a Central. */
+const equipeDaCentral = (db, alvo) =>
+  ultimoVinculo(db, alvo, true)?.id_equipe ??
+  db.equipes.find((e) => e.ativo && daCentral(db, e))?.id_equipe
+
 /**
  * Vínculos exigidos pela função (sem gravar nada): equipe do atendente ou
  * escopo de supervisão. Lança erro de validação quando incompatíveis.
  */
-function vinculosDaFuncao(db, codigo, dados) {
+function vinculosDaFuncao(db, alvo, codigo, dados) {
   if (codigo === 'supervisor') {
     const equipes = ids(dados.ids_equipes_supervisao)
     const departamentos = ids(dados.ids_departamentos_supervisao)
@@ -427,14 +426,16 @@ function vinculosDaFuncao(db, codigo, dados) {
     }
     return { equipe: null, equipes, departamentos }
   }
-  if (dados.id_equipe == null || dados.id_equipe === '') {
+  const central = codigo === 'triagem'
+  const idEquipe = dados.id_equipe || (central ? equipeDaCentral(db, alvo) : null)
+  if (!idEquipe) {
     throw invalid(
-      codigo === 'tecnico'
-        ? 'O Atendente Técnico precisa de uma Equipe.'
-        : 'O Atendente de Triagem precisa de uma Equipe da Central de Triagem.',
+      central
+        ? 'A Central de Triagem não tem Equipe ativa para receber o atendente.'
+        : 'O Atendente Técnico precisa de uma Equipe.',
     )
   }
-  const equipe = equipeValida(db, dados.id_equipe, { central: codigo === 'triagem' })
+  const equipe = equipeValida(db, idEquipe, { central })
   return { equipe: equipe.id_equipe, equipes: [], departamentos: [] }
 }
 
@@ -445,16 +446,7 @@ function vinculosDaFuncao(db, codigo, dados) {
  */
 function exigirSemMovimentacao(db, alvo, idEquipe) {
   const destino = byId(db, 'equipes', idEquipe)
-  const ultimo = db.equipeAtendentes
-    .filter((v) => v.id_usuario === alvo.id_usuario)
-    .filter((v) => daCentral(db, byId(db, 'equipes', v.id_equipe)) === daCentral(db, destino))
-    .sort(
-      (a, b) =>
-        (a.data_fim_vinculo == null) - (b.data_fim_vinculo == null) ||
-        a.data_inicio_vinculo.localeCompare(b.data_inicio_vinculo) ||
-        a.id_equipe_atendente - b.id_equipe_atendente,
-    )
-    .at(-1)
+  const ultimo = ultimoVinculo(db, alvo, daCentral(db, destino))
   if (ultimo && ultimo.id_equipe !== idEquipe) {
     const origem = byId(db, 'equipes', ultimo.id_equipe)
     throw conflict(
@@ -518,7 +510,7 @@ export function alocarUsuario(ctx, idUsuario, dados = {}) {
       'A função de Gestão (Gerente ou Administrador) não é alterada pela Alocação.',
     )
   }
-  const novos = vinculosDaFuncao(db, funcao.codigo, dados)
+  const novos = vinculosDaFuncao(db, alvo, funcao.codigo, dados)
   if (novos.equipe != null) exigirSemMovimentacao(db, alvo, novos.equipe)
   const desatribuira =
     FUNCOES_QUE_ATENDEM.includes(anterior) && !FUNCOES_QUE_ATENDEM.includes(funcao.codigo)

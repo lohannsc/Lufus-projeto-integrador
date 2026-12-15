@@ -2,7 +2,7 @@ import { useState } from 'react'
 import CatalogSection, { Specimen } from '../CatalogSection'
 
 /*
- * Tipografia oficial de 15/12/2026.
+ * Tipografia de references/html/login_eclipse_split/code.html.
  * Cada linha da escala é renderizada com a classe real usada pela aplicação, e a
  * coluna "Medida real" lê o estilo calculado pelo navegador (tamanho, peso e
  * altura de linha), de modo que o catálogo reflete os tokens `--type-*` do :root
@@ -16,14 +16,14 @@ const scale = [
     variable: '--text-brand (fixo)',
     className: 'font-brand text-brand uppercase',
     family: 'Bebas Neue',
-    use: 'Somente a palavra LUFUS',
-    sample: 'Lufus',
+    use: 'Marca no login e nas telas Eclipse',
+    sample: 'Lufus Helpdesk',
   },
   {
     token: 'headline-lg',
     variable: '--type-kpi-*',
     className: 'font-headline text-headline-lg',
-    family: 'Plus Jakarta Sans',
+    family: 'Mulish',
     use: 'KPI principal',
     sample: '1.248',
   },
@@ -31,7 +31,7 @@ const scale = [
     token: 'kpi-sm',
     variable: '--type-kpi-secondary-*',
     className: 'font-headline text-kpi-sm',
-    family: 'Plus Jakarta Sans',
+    family: 'Mulish',
     use: 'KPI secundário',
     sample: '87%',
   },
@@ -39,105 +39,105 @@ const scale = [
     token: 'headline-md',
     variable: '--type-h1-*',
     className: 'font-headline text-headline-md',
-    family: 'Plus Jakarta Sans',
+    family: 'Mulish',
     use: 'H1 — título de tela e modal',
   },
   {
     token: 'headline-auth',
     variable: '--type-h1-auth-size',
     className: 'font-headline text-headline-auth',
-    family: 'Plus Jakarta Sans',
+    family: 'Mulish',
     use: 'H1 — login e telas de sistema',
   },
   {
     token: 'subtitle',
     variable: '--type-subtitle-*',
     className: 'font-body text-subtitle',
-    family: 'Plus Jakarta Sans',
+    family: 'Radio Canada Big',
     use: 'Subtítulo da página, abaixo do H1',
   },
   {
     token: 'headline-compact',
     variable: '--type-h1-compact-size',
     className: 'font-headline text-headline-compact',
-    family: 'Plus Jakarta Sans',
+    family: 'Mulish',
     use: 'Cabeçalhos de detalhe',
   },
   {
     token: 'headline-sm',
     variable: '--type-h2-*',
     className: 'font-headline text-headline-sm',
-    family: 'Plus Jakarta Sans',
+    family: 'Mulish',
     use: 'H2 — título de card e seção',
   },
   {
     token: 'headline-xs',
     variable: '--type-h2-sub-size',
     className: 'font-headline text-headline-xs',
-    family: 'Plus Jakarta Sans',
+    family: 'Mulish',
     use: 'H3 — subtítulo de grupo',
   },
   {
     token: 'title-lg',
     variable: '--type-h3-*',
     className: 'font-title text-title-lg',
-    family: 'Plus Jakarta Sans',
+    family: 'Mulish',
     use: 'H3 — grupos e cards',
   },
   {
     token: 'title-md',
     variable: '--type-h4-*',
     className: 'font-title text-title-md',
-    family: 'Plus Jakarta Sans',
+    family: 'Mulish',
     use: 'Título de item e lista',
   },
   {
     token: 'body-md',
     variable: '--type-body-*',
     className: 'font-body text-body-md',
-    family: 'Plus Jakarta Sans',
+    family: 'Radio Canada Big',
     use: 'Corpo principal e inputs',
   },
   {
     token: 'input-auth',
     variable: '--type-input-auth-size',
     className: 'font-body text-input-auth',
-    family: 'Plus Jakarta Sans',
+    family: 'Radio Canada Big',
     use: 'Inputs do login e das senhas',
   },
   {
     token: 'body-sm',
     variable: '--type-body-secondary-*',
     className: 'font-body text-body-sm',
-    family: 'Plus Jakarta Sans',
+    family: 'Radio Canada Big',
     use: 'Apoio — células de tabela e descrições',
   },
   {
     token: 'label-lg',
-    variable: '--type-h4-*',
+    variable: '--type-action-*',
     className: 'font-label text-label-lg',
-    family: 'Plus Jakarta Sans',
+    family: 'Radio Canada Big',
     use: 'Abas, navegação e botões grandes',
   },
   {
     token: 'label-md',
     variable: '--type-ui-*',
     className: 'font-label text-label-md',
-    family: 'Plus Jakarta Sans',
+    family: 'Radio Canada Big',
     use: 'Botões, links e valores (600 e altura 1,0 nos botões)',
   },
   {
     token: 'label-sm',
     variable: '--type-label-*',
     className: 'font-label text-label-sm',
-    family: 'Plus Jakarta Sans',
+    family: 'Radio Canada Big',
     use: 'Rótulos e metadados',
   },
   {
     token: 'badge',
     variable: '--type-badge-*',
     className: 'font-label text-badge',
-    family: 'Plus Jakarta Sans',
+    family: 'Radio Canada Big',
     use: 'Badges',
   },
   {
@@ -152,8 +152,8 @@ const scale = [
     token: 'display-lg',
     variable: '--type-display-size',
     className: 'font-display text-display-lg',
-    family: 'Plus Jakarta Sans',
-    use: 'Legado — alinhado ao KPI principal',
+    family: 'Mulish',
+    use: 'Destaque',
     sample: '1.248',
   },
 ]
@@ -162,15 +162,21 @@ const families = [
   {
     name: 'Bebas Neue',
     className: 'font-brand text-brand uppercase',
-    sample: 'Lufus',
+    sample: 'Lufus Helpdesk',
     role: 'brand',
-    use: 'Exclusivamente a palavra LUFUS nos lockups',
+    use: 'Marca no login e nas telas Eclipse',
   },
   {
-    name: 'Plus Jakarta Sans',
+    name: 'Mulish',
+    className: 'font-headline text-headline-md',
+    role: 'display · headline · title',
+    use: 'Títulos e KPIs',
+  },
+  {
+    name: 'Radio Canada Big',
     className: 'font-sans text-body-md',
-    role: 'display · headline · title · body · label',
-    use: 'Toda a interface: títulos, KPIs, corpo, formulários, abas, botões, links, rótulos, badges e e-mails',
+    role: 'body · label',
+    use: 'Corpo, formulários, abas, botões, links, rótulos, badges e e-mails',
   },
   {
     name: 'Red Hat Mono',
@@ -228,7 +234,7 @@ export default function TypographySection() {
     <CatalogSection
       id="tipografia"
       title="Tipografia"
-      description="Tipografia oficial de 15/12/2026: três famílias e a escala centralizada em variáveis --type-* do :root, que acompanham a preferência de tamanho do texto. Cada estilo define tamanho, altura de linha, espaçamento entre letras e peso. Numerais tabulares só em KPIs, contadores e colunas numéricas."
+      description="Tipografia oficial: quatro famílias e a escala centralizada em variáveis --type-* do :root, que acompanham a preferência de tamanho do texto. Cada estilo define tamanho, altura de linha, espaçamento entre letras e peso. Numerais tabulares só em KPIs e colunas numéricas."
     >
       <Specimen title="Famílias" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {families.map((family) => (
@@ -250,11 +256,10 @@ export default function TypographySection() {
 
       <Specimen
         title="Lockup da marca"
-        note="Bebas Neue somente na palavra LUFUS; Helpdesk em Plus Jakarta Sans."
+        note="Login e telas Eclipse: Bebas Neue, caixa alta, 0.05em."
       >
-        <span className="flex items-baseline gap-2 text-light-on-surface">
-          <span className="font-brand text-brand uppercase">Lufus</span>
-          <span className="font-label text-title-md">Helpdesk</span>
+        <span className="font-brand text-brand text-light-on-surface uppercase">
+          Lufus Helpdesk
         </span>
       </Specimen>
 

@@ -111,7 +111,7 @@ export function Destaque({ titulo, descricao, etiqueta, contador, label, colunas
         {children}
       </Indicadores>
       {contador && (
-        <p className="text-right font-label text-[calc(12.5px*var(--escala-texto))] leading-normal text-[#7a7382] tabular-nums">
+        <p className="text-right font-label text-[calc(12.5px*var(--escala-texto))] leading-normal text-[#7a7382]">
           {contador}
         </p>
       )}
@@ -283,20 +283,62 @@ export function ColunaGestao({ titulo, subtitulo, apoio, label, rodape, children
   )
 }
 
-/** Cartão de navegação da coluna de gestão: bolha, título, subtítulo e seta. */
-export function ItemGestao({ to, icon, titulo, detalhe, tone = 'neutral' }) {
+/**
+ * Menu rápido: padrão oficial da sub-navegação de 2º nível. Card em faixa acima
+ * do conteúdo da página, com um ItemGestao por página e a rota atual em
+ * destaque. Com uma página só, não há o que navegar e ele não aparece.
+ * `itens`: [{ to, icon, titulo, detalhe, tone, ativo }]; `apoio`: pílula de contexto.
+ */
+export function MenuRapido({ apoio, itens }) {
+  if (itens.length < 2) return null
+  return (
+    <section
+      className={cn(
+        'overflow-hidden rounded-md border bg-light-surface-container-lowest shadow-card',
+        DIVISOR,
+      )}
+    >
+      <CabecalhoSecao titulo="Menu rápido" apoio={apoio} badge />
+      <nav
+        aria-label="Menu rápido"
+        className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,190px),1fr))] gap-gutter-sm p-gutter-md"
+      >
+        {itens.map((item) => (
+          <ItemGestao key={item.to} {...item} />
+        ))}
+      </nav>
+    </section>
+  )
+}
+
+/**
+ * Cartão de navegação do Menu rápido e das colunas de gestão: bolha, título,
+ * subtítulo e seta. `ativo`: página atual.
+ */
+export function ItemGestao({ to, icon, titulo, detalhe, tone = 'neutral', ativo = false }) {
   return (
     <Link
       to={to}
+      aria-current={ativo ? 'page' : undefined}
       className={cn(
-        'flex items-center gap-gutter-sm rounded-md border bg-lufus-cream-low/40 px-gutter-sm py-2 transition-colors',
-        'hover:border-light-primary/40 hover:bg-light-surface-container-lowest focus-visible:ring-2 focus-visible:ring-light-primary/40 focus-visible:outline-none',
-        DIVISOR,
+        'flex items-center gap-gutter-sm rounded-md border px-gutter-sm py-2 transition-colors',
+        'focus-visible:ring-2 focus-visible:ring-light-primary/40 focus-visible:outline-none',
+        ativo
+          ? 'border-light-primary bg-brand-blush'
+          : cn(
+              'bg-lufus-cream-low/40 hover:border-light-primary/40 hover:bg-light-surface-container-lowest',
+              DIVISOR,
+            ),
       )}
     >
       <Bolha icon={icon} tone={tone} size="sm" />
       <span className="flex min-w-0 flex-1 flex-col leading-tight">
-        <span className="font-label text-label-md font-semibold text-light-on-surface">
+        <span
+          className={cn(
+            'font-label text-label-md font-semibold',
+            ativo ? 'text-light-primary' : 'text-light-on-surface',
+          )}
+        >
           {titulo}
         </span>
         {detalhe && (
@@ -328,7 +370,7 @@ export function GraficoDistribuicao({ titulo, descricao, itens, vazio, unidade =
         <span
           className={cn(
             PILULA,
-            'bg-light-surface-container-low font-label text-badge leading-none text-light-on-surface tabular-nums',
+            'bg-light-surface-container-low font-label text-badge leading-none text-light-on-surface',
           )}
         >
           {plural(total, unidade)}
@@ -346,7 +388,7 @@ export function GraficoDistribuicao({ titulo, descricao, itens, vazio, unidade =
                   <span className="truncate font-label text-label-md text-light-on-surface">
                     {item.rotulo}
                   </span>
-                  <span className="shrink-0 font-label text-label-md text-light-on-surface tabular-nums">
+                  <span className="shrink-0 font-label text-label-md text-light-on-surface">
                     {item.valor} · {pct}%
                   </span>
                 </span>
@@ -374,7 +416,7 @@ function CabecalhoGrafico({ titulo, descricao, total }) {
         <span
           className={cn(
             PILULA,
-            'bg-light-surface-container-low font-label text-badge leading-none text-light-on-surface tabular-nums',
+            'bg-light-surface-container-low font-label text-badge leading-none text-light-on-surface',
           )}
         >
           {total}
@@ -471,7 +513,7 @@ export function GraficoRosca({ titulo, descricao, itens, vazio, unidade = 'deman
                   />
                   <span className="truncate">{`${fatia.rotulo} (${fatia.valor})`}</span>
                 </span>
-                <span className="shrink-0 font-label text-label-md text-light-on-surface-variant tabular-nums">
+                <span className="shrink-0 font-label text-label-md text-light-on-surface-variant">
                   {Math.round((fatia.valor / total) * 100)}%
                 </span>
               </li>
@@ -520,7 +562,7 @@ export function GraficoComparativo({
                   <span className="truncate font-label text-label-md text-light-on-surface">
                     {linha.rotulo}
                   </span>
-                  <span className="flex shrink-0 items-baseline gap-2 font-label text-label-md tabular-nums">
+                  <span className="flex shrink-0 items-baseline gap-2 font-label text-label-md">
                     <span className="text-light-on-surface">{`${linha.a} · ${linha.b}`}</span>
                     {percentual && (
                       <span className="min-w-[4.5ch] text-right text-light-on-surface-variant">
@@ -596,7 +638,7 @@ export function GraficoSla({ titulo, descricao, linhas, vazio }) {
                   <span className="truncate font-label text-label-md text-light-on-surface">
                     {linha.nome}
                   </span>
-                  <span className="shrink-0 font-label text-label-md text-light-on-surface tabular-nums">
+                  <span className="shrink-0 font-label text-label-md text-light-on-surface">
                     {`${linha.sla.percentual}% · ${linha.sla.noPrazo}/${linha.sla.total}`}
                   </span>
                 </span>
@@ -700,7 +742,7 @@ export function Metrica({ label, value }) {
       </span>
       <span
         className={cn(
-          'shrink-0 font-label text-label-lg font-semibold tabular-nums',
+          'shrink-0 font-label text-label-lg font-semibold',
           ausente ? 'text-light-on-surface-variant' : 'text-light-on-surface',
         )}
       >
@@ -768,7 +810,7 @@ export function Atalho({ to, children }) {
 /** Item de lista em card com borda (tickets aguardando análise, próximos prazos). */
 export function ItemRegistro({ codigo, titulo, detalhe, detalheTone = 'default', action }) {
   return (
-    <li className="flex items-center justify-between gap-gutter-md rounded-md border border-light-outline-variant p-3">
+    <li className="flex items-center justify-between gap-gutter-md rounded-md border border-[#eae4ee] p-3">
       <div className="min-w-0">
         <span className="block font-mono text-mono-sm font-semibold text-light-primary">
           {codigo}

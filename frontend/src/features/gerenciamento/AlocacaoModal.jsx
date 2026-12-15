@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import Avatar from '@/components/ui/Avatar'
 import Button from '@/components/ui/Button'
 import Checkbox from '@/components/ui/Checkbox'
 import Field from '@/components/ui/Field'
-import Modal from '@/components/ui/Modal'
+import Input from '@/components/ui/Input'
+import Modal, { ModalRodape } from '@/components/ui/Modal'
 import Select from '@/components/ui/Select'
 import { useToast } from '@/components/ui/toast-context'
 import { useAlocarUsuario, useDemandas } from '@/services/queries'
@@ -11,15 +13,17 @@ import { Nota } from './componentes'
 
 /*
  * Alocar função / Editar alocação pelo Gerente (IS-12; Documento Mestre §5.3
- * e §5.4). Um único modal concentra função, Equipe e escopo de supervisão.
+ * e §5.4). O título segue a regra binária: "Alocar função" para quem está Não
+ * alocado e "Editar alocação" para quem já tem função operacional.
  * A API (src/mocks/domain/usuarios.js) aplica e valida todas as regras:
- * - Atendente Técnico: uma Equipe técnica; Atendente de Triagem: uma Equipe
- *   da Central; Supervisor: Equipes OU Departamentos (um único nível).
+ * - Atendente Técnico: Departamento e uma Equipe ativa dele.
+ * - Atendente de Triagem: vínculo automático com a Central, sem escolha de Equipe.
+ * - Supervisor: um nível, de departamento ou de equipe. Quem já supervisiona
+ *   mais de um vínculo no mesmo nível (PA-4) vê os demais e decide mantê-los.
  * - Funções oferecidas: apenas Atendente Técnico, Atendente de Triagem e
  *   Supervisor, independentemente dos perfis de acesso da conta (M-17).
- *   Gerente e Administrador não são atribuídos nem alterados aqui, e contas
- *   com perfil Administrador ou Gerente não são alocadas (proteção); nesses
- *   casos o modal explica o bloqueio.
+ *   Contas com perfil ou função de Gerente ou Administrador são protegidas: o
+ *   modal mostra o alcance "Toda a operação" e bloqueia a mudança.
  * - Movimentar o atendente para outra Equipe depende de decisão (RN §9.1): a
  *   Equipe atual fica fixa; recusas indiretas (último vínculo de atendente,
  *   Demandas fora do novo escopo) vêm da API e são exibidas no modal.
@@ -32,6 +36,7 @@ import { Nota } from './componentes'
 const ATENDEM = ['tecnico', 'supervisor']
 const ATRIBUIVEIS = ['tecnico', 'triagem', 'supervisor']
 const GESTAO = ['gerente', 'administrador']
+const FINALIZADAS = ['encerrada', 'cancelado']
 
 /** Funções atribuíveis pela Alocação, independentes dos perfis da conta (M-17). */
 function funcoesPermitidas(funcoes) {
@@ -51,59 +56,158 @@ function motivoBloqueio(usuario) {
   }
   return null
 }
-const FINALIZADAS = ['encerrada', 'cancelado']
 
-function estadoInicial(usuario) {
-  const supervisao = usuario.supervisao
+/** Vínculos de supervisão vigentes no nível informado: [{ id, nome }]. */
+function vinculosNoNivel(usuario, nivel) {
+  return nivel === 'departamento'
+    ? usuario.supervisao.departamentos.map((d) => ({ id: d.id_departamento, nome: d.nome }))
+    : usuario.supervisao.equipes.map((e) => ({ id: e.id_equipe, nome: e.nome }))
+}
+
+function estadoInicial(usuario, equipes) {
+  const { supervisao } = usuario
+  const equipe =
+    usuario.funcao?.codigo === 'supervisor' ? supervisao.equipes[0] : usuario.equipes[0]
+  const departamento =
+    supervisao.departamentos[0]?.id_departamento ??
+    equipes.find((e) => e.id_equipe === equipe?.id_equipe)?.id_departamento
   return {
     funcao: ATRIBUIVEIS.includes(usuario.funcao?.codigo) ? usuario.funcao.codigo : '',
-    id_equipe: usuario.equipes[0] ? String(usuario.equipes[0].id_equipe) : '',
-    nivel: supervisao.departamentos.length ? 'departamentos' : 'equipes',
-    equipes: supervisao.equipes.map((e) => e.id_equipe),
-    departamentos: supervisao.departamentos.map((d) => d.id_departamento),
+    nivel: supervisao.equipes.length ? 'equipe' : 'departamento',
+    id_departamento: departamento ? String(departamento) : '',
+    id_equipe: equipe ? String(equipe.id_equipe) : '',
+    encerrar: [], // demais vínculos de supervisão que deixam de valer
   }
+}
+
+/** Seletor com rótulo, opção vazia e mensagem de erro. */
+function CampoSelect({ label, error, vazio, opcoes, ...props }) {
+  return (
+    <Field label={label} required error={error}>
+      {({ id, describedBy, invalid }) => (
+        <Select id={id} aria-describedby={describedBy} invalid={invalid} {...props}>
+          {vazio && <option value="">{vazio}</option>}
+          {opcoes.map((o) => (
+            <option key={o.value} value={String(o.value)}>
+              {o.label}
+            </option>
+          ))}
+        </Select>
+      )}
+    </Field>
+  )
+}
+
+function CampoFixo({ label, valor, hint }) {
+  return (
+    <Field label={label} hint={hint}>
+      {({ id, describedBy }) => (
+        <Input id={id} aria-describedby={describedBy} readOnly tabIndex={-1} value={valor} />
+      )}
+    </Field>
+  )
+}
+
+/** Cabeçalho do modal: pessoa, e-mail e perfil de acesso (somente leitura). */
+function Pessoa({ usuario }) {
+  return (
+    <section
+      aria-label="Usuário"
+      className="flex flex-wrap items-center gap-gutter-md rounded-sm border border-[#eae4ee] bg-light-surface-container-low p-gutter-md"
+    >
+      <Avatar name={usuario.nome_completo} src={usuario.avatar} />
+      <div className="min-w-0 flex-1">
+        <p className="font-title text-title-md text-light-on-surface">{usuario.nome_completo}</p>
+        <p className="font-body text-body-sm break-all text-light-on-surface-variant">
+          {usuario.email}
+        </p>
+      </div>
+      <dl>
+        <dt className="font-label text-label-sm text-light-on-surface-variant">Perfil de Acesso</dt>
+        <dd className="font-body text-body-sm font-semibold text-light-on-surface">
+          {usuario.perfis.map((p) => p.nome).join(', ') || 'Sem perfil de acesso'}
+        </dd>
+      </dl>
+    </section>
+  )
 }
 
 export default function AlocacaoModal({ usuario, funcoes, equipes, departamentos, onClose }) {
   const toast = useToast()
   const alocar = useAlocarUsuario()
-  const [dados, setDados] = useState(() => estadoInicial(usuario))
-  const [erro, setErro] = useState(null)
-  const alterar = (campo, valor) => {
-    setDados((atual) => ({ ...atual, [campo]: valor }))
-    setErro(null)
+  const [dados, setDados] = useState(() => estadoInicial(usuario, equipes))
+  const [erros, setErros] = useState({})
+  const alterar = (novos) => {
+    setDados((atual) => ({ ...atual, ...novos }))
+    setErros({})
   }
 
   const anterior = usuario.funcao?.codigo ?? null
-  const permitidas = funcoesPermitidas(funcoes)
+  const titulo = usuario.funcao ? 'Editar alocação' : 'Alocar função'
   const bloqueio = motivoBloqueio(usuario)
-  const central = (e) => departamentos.find((d) => d.id_departamento === e.id_departamento)?.padrao
-  const ativas = equipes.filter((e) => e.ativo)
-  const equipesTecnicas = ativas.filter((e) => !central(e))
-  const equipesCentral = ativas.filter((e) => central(e))
+
+  if (bloqueio) {
+    return (
+      <Modal
+        open
+        onClose={onClose}
+        size="alocacao"
+        title={titulo}
+        footer={
+          <Button variant="secondary" onClick={onClose}>
+            Fechar
+          </Button>
+        }
+      >
+        <Pessoa usuario={usuario} />
+        <CampoFixo label="Função operacional" valor={usuario.funcao?.nome ?? 'Não alocado'} />
+        <CampoFixo label="Alcance" valor="Toda a operação" />
+        <p role="alert" className="font-body text-body-sm text-light-on-surface">
+          {bloqueio}
+        </p>
+      </Modal>
+    )
+  }
+
   const operacionais = departamentos.filter((d) => d.ativo && !d.padrao)
+  const doDepartamento = equipes.filter(
+    (e) => e.ativo && String(e.id_departamento) === dados.id_departamento,
+  )
+  const tecnico = dados.funcao === 'tecnico'
+  const supervisor = dados.funcao === 'supervisor'
+  const pedeEquipe = tecnico || (supervisor && dados.nivel === 'equipe')
   // Mesma função de atendente com Equipe vigente: a Equipe não muda (RN §9.1 pendente).
-  const equipeFixa =
-    ['tecnico', 'triagem'].includes(dados.funcao) &&
-    dados.funcao === anterior &&
-    usuario.equipes.length > 0
+  const equipeFixa = tecnico && anterior === 'tecnico' && usuario.equipes.length > 0
   const desatribui = ATENDEM.includes(anterior) && dados.funcao && !ATENDEM.includes(dados.funcao)
+  const escolhido = Number(dados.nivel === 'equipe' ? dados.id_equipe : dados.id_departamento)
+  const demais = supervisor
+    ? vinculosNoNivel(usuario, dados.nivel)
+        .slice(1)
+        .filter((v) => v.id !== escolhido)
+    : []
 
   function enviar(event) {
     event.preventDefault()
-    if (!dados.funcao) {
-      setErro('Selecione a função operacional.')
+    const faltando = {
+      funcao: !dados.funcao && 'Selecione a função operacional.',
+      id_departamento:
+        (tecnico || supervisor) && !dados.id_departamento && 'Selecione o departamento.',
+      id_equipe: pedeEquipe && !dados.id_equipe && 'Selecione a equipe.',
+    }
+    if (Object.values(faltando).some(Boolean)) {
+      setErros(faltando)
       return
     }
-    const supervisor = dados.funcao === 'supervisor'
+    const mantidos = demais.map((v) => v.id).filter((id) => !dados.encerrar.includes(id))
+    const escopo = supervisor ? [escolhido, ...mantidos] : []
     alocar.mutate(
       {
         id: usuario.id_usuario,
         funcao: dados.funcao,
-        id_equipe: ['tecnico', 'triagem'].includes(dados.funcao) ? dados.id_equipe || null : null,
-        ids_equipes_supervisao: supervisor && dados.nivel === 'equipes' ? dados.equipes : [],
-        ids_departamentos_supervisao:
-          supervisor && dados.nivel === 'departamentos' ? dados.departamentos : [],
+        // Triagem sem Equipe: a API vincula a pessoa à Central.
+        id_equipe: tecnico ? dados.id_equipe : null,
+        ids_equipes_supervisao: dados.nivel === 'equipe' ? escopo : [],
+        ids_departamentos_supervisao: dados.nivel === 'departamento' ? escopo : [],
       },
       {
         onSuccess: ({ desatribuidas }) => {
@@ -120,85 +224,60 @@ export default function AlocacaoModal({ usuario, funcoes, equipes, departamentos
     )
   }
 
-  const alternar = (campo, id) =>
-    alterar(
-      campo,
-      dados[campo].includes(id) ? dados[campo].filter((x) => x !== id) : [...dados[campo], id],
-    )
-
-  if (bloqueio) {
-    return (
-      <Modal
-        open
-        onClose={onClose}
-        size="sm"
-        title={usuario.funcao ? 'Editar alocação' : 'Alocar função'}
-        description={usuario.nome_completo}
-      >
-        <div className="flex flex-col gap-gutter-lg">
-          <p role="alert" className="font-body text-body-md text-light-on-surface">
-            {bloqueio}
-          </p>
-          <div className="flex justify-end">
-            <Button variant="secondary" onClick={onClose}>
-              Fechar
-            </Button>
-          </div>
-        </div>
-      </Modal>
-    )
-  }
-
   return (
-    <Modal
-      open
-      onClose={onClose}
-      size="lg"
-      title={usuario.funcao ? 'Editar alocação' : 'Alocar função'}
-      description={usuario.nome_completo}
-    >
+    <Modal open onClose={onClose} size="alocacao" title={titulo}>
       <form noValidate onSubmit={enviar} className="flex flex-col gap-gutter-lg">
-        <Field label="Função operacional" required error={erro}>
-          {({ id, describedBy, invalid }) => (
-            <Select
-              id={id}
-              aria-describedby={describedBy}
-              invalid={invalid}
-              value={dados.funcao}
-              onChange={(event) => alterar('funcao', event.target.value)}
-            >
-              <option value="">Selecione a função</option>
-              {permitidas.map((f) => (
-                <option key={f.codigo} value={f.codigo}>
-                  {f.nome}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
+        <Pessoa usuario={usuario} />
+        <CampoSelect
+          label="Função operacional"
+          error={erros.funcao}
+          vazio="Selecione a função"
+          opcoes={funcoesPermitidas(funcoes).map((f) => ({ value: f.codigo, label: f.nome }))}
+          value={dados.funcao}
+          onChange={(event) => alterar({ funcao: event.target.value })}
+        />
 
-        {['tecnico', 'triagem'].includes(dados.funcao) && (
-          <Field
-            label={dados.funcao === 'tecnico' ? 'Equipe' : 'Equipe da Central de Triagem'}
-            required
-          >
-            {({ id }) => (
-              <Select
-                id={id}
-                value={dados.id_equipe}
-                disabled={equipeFixa}
-                onChange={(event) => alterar('id_equipe', event.target.value)}
-              >
-                <option value="">Selecione a equipe</option>
-                {(dados.funcao === 'tecnico' ? equipesTecnicas : equipesCentral).map((e) => (
-                  <option key={e.id_equipe} value={String(e.id_equipe)}>
-                    {e.nome}
-                    {dados.funcao === 'tecnico' ? ` · ${e.departamento?.nome ?? ''}` : ''}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
+        {dados.funcao === 'triagem' && (
+          <CampoFixo
+            label="Departamento"
+            valor="Central"
+            hint="Vínculo automático: o Atendente de Triagem atua na Central."
+          />
+        )}
+
+        {supervisor && (
+          <CampoSelect
+            label="Nível de supervisão"
+            opcoes={[
+              { value: 'departamento', label: 'Supervisor de departamento' },
+              { value: 'equipe', label: 'Supervisor de equipe' },
+            ]}
+            value={dados.nivel}
+            onChange={(event) => alterar({ nivel: event.target.value, encerrar: [] })}
+          />
+        )}
+
+        {(tecnico || supervisor) && (
+          <CampoSelect
+            label="Departamento"
+            error={erros.id_departamento}
+            vazio="Selecione o departamento"
+            opcoes={operacionais.map((d) => ({ value: d.id_departamento, label: d.nome }))}
+            value={dados.id_departamento}
+            disabled={equipeFixa}
+            onChange={(event) => alterar({ id_departamento: event.target.value, id_equipe: '' })}
+          />
+        )}
+        {pedeEquipe && (
+          <CampoSelect
+            label="Equipe"
+            error={erros.id_equipe}
+            vazio={dados.id_departamento ? 'Selecione a equipe' : 'Selecione antes o departamento'}
+            opcoes={doDepartamento.map((e) => ({ value: e.id_equipe, label: e.nome }))}
+            value={dados.id_equipe}
+            disabled={equipeFixa || !dados.id_departamento}
+            onChange={(event) => alterar({ id_equipe: event.target.value })}
+          />
         )}
         {equipeFixa && (
           <Nota>
@@ -207,53 +286,39 @@ export default function AlocacaoModal({ usuario, funcoes, equipes, departamentos
           </Nota>
         )}
 
-        {dados.funcao === 'supervisor' && (
-          <fieldset className="flex flex-col gap-gutter-md">
-            <legend className="mb-gutter-sm font-title text-title-md text-light-on-surface">
-              Escopo de supervisão
+        {demais.length > 0 && (
+          <fieldset className="flex flex-col gap-gutter-sm">
+            <legend className="pb-1 font-label text-label-sm text-light-on-surface">
+              Também supervisiona (desmarque para encerrar)
             </legend>
-            <Select
-              aria-label="Nível do escopo"
-              value={dados.nivel}
-              onChange={(event) => alterar('nivel', event.target.value)}
-            >
-              <option value="equipes">Equipes</option>
-              <option value="departamentos">Departamentos</option>
-            </Select>
-            <div className="grid grid-cols-1 gap-gutter-sm sm:grid-cols-2">
-              {dados.nivel === 'equipes'
-                ? equipesTecnicas.map((e) => (
-                    <Checkbox
-                      key={e.id_equipe}
-                      label={e.nome}
-                      description={e.departamento?.nome}
-                      checked={dados.equipes.includes(e.id_equipe)}
-                      onChange={() => alternar('equipes', e.id_equipe)}
-                    />
-                  ))
-                : operacionais.map((d) => (
-                    <Checkbox
-                      key={d.id_departamento}
-                      label={d.nome}
-                      checked={dados.departamentos.includes(d.id_departamento)}
-                      onChange={() => alternar('departamentos', d.id_departamento)}
-                    />
-                  ))}
-            </div>
+            {demais.map((v) => (
+              <Checkbox
+                key={v.id}
+                label={v.nome}
+                checked={!dados.encerrar.includes(v.id)}
+                onChange={() =>
+                  alterar({
+                    encerrar: dados.encerrar.includes(v.id)
+                      ? dados.encerrar.filter((id) => id !== v.id)
+                      : [...dados.encerrar, v.id],
+                  })
+                }
+              />
+            ))}
           </fieldset>
         )}
 
         {desatribui && <ImpactoMudanca usuario={usuario} />}
 
         <ErroOperacao error={alocar.error} />
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <ModalRodape>
           <Button variant="secondary" onClick={onClose} disabled={alocar.isPending}>
             Cancelar
           </Button>
           <Button type="submit" loading={alocar.isPending}>
             {usuario.funcao ? 'Salvar alocação' : 'Alocar função'}
           </Button>
-        </div>
+        </ModalRodape>
       </form>
     </Modal>
   )

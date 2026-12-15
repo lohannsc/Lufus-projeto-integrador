@@ -115,7 +115,7 @@ function Integrante({ membro, conta, carga }) {
         </span>
       </span>
       {carga != null && (
-        <span className="font-label text-label-sm text-light-on-surface-variant tabular-nums">
+        <span className="font-label text-label-sm text-light-on-surface-variant">
           {plural(carga, 'demanda ativa', 'demandas ativas')}
         </span>
       )}

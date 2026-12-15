@@ -104,7 +104,7 @@ function CardVencida({ demanda }) {
           <h2 className="font-title text-title-lg text-light-on-surface">{demanda.titulo}</h2>
           <p className="mt-1 font-body text-body-sm text-light-on-surface-variant">
             Equipe: {demanda.equipe.nome} · Responsável anterior:{' '}
-            {demanda.responsavel_anterior?.nome_completo ?? 'Não atribuído'}
+            {demanda.responsavel_anterior?.nome_completo ?? 'Sem responsável'}
           </p>
           <p className="font-body text-body-sm text-light-on-surface-variant">
             {textoIdade('Criada', demanda.data_criacao)}

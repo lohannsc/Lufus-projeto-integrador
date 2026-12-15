@@ -120,7 +120,7 @@ describe('Triagem e Monitoramento', () => {
 
     const primeira = linhas(tabela)[0]
     expect(primeira.textContent).toContain('TK-2495')
-    expect(primeira.textContent).toContain('Não atribuído')
+    expect(primeira.textContent).toContain('Sem responsável')
     expect(primeira.textContent).toContain('Na fila')
     // Lista de Tickets (formato de lista preservado): dias corridos desde a criação.
     expect(primeira.textContent).toContain('Aberto hoje')
@@ -684,7 +684,7 @@ describe('Fila Vencida', () => {
     const card = await screen.findByRole('article', { name: 'DM-7797' })
     fireEvent.click(within(card).getByRole('link', { name: 'Ver detalhes DM-7797' }))
     expect(await heading(/^DM-7797 — /)).toBeTruthy()
-    expect(await screen.findByRole('region', { name: 'Checklist' })).toBeTruthy()
+    expect(await screen.findByRole('region', { name: 'Serviços realizados' })).toBeTruthy()
   })
 
   it('perfis sem operação na Central apenas consultam', async () => {
@@ -729,7 +729,7 @@ describe('Validação de Demandas', () => {
     abrirComo(U.lucas, '/triagem/validacao')
     await heading('Validação de Demandas')
     const fila = await screen.findByRole('region', { name: 'Demandas em validação' })
-    expect(within(fila).getByText('Em validação (2)')).toBeTruthy()
+    expect(within(fila).getAllByRole('listitem')).toHaveLength(2)
 
     const decisao = screen.getByRole('region', { name: 'Conferência e decisão de validação' })
     const primeira = within(fila).getAllByRole('button')[0]
@@ -749,7 +749,7 @@ describe('Validação de Demandas', () => {
     })
     fireEvent.click(within(decisao).getByRole('button', { name: /^Devolver para revisão DM-/ }))
     expect(await screen.findByText(`${codigo} devolvida para revisão da equipe.`)).toBeTruthy()
-    expect(await within(fila).findByText('Em validação (1)')).toBeTruthy()
+    await waitFor(() => expect(within(fila).getAllByRole('listitem')).toHaveLength(1))
 
     const devolvida = getDb().demandas.find((d) => `DM-${d.numero_demanda}` === codigo)
     expect(

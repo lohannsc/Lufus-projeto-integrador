@@ -89,7 +89,7 @@ export function DemandaCabecalho({ acoes }) {
             rotulo: 'Prioridade',
             valor: <StatusBadge type="prioridade" value={demanda.prioridade.nome} />,
           },
-          { rotulo: 'Responsável', valor: demanda.responsavel?.nome_completo ?? 'Não atribuído' },
+          { rotulo: 'Responsável', valor: demanda.responsavel?.nome_completo ?? 'Sem responsável' },
           { rotulo: 'Departamento', valor: demanda.departamento.nome },
           { rotulo: 'Equipe', valor: demanda.equipe.nome },
           { rotulo: 'Classificação', valor: classificacaoDa(demanda), largo: true },
@@ -196,7 +196,7 @@ function PainelSla({ demanda }) {
       <div className="flex items-baseline justify-between gap-2">
         <span
           className={cn(
-            // Duração do SLA em Red Hat Mono; status final (encerrada) em Plus Jakarta Sans.
+            // Duração do SLA em Red Hat Mono; status final (encerrada) em Radio Canada Big.
             encerrada
               ? 'font-headline text-headline-sm text-light-primary'
               : cn('font-mono text-kpi-sm font-semibold tabular-nums', TOM_TEXTO[tone]),

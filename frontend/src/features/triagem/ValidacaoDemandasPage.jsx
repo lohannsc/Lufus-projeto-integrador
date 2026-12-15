@@ -78,7 +78,7 @@ function Conteudo({ demandas }) {
         className="divide-y divide-light-outline-variant lg:col-span-5"
       >
         <h2 className="bg-light-surface-container-low px-4 py-3 font-title text-title-lg text-light-on-surface">
-          Em validação ({demandas.length})
+          Demandas para conferência
         </h2>
         <ul className="divide-y divide-light-outline-variant">
           {demandas.map((demanda) => {
@@ -110,7 +110,8 @@ function Conteudo({ demandas }) {
                     {demanda.titulo}
                   </span>
                   <span className="font-body text-body-sm text-light-on-surface-variant">
-                    {demanda.equipe.nome} · {demanda.responsavel?.nome_completo ?? 'Não atribuído'}
+                    {demanda.equipe.nome} ·{' '}
+                    {demanda.responsavel?.nome_completo ?? 'Sem responsável'}
                   </span>
                 </button>
               </li>

@@ -3,11 +3,13 @@ import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import EmptyState from '@/components/ui/EmptyState'
+import { FilterChip } from '@/components/ui/FilterChips'
 import Input from '@/components/ui/Input'
 import StatusBadge from '@/components/ui/StatusBadge'
 import { Tab, TabList } from '@/components/ui/Tabs'
 import { PATHS } from '@/app/paths'
 import { useSession } from '@/app/session/session-context'
+import { MenuRapido } from '@/features/visao-geral/componentes'
 import { cn } from '@/lib/cn'
 import { OPERACAO_INDISPONIVEL, veRelatorios } from './regras'
 
@@ -19,15 +21,16 @@ import { OPERACAO_INDISPONIVEL, veRelatorios } from './regras'
  * /consulta; aqui ficam:
  * - Estrutura e alocação: Alocação de Usuários, Departamentos e Equipes;
  * - Configurações gerenciais: SLA, Calendário Operacional, Limite de Demandas,
- *   Classificação de Demandas (4 níveis em abas) e Catálogo de Serviços;
+ *   Classificação de Demandas (4 níveis em pílulas) e Catálogo de Serviços;
  * - Relatórios (Gerente e Supervisor).
+ * Os grupos são a única linha de abas; as páginas do grupo ficam no Menu rápido.
  */
 
 const NIVEIS_CLASSIFICACAO = [
-  { to: PATHS.gerenciamentoCategorias, label: 'Categorias', icone: 'category' },
-  { to: PATHS.gerenciamentoSubcategorias, label: 'Subcategorias', icone: 'label' },
-  { to: PATHS.gerenciamentoTiposServico, label: 'Tipos de Serviço', icone: 'handyman' },
-  { to: PATHS.gerenciamentoServicos, label: 'Serviços', icone: 'build' },
+  { to: PATHS.gerenciamentoCategorias, label: 'Categorias' },
+  { to: PATHS.gerenciamentoSubcategorias, label: 'Subcategorias' },
+  { to: PATHS.gerenciamentoTiposServico, label: 'Tipos de Serviço' },
+  { to: PATHS.gerenciamentoServicos, label: 'Serviços' },
 ]
 
 const GRUPOS = [
@@ -36,9 +39,27 @@ const GRUPOS = [
     label: 'Estrutura e alocação',
     icone: 'account_tree',
     paginas: [
-      { to: PATHS.gerenciamentoAlocacoes, label: 'Alocação de Usuários', icone: 'manage_accounts' },
-      { to: PATHS.gerenciamentoDepartamentos, label: 'Departamentos', icone: 'apartment' },
-      { to: PATHS.gerenciamentoEquipes, label: 'Equipes', icone: 'groups' },
+      {
+        to: PATHS.gerenciamentoAlocacoes,
+        titulo: 'Alocação de Usuários',
+        detalhe: 'Função, departamento e equipe',
+        icon: 'manage_accounts',
+        tone: 'success',
+      },
+      {
+        to: PATHS.gerenciamentoDepartamentos,
+        titulo: 'Departamentos',
+        detalhe: 'Equipes e supervisores',
+        icon: 'corporate_fare',
+        tone: 'turquoise',
+      },
+      {
+        to: PATHS.gerenciamentoEquipes,
+        titulo: 'Equipes',
+        detalhe: 'Membros e supervisores',
+        icon: 'groups',
+        tone: 'violet',
+      },
     ],
   },
   {
@@ -46,21 +67,43 @@ const GRUPOS = [
     label: 'Configurações gerenciais',
     icone: 'tune',
     paginas: [
-      { to: PATHS.gerenciamentoSla, label: 'Configurações de SLA', icone: 'schedule' },
+      {
+        to: PATHS.gerenciamentoSla,
+        titulo: 'Configurações de SLA',
+        detalhe: 'Prazos por prioridade',
+        icon: 'schedule',
+        tone: 'amber',
+      },
       {
         to: PATHS.gerenciamentoCalendario,
-        label: 'Calendário Operacional',
-        icone: 'calendar_month',
+        titulo: 'Calendário Operacional',
+        detalhe: 'Expediente do SLA',
+        icon: 'calendar_month',
+        tone: 'info',
       },
-      { to: PATHS.gerenciamentoLimites, label: 'Limite de Demandas', icone: 'speed' },
+      {
+        to: PATHS.gerenciamentoLimites,
+        titulo: 'Limite de Demandas',
+        detalhe: 'Simultâneas por equipe',
+        icon: 'speed',
+        tone: 'violet',
+      },
       {
         to: PATHS.gerenciamentoCategorias,
         base: PATHS.gerenciamentoClassificacao,
-        label: 'Classificação de Demandas',
-        icone: 'category',
+        titulo: 'Classificação de Demandas',
+        detalhe: 'Quatro níveis',
+        icon: 'category',
+        tone: 'turquoise',
         niveis: NIVEIS_CLASSIFICACAO,
       },
-      { to: PATHS.gerenciamentoCatalogo, label: 'Catálogo de Serviços', icone: 'build' },
+      {
+        to: PATHS.gerenciamentoCatalogo,
+        titulo: 'Catálogo de Serviços',
+        detalhe: 'Serviços realizados',
+        icon: 'build',
+        tone: 'neutral',
+      },
     ],
   },
   {
@@ -68,9 +111,7 @@ const GRUPOS = [
     label: 'Relatórios',
     icone: 'assessment',
     visivel: veRelatorios,
-    paginas: [
-      { to: PATHS.gerenciamentoRelatorios, label: 'Relatórios operacionais', icone: 'assessment' },
-    ],
+    paginas: [{ to: PATHS.gerenciamentoRelatorios, titulo: 'Relatórios operacionais' }],
   },
 ]
 
@@ -86,7 +127,7 @@ export function GerenciamentoNav() {
   const pagina = atual.paginas.find((p) => ativa(p, pathname))
 
   return (
-    <div className="flex flex-col gap-gutter-md">
+    <>
       <TabList label="Seções do Gerenciamento">
         {grupos.map((grupo) => (
           <Tab
@@ -100,23 +141,27 @@ export function GerenciamentoNav() {
           </Tab>
         ))}
       </TabList>
-      <TabList label={`Páginas: ${atual.label}`} size="sm">
-        {atual.paginas.map((p) => (
-          <Tab key={p.to} as={Link} to={p.to} size="sm" icon={p.icone} active={p === pagina}>
-            {p.label}
-          </Tab>
-        ))}
-      </TabList>
+      <MenuRapido
+        apoio="Gerenciamento"
+        itens={atual.paginas.map(({ to, titulo, detalhe, icon, tone }, i) => ({
+          to,
+          titulo,
+          detalhe,
+          icon,
+          tone,
+          ativo: atual.paginas[i] === pagina,
+        }))}
+      />
       {pagina?.niveis && (
-        <TabList label="Níveis da classificação" size="sm">
+        <nav aria-label="Níveis da classificação" className="flex flex-wrap gap-gutter-sm">
           {pagina.niveis.map((n) => (
-            <Tab key={n.to} as={Link} to={n.to} size="sm" icon={n.icone} active={pathname === n.to}>
+            <FilterChip key={n.to} as={Link} to={n.to} selected={pathname === n.to}>
               {n.label}
-            </Tab>
+            </FilterChip>
           ))}
-        </TabList>
+        </nav>
       )}
-    </div>
+    </>
   )
 }
 

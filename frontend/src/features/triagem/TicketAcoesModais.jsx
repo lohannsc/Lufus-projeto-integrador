@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Button from '@/components/ui/Button'
 import Field from '@/components/ui/Field'
-import Modal from '@/components/ui/Modal'
+import Modal, { ModalRodape } from '@/components/ui/Modal'
 import Textarea from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/toast-context'
 import { useCancelarTicket, useEncerrarTicket } from '@/services/queries'
@@ -97,14 +97,14 @@ export function EncerrarTicketModal({ ticket, open, onClose }) {
           Tickets encerrados não são reabertos.
         </p>
         <ErroOperacao error={encerrar.error} />
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <ModalRodape>
           <Button variant="secondary" onClick={onClose} disabled={encerrar.isPending}>
             Voltar
           </Button>
           <Button type="submit" loading={encerrar.isPending}>
             Encerrar ticket
           </Button>
-        </div>
+        </ModalRodape>
       </form>
     </Modal>
   )
@@ -171,14 +171,14 @@ export function CancelarTicketModal({ ticket, open, onClose }) {
           )}
         </Field>
         <ErroOperacao error={cancelar.error} />
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <ModalRodape>
           <Button variant="secondary" onClick={onClose} disabled={cancelar.isPending}>
             Voltar
           </Button>
           <Button type="submit" variant="danger" loading={cancelar.isPending}>
             Cancelar ticket
           </Button>
-        </div>
+        </ModalRodape>
       </form>
     </Modal>
   )

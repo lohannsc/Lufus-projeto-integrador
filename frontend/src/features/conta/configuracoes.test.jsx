@@ -186,7 +186,7 @@ describe('acessibilidade: efeito real e persistência', () => {
   it('a escala tipográfica central usa a preferência, sem alterar o tamanho padrão', () => {
     const tema = readFileSync('src/styles/theme.css', 'utf8')
     const tamanhos = tema.match(/--type-[a-z0-9]+-size: [^;]+;/g)
-    expect(tamanhos).toHaveLength(12)
+    expect(tamanhos).toHaveLength(13)
     for (const t of tamanhos) expect(t).toMatch(/: calc\([0-9.]+px \* var\(--escala-texto\)\);$/)
     // Tokens compostos da Fase 1 (nomes com hífen interno, fora da expressão acima).
     const compostos = [

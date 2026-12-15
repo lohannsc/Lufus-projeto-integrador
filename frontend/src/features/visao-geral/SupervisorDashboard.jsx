@@ -205,8 +205,8 @@ function Conteudo({ user, demandas, equipes, limites, referencias }) {
           ) : (
             <GraficoDistribuicao
               titulo="Distribuição na equipe"
-              descricao="Demandas ativas por responsável (sem responsável: Não atribuído)."
-              itens={contarPor(ativas, (d) => d.responsavel?.nome_completo ?? 'Não atribuído')}
+              descricao="Demandas ativas por responsável , inclusive as sem responsável."
+              itens={contarPor(ativas, (d) => d.responsavel?.nome_completo ?? 'Sem responsável')}
               vazio="Nenhuma demanda ativa na equipe."
             />
           )}
@@ -264,7 +264,7 @@ function Conteudo({ user, demandas, equipes, limites, referencias }) {
                   <ItemCompacto
                     key={d.id_demanda}
                     codigo={d.codigo}
-                    titulo={`${d.titulo} · ${d.responsavel?.nome_completo ?? 'Não atribuído'}`}
+                    titulo={`${d.titulo} · ${d.responsavel?.nome_completo ?? 'Sem responsável'}`}
                     action={
                       <Button
                         as={Link}

@@ -4,10 +4,10 @@ import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import EmptyState from '@/components/ui/EmptyState'
+import FilterChips from '@/components/ui/FilterChips'
 import Input from '@/components/ui/Input'
 import Select from '@/components/ui/Select'
 import StatCard from '@/components/ui/StatCard'
-import { Tab, TabList } from '@/components/ui/Tabs'
 import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/Table'
 import { useAuditoria } from '@/services/queries'
 import { AguardarConsultas } from '@/features/triagem/componentes'
@@ -22,7 +22,7 @@ import { ABAS_AUDITORIA } from './regras'
  * Administração — Auditoria e Registros (IS-13; PA-14.1 a PA-14.5; propostas
  * Stitch "Logs de Auditoria" e "Auditoria e Registros").
  *
- * Três abas na URL (?aba=): Registros de Acesso, Histórico de Alterações e
+ * Três tipos de registro em pílulas, na URL (?aba=): Registros de Acesso, Histórico de Alterações e
  * Auditoria Operacional. As duas últimas leem a origem canônica de eventos (a
  * mesma do Histórico do Fluxo), separada por módulo. Os acessos ainda não são
  * registrados (PA-14.2): a aba diz isso, sem eventos fictícios.
@@ -43,18 +43,12 @@ export default function AuditoriaPage() {
   return (
     <PaginaAdministracao>
       <div className="flex flex-wrap items-center justify-between gap-gutter-md">
-        <TabList label="Tipos de registro">
-          {ABAS_AUDITORIA.map((a) => (
-            <Tab
-              key={a.valor}
-              icon={a.icone}
-              active={a === aba}
-              onClick={() => setParams({ aba: a.valor }, { replace: true })}
-            >
-              {a.rotulo}
-            </Tab>
-          ))}
-        </TabList>
+        <FilterChips
+          label="Tipos de registro"
+          value={aba.valor}
+          onChange={(valor) => setParams({ aba: valor }, { replace: true })}
+          items={ABAS_AUDITORIA.map((a) => ({ value: a.valor, label: a.rotulo }))}
+        />
         <Badge tone="neutral" icon="lock">
           Registros imutáveis
         </Badge>

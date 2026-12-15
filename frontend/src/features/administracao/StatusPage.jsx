@@ -208,7 +208,7 @@ function StatusTicket({ status }) {
         {status.map((s) => (
           <li
             key={s.codigo}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-light-outline-variant bg-lufus-cream-low/40 px-gutter-md py-2.5"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#eae4ee] bg-lufus-cream-low/40 px-gutter-md py-2.5"
           >
             <StatusBadge type="ticket" value={s.nome} />
             {s.finalizador && <Badge tone="outline">Finalizador</Badge>}

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import Button from '@/components/ui/Button'
 import Field from '@/components/ui/Field'
-import Modal from '@/components/ui/Modal'
+import Modal, { ModalRodape } from '@/components/ui/Modal'
 import Textarea from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/toast-context'
 import { caminhoValidacao } from '@/app/paths'
@@ -238,14 +238,14 @@ function RetirarModal({ demanda, onClose }) {
           )}
         </Field>
         <ErroOperacao error={retirar.error} />
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <ModalRodape>
           <Button variant="secondary" onClick={onClose} disabled={retirar.isPending}>
             Voltar
           </Button>
           <Button type="submit" loading={retirar.isPending}>
             Retirar demanda
           </Button>
-        </div>
+        </ModalRodape>
       </form>
     </Modal>
   )
@@ -344,14 +344,14 @@ function SolicitarCancelamentoModal({ demanda, onClose }) {
           )}
         </Field>
         <ErroOperacao error={solicitar.error} />
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <ModalRodape>
           <Button variant="secondary" onClick={onClose} disabled={solicitar.isPending}>
             Voltar
           </Button>
           <Button type="submit" loading={solicitar.isPending}>
             Encaminhar para validação
           </Button>
-        </div>
+        </ModalRodape>
       </form>
     </Modal>
   )

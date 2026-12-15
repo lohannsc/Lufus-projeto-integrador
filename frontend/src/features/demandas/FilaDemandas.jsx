@@ -12,6 +12,7 @@ import { caminhoDemanda } from '@/app/paths'
 import { GRADE_LATERAL } from '@/components/layout/grade'
 import { cn } from '@/lib/cn'
 import { CardDemandaCompacto, PainelEmAtendimento, PainelSelecionada, Sla } from './componentes'
+import DetalhesDemandaModal from './DetalhesDemandaModal'
 import { textoIdade } from '@/features/visao-geral/indicadores'
 import { ORDENACOES, correspondeBusca, ordenar } from './regras'
 
@@ -59,6 +60,8 @@ export default function FilaDemandas({
   const [responsavel, setResponsavel] = useState(TODOS)
   const [sla, setSla] = useState(TODOS)
   const [pagina, setPagina] = useState(1)
+  // Demanda aberta no modal (duplo clique no card).
+  const [aberta, setAberta] = useState(null)
 
   const statusPresentes = [...new Map(demandas.map((d) => [d.status.codigo, d.status])).values()]
   const visiveis = ordenar(
@@ -232,6 +235,7 @@ export default function FilaDemandas({
                       demanda={demanda}
                       selecionada={demanda.id_demanda === selecionada?.id_demanda}
                       onSelecionar={() => setIdSelecionada(demanda.id_demanda)}
+                      onAbrir={() => setAberta(demanda)}
                     />
                   ))}
                 </ul>
@@ -273,6 +277,7 @@ export default function FilaDemandas({
           ) : (
             <PainelEmAtendimento demanda={selecionada} />
           ))}
+        {aberta && <DetalhesDemandaModal demanda={aberta} onClose={() => setAberta(null)} />}
       </div>
     )
   }

@@ -25,6 +25,13 @@ export const ehResponsavel = (user, demanda) => demanda.responsavel?.id_usuario 
 export const atendeDemandas = (user) => ['tecnico', 'supervisor'].includes(user?.funcao)
 
 /**
+ * Quem acessa "Minha Fila de Demandas": Supervisor e todos os atendentes. O
+ * Atendente de Triagem consulta a própria fila, mas continua sem assumir
+ * Demandas técnicas (a API recusa; RN §4.1).
+ */
+export const temFilaPessoal = (user) => atendeDemandas(user) || user?.funcao === 'triagem'
+
+/**
  * Equipes que o usuário consulta na Fila Geral:
  * - Atendente Técnico: Equipes em que atua;
  * - Supervisor: Equipes supervisionadas ou dos Departamentos supervisionados;
@@ -124,6 +131,19 @@ export const cancelamentoEmValidacao = (demanda) =>
 
 /** Serviços executados: responsável, com a Demanda sob atendimento. */
 export const podeRegistrarServico = podeConcluir
+
+/** Por que a Demanda não recebe serviços agora (ou null, se não há o que avisar). */
+export function bloqueioDeServicos(user, demanda) {
+  if (podeRegistrarServico(user, demanda)) return null
+  if (demanda.status.codigo === 'aguardando-validacao') {
+    return 'Demanda em validação: a inclusão de serviços fica bloqueada até a decisão da Central.'
+  }
+  if (demanda.status.codigo === 'encerrada') {
+    return 'Demanda validada: os serviços realizados são somente leitura.'
+  }
+  if (emTratamento(demanda)) return 'Só o responsável pela demanda pode adicionar serviços.'
+  return null
+}
 
 /** Assentamentos: responsável, enquanto a Demanda não estiver encerrada (RN §4.2). */
 export const podeRegistrarAssentamento = (user, demanda) =>

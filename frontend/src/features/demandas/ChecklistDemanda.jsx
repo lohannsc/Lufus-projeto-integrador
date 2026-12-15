@@ -8,7 +8,7 @@ import { useSession } from '@/app/session/session-context'
 import { useMarcarServicoRealizado, useRestaurarServicoRealizado } from '@/services/queries'
 import { ErroOperacao } from '@/features/triagem/componentes'
 import { cn } from '@/lib/cn'
-import { podeRegistrarServico } from './regras'
+import { bloqueioDeServicos, podeRegistrarServico } from './regras'
 import { AdicionarServicoModal, DetalhesServicoModal } from './ServicoRealizadoModais'
 
 /*
@@ -50,6 +50,7 @@ const recentesPrimeiro = (itens) =>
 export default function ChecklistDemanda({ demanda, className }) {
   const { user } = useSession()
   const editavel = podeRegistrarServico(user, demanda)
+  const bloqueio = bloqueioDeServicos(user, demanda)
   const registros = demanda.checklists
   const meu = editavel
     ? registros.find((r) => r.atual && r.usuario.id_usuario === user.id)
@@ -83,6 +84,15 @@ export default function ChecklistDemanda({ demanda, className }) {
         valor: progresso,
       }}
     >
+      {bloqueio && (
+        <p
+          role="note"
+          className="flex items-start gap-2 rounded-sm bg-light-surface-container-low px-3 py-2 font-body text-body-sm text-light-on-surface-variant"
+        >
+          <Icon name="lock" size={16} className="mt-0.5 shrink-0" />
+          {bloqueio}
+        </p>
+      )}
       {editavel && (
         <RegistroEditavel
           registro={meu}

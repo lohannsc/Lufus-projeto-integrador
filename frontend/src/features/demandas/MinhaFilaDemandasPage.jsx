@@ -9,14 +9,14 @@ import { comStatus, nosUltimosDias, percentualNoPrazo } from '@/features/visao-g
 import { AguardarConsultas } from '@/features/triagem/componentes'
 import { DemandasNav, ItemResumo } from './componentes'
 import FilaDemandas from './FilaDemandas'
-import { atendeDemandas, estaEncerrada } from './regras'
+import { atendeDemandas, estaEncerrada, temFilaPessoal } from './regras'
 
 /*
  * Minha Fila de Demandas (demandas_minha_fila_de_demandas; RN §4.1 e §12.1).
  * Demandas sob responsabilidade do usuário que ainda não foram encerradas,
- * inclusive as que aguardam validação da Central. Disponível para quem
- * atende Demandas (Atendente Técnico e Supervisor); as demais funções só
- * consultam e são levadas à Fila da equipe.
+ * inclusive as que aguardam validação da Central. Disponível para o Supervisor
+ * e todos os atendentes (Técnico e Triagem); as demais funções são levadas à
+ * Fila da equipe.
  *
  * Resumo lateral com os mesmos critérios da Visão Geral do técnico: limite
  * simultâneo da Equipe (o Supervisor não tem limite; RN §7) e "Meu SLA",
@@ -25,7 +25,7 @@ import { atendeDemandas, estaEncerrada } from './regras'
 
 export default function MinhaFilaDemandasPage() {
   const { user } = useSession()
-  if (!atendeDemandas(user)) return <Navigate to={PATHS.demandasEquipe} replace />
+  if (!temFilaPessoal(user)) return <Navigate to={PATHS.demandasEquipe} replace />
   return <MinhaFila user={user} />
 }
 
@@ -52,8 +52,9 @@ function MinhaFila({ user }) {
               demandas={ativas}
               vazio={{
                 titulo: 'Nenhuma demanda na sua fila',
-                descricao:
-                  'Assuma uma demanda disponível na fila da equipe para iniciar o atendimento.',
+                descricao: atendeDemandas(user)
+                  ? 'Assuma uma demanda disponível na fila da equipe para iniciar o atendimento.'
+                  : 'As demandas técnicas são assumidas pelas equipes. Consulte-as na Fila da equipe.',
               }}
               resumo={
                 <ResumoMinhaFila
@@ -69,6 +70,18 @@ function MinhaFila({ user }) {
       </AguardarConsultas>
     </div>
   )
+}
+
+function textoLimite(user, total, limite) {
+  if (user.funcao === 'supervisor') {
+    return 'Como supervisor, você pode assumir demandas sem limite simultâneo.'
+  }
+  if (user.funcao === 'triagem') {
+    return 'Atendentes de Triagem acompanham as demandas; quem as assume é a equipe técnica.'
+  }
+  return limite == null
+    ? 'Sua equipe não possui limite simultâneo configurado.'
+    : `Limite simultâneo da equipe: ${total} / ${limite}`
 }
 
 function ResumoMinhaFila({ user, ativas, encerradas, equipes }) {
@@ -112,11 +125,7 @@ function ResumoMinhaFila({ user, ativas, encerradas, equipes }) {
         />
       </dl>
       <p className="border-t border-light-outline-variant pt-gutter-md font-body text-body-sm text-light-on-surface-variant">
-        {user.funcao === 'supervisor'
-          ? 'Como supervisor, você pode assumir demandas sem limite simultâneo.'
-          : limite == null
-            ? 'Sua equipe não possui limite simultâneo configurado.'
-            : `Limite simultâneo da equipe: ${ativas.length} / ${limite}`}
+        {textoLimite(user, ativas.length, limite)}
       </p>
       <div className="flex flex-col gap-2 border-t border-light-outline-variant pt-gutter-md">
         <h3 className="font-title text-title-md text-light-on-surface">Meu SLA</h3>

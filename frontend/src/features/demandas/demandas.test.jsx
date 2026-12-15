@@ -106,12 +106,129 @@ describe('Minha Fila de Demandas', () => {
     )
   })
 
-  it('quem não atende demandas é levado à Fila da equipe', async () => {
-    abrirComo(U.lucas)
+  it('Gerente, sem fila pessoal, é levado à Fila da equipe', async () => {
+    abrirComo(U.helena)
     // Atendimento em equipe: cabeçalho com saudação (aba ativa identifica a tela).
-    await heading('Oi, Lucas Ferreira')
+    await heading('Oi, Helena Oliveira')
     expect(await screen.findByRole('link', { name: /Fila da equipe \(\d+\)$/ })).toBeTruthy()
     expect(screen.queryByRole('link', { name: /Minha Fila de Demandas/ })).toBeNull()
+  })
+
+  it('Atendente de Triagem acessa a Minha Fila e a Fila da equipe', async () => {
+    abrirComo(U.lucas)
+    await heading('Minha Fila de Demandas')
+    expect(await screen.findByText('Nenhuma demanda na sua fila')).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'Resumo da minha fila' }).textContent).toContain(
+      'quem as assume é a equipe técnica',
+    )
+    fireEvent.click(await screen.findByRole('link', { name: /Fila da equipe \(\d+\)$/ }))
+    expect(await screen.findByRole('region', { name: /^Demandas da equipe / })).toBeTruthy()
+    expect(screen.queryByText('Nenhuma equipe disponível')).toBeNull()
+  })
+})
+
+describe('vínculo dos atendentes técnicos', () => {
+  it.each([
+    ['Camila Duarte', U.camila, 'Infraestrutura & Redes'],
+    ['Marina Costa', U.marina, 'Suporte Interno'],
+    ['Paulo Henrique', U.paulo, 'Suporte Interno'],
+  ])('%s abre a fila da própria equipe', async (_nome, id, equipe) => {
+    abrirComo(id, '/demandas/equipe')
+    expect(await screen.findByRole('region', { name: `Demandas da equipe ${equipe}` })).toBeTruthy()
+    expect(screen.queryByText('Nenhuma equipe disponível')).toBeNull()
+  })
+
+  it('todo Atendente Técnico ativo tem uma equipe técnica ativa', () => {
+    const db = getDb()
+    const tecnico = db.funcoesOperacionais.find((f) => f.codigo === 'tecnico')
+    const ativos = db.usuarios.filter(
+      (u) => u.ativo && u.id_funcao_operacional === tecnico.id_funcao_operacional,
+    )
+    expect(ativos.length).toBeGreaterThan(0)
+    for (const { id_usuario } of ativos) {
+      const vinculo = db.equipeAtendentes.find(
+        (v) => v.id_usuario === id_usuario && v.data_fim_vinculo == null,
+      )
+      const equipe = db.equipes.find((e) => e.id_equipe === vinculo?.id_equipe)
+      expect(equipe?.ativo && !equipe.padrao).toBe(true)
+    }
+  })
+})
+
+describe('Modal de Detalhes da Demanda (duplo clique)', () => {
+  const abrirModal = async (codigo) => {
+    fireEvent.doubleClick(await card(codigo))
+    return screen.findByRole('dialog', { name: new RegExp(codigo) })
+  }
+
+  it('um clique só seleciona; o duplo clique abre o modal com ações e registros', async () => {
+    abrirComo(U.camila)
+    fireEvent.click(await card('DM-7811'))
+    expect(screen.queryByRole('dialog')).toBeNull()
+
+    const modal = await abrirModal('DM-7811')
+    const info = within(modal).getByRole('region', { name: 'Informações da demanda' })
+    for (const rotulo of ['Ticket', 'Prioridade', 'Equipe', 'Atendente', 'Vencimento']) {
+      expect(within(info).getByText(rotulo)).toBeTruthy()
+    }
+    expect(within(modal).getByRole('region', { name: 'Descrição' })).toBeTruthy()
+    expect(
+      await within(modal).findByRole('region', { name: 'Assentamentos da demanda' }),
+    ).toBeTruthy()
+    expect(within(modal).getByRole('region', { name: 'Histórico da demanda' })).toBeTruthy()
+    expect(within(modal).getByRole('link', { name: 'Abrir demanda' })).toBeTruthy()
+    expect(within(modal).getByRole('button', { name: 'Enviar para validação' })).toBeTruthy()
+  })
+
+  it('adiciona serviço pelo modal; Esc fecha só o modal de cima', async () => {
+    abrirComo(U.camila)
+    const modal = await abrirModal('DM-7811')
+    const botao = await within(modal).findByRole('button', { name: 'Adicionar serviço realizado' })
+
+    fireEvent.click(botao)
+    await screen.findByRole('dialog', { name: 'Adicionar Serviço Realizado' })
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('dialog', { name: 'Adicionar Serviço Realizado' })).toBeNull()
+    expect(screen.getByRole('dialog', { name: /DM-7811/ })).toBeTruthy()
+
+    fireEvent.click(botao)
+    const adicionar = await screen.findByRole('dialog', { name: 'Adicionar Serviço Realizado' })
+    fireEvent.change(await within(adicionar).findByRole('textbox', { name: 'Buscar serviço' }), {
+      target: { value: 'cabo' },
+    })
+    fireEvent.click(within(adicionar).getByRole('radio', { name: /Substituição de cabo de rede/ }))
+    fireEvent.click(within(adicionar).getByRole('button', { name: 'Adicionar serviço' }))
+    expect(
+      await within(modal).findByRole('checkbox', { name: 'Substituição de cabo de rede' }),
+    ).toBeTruthy()
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('serviços no painel inferior: liberados em atendimento, bloqueados em validação', async () => {
+    abrirComo(U.camila)
+    fireEvent.click(await card('DM-7815')) // Em revisão
+    expect(
+      await within(painel()).findByRole('button', { name: 'Adicionar serviço realizado' }),
+    ).toBeTruthy()
+
+    fireEvent.click(await card('DM-7799')) // Em validação
+    expect((await within(painel()).findByRole('note')).textContent).toContain(
+      'Demanda em validação',
+    )
+    expect(
+      within(painel()).queryByRole('button', { name: 'Adicionar serviço realizado' }),
+    ).toBeNull()
+  })
+
+  it('Fila da equipe: assumir pelo modal mantém o modal aberto e atualizado', async () => {
+    abrirComo(U.camila, '/demandas/equipe')
+    const modal = await abrirModal('DM-7818')
+    fireEvent.click(await within(modal).findByRole('button', { name: 'Assumir demanda' }))
+    expect(
+      await within(modal).findByRole('button', { name: 'Adicionar serviço realizado' }),
+    ).toBeTruthy()
   })
 })
 
@@ -528,6 +645,7 @@ describe('Detalhes da Demanda', () => {
         'Fila da equipe Suporte Interno (sem atendente)',
         'Carlos Menezes (Supervisor)',
         'Marina Costa',
+        'Paulo Henrique',
       ]),
     )
     fireEvent.change(destino, { target: { value: String(U.marina) } })

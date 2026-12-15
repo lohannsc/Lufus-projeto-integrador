@@ -6,7 +6,18 @@ import { cn } from '@/lib/cn'
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-const widths = { sm: 'max-w-sm', md: 'max-w-md', lg: 'max-w-lg', xl: 'max-w-2xl' }
+// Largura, raio e respiro do painel. `detalhe`: 780px, raio 16px e padding 28px.
+const PADRAO = 'rounded-xl p-5 sm:p-6'
+const tamanhos = {
+  sm: `max-w-sm ${PADRAO}`,
+  md: `max-w-md ${PADRAO}`,
+  lg: `max-w-lg ${PADRAO}`,
+  xl: `max-w-2xl ${PADRAO}`,
+  detalhe: 'max-w-[780px] rounded-[16px] p-5 sm:p-[28px]',
+}
+
+// Modais abertos, do mais antigo ao mais recente: só o de cima responde ao teclado.
+const abertos = []
 
 /**
  * Diálogo modal no padrão dos protótipos: fundo obsidiana translúcido,
@@ -44,7 +55,11 @@ export default function Modal({
     const overflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
+    const instancia = {}
+    abertos.push(instancia)
+
     function onKeyDown(event) {
+      if (abertos.at(-1) !== instancia) return
       if (event.key === 'Escape') {
         event.stopPropagation()
         onCloseRef.current?.()
@@ -67,6 +82,7 @@ export default function Modal({
     document.addEventListener('keydown', onKeyDown)
     return () => {
       document.removeEventListener('keydown', onKeyDown)
+      abertos.splice(abertos.indexOf(instancia), 1)
       document.body.style.overflow = overflow
       previous?.focus?.()
     }
@@ -87,9 +103,9 @@ export default function Modal({
         aria-describedby={description ? descId : undefined}
         tabIndex={-1}
         className={cn(
-          'flex max-h-[calc(100vh-2rem)] w-full flex-col gap-4 overflow-y-auto rounded-xl border border-[#eae4ee]',
-          'bg-light-surface-container-lowest p-5 shadow-2xl focus:outline-none sm:p-6',
-          widths[size],
+          'flex max-h-[calc(100vh-2rem)] w-full flex-col gap-4 overflow-y-auto border border-[#eae4ee]',
+          'bg-light-surface-container-lowest shadow-2xl focus:outline-none',
+          tamanhos[size],
         )}
       >
         <div data-modal-header className="flex items-start justify-between gap-3">

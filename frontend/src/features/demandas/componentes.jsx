@@ -31,9 +31,9 @@ import ChecklistDemanda from './ChecklistDemanda'
 import { AbasHistorico, FormAssentamento, ListaAssentamentos } from './RegistrosDemanda'
 import {
   STATUS_FILA_EQUIPE,
-  atendeDemandas,
   equipesConsultadas,
   estaEncerrada,
+  temFilaPessoal,
   textoSla,
 } from './regras'
 
@@ -42,11 +42,11 @@ import {
  * demandas_fila_geral_da_equipe e demandas_detalhes_da_demanda).
  */
 
-/** Abas do módulo. Minha Fila só existe para quem atende Demandas (Técnico e Supervisor). */
+/** Abas do módulo. Minha Fila existe para o Supervisor e todos os atendentes. */
 export function DemandasNav() {
   const { user } = useSession()
   const { pathname } = useLocation()
-  const atende = atendeDemandas(user)
+  const comFila = temFilaPessoal(user)
   const minhas = useDemandas({ responsavel: 'eu' })
   const ativas = minhas.data?.filter((d) => !estaEncerrada(d)).length
   // Soma das filas das equipes que o usuário consulta (mesmos status da página).
@@ -58,7 +58,7 @@ export function DemandasNav() {
 
   return (
     <TabList label="Seções de Demandas">
-      {atende && (
+      {comFila && (
         <Tab as={Link} to={PATHS.demandas} icon="person" active={pathname === PATHS.demandas}>
           Minha Fila de Demandas{ativas != null && ` (${ativas})`}
         </Tab>
@@ -154,23 +154,7 @@ export function PainelSelecionada({ demanda }) {
         </div>
 
         {/* Nível 2: metadados em linha única */}
-        <FaixaMetadados
-          rotulo="Informações da demanda"
-          itens={[
-            {
-              rotulo: 'Ticket',
-              mono: true,
-              valor: <LinkTicket ticket={demanda.ticket} />,
-            },
-            {
-              rotulo: 'Prioridade',
-              valor: <StatusBadge type="prioridade" value={demanda.prioridade.nome} />,
-            },
-            { rotulo: 'Equipe', valor: demanda.equipe.nome },
-            { rotulo: 'Atendente', valor: demanda.responsavel?.nome_completo ?? 'Não atribuído' },
-            { rotulo: 'Vencimento', mono: true, valor: dataHora(demanda.sla.vencimento) },
-          ]}
-        />
+        <MetadadosDemanda demanda={demanda} />
         {/* Nível 3: descrição integrada */}
         <FaixaDescricao
           rotulo="Descrição"
@@ -225,6 +209,25 @@ export function PainelSelecionada({ demanda }) {
   )
 }
 
+/** Faixa de metadados da Demanda (painel da Minha Fila e modal de detalhes). */
+export function MetadadosDemanda({ demanda }) {
+  return (
+    <FaixaMetadados
+      rotulo="Informações da demanda"
+      itens={[
+        { rotulo: 'Ticket', mono: true, valor: <LinkTicket ticket={demanda.ticket} /> },
+        {
+          rotulo: 'Prioridade',
+          valor: <StatusBadge type="prioridade" value={demanda.prioridade.nome} />,
+        },
+        { rotulo: 'Equipe', valor: demanda.equipe.nome },
+        { rotulo: 'Atendente', valor: demanda.responsavel?.nome_completo ?? 'Não atribuído' },
+        { rotulo: 'Vencimento', mono: true, valor: dataHora(demanda.sla.vencimento) },
+      ]}
+    />
+  )
+}
+
 /** Linha do resumo lateral das filas (ícone, rótulo e quantidade). */
 export function ItemResumo({ icon, label, valor, tone = 'default' }) {
   return (
@@ -250,8 +253,9 @@ export function ItemResumo({ icon, label, valor, tone = 'default' }) {
  * Três linhas: código + status | título (2 linhas) | Ticket + SLA, com
  * filete fino na base. Atendente, idade e o texto completo do SLA ficam para
  * leitores de tela (o painel da demanda selecionada mostra os detalhes).
+ * Um clique seleciona; o duplo clique (`onAbrir`) abre o modal de detalhes.
  */
-export function CardDemandaCompacto({ demanda, selecionada, onSelecionar }) {
+export function CardDemandaCompacto({ demanda, selecionada, onSelecionar, onAbrir }) {
   const atendente = demanda.responsavel?.nome_completo
   const { sla } = demanda
   const encerrada = ['encerrada', 'cancelado'].includes(demanda.status.codigo)
@@ -274,7 +278,9 @@ export function CardDemandaCompacto({ demanda, selecionada, onSelecionar }) {
         type="button"
         aria-pressed={selecionada}
         aria-label={`${demanda.codigo} — ${demanda.titulo}`}
+        title="Clique para selecionar; duplo clique para ver os detalhes"
         onClick={onSelecionar}
+        onDoubleClick={onAbrir}
         className={cn(
           'flex w-full flex-1 flex-col gap-2 rounded-md border bg-light-surface-container-lowest px-[14px] py-3 text-left shadow-sm',
           'transition-colors duration-state-change hover:bg-light-surface-container-low',

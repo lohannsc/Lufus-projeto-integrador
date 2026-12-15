@@ -1,14 +1,14 @@
 import { useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
-import Card from '@/components/ui/Card'
+import { Link, useSearchParams } from 'react-router'
+import Button from '@/components/ui/Button'
+import Card, { DadoCard, ZonaCabecalho, ZonaCorpo, ZonaRodape } from '@/components/ui/Card'
+import { CARD_TRES_ZONAS } from '@/components/ui/cardPadrao'
 import EmptyState from '@/components/ui/EmptyState'
 import Select from '@/components/ui/Select'
 import StatusBadge from '@/components/ui/StatusBadge'
 import { Tab, TabList } from '@/components/ui/Tabs'
-import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/Table'
 import { rotuloStatus } from '@/components/ui/statusApresentacao'
 import { caminhoDemanda } from '@/app/paths'
-import { useSession } from '@/app/session/session-context'
 import {
   useDemandas,
   useDepartamentos,
@@ -21,6 +21,7 @@ import { Sla } from '@/features/demandas/componentes'
 import { BarraLista, Busca } from '@/features/gerenciamento/componentes'
 import { contem } from '@/features/gerenciamento/regras'
 import { AguardarConsultas, PrioridadeTicket } from '@/features/triagem/componentes'
+import LinkTicket from '@/features/triagem/LinkTicket'
 import { BotaoNovaDemanda } from '@/features/triagem/NovaDemandaModal'
 import { ConsultaDepartamentosConteudo } from '@/features/gerenciamento/ConsultaDepartamentosPage'
 import { ConsultaEquipesConteudo } from '@/features/gerenciamento/ConsultaEquipesPage'
@@ -33,18 +34,14 @@ import { FILTRO_SEM_STATUS, SEM_STATUS } from '@/features/triagem/regras'
  * abre os Detalhes do Ticket ou da Demanda, onde ficam as ações (com as
  * permissões de sempre).
  *
- * Escopo (só apresentação; a API continua validando cada operação):
- * - Gerente e Atendente de Triagem: todos os registros;
- * - Supervisor: demandas das equipes/departamentos supervisionados;
- * - Atendente Técnico: demandas das próprias equipes;
- * - Tickets, para Supervisor e Técnico: os que têm demanda no seu escopo.
+ * Visibilidade: quem acessa a Consulta vê todos os Tickets e Demandas da
+ * operação; só os filtros da tela reduzem a lista.
  * "Nova demanda" só aparece para quem a API permite criar Demandas (Triagem e
  * Gerente em contingência). Tickets nascem apenas de e-mails recebidos
  * (PA-3.1); não há criação manual de Ticket.
  */
 
 const TODOS = ''
-const ESCOPO_TOTAL = ['gerente', 'triagem']
 
 const SITUACOES_SLA = [
   { valor: 'vencido', rotulo: 'Vencido' },
@@ -55,20 +52,6 @@ const SITUACOES_SLA = [
 function situacaoSla(demanda) {
   const { situacao } = demanda.sla
   return situacao === 'vencido' || situacao === 'proximo' ? situacao : 'no-prazo'
-}
-
-/** Demandas visíveis ao usuário (escopo da sua função). */
-function demandasNoEscopo(user, demandas) {
-  if (ESCOPO_TOTAL.includes(user.visao)) return demandas
-  const equipes = new Set(
-    [...(user.equipes ?? []), ...(user.supervisao?.equipes ?? [])].map((e) => e.id_equipe),
-  )
-  const departamentos = new Set(
-    (user.supervisao?.departamentos ?? []).map((d) => d.id_departamento),
-  )
-  return demandas.filter(
-    (d) => equipes.has(d.equipe.id_equipe) || departamentos.has(d.departamento.id_departamento),
-  )
 }
 
 export default function ConsultaPage() {
@@ -96,20 +79,15 @@ const ABAS = [
 ]
 
 function Consulta({ tickets, demandas, referencias }) {
-  const { user } = useSession()
   // A aba vive na URL (?aba=…) para que links diretos abram a aba certa.
   const [params, setParams] = useSearchParams()
   const aba = ABAS.some((a) => a.valor === params.get('aba')) ? params.get('aba') : 'tickets'
-  const demandasVisiveis = demandasNoEscopo(user, demandas)
-  const ticketsVisiveis = ESCOPO_TOTAL.includes(user.visao)
-    ? tickets
-    : tickets.filter((t) => demandasVisiveis.some((d) => d.ticket.id_ticket === t.id_ticket))
   // Contadores complementares: a aba aparece sem número enquanto carregam.
   const departamentos = useDepartamentos()
   const equipes = useEquipes()
   const contagem = {
-    tickets: ticketsVisiveis.length,
-    demandas: demandasVisiveis.length,
+    tickets: tickets.length,
+    demandas: demandas.length,
     departamentos: departamentos.data?.length,
     equipes: equipes.data?.length,
   }
@@ -136,19 +114,17 @@ function Consulta({ tickets, demandas, referencias }) {
       </TabList>
       {aba === 'tickets' && (
         <ConsultaTicketsConteudo
-          tickets={ticketsVisiveis}
+          tickets={tickets}
           status={referencias.status_ticket}
           prioridades={referencias.prioridades}
         />
       )}
       {aba === 'demandas' && (
-        <Card as="section" aria-label="Demandas" padding="none" className="flex flex-col">
-          <ConsultaDemandas
-            demandas={demandasVisiveis}
-            status={referencias.status_demanda.filter((s) => s.ativo)}
-            prioridades={referencias.prioridades}
-          />
-        </Card>
+        <ConsultaDemandas
+          demandas={demandas}
+          status={referencias.status_demanda.filter((s) => s.ativo)}
+          prioridades={referencias.prioridades}
+        />
       )}
       {aba === 'departamentos' && <ConsultaDepartamentosConteudo />}
       {aba === 'equipes' && <ConsultaEquipesConteudo />}
@@ -182,18 +158,9 @@ const unicos = (itens, chave, nome) =>
     .map(([valor, rotulo]) => ({ valor, rotulo }))
     .sort((a, b) => a.rotulo.localeCompare(b.rotulo))
 
-function Rodape({ visiveis, total, nome }) {
-  return (
-    <p className="border-t border-[#eae4ee] px-gutter-xl py-gutter-md font-label text-label-sm text-light-on-surface-variant">
-      Mostrando {visiveis} de {plural(total, nome)}
-    </p>
-  )
-}
-
 // Demandas -------------------------------------------------------------------
 
 function ConsultaDemandas({ demandas, status, prioridades }) {
-  const navigate = useNavigate()
   const [busca, setBusca] = useState('')
   const [filtroStatus, setFiltroStatus] = useState(TODOS)
   const [filtroPrioridade, setFiltroPrioridade] = useState(TODOS)
@@ -240,128 +207,127 @@ function ConsultaDemandas({ demandas, status, prioridades }) {
     )
 
   return (
-    <>
-      <div className="p-gutter-xl">
-        <BarraLista acao={<BotaoNovaDemanda />}>
-          <Busca
-            label="Buscar demandas"
-            placeholder="Buscar por código, título ou solicitante..."
-            value={busca}
-            onChange={setBusca}
-          />
-          <Filtro
-            rotulo="Filtrar demandas por status"
-            todos="Todos os status"
-            value={filtroStatus}
-            onChange={setFiltroStatus}
-            opcoes={status.map((s) => ({
-              valor: s.codigo,
-              rotulo: rotuloStatus('demanda', s.nome),
-            }))}
-          />
-          <Filtro
-            rotulo="Filtrar demandas por prioridade"
-            todos="Todas as prioridades"
-            value={filtroPrioridade}
-            onChange={setFiltroPrioridade}
-            opcoes={prioridades.map((p) => ({ valor: p.codigo, rotulo: p.nome }))}
-          />
-          <Filtro
-            rotulo="Filtrar por departamento"
-            todos="Todos os departamentos"
-            value={filtroDepartamento}
-            onChange={(valor) => {
-              setFiltroDepartamento(valor)
-              setFiltroEquipe(TODOS)
-            }}
-            opcoes={departamentos}
-          />
-          <Filtro
-            rotulo="Filtrar por equipe"
-            todos="Todas as equipes"
-            value={filtroEquipe}
-            onChange={setFiltroEquipe}
-            opcoes={equipes}
-          />
-          <Filtro
-            rotulo="Filtrar por situação do SLA"
-            todos="Todas as situações de SLA"
-            value={filtroSla}
-            onChange={setFiltroSla}
-            opcoes={SITUACOES_SLA}
-          />
-        </BarraLista>
-      </div>
+    <Card aria-label="Demandas" padding="md" className="flex flex-col gap-gutter-lg">
+      <BarraLista acao={<BotaoNovaDemanda />}>
+        <Busca
+          label="Buscar demandas"
+          placeholder="Buscar por código, título ou solicitante..."
+          value={busca}
+          onChange={setBusca}
+        />
+        <Filtro
+          rotulo="Filtrar demandas por status"
+          todos="Todos os status"
+          value={filtroStatus}
+          onChange={setFiltroStatus}
+          opcoes={status.map((s) => ({
+            valor: s.codigo,
+            rotulo: rotuloStatus('demanda', s.nome),
+          }))}
+        />
+        <Filtro
+          rotulo="Filtrar demandas por prioridade"
+          todos="Todas as prioridades"
+          value={filtroPrioridade}
+          onChange={setFiltroPrioridade}
+          opcoes={prioridades.map((p) => ({ valor: p.codigo, rotulo: p.nome }))}
+        />
+        <Filtro
+          rotulo="Filtrar por departamento"
+          todos="Todos os departamentos"
+          value={filtroDepartamento}
+          onChange={(valor) => {
+            setFiltroDepartamento(valor)
+            setFiltroEquipe(TODOS)
+          }}
+          opcoes={departamentos}
+        />
+        <Filtro
+          rotulo="Filtrar por equipe"
+          todos="Todas as equipes"
+          value={filtroEquipe}
+          onChange={setFiltroEquipe}
+          opcoes={equipes}
+        />
+        <Filtro
+          rotulo="Filtrar por situação do SLA"
+          todos="Todas as situações de SLA"
+          value={filtroSla}
+          onChange={setFiltroSla}
+          opcoes={SITUACOES_SLA}
+        />
+      </BarraLista>
       {visiveis.length ? (
         <>
-          <Table aria-label="Demandas encontradas">
-            <THead>
-              <tr>
-                <TH>Código</TH>
-                <TH>Título</TH>
-                <TH>Ticket</TH>
-                <TH>Equipe</TH>
-                <TH>Responsável</TH>
-                <TH>Prioridade</TH>
-                <TH>Status</TH>
-                <TH>SLA</TH>
-              </tr>
-            </THead>
-            <TBody>
-              {visiveis.map((demanda) => (
-                <TR
-                  key={demanda.id_demanda}
-                  className="cursor-pointer"
-                  onClick={() => navigate(caminhoDemanda(demanda.id_demanda))}
-                >
-                  <TD variant="mono" className="font-semibold text-light-primary">
-                    <Link
-                      to={caminhoDemanda(demanda.id_demanda)}
-                      aria-label={`Abrir ${demanda.codigo}`}
-                      className="hover:underline"
-                    >
-                      {demanda.codigo}
-                    </Link>
-                  </TD>
-                  <TD className="min-w-52">{demanda.titulo}</TD>
-                  <TD variant="mono">{demanda.ticket.codigo}</TD>
-                  <TD>
-                    <span className="block">{demanda.equipe.nome}</span>
-                    <span className="block text-body-sm text-light-on-surface-variant">
-                      {demanda.departamento.nome}
-                    </span>
-                  </TD>
-                  <TD className="whitespace-nowrap">
-                    {demanda.responsavel?.nome_completo ?? (
-                      <span className="text-light-on-surface-variant">Sem responsável</span>
-                    )}
-                  </TD>
-                  <TD>
-                    <StatusBadge type="prioridade" value={demanda.prioridade.nome} />
-                  </TD>
-                  <TD>
-                    <StatusBadge type="demanda" value={demanda.status.nome} />
-                  </TD>
-                  <TD className="whitespace-nowrap">
-                    <Sla demanda={demanda} />
-                  </TD>
-                </TR>
-              ))}
-            </TBody>
-          </Table>
-          <Rodape visiveis={visiveis.length} total={demandas.length} nome="demanda" />
+          <ul
+            aria-label="Demandas encontradas"
+            className="grid grid-cols-1 gap-gutter-lg md:grid-cols-2 xl:grid-cols-3"
+          >
+            {visiveis.map((demanda) => (
+              <CardDemanda key={demanda.id_demanda} demanda={demanda} />
+            ))}
+          </ul>
+          <p className="font-label text-label-sm text-light-on-surface-variant">
+            Mostrando {visiveis.length} de {plural(demandas.length, 'demanda')}
+          </p>
         </>
       ) : (
         <EmptyState
           icon={demandas.length ? 'search_off' : 'inbox'}
-          title={demandas.length ? 'Nenhuma demanda encontrada' : 'Nenhuma demanda no seu escopo'}
+          title={demandas.length ? 'Nenhuma demanda encontrada' : 'Nenhuma demanda registrada'}
           description={
             demandas.length
               ? 'Ajuste a busca ou os filtros.'
-              : 'As demandas das suas equipes aparecem aqui.'
+              : 'As demandas criadas pela Central aparecem aqui.'
           }
         />
       )}
-    </>
+    </Card>
+  )
+}
+
+function CardDemanda({ demanda }) {
+  return (
+    <li>
+      <Card as="article" aria-label={demanda.codigo} className={CARD_TRES_ZONAS}>
+        <ZonaCabecalho>
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className="font-mono text-mono-sm font-semibold text-light-primary">
+              {demanda.codigo}
+            </span>
+            <h2 className="font-title text-title-lg break-words text-light-on-surface">
+              {demanda.titulo}
+            </h2>
+          </div>
+          <StatusBadge type="demanda" value={demanda.status.nome} />
+        </ZonaCabecalho>
+        <ZonaCorpo as="dl" className="grid grid-cols-1 content-start gap-gutter-md sm:grid-cols-2">
+          <DadoCard rotulo="Equipe">{demanda.equipe.nome}</DadoCard>
+          <DadoCard rotulo="Ticket">
+            <span className="font-mono text-mono-sm font-semibold">
+              <LinkTicket ticket={demanda.ticket} />
+            </span>
+          </DadoCard>
+          <DadoCard rotulo="Responsável">
+            {demanda.responsavel?.nome_completo ?? 'Sem responsável'}
+          </DadoCard>
+          <DadoCard rotulo="Prioridade">
+            <StatusBadge type="prioridade" value={demanda.prioridade.nome} />
+          </DadoCard>
+        </ZonaCorpo>
+        <ZonaRodape>
+          <Sla demanda={demanda} />
+          <Button
+            as={Link}
+            to={caminhoDemanda(demanda.id_demanda)}
+            variant="link"
+            iconEnd="arrow_forward"
+            aria-label={`Ver detalhes de ${demanda.codigo}`}
+          >
+            Ver detalhes
+          </Button>
+        </ZonaRodape>
+      </Card>
+    </li>
   )
 }

@@ -41,6 +41,10 @@ const regiao = (name) => screen.findByRole('region', { name })
 const linhas = (tabela) => within(tabela).getAllByRole('row').slice(1)
 const primeiraColuna = (tabela) =>
   linhas(tabela).map((linha) => within(linha).getAllByRole('cell')[0].textContent)
+// Grades de cards da Consulta: o nome acessível do card é o código ou o nome.
+const cardsDe = (lista) =>
+  within(screen.getByRole('list', { name: lista })).queryAllByRole('article')
+const nomesDosCards = (lista) => cardsDe(lista).map((c) => c.getAttribute('aria-label'))
 const nav = (name) => screen.getByRole('navigation', { name })
 const DIA_MS = 24 * 60 * 60 * 1000
 
@@ -136,23 +140,20 @@ describe('Navegação e acesso', () => {
 })
 
 describe('Consulta de Tickets', () => {
-  it('mostra indicadores, filtra por busca e status e abre os detalhes', async () => {
+  it('lista em cards, sem KPIs, filtra por busca e status e abre os detalhes', async () => {
     abrirComo(U.helena, '/gerenciamento/consulta/tickets')
-    const indicadores = await regiao('Indicadores de tickets')
+    await regiao('Tickets')
+    expect(screen.queryByRole('region', { name: 'Indicadores de tickets' })).toBeNull()
+    expect(screen.queryByRole('table')).toBeNull()
     const total = getDb().tickets.length
     const encerrados = getDb().tickets.filter((t) => t.id_status_ticket === 7).length
-    expect(within(indicadores).getByText('Encerrados').parentElement.textContent).toContain(
-      String(encerrados),
-    )
-
-    const tabela = within(await regiao('Tickets')).getByRole('table')
-    expect(linhas(tabela)).toHaveLength(total)
+    expect(cardsDe('Tickets encontrados')).toHaveLength(total)
 
     fireEvent.change(screen.getByRole('combobox', { name: 'Filtrar por status' }), {
       target: { value: 'encerrado' },
     })
-    expect(linhas(tabela)).toHaveLength(encerrados)
-    expect(linhas(tabela).every((l) => l.textContent.includes('Encerrado'))).toBe(true)
+    expect(cardsDe('Tickets encontrados')).toHaveLength(encerrados)
+    expect(cardsDe('Tickets encontrados')[0].textContent).toContain('Encerrado')
 
     fireEvent.change(screen.getByRole('combobox', { name: 'Filtrar por status' }), {
       target: { value: '' },
@@ -160,8 +161,11 @@ describe('Consulta de Tickets', () => {
     fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar tickets' }), {
       target: { value: 'TK-2483' },
     })
-    expect(primeiraColuna(tabela)).toEqual(['TK-2483'])
-    expect(linhas(tabela)[0].textContent).toContain('2 demandas')
+    expect(nomesDosCards('Tickets encontrados')).toEqual(['TK-2483'])
+    const [card] = cardsDe('Tickets encontrados')
+    for (const texto of ['Solicitante', 'Prioridade', '2 demandas', 'Aberto em']) {
+      expect(card.textContent).toContain(texto)
+    }
 
     fireEvent.click(screen.getByRole('link', { name: 'Ver detalhes de TK-2483' }))
     expect(await heading(/^TK-2483 — /)).toBeTruthy()
@@ -171,7 +175,7 @@ describe('Consulta de Tickets', () => {
     // Ticket sem status (NULL), como um registro legado ainda não classificado.
     getDb().tickets.find((t) => t.numero_ticket === 2495).id_status_ticket = null
     abrirComo(U.helena, '/gerenciamento/consulta/tickets')
-    const tabela = within(await regiao('Tickets')).getByRole('table')
+    await regiao('Tickets')
     const filtro = screen.getByRole('combobox', { name: 'Filtrar por status' })
     expect(
       within(filtro)
@@ -190,8 +194,8 @@ describe('Consulta de Tickets', () => {
       'Sem status',
     ])
     fireEvent.change(filtro, { target: { value: 'sem-status' } })
-    expect(primeiraColuna(tabela)).toEqual(['TK-2495'])
-    expect(linhas(tabela)[0].textContent).toContain('Sem status')
+    expect(nomesDosCards('Tickets encontrados')).toEqual(['TK-2495'])
+    expect(cardsDe('Tickets encontrados')[0].textContent).toContain('Sem status')
   })
 
   it('busca sem resultado mostra o estado vazio', async () => {
@@ -223,8 +227,8 @@ describe('Departamentos e Equipes — consulta', () => {
         name: 'Ver equipes do departamento Tecnologia da Informação',
       }),
     )
-    const tabela = within(await regiao('Equipes')).getByRole('table')
-    expect(primeiraColuna(tabela)).toEqual([
+    await regiao('Equipes')
+    expect(nomesDosCards('Equipes da operação')).toEqual([
       'Infraestrutura & Redes',
       'Suporte Estações de Trabalho',
       'Suporte Interno',
@@ -235,7 +239,9 @@ describe('Departamentos e Equipes — consulta', () => {
     )
 
     // Gestão: a equipe abre a visão focada em /gerenciamento/equipes/:id.
-    fireEvent.click(screen.getByRole('link', { name: 'Gerenciar equipe Suporte Interno' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Ver integrantes de Suporte Interno' }))
+    const modal = await screen.findByRole('dialog', { name: 'Suporte Interno' })
+    fireEvent.click(within(modal).getByRole('link', { name: 'Abrir detalhes da equipe' }))
     await heading('Gerenciamento — Equipes')
     const focada = within(await regiao('Equipes')).getByRole('table')
     expect(primeiraColuna(focada)).toEqual(['Suporte Interno'])
@@ -251,22 +257,55 @@ describe('Departamentos e Equipes — consulta', () => {
     expect(within(ti).queryByRole('link', { name: /^Gerenciar/ })).toBeNull()
   })
 
-  it('Supervisor de Equipe vê indicadores só da própria equipe e busca por supervisor', async () => {
+  it('Modal de Integrantes: Supervisor vê a carga só da própria equipe', async () => {
     abrirComo(U.bruno, '/consulta?aba=equipes')
-    const tabela = within(await regiao('Equipes')).getByRole('table')
-    const linha = (nome) => linhas(tabela).find((l) => l.textContent.startsWith(nome))
-    const ativasInfra = getDb().demandas.filter(
-      (d) => d.id_equipe === 3 && d.id_status_demanda !== 6,
-    ).length
-    expect(within(linha('Infraestrutura & Redes')).getAllByRole('cell')[4].textContent).toBe(
-      String(ativasInfra),
-    )
-    expect(within(linha('ERP & Fiscal')).getAllByRole('cell')[4].textContent).toBe('—')
+    await regiao('Equipes')
+    expect(cardsDe('Equipes da operação')).toHaveLength(getDb().equipes.length)
+    // O card inteiro abre o modal.
+    fireEvent.click(screen.getByRole('article', { name: 'Infraestrutura & Redes' }))
+    const modal = await screen.findByRole('dialog', { name: 'Infraestrutura & Redes' })
+    const integrantes = within(modal).getByRole('region', { name: 'Integrantes' })
+    expect(await within(integrantes).findByText('Camila Duarte')).toBeTruthy()
+    expect(integrantes.textContent).toContain('camilaDuarte005')
+    expect(integrantes.textContent).toContain('Atendente Técnico')
+    expect(integrantes.textContent).toContain('4 demandas ativas')
+    for (const texto of ['Ativa', 'Tecnologia da Informação', 'Bruno Santos', 'Demandas ativas']) {
+      expect(modal.textContent).toContain(texto)
+    }
+    expect(within(modal).getByRole('link', { name: 'Abrir detalhes da equipe' })).toBeTruthy()
+    fireEvent.click(within(modal).getAllByRole('button', { name: 'Fechar' }).at(-1))
+    expect(screen.queryByRole('dialog')).toBeNull()
 
+    // Fora do escopo: composição, sem indicadores nem atalho de gestão.
     fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar equipes' }), {
       target: { value: 'Rafael' },
     })
-    expect(primeiraColuna(tabela)).toEqual(['ERP & Fiscal', 'Acessos e Permissões'])
+    expect(nomesDosCards('Equipes da operação')).toEqual(['ERP & Fiscal', 'Acessos e Permissões'])
+    fireEvent.click(screen.getByRole('button', { name: 'Ver integrantes de ERP & Fiscal' }))
+    const outra = await screen.findByRole('dialog', { name: 'ERP & Fiscal' })
+    expect(outra.textContent).not.toContain('Demandas ativas')
+    expect(within(outra).getByText('Nenhum integrante vinculado')).toBeTruthy()
+    expect(within(outra).queryByRole('link', { name: 'Abrir detalhes da equipe' })).toBeNull()
+  })
+
+  it('Modal de Integrantes: o técnico vê a composição, sem carga', async () => {
+    abrirComo(U.camila, '/consulta?aba=equipes')
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Ver integrantes de Suporte Interno' }),
+    )
+    const modal = await screen.findByRole('dialog', { name: 'Suporte Interno' })
+    expect(await within(modal).findByText('Marina Costa')).toBeTruthy()
+    expect(modal.textContent).not.toMatch(/demandas? ativas?/i)
+    expect(within(modal).queryByRole('link')).toBeNull()
+  })
+
+  it('as 4 abas da Consulta usam grade de cards, sem tabelas', async () => {
+    for (const aba of ['tickets', 'demandas', 'departamentos', 'equipes']) {
+      abrirComo(U.helena, `/consulta?aba=${aba}`)
+      expect((await screen.findAllByRole('article')).length).toBeGreaterThan(0)
+      expect(screen.queryByRole('table')).toBeNull()
+      cleanup()
+    }
   })
 })
 

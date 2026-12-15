@@ -404,10 +404,9 @@ describe('Wiki e Ajuda', () => {
 describe('Consulta unificada', () => {
   const aba = (nome) => screen.findByRole('button', { name: new RegExp(`^${nome}`) })
   const codigos = (nome) =>
-    within(screen.getByRole('table', { name: nome }))
-      .getAllByRole('row')
-      .slice(1)
-      .map((linha) => within(linha).getAllByRole('cell')[0].textContent)
+    within(screen.getByRole('list', { name: nome }))
+      .getAllByRole('article')
+      .map((card) => card.getAttribute('aria-label'))
 
   it('Triagem: abas Tickets e Demandas, filtros e Nova demanda na aba Demandas', async () => {
     entrarComo(U.lucas)
@@ -447,19 +446,38 @@ describe('Consulta unificada', () => {
     expect(router.state.location.pathname).toMatch(/^\/triagem\/tickets\/\d+$/)
   })
 
-  it('Técnico: só demandas das próprias equipes, sem Nova demanda, e abre os detalhes', async () => {
+  it('Técnico: vê todos os tickets e demandas, sem Nova demanda, e abre os detalhes', async () => {
     entrarComo(U.camila)
     const router = renderApp('/consulta')
     await heading('Consulta')
+    expect(screen.getByText('Tickets e demandas da operação, com busca e filtros.')).toBeTruthy()
+    await screen.findByRole('list', { name: 'Tickets encontrados' })
+    expect(codigos('Tickets encontrados')).toHaveLength(getDb().tickets.length)
     fireEvent.click(await aba('Demandas'))
     const demandas = codigos('Demandas encontradas')
+    expect(demandas).toHaveLength(getDb().demandas.filter((d) => d.encaminhada !== false).length)
     expect(demandas).toContain('DM-7814')
-    expect(demandas).not.toContain('DM-7804') // outra equipe
+    expect(demandas).toContain('DM-7804') // outra equipe
+    expect(screen.queryByRole('table')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Nova demanda' })).toBeNull()
 
-    fireEvent.click(screen.getByRole('link', { name: 'Abrir DM-7814' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Ver detalhes de DM-7814' }))
     expect(await heading(/^DM-7814 — /)).toBeTruthy()
     expect(router.state.location.pathname).toMatch(/^\/demandas\/\d+$/)
+  })
+
+  it('Supervisor: os filtros interativos reduzem a lista completa', async () => {
+    entrarComo(U.bruno)
+    renderApp('/consulta?aba=demandas')
+    await heading('Consulta')
+    await screen.findByRole('list', { name: 'Demandas encontradas' })
+    const todas = codigos('Demandas encontradas')
+    expect(todas).toContain('DM-7804')
+    fireEvent.change(screen.getByRole('combobox', { name: 'Filtrar por equipe' }), {
+      target: { value: '3' },
+    })
+    expect(codigos('Demandas encontradas').length).toBeLessThan(todas.length)
+    expect(codigos('Demandas encontradas')).not.toContain('DM-7804')
   })
 })
 
@@ -497,6 +515,7 @@ describe('trilha da barra superior', () => {
       ['Gerenciamento', 'Departamentos'],
     ],
     [U.helena, '/', /^Oi, /, ['Visão Geral', 'Gerente']],
+    [U.camila, '/', /^Oi, /, ['Visão Geral', 'Atendente']],
   ])('usuário %i em %s: dois níveis', async (id, path, titulo, niveis) => {
     entrarComo(id)
     renderApp(path)

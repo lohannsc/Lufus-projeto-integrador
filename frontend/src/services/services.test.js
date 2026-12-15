@@ -345,7 +345,7 @@ describe('Tickets: Demandas, encerramento e cancelamento (RN §3)', () => {
       id_prioridade: 3,
     })
     expect(demanda).toMatchObject({
-      codigo: 'DM-7819',
+      codigo: 'DM-7821',
       status: { codigo: 'pendente' },
       departamento: { nome: 'Sistemas Corporativos' },
       equipe: { nome: 'ERP & Fiscal' },
@@ -1061,7 +1061,7 @@ describe('Fila Vencida da Central (revisão do Lote 1)', () => {
     expect(vencida).toMatchObject({
       status: { codigo: 'vencida', nome: 'Vencida' },
       responsavel: null,
-      responsavel_anterior: { nome_completo: 'Paulo Henrique' },
+      responsavel_anterior: { nome_completo: 'Rafael Lima' },
       data_encerramento: null,
       sla: { situacao: 'vencido' },
     })
@@ -1071,21 +1071,22 @@ describe('Fila Vencida da Central (revisão do Lote 1)', () => {
       status_anterior: 'em-atendimento',
       status_novo: 'vencida',
     })
-    expect(vencida.historico.at(-1).descricao).toContain('Paulo Henrique')
-    // Atribuição de Paulo preservada e encerrada; histórico anterior mantido.
+    expect(vencida.historico.at(-1).descricao).toContain('Rafael Lima')
+    // Atribuição de Rafael preservada e encerrada; histórico anterior mantido.
     expect(
       vencida.atribuicoes.map((a) => [a.usuario?.nome_completo ?? null, a.data_fim != null]),
     ).toEqual([
       [null, true],
-      ['Paulo Henrique', true],
+      ['Rafael Lima', true],
       [null, false],
     ])
     expect((await demandas.listarDemandas({ status: ['vencida'] })).map((d) => d.codigo)).toEqual([
       'DM-7797',
+      'DM-7820',
     ])
     // Não cancela nem encerra: só com Demanda Vencida o Ticket fica Em validação (PA-1.4).
     expect((await tickets.obterTicket(idTicket(2476))).status.codigo).toBe('em-validacao')
-    como(U.paulo)
+    como(U.rafael)
     const minhas = await demandas.listarDemandas({ responsavel: 'eu' })
     expect(minhas.map((d) => d.codigo)).not.toContain('DM-7797')
   })
@@ -1136,20 +1137,20 @@ describe('Fila Vencida da Central (revisão do Lote 1)', () => {
   it('encaminha a atendente específico com as regras de atribuição existentes', async () => {
     como(U.lucas)
     // Fora da Equipe ou sem função: recusado.
-    expect((await falha(demandas.encaminharDemanda(idDemanda(7797), U.camila))).status).toBe(403)
-    expect((await falha(demandas.encaminharDemanda(idDemanda(7797), U.beatriz))).status).toBe(403)
+    expect((await falha(demandas.encaminharDemanda(idDemanda(7820), U.camila))).status).toBe(403)
+    expect((await falha(demandas.encaminharDemanda(idDemanda(7820), U.beatriz))).status).toBe(403)
     // Limite simultâneo do Atendente Técnico.
-    getDb().equipes.find((e) => e.id_equipe === 6).limite_demandas_simultaneas = 0
-    expect((await falha(demandas.encaminharDemanda(idDemanda(7797), U.paulo))).codigo).toBe(
+    getDb().equipes.find((e) => e.id_equipe === 5).limite_demandas_simultaneas = 0
+    expect((await falha(demandas.encaminharDemanda(idDemanda(7820), U.paulo))).codigo).toBe(
       'LIMITE_ATINGIDO',
     )
-    getDb().equipes.find((e) => e.id_equipe === 6).limite_demandas_simultaneas = 5
-    const encaminhada = await demandas.encaminharDemanda(idDemanda(7797), U.paulo)
+    getDb().equipes.find((e) => e.id_equipe === 5).limite_demandas_simultaneas = 5
+    const encaminhada = await demandas.encaminharDemanda(idDemanda(7820), U.paulo)
     expect(encaminhada).toMatchObject({
       status: { codigo: 'em-atendimento' },
       responsavel: { nome_completo: 'Paulo Henrique' },
     })
-    const historico = (await demandas.obterDemanda(idDemanda(7797))).historico
+    const historico = (await demandas.obterDemanda(idDemanda(7820))).historico
     expect(historico.at(-1)).toMatchObject({ evento: 'DEMANDA_ENCAMINHADA' })
   })
 
@@ -1258,16 +1259,22 @@ describe('Redistribuição, envio para fila e transferência (PA-4; Documento Me
 
   it('Supervisor de Equipe redistribui entre as equipes do próprio escopo, preservando SLA, histórico e assentamentos', async () => {
     // Rafael supervisiona ERP & Fiscal e Acessos e Permissões (mesmo Departamento).
-    // DM-7797 está na fila Vencida: a Central a reencaminha e Paulo a assume.
+    // ERP & Fiscal não tem técnico nos dados de demonstração: o Gerente aloca Beatriz.
+    como(U.helena)
+    await organizacao.alocarUsuario(U.beatriz, {
+      funcao: 'tecnico',
+      id_equipe: idEquipe('ERP & Fiscal'),
+    })
+    // DM-7797 está na fila Vencida: a Central a reencaminha e Beatriz a assume.
     como(U.lucas)
     await demandas.reencaminharDemanda(idDemanda(7797))
-    como(U.paulo)
+    como(U.beatriz)
     await demandas.assumirDemanda(idDemanda(7797))
     await demandas.adicionarServicoRealizado(idDemanda(7797), { id_servico_catalogo: 10 })
     await demandas.registrarAssentamentoDemanda(idDemanda(7797), 'Análise iniciada.')
     const antes = await demandas.obterDemanda(idDemanda(7797))
-    const registroPaulo = registroAberto(7797, U.paulo)
-    expect(ativasDe(U.paulo)).toBe(1)
+    const registroBeatriz = registroAberto(7797, U.beatriz)
+    expect(ativasDe(U.beatriz)).toBe(1)
 
     como(U.rafael)
     const resultado = await demandas.redistribuirDemanda(idDemanda(7797), {
@@ -1281,26 +1288,26 @@ describe('Redistribuição, envio para fila e transferência (PA-4; Documento Me
       departamento: { id_departamento: antes.departamento.id_departamento },
       sla_vencimento: antes.sla_vencimento,
     })
-    expect(ativasDe(U.paulo)).toBe(0)
+    expect(ativasDe(U.beatriz)).toBe(0)
 
     const depois = await demandas.obterDemanda(idDemanda(7797))
     expect(depois.assentamentos).toEqual(antes.assentamentos)
     expect(depois.historico.slice(0, antes.historico.length)).toEqual(antes.historico)
     expect(depois.historico.at(-1)).toMatchObject({
       evento: 'DEMANDA_REDISTRIBUIDA',
-      descricao: 'Redistribuída de Paulo Henrique para Rafael Lima (Equipe Acessos e Permissões)',
+      descricao: 'Redistribuída de Beatriz Costa para Rafael Lima (Equipe Acessos e Permissões)',
     })
     // Responsável anterior na atribuição encerrada; o novo na vigente.
     expect(depois.atribuicoes.slice(-2).map((a) => [a.usuario?.nome_completo, a.data_fim])).toEqual(
       [
-        ['Paulo Henrique', expect.any(String)],
+        ['Beatriz Costa', expect.any(String)],
         ['Rafael Lima', null],
       ],
     )
-    // Registro de Paulo finalizado: PENDENTE → ABANDONADO e evento Encerramento.
-    expect(registroPaulo.data_finalizacao).not.toBeNull()
+    // Registro de Beatriz finalizado: PENDENTE → ABANDONADO e evento Encerramento.
+    expect(registroBeatriz.data_finalizacao).not.toBeNull()
     expect(depois.checklists[0].itens.map((i) => i.estado)).toEqual(['ABANDONADO'])
-    expect(encerramentos(registroPaulo.id_checklist)).toMatchObject([{ id_usuario: U.rafael }])
+    expect(encerramentos(registroBeatriz.id_checklist)).toMatchObject([{ id_usuario: U.rafael }])
   })
 
   it('Supervisor de Departamento redistribui entre as equipes do departamento; Em revisão permanece Em revisão', async () => {
@@ -1395,7 +1402,7 @@ describe('Redistribuição, envio para fila e transferência (PA-4; Documento Me
         await falha(
           demandas.redistribuirDemanda(idDemanda(7811), {
             idEquipe: idEquipe('ERP & Fiscal'),
-            idUsuario: U.paulo,
+            idUsuario: U.rafael,
           }),
         )
       ).status,
@@ -1405,7 +1412,7 @@ describe('Redistribuição, envio para fila e transferência (PA-4; Documento Me
       (
         await falha(
           demandas.redistribuirDemanda(idDemanda(7811), {
-            idEquipe: idEquipe('Suporte Interno'),
+            idEquipe: idEquipe('Suporte Estações de Trabalho'),
             idUsuario: U.paulo,
           }),
         )
@@ -1497,8 +1504,8 @@ describe('Redistribuição, envio para fila e transferência (PA-4; Documento Me
     expect((await demandas.obterDemanda(idDemanda(7814))).historico.at(-1)).toMatchObject({
       evento: 'DEMANDA_TRANSFERIDA',
     })
-    // Paulo, da Equipe de destino, pode assumir.
-    como(U.paulo)
+    // Rafael, Supervisor da Equipe de destino, pode assumir.
+    como(U.rafael)
     await demandas.assumirDemanda(idDemanda(7814))
   })
 

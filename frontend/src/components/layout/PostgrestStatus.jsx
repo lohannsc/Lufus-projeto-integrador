@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
-import Alert from '@/components/ui/Alert'
 import { useSession } from '@/app/session/session-context'
-import { probePostgrest, POSTGREST_URL } from '@/services/auth'
+import { probePostgrest } from '@/services/auth'
+
+/** Verificação do PostgREST na sessão real. O aviso visual está oculto. */
 export default function PostgrestStatus() {
-  const { token, real, user } = useSession()
-  const query = useQuery({
+  const { token, real } = useSession()
+  useQuery({
     queryKey: ['postgrest-probe', token],
     queryFn: () => probePostgrest(token),
     enabled: Boolean(real && token),
@@ -12,5 +13,5 @@ export default function PostgrestStatus() {
     refetchOnWindowFocus: false,
     staleTime: 30000,
   })
-  
+  return null
 }

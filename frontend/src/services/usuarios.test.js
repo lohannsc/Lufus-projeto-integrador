@@ -350,7 +350,7 @@ describe('Alocação pelo Gerente (IS-12)', () => {
 
   it('movimentar o atendente para outra Equipe mantendo a função depende de decisão (RN §9.1)', async () => {
     como(U.helena)
-    const r = await falha(organizacao.alocarUsuario(U.paulo, { funcao: 'tecnico', id_equipe: 5 }))
+    const r = await falha(organizacao.alocarUsuario(U.paulo, { funcao: 'tecnico', id_equipe: 6 }))
     expect(r).toMatchObject({ status: 409, codigo: 'MOVIMENTACAO_PENDENTE' })
     // Mesma Equipe: Editar alocação é aceito sem mudanças.
     const { usuario } = await organizacao.alocarUsuario(U.paulo, {

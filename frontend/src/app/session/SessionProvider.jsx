@@ -6,6 +6,7 @@ import { getDb } from '@/mocks/db'
 import { usuarioView } from '@/mocks/domain/views'
 import { toSessionUser, VISOES } from '@/app/access'
 import { SessionContext } from './session-context'
+import { vinculosDaSessao } from './vinculos'
 import DemoSessionProvider from './DemoSessionProvider'
 
 const KEY = 'lufus.jwt.session.v1'
@@ -59,8 +60,7 @@ async function loadUser(token) {
       ...real,
       perfis: [perfil],
       funcao,
-      equipes: real.equipes,
-      supervisao: real.supervisao,
+      ...vinculosDaSessao(real, mockAvailable ? vinculos : null, db),
     }),
     id: mockAvailable ? mock.id_usuario : real.id_usuario,
     realId: real.id_usuario,

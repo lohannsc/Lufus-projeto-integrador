@@ -222,7 +222,26 @@ export function createSeed(agora = new Date()) {
     id_servico: 10,
     id_prioridade: P.alta,
   })
-  assumirDemanda(ctx(U.paulo, 1900), d7797)
+  // A demanda fiscal permanece na equipe ERP & Fiscal, sob supervisão de Rafael.
+  assumirDemanda(ctx(U.rafael, 1900), d7797)
+
+  // TK-2480 — Demanda de Suporte Interno atribuída ao Paulo.
+  const t2480 = ticket(1850, {
+    numero_ticket: 2480,
+    nome_solicitante: 'Juliana Martins',
+    email_solicitante: 'juliana.martins@empresa.com.br',
+    assunto: 'Teclado da estação de trabalho com falha',
+    descricao_inicial: 'Algumas teclas do teclado da estação de trabalho não respondem.',
+  })
+  const d7820 = demanda(t2480.id_ticket, 7820, 1800, {
+    titulo: 'Substituir teclado da estação de trabalho',
+    descricao: 'Verificar e substituir o teclado com falha na estação de trabalho.',
+    id_subcategoria: 7,
+    id_tipo_servico: tipo(7, 'Incidente'),
+    id_servico: 7,
+    id_prioridade: P.media,
+  })
+  assumirDemanda(ctx(U.paulo, 1750), d7820)
 
   // TK-2478 — Demanda aguardando validação na fila da Central.
   const t2478 = ticket(1700, {

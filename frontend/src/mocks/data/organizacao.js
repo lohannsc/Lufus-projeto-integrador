@@ -146,7 +146,7 @@ export const equipeAtendentes = [
   },
   {
     id_equipe_atendente: 5,
-    id_equipe: 6,
+    id_equipe: 5,
     id_usuario: 10,
     data_inicio_vinculo: desde,
     data_fim_vinculo: null,

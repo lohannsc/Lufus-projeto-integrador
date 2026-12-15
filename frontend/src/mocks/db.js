@@ -18,7 +18,8 @@ const STORAGE_KEY = 'lufus.demo.dados'
 // Versão 7: Demanda vinculada à versão de SLA ativa na criação (IS-7).
 // Versão 8: origem canônica de eventos auditáveis (PA-14.3; Ciclo 5, Bloco 4).
 // Versão 9: equipe Vencimento, permissões dos perfis e origem dos status (Administração).
-const SCHEMA_VERSION = 9
+// Versão 10: vínculo do Paulo com Suporte Interno e carga de demanda compatível.
+const SCHEMA_VERSION = 10
 
 let storage = null
 let state = null

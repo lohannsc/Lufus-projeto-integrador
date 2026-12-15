@@ -1,4 +1,4 @@
-import logo from '@/assets/brand/logo-lufus-dark.png'
+import logo from '@/assets/brand/logo-lufus-transparent.png'
 import { cn } from '@/lib/cn'
 
 /*

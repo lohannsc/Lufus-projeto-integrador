@@ -19,7 +19,10 @@ export default function SessaoExpiradaPage() {
       icon="timer_off"
       iconTone="warning"
       heading="Sessão não está mais válida"
-      description="Sua sessão expirou ou foi encerrada. Autentique-se novamente para retomar a fila."
+      description={[
+        'Sua sessão expirou ou foi encerrada.',
+        'Autentique-se novamente para retomar a fila.',
+      ]}
       action={
         <Button as={Link} to={PATHS.login} replace icon="login">
           Voltar para o login
@@ -27,7 +30,6 @@ export default function SessaoExpiradaPage() {
       }
       canvas="amber"
       frame="amber"
-      brand
     />
   )
 }

@@ -38,7 +38,7 @@ export default function AlterarFotoPerfil() {
       <Button
         variant="secondary"
         size="sm"
-        className="self-start px-3 py-1 text-label-sm"
+        className="self-start"
         loading={enviandoFoto}
         onClick={() => fileInput.current?.click()}
       >

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import {
+  AbasAtendimento,
   AreaTrabalho,
   CampoAtendimento,
   ColunaRegistros,
@@ -12,12 +13,12 @@ import {
 import CabecalhoDetalhes from '@/components/layout/CabecalhoDetalhes'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
-import Card from '@/components/ui/Card'
 import Icon from '@/components/ui/Icon'
 import ProgressBar from '@/components/ui/ProgressBar'
 import StatusBadge from '@/components/ui/StatusBadge'
 import { useToast } from '@/components/ui/toast-context'
-import { PATHS, caminhoTicket, caminhoValidacao } from '@/app/paths'
+import { PATHS, caminhoValidacao } from '@/app/paths'
+import { canAccessArea } from '@/app/access'
 import { useSession } from '@/app/session/session-context'
 import {
   useAssentamentoTicket,
@@ -45,6 +46,7 @@ import {
   podeOperarTriagem,
   ticketFinalizado,
 } from './regras'
+import LinkTicket from './LinkTicket'
 import NovaDemandaModal from './NovaDemandaModal'
 import { CancelarTicketModal, EncerrarTicketModal } from './TicketAcoesModais'
 
@@ -70,9 +72,19 @@ const idDaRota = (params) => Number(params.idTicket)
  * original recebida por e-mail (nível 3). As mensagens posteriores ficam na
  * seção de comunicações da página.
  */
+/** Código do Ticket na localização da barra superior. */
+export function TicketLocalizacao() {
+  const ticket = useTicket(idDaRota(useParams())).data
+  if (!ticket) return 'Ticket'
+  return <span className="font-mono text-mono-sm font-semibold">{ticket.codigo}</span>
+}
+
 export function TicketCabecalho({ acoes }) {
   const ticket = useTicket(idDaRota(useParams())).data
-  const voltar = { label: 'Triagem', to: PATHS.triagem }
+  const { user } = useSession()
+  const voltar = canAccessArea(user, 'triagem')
+    ? { label: 'Triagem', to: PATHS.triagem }
+    : { label: 'Consulta', to: PATHS.consultaTickets }
   if (!ticket) {
     return <CabecalhoDetalhes voltar={voltar} atual="Ticket" titulo="Detalhes do Ticket" />
   }
@@ -121,7 +133,7 @@ function metadadosDoTicket(ticket) {
         <span className="flex flex-col gap-1">
           <span>
             {validadas} de {total}{' '}
-            <span className="font-mono text-mono-sm text-light-on-surface-variant">
+            <span className="font-label text-label-md text-light-on-surface-variant">
               ({progresso}%)
             </span>
           </span>
@@ -138,11 +150,7 @@ function metadadosDoTicket(ticket) {
     ticket.ticket_anterior && {
       rotulo: 'Ticket anterior',
       mono: true,
-      valor: (
-        <Link to={caminhoTicket(ticket.ticket_anterior.id_ticket)} className="underline">
-          {ticket.ticket_anterior.codigo}
-        </Link>
-      ),
+      valor: <LinkTicket ticket={ticket.ticket_anterior} className="underline" />,
     },
   ]
 }
@@ -186,10 +194,9 @@ export function TicketAcoes() {
 
   return (
     <>
-      <AssumirTicketButton ticket={ticket} />
+      <AssumirTicketButton ticket={ticket} size="md" />
       <Button
         variant="secondary"
-        size="sm"
         disabled={encaminhadas}
         title={
           encaminhadas
@@ -202,7 +209,6 @@ export function TicketAcoes() {
       </Button>
       {/* Encerramento sempre por ação explícita, nunca automático (PA-3.7). */}
       <Button
-        size="sm"
         disabled={bloqueio != null}
         title={bloqueio ?? undefined}
         onClick={() => setAberto('encerrar')}
@@ -245,12 +251,24 @@ function Conteudo({ ticket }) {
 
   return (
     <AreaTrabalho>
-      <div className="flex min-w-0 flex-col gap-section">
-        <Assentamentos ticket={ticket} operador={operador} />
-        <ComunicacoesPosteriores ticket={ticket} />
-        <HistoricoResponsaveis ticket={ticket} />
-        <RegrasTicket ticket={ticket} />
-      </div>
+      {/* Proposta v2: "Atividade" (assentamentos e comunicações) | "Detalhes". */}
+      <AbasAtendimento
+        rotulo="Abas do ticket"
+        atividade={
+          <div className="flex min-w-0 flex-col gap-gutter-lg">
+            {/* Ticket finalizado: o aviso de "não pode ser reaberto" fica à vista. */}
+            {ticketFinalizado(ticket) && <RegrasTicket ticket={ticket} />}
+            <Assentamentos ticket={ticket} operador={operador} />
+            <ComunicacoesPosteriores ticket={ticket} />
+          </div>
+        }
+        detalhes={
+          <div className="flex min-w-0 flex-col gap-gutter-lg">
+            <HistoricoResponsaveis ticket={ticket} />
+            {!ticketFinalizado(ticket) && <RegrasTicket ticket={ticket} />}
+          </div>
+        }
+      />
       <DemandasCriadas ticket={ticket} operador={operador} encaminha={encaminha} />
     </AreaTrabalho>
   )
@@ -368,10 +386,10 @@ function ItemDemanda({ demanda, operador, encaminha, onAcompanhar }) {
   ]
 
   return (
-    <li className="flex flex-col gap-1 rounded-[14px] border border-[#eae4ee] bg-light-surface-container-lowest px-3 py-2">
+    <li className="flex flex-col gap-1 rounded-md border border-[#eae4ee] bg-light-surface-container-lowest px-3 py-2">
       <p
         title={demanda.titulo}
-        className="truncate font-body text-[12.5px] font-medium text-light-on-surface"
+        className="truncate font-body text-body-sm font-medium text-light-on-surface"
       >
         {demanda.titulo}
       </p>
@@ -382,12 +400,12 @@ function ItemDemanda({ demanda, operador, encaminha, onAcompanhar }) {
         <StatusBadge type="demanda" value={demanda.status.nome} />
         <StatusBadge type="prioridade" value={demanda.prioridade.nome} />
       </div>
-      <p className="truncate font-label text-[11.5px] text-light-on-surface-variant" title={pessoa}>
+      <p className="truncate font-label text-badge text-light-on-surface-variant" title={pessoa}>
         {demanda.equipe.nome} · {pessoa}
       </p>
       {/* Prazo próprio de cada Demanda; não há prazo geral do Ticket. */}
       {!finalizada && (
-        <p className={cn('font-label text-[11.5px] text-light-on-surface-variant', tomSla)}>
+        <p className={cn('font-label text-badge text-light-on-surface-variant', tomSla)}>
           {textoPrazoRestante(demanda.sla)}
         </p>
       )}
@@ -461,7 +479,7 @@ function Assentamentos({ ticket, operador }) {
   const lista = [...ticket.assentamentos].reverse()
 
   return (
-    <PainelAtendimento rotulo="Assentamentos do ticket" titulo="Atendimento">
+    <PainelAtendimento rotulo="Assentamentos do ticket">
       {operador && (
         <CampoAtendimento
           rotulo="Novo assentamento do ticket"
@@ -503,8 +521,8 @@ function Assentamentos({ ticket, operador }) {
 function HistoricoResponsaveis({ ticket }) {
   const registros = [...ticket.responsaveis].reverse()
   return (
-    <Card aria-label="Histórico de responsáveis" className="flex flex-col gap-gutter-sm">
-      <h2 className="font-title text-title-lg text-light-on-surface">Histórico de responsáveis</h2>
+    <section aria-label="Histórico de responsáveis" className="flex flex-col gap-gutter-sm">
+      <h2 className="font-title text-title-md text-light-on-surface">Histórico de responsáveis</h2>
       {registros.length ? (
         <ol className="flex flex-col divide-y divide-light-outline-variant font-body text-body-sm">
           {registros.map((r) => (
@@ -526,7 +544,7 @@ function HistoricoResponsaveis({ ticket }) {
           Nenhum atendente assumiu este ticket.
         </p>
       )}
-    </Card>
+    </section>
   )
 }
 
@@ -558,7 +576,7 @@ function regrasDo(ticket) {
             ? 'a demanda estiver validada ou cancelada'
             : `todas as ${total} demandas estiverem validadas ou canceladas`
         }.`,
-    'O ticket não é encerrado nem cancelado automaticamente: com todas as demandas finalizadas, ele fica Em validação até o encerramento pela Central de Atendimento ou pelo Gerente.',
+    'O ticket não é encerrado nem cancelado automaticamente: com todas as demandas finalizadas, ele fica Em validação até o encerramento pela Central de Triagem ou pelo Gerente.',
   ]
 }
 
@@ -566,9 +584,9 @@ function RegrasTicket({ ticket }) {
   return (
     <section
       aria-label="Regras deste ticket"
-      className="flex flex-col gap-gutter-sm rounded-md border border-light-outline-variant bg-light-surface-container-low p-section"
+      className="flex flex-col gap-gutter-sm border-t border-[#eae4ee] pt-gutter-md"
     >
-      <h2 className="flex items-center gap-2 font-title text-title-lg text-light-on-surface">
+      <h2 className="flex items-center gap-2 font-title text-title-md text-light-on-surface">
         <Icon name="info" className="text-light-primary" />
         Regras deste ticket
       </h2>

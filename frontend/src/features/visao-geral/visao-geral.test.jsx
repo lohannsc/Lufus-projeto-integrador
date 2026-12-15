@@ -57,14 +57,31 @@ afterEach(() => {
 describe('Visão Geral por função operacional', () => {
   it('Administrador: resumo estrutural, sem desempenho pessoal', async () => {
     abrirComo(U.renata)
-    await heading('Visão Geral — Administrador')
-    const tabela = await regiao('Contas por perfil de acesso')
+    await heading('Oi, Renata Almeida')
+    expect(
+      screen.getByText(
+        'Administrador · Resumo estrutural de contas, departamentos, equipes e perfis de acesso.',
+      ),
+    ).toBeTruthy()
+    await screen.findByText('Contas ativas')
+    // "Departamentos" e "Equipes" também nomeiam atalhos do Menu rápido: busca na faixa.
+    const faixa = within(screen.getByRole('region', { name: 'Indicadores estruturais' }))
+    const indicador = (label) =>
+      faixa.getByText(label).closest('article').textContent.replace(label, '')
 
-    expect(indicador('Usuários cadastrados')).toBe('1211 contas ativas · 1 inativa')
-    expect(indicador('Departamentos')).toBe('3Inclui Central de Atendimento')
-    expect(indicador('Equipes técnicas')).toBe('55 ativas · 0 inativas')
-    expect(linha(tabela, 'Atendente Técnico')).toBe('Atendente Técnico41Ver contas')
-    expect(linha(tabela, 'Usuário não alocado')).toBe('Usuário não alocado11Ver contas')
+    expect(indicador('Contas ativas')).toBe('112 não alocadas')
+    expect(indicador('Departamentos')).toBe('3Inclui Central de Triagem')
+    expect(indicador('Equipes')).toBe('85 técnicas · 3 da Central')
+    expect(indicador('Perfis de acesso')).toMatch(/^\d+\d+ ativos?$/)
+    // Dois gráficos reais lado a lado.
+    expect(
+      screen.getByRole('img', { name: /^Contas por função operacional, 12 contas/ }),
+    ).toBeTruthy()
+    expect(
+      screen.getByRole('img', { name: 'Atendente Técnico: 4 ativas, 1 inativas' }),
+    ).toBeTruthy()
+    // Sem métricas operacionais de Tickets e Demandas.
+    expect(screen.queryByText(/Tickets abertos|Demandas em andamento|SLA global/)).toBeNull()
     expect(screen.queryByRole('region', { name: /desempenho/i })).toBeNull()
     // Registros recentes: os 5 eventos mais recentes da Auditoria Geral (IS-13).
     const recentes = await screen.findByRole('list', { name: 'Registros recentes de auditoria' })
@@ -75,13 +92,43 @@ describe('Visão Geral por função operacional', () => {
     )
     expect(itens[0].textContent).toContain(TIPOS_EVENTO[ultimo.tipo].nome)
 
-    fireEvent.click(within(tabela).getByRole('link', { name: 'Ver contas: Gerente' }))
+    expect(
+      within(screen.getByRole('link', { name: 'Ver tudo' }))
+        .getByText('Ver tudo')
+        .closest('a')
+        .getAttribute('href'),
+    ).toBe('/administracao/auditoria')
+
+    // Menu rápido: as 6 áreas da Administração.
+    const menu = within(screen.getByRole('navigation', { name: 'Menu rápido' }))
+    const atalhos = menu.getAllByRole('link')
+    expect(atalhos.map((l) => l.getAttribute('href'))).toEqual([
+      '/administracao/usuarios',
+      '/administracao/departamentos',
+      '/administracao/equipes',
+      '/administracao/perfis',
+      '/administracao/status',
+      '/administracao/auditoria',
+    ])
+    const titulos = [
+      'Usuários',
+      'Departamentos',
+      'Equipes',
+      'Perfis de Acesso',
+      'Status de Atendimento',
+      'Auditoria e Registros',
+    ]
+    atalhos.forEach((link, i) => expect(link.textContent).toContain(titulos[i]))
+    fireEvent.click(menu.getByRole('link', { name: /^Usuários/ }))
     expect(await heading('Administração — Usuários')).toBeTruthy()
   })
 
   it('Gerente: operação de todos os departamentos, sem o bloco Meu desempenho', async () => {
     abrirComo(U.helena)
-    await heading('Visão Geral — Gerente')
+    await heading('Oi, Helena Oliveira')
+    expect(
+      screen.getByText('Gerente · Visão consolidada da operação em todos os departamentos.'),
+    ).toBeTruthy()
     const tabela = await regiao('Distribuição operacional por departamento')
 
     // TK-2494 tem responsável na Central: Em triagem (PA-3.2); só TK-2495 está Na fila.
@@ -96,8 +143,8 @@ describe('Visão Geral por função operacional', () => {
     expect(linha(tabela, 'Sistemas Corporativos')).toBe(
       'Sistemas Corporativos2150% — 1 demanda em atraso',
     )
-    // A Central de Atendimento recebe Tickets, não Demandas.
-    expect(within(tabela).queryByText('Central de Atendimento')).toBeNull()
+    // A Central de Triagem recebe Tickets, não Demandas.
+    expect(within(tabela).queryByText('Central de Triagem')).toBeNull()
 
     // "Meu desempenho" é exclusivo de Supervisor, Triagem e Técnico (13/12/2026).
     expect(screen.queryByRole('region', { name: /desempenho/i })).toBeNull()
@@ -105,9 +152,11 @@ describe('Visão Geral por função operacional', () => {
 
   it('Supervisor de Equipe: indicadores limitados à própria equipe', async () => {
     abrirComo(U.bruno)
-    await heading('Visão Geral — Supervisor')
+    await heading('Oi, Bruno Santos')
     expect(
-      screen.getByText('Acompanhamento das demandas e carga da equipe Infraestrutura & Redes.'),
+      screen.getByText(
+        'Supervisor · Acompanhamento das demandas e carga da equipe Infraestrutura & Redes.',
+      ),
     ).toBeTruthy()
     const membros = await regiao('Distribuição entre membros')
 
@@ -140,7 +189,7 @@ describe('Visão Geral por função operacional', () => {
 
   it('Supervisor de Equipe com duas equipes não vê dados fora do escopo', async () => {
     abrirComo(U.rafael)
-    await heading('Visão Geral — Supervisor')
+    await heading('Oi, Rafael Lima')
     await regiao('Distribuição entre membros')
     // DM-7797 venceu o SLA: está na fila Vencida, sem responsável atual.
     expect(indicador('Demandas da equipe')).toBe('21 não atribuídas')
@@ -153,7 +202,7 @@ describe('Visão Geral por função operacional', () => {
 
   it('Supervisor de Departamento: departamento e distribuição por equipe', async () => {
     abrirComo(U.carlos)
-    await heading('Visão Geral — Supervisor')
+    await heading('Oi, Carlos Menezes')
     const equipes = await regiao('Distribuição por equipe')
 
     expect(indicador('Demandas do departamento')).toBe('72 não atribuídas')
@@ -169,7 +218,7 @@ describe('Visão Geral por função operacional', () => {
 
   it('Atendente de Triagem: operação da Central', async () => {
     abrirComo(U.lucas)
-    await heading('Visão Geral — Atendente de Triagem')
+    await heading('Oi, Lucas Ferreira')
     const analise = await regiao('Tickets aguardando análise')
 
     // TK-2494 já está Em triagem (PA-3.2): aguarda análise somente TK-2495.
@@ -215,7 +264,7 @@ describe('Visão Geral por função operacional', () => {
       encaminhar: false,
     })
     abrirComo(U.lucas)
-    await heading('Visão Geral — Atendente de Triagem')
+    await heading('Oi, Lucas Ferreira')
     const emTriagem = await regiao('Tickets em triagem')
     const [item] = within(emTriagem).getAllByRole('listitem')
     expect(item.textContent).toContain('TK-2494')
@@ -227,11 +276,11 @@ describe('Visão Geral por função operacional', () => {
 
   it('Atendente Técnico: demandas próprias, prazos e fila da equipe', async () => {
     abrirComo(U.camila)
-    await heading('Visão Geral — Atendente Técnico')
+    await heading('Oi, Camila Duarte')
     const prazos = await regiao('Próximos prazos')
 
     expect(indicador('Em atendimento')).toBe('2Limite simultâneo: 4 / 5')
-    expect(indicador('Em revisão')).toBe('1Devolvidas pela Central de Atendimento')
+    expect(indicador('Em revisão')).toBe('1Devolvidas pela Central de Triagem')
     expect(indicador('Meu SLA')).toBe('100%Encerradas nos últimos 30 dias')
     // Ordenadas pelo vencimento; a aguardando validação não entra.
     expect(
@@ -265,7 +314,7 @@ describe('Visão Geral por função operacional', () => {
     }
     try {
       abrirComo(U.camila)
-      await heading('Visão Geral — Atendente Técnico')
+      await heading('Oi, Camila Duarte')
       await regiao('Próximos prazos')
 
       expect(screen.getByText('Você ainda não está vinculado a uma equipe.')).toBeTruthy()
@@ -280,7 +329,10 @@ describe('Visão Geral por função operacional', () => {
 
   it('Não Atribuído: situação da conta, sem indicadores e com áreas bloqueadas', async () => {
     abrirComo(U.beatriz)
-    await heading('Visão Geral')
+    await heading('Oi, Beatriz Costa')
+    expect(
+      screen.getByText('Não alocado · Acompanhe o status da sua conta e alocação operacional.'),
+    ).toBeTruthy()
     expect(screen.getByText('Nenhuma função operacional atribuída')).toBeTruthy()
     const conta = screen.getByRole('region', { name: 'Dados da conta' })
     expect(conta.textContent).toContain('StatusAtivo')

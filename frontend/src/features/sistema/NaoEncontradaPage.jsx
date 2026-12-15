@@ -19,7 +19,7 @@ export default function NaoEncontradaPage() {
       iconTone="secondary"
       heading="Endereço não localizado"
       // Texto do protótipo com acentuação corrigida ("retorne a pagina inicial").
-      description="O caminho acessado não existe ou foi movido. Retorne à página inicial."
+      description={['O caminho acessado não existe ou foi movido.', 'Retorne à página inicial.']}
       canvas="teal"
       frame="teal"
       close={{ to: PATHS.visaoGeral, label: 'Fechar' }}

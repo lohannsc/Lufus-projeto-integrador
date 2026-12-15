@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import ToastProvider from '@/components/ui/ToastProvider'
@@ -12,7 +12,8 @@ import { U } from '@/test/fixtures'
 
 /*
  * Navegação conforme as permissões (PA-12): o menu exibe só as áreas
- * acessíveis, o grupo Recursos (Wiki e Ajuda) vale para os seis perfis e os
+ * acessíveis (itens sem permissão são omitidos), Wiki e Ajuda ficam no rodapé
+ * da área de trabalho para os seis perfis e os
  * guards das rotas continuam protegendo o acesso direto pela URL.
  */
 
@@ -48,19 +49,35 @@ beforeEach(() => {
 })
 afterEach(cleanup)
 
-const OPERACIONAIS = ['Visão Geral', 'Triagem', 'Demandas', 'Gerenciamento']
-const PERFIS = [
-  ['Administrador', U.renata, [...OPERACIONAIS, 'Administração']],
-  ['Gerente', U.helena, OPERACIONAIS],
-  ['Supervisor', U.bruno, OPERACIONAIS],
-  ['Atendente Técnico', U.camila, OPERACIONAIS],
-  ['Atendente de Triagem', U.lucas, OPERACIONAIS],
-  ['Usuário não alocado', U.beatriz, ['Visão Geral']],
+/*
+ * Matriz de acesso (PA-12), escrita por extenso e sem usar AREAS_POR_PAPEL:
+ * o teste confere a tabela do código, não a repete.
+ */
+const ROTULOS = {
+  '/triagem': 'Triagem',
+  '/demandas': 'Atendimento',
+  '/consulta': 'Consulta',
+  '/gerenciamento': 'Gerenciamento',
+  '/administracao': 'Administração',
+}
+const MATRIZ = [
+  ['Administrador', U.renata, [], ['Administração']],
+  ['Gerente', U.helena, ['Triagem', 'Atendimento', 'Consulta'], ['Gerenciamento']],
+  ['Supervisor de Equipe', U.bruno, ['Atendimento', 'Consulta'], ['Gerenciamento']],
+  ['Supervisor de Departamento', U.carlos, ['Atendimento', 'Consulta'], ['Gerenciamento']],
+  ['Atendente de Triagem', U.lucas, ['Triagem', 'Atendimento', 'Consulta'], []],
+  ['Atendente Técnico', U.camila, ['Atendimento', 'Consulta'], []],
+  ['Usuário não alocado', U.beatriz, [], []],
 ]
+const PERFIS = MATRIZ.map(([perfil, id, navegacao, gestao]) => [
+  perfil,
+  id,
+  ['Visão Geral', ...navegacao, ...gestao],
+])
 
 describe('menu lateral conforme as permissões', () => {
   it.each(PERFIS)(
-    '%s: só as áreas acessíveis, sem cadeados, e o grupo Recursos',
+    '%s: só as áreas acessíveis, sem cadeados; Wiki e Ajuda no rodapé',
     async (_perfil, id, areas) => {
       entrarComo(id)
       renderApp('/wiki')
@@ -68,25 +85,165 @@ describe('menu lateral conforme as permissões', () => {
       expect(itensDe('Menu do sistema')).toEqual(areas)
       expect(screen.queryByText('(bloqueado)')).toBeNull()
       expect(document.querySelector('[aria-disabled="true"]')).toBeNull()
-      expect(itensDe('Recursos')).toEqual(['Wiki', 'Ajuda'])
-      const wiki = screen.getByRole('link', { name: 'Wiki' })
-      expect(wiki.getAttribute('href')).toBe('/wiki')
-      expect(wiki.getAttribute('aria-current')).toBe('page')
-      expect(screen.getByRole('link', { name: 'Ajuda' }).getAttribute('href')).toBe('/ajuda')
+      expect(screen.queryByRole('navigation', { name: 'Recursos' })).toBeNull()
+      const barra = screen.getByRole('complementary', { name: 'Navegação principal' })
+      expect(within(barra).queryByRole('link', { name: /wiki|ajuda/i })).toBeNull()
+      const rodape = screen.getByRole('navigation', { name: 'Links do rodapé' })
+      expect(within(rodape).getByRole('link', { name: 'Abrir a Wiki' }).getAttribute('href')).toBe(
+        '/wiki',
+      )
+      expect(within(rodape).getByRole('link', { name: 'Abrir a Ajuda' }).getAttribute('href')).toBe(
+        '/ajuda',
+      )
     },
   )
 
-  it('Recursos fica abaixo da navegação principal e acima do painel de SLA', async () => {
+  it('links de Wiki e Ajuda do rodapé ficam antes do horário comercial do SLA', async () => {
     entrarComo(U.lucas)
     renderApp('/ajuda')
     await heading('Ajuda')
-    const menu = screen.getByRole('navigation', { name: 'Menu do sistema' })
-    const recursos = screen.getByRole('navigation', { name: 'Recursos' })
+    const rodape = screen.getByRole('navigation', { name: 'Links do rodapé' })
     const sla = screen.getByText('Horário comercial SLA')
-    const SEGUE = Node.DOCUMENT_POSITION_FOLLOWING
-    expect(menu.compareDocumentPosition(recursos) & SEGUE).toBeTruthy()
-    expect(recursos.compareDocumentPosition(sla) & SEGUE).toBeTruthy()
-    expect(within(recursos).getByText('Recursos')).toBeTruthy()
+    expect(rodape.compareDocumentPosition(sla) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+})
+
+describe('matriz de acesso por perfil (PA-12)', () => {
+  // Rotas internas de cada área, além da entrada.
+  const INTERNAS = {
+    '/triagem': [
+      '/triagem/minha-fila',
+      '/triagem/validacao',
+      '/triagem/vencida',
+      '/triagem/tickets/1',
+    ],
+    '/demandas': ['/demandas/equipe', '/demandas/1'],
+    '/consulta': ['/consulta?aba=equipes', '/consulta/tickets/1'],
+    '/gerenciamento': [
+      '/gerenciamento/alocacoes',
+      '/gerenciamento/equipes/3',
+      '/gerenciamento/relatorios',
+      '/gerenciamento/configuracoes/sla',
+      '/gerenciamento/operacional/alocacoes', // caminho antigo
+    ],
+    '/administracao': [
+      '/administracao/usuarios',
+      '/administracao/perfis',
+      '/administracao/auditoria',
+      '/administracao/perfis/3/permissoes', // caminho antigo
+    ],
+  }
+
+  it.each(MATRIZ)('%s: itens exatos do menu, por bloco', async (_perfil, id, navegacao, gestao) => {
+    entrarComo(id)
+    renderApp('/')
+    const menu = await screen.findByRole('navigation', { name: 'Menu do sistema' })
+    const blocos = within(menu)
+      .getAllByRole('list')
+      .map((lista) =>
+        within(lista)
+          .getAllByRole('link')
+          .map((link) => link.lastChild.textContent),
+      )
+    expect(blocos).toEqual([['Visão Geral', ...navegacao], ...(gestao.length ? [gestao] : [])])
+  })
+
+  it.each(MATRIZ)(
+    '%s: URLs proibidas levam a /acesso-negado e as permitidas abrem',
+    async (_perfil, id, navegacao, gestao) => {
+      entrarComo(id)
+      for (const [base, rotulo] of Object.entries(ROTULOS)) {
+        const permitida = [...navegacao, ...gestao].includes(rotulo)
+        for (const path of permitida ? [base] : [base, ...INTERNAS[base]]) {
+          const router = renderApp(path)
+          if (permitida) {
+            await screen.findByRole('navigation', { name: 'Menu do sistema' })
+            expect(router.state.location.pathname).toMatch(new RegExp(`^${base}`))
+            expect(screen.queryByRole('heading', { name: 'Acesso negado' })).toBeNull()
+          } else {
+            await heading('Acesso negado')
+            expect(router.state.location.pathname, path).toBe('/acesso-negado')
+          }
+          cleanup()
+        }
+      }
+    },
+    20000,
+  )
+
+  it.each([
+    ['Atendente Técnico', 4],
+    ['Supervisor', 3],
+    ['Gerente', 2],
+    ['Atendente de Triagem', 5],
+    ['sem função', null],
+  ])('perfil Administrador prevalece sobre a função: %s', async (_funcao, idFuncao) => {
+    const conta = getDb().usuarios.find((u) => u.id_usuario === U.camila)
+    conta.ids_perfil_acesso = [4, 1]
+    conta.id_funcao_operacional = idFuncao
+    entrarComo(U.camila)
+    const router = renderApp('/')
+    await screen.findByRole('navigation', { name: 'Menu do sistema' })
+    expect(itensDe('Menu do sistema')).toEqual(['Visão Geral', 'Administração'])
+    for (const path of ['/triagem', '/demandas', '/consulta', '/gerenciamento']) {
+      await router.navigate(path)
+      await waitFor(() => expect(router.state.location.pathname, path).toBe('/acesso-negado'))
+      await heading('Acesso negado')
+      await router.navigate('/')
+    }
+  })
+
+  it('perfil Gerente sem função tem o acesso do Gerente; os demais perfis não alocam', async () => {
+    const conta = getDb().usuarios.find((u) => u.id_usuario === U.beatriz)
+    conta.ids_perfil_acesso = [2]
+    entrarComo(U.beatriz)
+    renderApp('/wiki')
+    await heading('Wiki')
+    expect(itensDe('Menu do sistema')).toEqual(PERFIS[1][2])
+    cleanup()
+    conta.ids_perfil_acesso = [3, 5]
+    renderApp('/wiki')
+    await heading('Wiki')
+    expect(itensDe('Menu do sistema')).toEqual(['Visão Geral'])
+  })
+
+  it('o cabeçalho da página proibida não é exibido antes do bloqueio', async () => {
+    const titulos = new Set()
+    const observador = new MutationObserver(() =>
+      titulos.add(document.querySelector('h1')?.textContent),
+    )
+    observador.observe(document.body, { childList: true, subtree: true })
+    entrarComo(U.camila)
+    renderApp('/triagem/minha-fila')
+    await heading('Acesso negado')
+    observador.disconnect()
+    expect([...titulos].filter(Boolean)).toEqual(['Acesso negado'])
+  })
+
+  it.each([
+    ['Supervisor', U.bruno],
+    ['Atendente Técnico', U.camila],
+  ])('%s abre o Ticket pela Consulta, somente leitura', async (_perfil, id) => {
+    entrarComo(id)
+    const router = renderApp('/consulta')
+    const [link] = await screen.findAllByRole('link', { name: /^Ver detalhes de TK-/ })
+    fireEvent.click(link)
+    expect(await heading(/^TK-\d+ — /)).toBeTruthy()
+    expect(router.state.location.pathname).toMatch(/^\/consulta\/tickets\/\d+$/)
+    expect(screen.queryByRole('button', { name: /^(Encerrar|Cancelar) ticket/ })).toBeNull()
+    // Nenhum link da página leva à área bloqueada.
+    expect(document.querySelector('a[href^="/triagem"]')).toBeNull()
+  })
+
+  it('Consulta › Departamentos só oferece "Acessar Triagem" a quem tem a área', async () => {
+    entrarComo(U.bruno)
+    renderApp('/consulta?aba=departamentos')
+    await screen.findByRole('heading', { name: 'Central de Triagem' })
+    expect(screen.queryByRole('link', { name: 'Acessar Triagem' })).toBeNull()
+    cleanup()
+    entrarComo(U.lucas)
+    renderApp('/consulta?aba=departamentos')
+    expect(await screen.findByRole('link', { name: 'Acessar Triagem' })).toBeTruthy()
   })
 })
 
@@ -94,7 +251,10 @@ describe('rotas continuam protegidas', () => {
   it.each([
     ['Usuário não alocado', U.beatriz, '/triagem'],
     ['Usuário não alocado', U.beatriz, '/demandas'],
-    ['Usuário não alocado', U.beatriz, '/gerenciamento/consulta/tickets'],
+    ['Usuário não alocado', U.beatriz, '/consulta'],
+    ['Usuário não alocado', U.beatriz, '/gerenciamento/alocacoes'],
+    ['Atendente Técnico', U.camila, '/gerenciamento/alocacoes'],
+    ['Atendente de Triagem', U.lucas, '/gerenciamento/configuracoes/sla'],
     ['Atendente de Triagem', U.lucas, '/administracao/usuarios'],
     ['Gerente', U.helena, '/administracao/usuarios'],
   ])('%s em %s pela URL: Acesso negado', async (_perfil, id, path) => {
@@ -150,7 +310,7 @@ describe('Wiki e Ajuda', () => {
     const perfis = within(orientacoes)
       .getByRole('navigation', { name: 'Perfis' })
       .querySelectorAll('button')
-    expect([...perfis].map((b) => b.textContent)).toEqual([
+    expect([...perfis].map((b) => b.lastChild.textContent)).toEqual([
       'Padrão / Não alocado',
       'Atendente Técnico',
       'Central de Triagem',
@@ -238,5 +398,120 @@ describe('Wiki e Ajuda', () => {
       expect(contatoInstitucional({ email_atendimento })).toBeNull()
     }
     expect(contatoInstitucional(null)).toBeNull()
+  })
+})
+
+describe('Consulta unificada', () => {
+  const aba = (nome) => screen.findByRole('button', { name: new RegExp(`^${nome}`) })
+  const codigos = (nome) =>
+    within(screen.getByRole('table', { name: nome }))
+      .getAllByRole('row')
+      .slice(1)
+      .map((linha) => within(linha).getAllByRole('cell')[0].textContent)
+
+  it('Triagem: abas Tickets e Demandas, filtros e Nova demanda na aba Demandas', async () => {
+    entrarComo(U.lucas)
+    const router = renderApp('/consulta')
+    await heading('Consulta')
+    const menu = screen.getByRole('navigation', { name: 'Menu do sistema' })
+    expect(
+      within(menu)
+        .getByRole('link', { name: /Consulta/ })
+        .getAttribute('href'),
+    ).toBe('/consulta')
+
+    expect((await aba('Tickets')).getAttribute('aria-pressed')).toBe('true')
+    expect(codigos('Tickets encontrados')).toContain('TK-2483')
+    expect(screen.queryByRole('button', { name: 'Nova demanda' })).toBeNull()
+    // Tickets nascem de e-mails (PA-3.1): não há criação manual de Ticket.
+    expect(screen.queryByRole('button', { name: /Novo ticket/i })).toBeNull()
+
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar tickets' }), {
+      target: { value: 'TK-2483' },
+    })
+    expect(codigos('Tickets encontrados')).toEqual(['TK-2483'])
+
+    fireEvent.click(await aba('Demandas'))
+    expect(screen.getByRole('button', { name: 'Nova demanda' })).toBeTruthy()
+    expect(codigos('Demandas encontradas')).toContain('DM-7804')
+    fireEvent.change(screen.getByRole('combobox', { name: 'Filtrar por situação do SLA' }), {
+      target: { value: 'vencido' },
+    })
+    expect(screen.getByRole('combobox', { name: 'Filtrar por situação do SLA' }).value).toBe(
+      'vencido',
+    )
+
+    fireEvent.click(await aba('Tickets'))
+    fireEvent.click(screen.getByRole('link', { name: 'Ver detalhes de TK-2483' }))
+    expect(await heading(/^TK-2483 — /)).toBeTruthy()
+    expect(router.state.location.pathname).toMatch(/^\/triagem\/tickets\/\d+$/)
+  })
+
+  it('Técnico: só demandas das próprias equipes, sem Nova demanda, e abre os detalhes', async () => {
+    entrarComo(U.camila)
+    const router = renderApp('/consulta')
+    await heading('Consulta')
+    fireEvent.click(await aba('Demandas'))
+    const demandas = codigos('Demandas encontradas')
+    expect(demandas).toContain('DM-7814')
+    expect(demandas).not.toContain('DM-7804') // outra equipe
+    expect(screen.queryByRole('button', { name: 'Nova demanda' })).toBeNull()
+
+    fireEvent.click(screen.getByRole('link', { name: 'Abrir DM-7814' }))
+    expect(await heading(/^DM-7814 — /)).toBeTruthy()
+    expect(router.state.location.pathname).toMatch(/^\/demandas\/\d+$/)
+  })
+})
+
+describe('trilha da barra superior', () => {
+  const trilha = () => screen.queryByLabelText('Localização')
+
+  it.each([
+    [U.helena, '/consulta', 'Consulta'],
+    [U.helena, '/triagem', 'Triagem e Monitoramento'],
+    [U.camila, '/demandas', 'Minha Fila de Demandas'],
+    [U.renata, '/administracao', 'Administração'],
+    [U.camila, '/conta/perfil', 'Meu Perfil'],
+    [U.camila, '/wiki', 'Wiki'],
+    [U.camila, '/ajuda', 'Ajuda'],
+  ])('usuário %i em %s: nome da página na barra, sem trilha', async (id, path, titulo) => {
+    entrarComo(id)
+    renderApp(path)
+    const h1 = await heading(titulo)
+    expect(screen.getByRole('banner').contains(h1)).toBe(true)
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(trilha()).toBeNull()
+  })
+
+  it.each([
+    [
+      U.renata,
+      '/administracao/usuarios',
+      'Administração — Usuários',
+      ['Administração', 'Usuários'],
+    ],
+    [
+      U.helena,
+      '/gerenciamento/departamentos',
+      'Gerenciamento — Departamentos',
+      ['Gerenciamento', 'Departamentos'],
+    ],
+    [U.helena, '/', /^Oi, /, ['Visão Geral', 'Gerente']],
+  ])('usuário %i em %s: dois níveis', async (id, path, titulo, niveis) => {
+    entrarComo(id)
+    renderApp(path)
+    await heading(titulo)
+    expect([trilha().firstChild.textContent, trilha().lastChild.textContent]).toEqual(niveis)
+  })
+
+  it('detalhes do Ticket mostram o código', async () => {
+    entrarComo(U.camila)
+    const { id_ticket: id } = getDb().tickets.find((t) => t.numero_ticket === 2483)
+    renderApp(`/consulta/tickets/${id}`)
+    const h1 = await heading(/^TK-2483 — /)
+    // Detalhes: o título abre o conteúdo; a barra mostra só a trilha.
+    expect(screen.getByRole('main').contains(h1)).toBe(true)
+    expect(trilha().firstChild.textContent).toBe('Consulta')
+    expect(trilha().lastChild.textContent).toBe('TK-2483')
   })
 })

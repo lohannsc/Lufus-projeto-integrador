@@ -2,9 +2,15 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
-import Card from '@/components/ui/Card'
+import Card, { DadoCard, ZonaCabecalho, ZonaCorpo, ZonaRodape } from '@/components/ui/Card'
+import { CARD_TRES_ZONAS } from '@/components/ui/cardPadrao'
 import EmptyState from '@/components/ui/EmptyState'
-import { PATHS } from '@/app/paths'
+import { canAccessArea } from '@/app/access'
+import {
+  PATHS,
+  caminhoConsultaEquipesDoDepartamento,
+  caminhoDepartamentoGerencia,
+} from '@/app/paths'
 import { useSession } from '@/app/session/session-context'
 import { useDemandas, useDepartamentos, useEquipes, useReferencias } from '@/services/queries'
 import {
@@ -16,7 +22,7 @@ import {
 } from '@/features/visao-geral/indicadores'
 import { SlaBadge } from '@/features/visao-geral/componentes'
 import { AguardarConsultas } from '@/features/triagem/componentes'
-import { Busca, PaginaGerenciamento } from './componentes'
+import { Busca } from './componentes'
 import {
   contem,
   equipesComIndicadores,
@@ -33,13 +39,14 @@ import {
  * fora dele, o card mostra apenas a estrutura.
  */
 
-export default function ConsultaDepartamentosPage() {
+/** Aba da Consulta unificada (Sitemap v1.1). */
+export function ConsultaDepartamentosConteudo() {
   const departamentos = useDepartamentos()
   const equipes = useEquipes()
   const demandas = useDemandas()
   const referencias = useReferencias()
   return (
-    <PaginaGerenciamento>
+    <>
       <AguardarConsultas
         queries={[departamentos, equipes, demandas, referencias]}
         titulo="Não foi possível carregar os departamentos"
@@ -54,7 +61,7 @@ export default function ConsultaDepartamentosPage() {
           />
         )}
       </AguardarConsultas>
-    </PaginaGerenciamento>
+    </>
   )
 }
 
@@ -72,7 +79,7 @@ function Consulta({ departamentos, equipes, demandas, finalizadoras }) {
   )
 
   return (
-    <section aria-label="Departamentos" className="flex flex-col gap-gutter-lg">
+    <Card aria-label="Departamentos" padding="md" className="flex flex-col gap-gutter-lg">
       <div role="search">
         <Busca
           label="Buscar departamentos"
@@ -107,24 +114,32 @@ function Consulta({ departamentos, equipes, demandas, finalizadoras }) {
           />
         </Card>
       )}
-    </section>
+    </Card>
   )
 }
 
 function CardDepartamento({ departamento, equipes, demandas, finalizadoras, comIndicadores }) {
+  const { user } = useSession()
+  const gestao = canAccessArea(user, 'gerenciamento')
   const ativas = demandas.filter(estaAtiva(finalizadoras))
   const atrasadas = emAtraso(ativas).length
   const alocados = usuariosAlocados(equipes, departamento.supervisores)
 
   return (
     <li>
-      <Card
-        as="article"
-        aria-label={departamento.nome}
-        className="flex h-full flex-col gap-gutter-md"
-      >
-        <div className="flex items-start justify-between gap-2">
-          <h2 className="font-title text-title-lg text-light-on-surface">{departamento.nome}</h2>
+      <Card as="article" aria-label={departamento.nome} className={CARD_TRES_ZONAS}>
+        {/* Zona 1: nome e resumo à esquerda; badge (Padrão ou SLA) à direita. */}
+        <ZonaCabecalho>
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <h2 className="font-title text-title-lg text-light-on-surface">{departamento.nome}</h2>
+            <p className="font-body text-body-sm text-light-on-surface-variant">
+              {departamento.padrao
+                ? 'Departamento obrigatório para Atendentes de Triagem'
+                : comIndicadores
+                  ? `${plural(equipes.length, 'equipe')} · ${plural(ativas.length, 'demanda ativa', 'demandas ativas')} · ${plural(atrasadas, 'vencida')}`
+                  : plural(equipes.length, 'equipe')}
+            </p>
+          </div>
           {departamento.padrao ? (
             <Badge tone="primary" icon="lock">
               Padrão
@@ -138,42 +153,50 @@ function CardDepartamento({ departamento, equipes, demandas, finalizadoras, comI
               />
             )
           )}
-        </div>
-        <p className="font-body text-body-sm text-light-on-surface-variant">
-          {departamento.padrao
-            ? `Departamento obrigatório para Atendentes de Triagem · ${plural(alocados, 'membro')}`
-            : comIndicadores
-              ? `${plural(equipes.length, 'equipe')} · ${plural(ativas.length, 'demanda ativa', 'demandas ativas')} · ${plural(atrasadas, 'vencida')}`
-              : `${plural(equipes.length, 'equipe')} · ${plural(alocados, 'usuário alocado', 'usuários alocados')}`}
-        </p>
-        <dl className="flex flex-col gap-1 font-body text-body-sm">
-          <div className="flex gap-1.5">
-            <dt className="text-light-on-surface-variant">Equipes:</dt>
-            <dd className="text-light-on-surface">{nomes(equipes)}</dd>
-          </div>
-          <div className="flex gap-1.5">
-            <dt className="text-light-on-surface-variant">Supervisão do departamento:</dt>
-            <dd className="text-light-on-surface">
-              {nomes(departamento.supervisores, 'nome_completo')}
-            </dd>
-          </div>
-        </dl>
-        <div className="mt-auto">
-          {departamento.padrao ? (
-            <Button as={Link} to={PATHS.triagem} variant="link">
-              Acessar Triagem
-            </Button>
-          ) : (
-            <Button
-              as={Link}
-              to={`${PATHS.gerenciamentoConsultaEquipes}?departamento=${departamento.id_departamento}`}
-              variant="link"
-              aria-label={`Ver equipes do departamento ${departamento.nome}`}
-            >
-              Ver equipes do departamento
-            </Button>
-          )}
-        </div>
+        </ZonaCabecalho>
+        {/* Zona 2: grade de dados (rótulo acima, valor abaixo). */}
+        <ZonaCorpo as="dl" className="grid grid-cols-1 content-start gap-gutter-md sm:grid-cols-2">
+          <DadoCard rotulo="Equipes">{nomes(equipes)}</DadoCard>
+          <DadoCard rotulo="Supervisão do departamento">
+            {nomes(departamento.supervisores, 'nome_completo')}
+          </DadoCard>
+        </ZonaCorpo>
+        {/* Zona 3: metadado à esquerda e ação compacta à direita. */}
+        <ZonaRodape>
+          <span className="font-label text-label-sm text-light-on-surface-variant">
+            {departamento.padrao
+              ? plural(alocados, 'membro')
+              : plural(alocados, 'usuário alocado', 'usuários alocados')}
+          </span>
+          <span className="flex flex-wrap items-center gap-gutter-md">
+            {gestao && (
+              <Button
+                as={Link}
+                to={caminhoDepartamentoGerencia(departamento.id_departamento)}
+                variant="link"
+                aria-label={`Gerenciar departamento ${departamento.nome}`}
+              >
+                Gerenciar
+              </Button>
+            )}
+            {departamento.padrao ? (
+              canAccessArea(user, 'triagem') && (
+                <Button as={Link} to={PATHS.triagem} variant="link">
+                  Acessar Triagem
+                </Button>
+              )
+            ) : (
+              <Button
+                as={Link}
+                to={caminhoConsultaEquipesDoDepartamento(departamento.id_departamento)}
+                variant="link"
+                aria-label={`Ver equipes do departamento ${departamento.nome}`}
+              >
+                Ver equipes do departamento
+              </Button>
+            )}
+          </span>
+        </ZonaRodape>
       </Card>
     </li>
   )

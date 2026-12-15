@@ -11,6 +11,7 @@
 export const ORIENTACOES_POR_PERFIL = [
   {
     codigo: 'padrao',
+    icone: 'person_off',
     nome: 'Padrão / Não alocado',
     resumo:
       'Conta recém-cadastrada ou sem função operacional. Solicitantes externos não acessam a plataforma: são atendidos por e-mail, pelo fluxo de Tickets.',
@@ -22,6 +23,7 @@ export const ORIENTACOES_POR_PERFIL = [
   },
   {
     codigo: 'tecnico',
+    icone: 'engineering',
     nome: 'Atendente Técnico',
     resumo: 'Atende as Demandas encaminhadas à fila da sua Equipe.',
     recursos: [
@@ -33,6 +35,7 @@ export const ORIENTACOES_POR_PERFIL = [
   },
   {
     codigo: 'triagem',
+    icone: 'inbox',
     nome: 'Central de Triagem',
     resumo: 'Recebe os Tickets, cria as Demandas, valida os atendimentos e encerra os Tickets.',
     recursos: [
@@ -45,6 +48,7 @@ export const ORIENTACOES_POR_PERFIL = [
   },
   {
     codigo: 'supervisor',
+    icone: 'supervisor_account',
     nome: 'Supervisor',
     resumo: 'Acompanha as filas e o atendimento das Equipes do seu escopo.',
     recursos: [
@@ -55,6 +59,7 @@ export const ORIENTACOES_POR_PERFIL = [
   },
   {
     codigo: 'gerente',
+    icone: 'work',
     nome: 'Gerente',
     resumo: 'Acompanha toda a operação e define a alocação e as configurações gerenciais.',
     recursos: [
@@ -66,6 +71,7 @@ export const ORIENTACOES_POR_PERFIL = [
   },
   {
     codigo: 'administrador',
+    icone: 'admin_panel_settings',
     nome: 'Administrador',
     resumo: 'Administra as contas de acesso e consulta a trilha de auditoria.',
     recursos: [
@@ -76,13 +82,9 @@ export const ORIENTACOES_POR_PERFIL = [
   },
 ]
 
-/** Perfil exibido inicialmente: a função da sessão; sem função, Administrador ou Padrão. */
-export function perfilInicial(user) {
-  const funcao = user?.funcao
-  if (ORIENTACOES_POR_PERFIL.some((p) => p.codigo === funcao)) return funcao
-  if (user?.perfis?.includes('administrador')) return 'administrador'
-  return 'padrao'
-}
+/** Perfil exibido inicialmente: o papel do usuário (app/access.js) ou, sem papel, Padrão. */
+export const perfilInicial = (user) =>
+  ORIENTACOES_POR_PERFIL.some((p) => p.codigo === user?.visao) ? user.visao : 'padrao'
 
 /** Resumo do fluxo operacional: Ticket → Triagem → Demanda → Validação → Encerramento. */
 export const ETAPAS_FLUXO = [

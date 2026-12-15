@@ -3,6 +3,7 @@ import AppShell from '@/components/layout/AppShell'
 import DemandaDetalhesPage, {
   DemandaAcoes,
   DemandaCabecalho,
+  DemandaLocalizacao,
 } from '@/features/demandas/DemandaDetalhesPage'
 import FilaEquipePage from '@/features/demandas/FilaEquipePage'
 import MinhaFilaDemandasPage from '@/features/demandas/MinhaFilaDemandasPage'
@@ -10,6 +11,7 @@ import MinhaFilaTicketsPage from '@/features/triagem/MinhaFilaTicketsPage'
 import TicketDetalhesPage, {
   TicketAcoes,
   TicketCabecalho,
+  TicketLocalizacao,
 } from '@/features/triagem/TicketDetalhesPage'
 import TriagemMonitoramentoPage from '@/features/triagem/TriagemMonitoramentoPage'
 import ValidacaoDemandasPage from '@/features/triagem/ValidacaoDemandasPage'
@@ -22,9 +24,7 @@ import {
   TiposServicoPage,
 } from '@/features/gerenciamento/CatalogoPages'
 import ConfiguracaoSlaPage from '@/features/gerenciamento/ConfiguracaoSlaPage'
-import ConsultaDepartamentosPage from '@/features/gerenciamento/ConsultaDepartamentosPage'
-import ConsultaEquipesPage from '@/features/gerenciamento/ConsultaEquipesPage'
-import ConsultaTicketsPage from '@/features/gerenciamento/ConsultaTicketsPage'
+import CatalogoServicosPage from '@/features/gerenciamento/CatalogoServicosPage'
 import {
   DepartamentosOperacionalPage,
   EquipesOperacionalPage,
@@ -39,14 +39,12 @@ import EquipeDetalhesPage, {
   EquipeAcoes,
   EquipeCabecalho,
 } from '@/features/administracao/EquipeDetalhesPage'
+import AdministracaoInicioPage from '@/features/administracao/AdministracaoInicioPage'
+import AuditoriaPage from '@/features/administracao/AuditoriaPage'
 import { DepartamentosPage, EquipesPage } from '@/features/administracao/EstruturaPages'
-import {
-  PerfisPage,
-  PermissoesAcoes,
-  PermissoesCabecalho,
-  PermissoesPerfilPage,
-} from '@/features/administracao/PerfisPages'
-import { AuditoriaPage, StatusPage } from '@/features/administracao/StatusAuditoriaPages'
+import PerfisPage from '@/features/administracao/PerfisPage'
+import PerfilRedirect from '@/features/administracao/PerfilRedirect'
+import StatusPage from '@/features/administracao/StatusPage'
 import UsuarioDetalhesPage, {
   UsuarioAcoes,
   UsuarioCabecalho,
@@ -69,6 +67,8 @@ import NaoEncontradaPage from '@/features/sistema/NaoEncontradaPage'
 import SessaoExpiradaPage from '@/features/sistema/SessaoExpiradaPage'
 import { VISOES } from './access'
 import RequireArea from './guards/RequireArea'
+import RequireAreaDoMenu from './guards/RequireAreaDoMenu'
+import ConsultaPage from '@/features/consulta/ConsultaPage'
 import RequireSession from './guards/RequireSession'
 import { PATHS } from './paths'
 import RootLayout from './RootLayout'
@@ -95,7 +95,7 @@ const devRoutes = import.meta.env.DEV
 // Subtítulo da Visão Geral por visão (telas 10 a 16).
 const HOME_SUBTITLES = {
   administrador: 'Resumo estrutural de contas, departamentos, equipes e perfis de acesso.',
-  gerente: 'Visão consolidada da operação em todos os departamentos e desempenho pessoal.',
+  gerente: 'Visão consolidada da operação em todos os departamentos.',
   supervisor: (user) => {
     const { departamentos, equipes } = user.supervisao
     if (departamentos.length) {
@@ -114,9 +114,12 @@ const HOME_SUBTITLES = {
 /** "A", "A e B", "A, B e C". */
 const nomes = (lista) => new Intl.ListFormat('pt-BR').format(lista.map((item) => item.nome))
 
+/** Subtítulo da Visão Geral: "{Papel} · {resumo do escopo}". */
 function homeSubtitle(user) {
   const subtitle = HOME_SUBTITLES[user.visao]
-  return typeof subtitle === 'function' ? subtitle(user) : subtitle
+  const resumo = typeof subtitle === 'function' ? subtitle(user) : subtitle
+  const papel = VISOES[user.visao]?.label
+  return papel && resumo ? `${papel} · ${resumo}` : resumo
 }
 
 export const routes = [
@@ -138,367 +141,468 @@ export const routes = [
         children: [
           { path: PATHS.acessoNegado, element: <AcessoNegadoPage /> },
           {
-            element: <AppShell />,
+            element: <RequireAreaDoMenu />,
             children: [
               {
-                element: <RequireArea area="visao-geral" />,
+                element: <AppShell />,
                 children: [
                   {
-                    index: true,
-                    element: <VisaoGeralPage />,
+                    element: <RequireArea area="visao-geral" />,
+                    children: [
+                      {
+                        index: true,
+                        element: <VisaoGeralPage />,
+                        handle: {
+                          // Saudação no lugar de "Visão Geral — {Perfil}"; o papel abre o subtítulo.
+                          title: (user) => `Oi, ${user.name}`,
+                          subtitle: homeSubtitle,
+                          // Barra superior: "Visão Geral › {Papel}"; aba do navegador: "Visão Geral".
+                          localizacao: (user) => VISOES[user.visao]?.label,
+                          tituloDocumento: 'Visão Geral',
+                        },
+                      },
+                    ],
+                  },
+                  {
+                    path: PATHS.triagem,
+                    element: <RequireArea area="triagem" />,
+                    children: [
+                      {
+                        index: true,
+                        element: <TriagemMonitoramentoPage />,
+                        handle: {
+                          title: 'Triagem e Monitoramento',
+                          subtitle:
+                            'Receba tickets originados por e-mail, classifique em demandas e acompanhe o atendimento.',
+                        },
+                      },
+                      {
+                        path: 'minha-fila',
+                        element: <MinhaFilaTicketsPage />,
+                        handle: {
+                          title: 'Minha Fila de Tickets',
+                          subtitle:
+                            'Tickets sob seu acompanhamento contínuo até a validação final e encerramento.',
+                        },
+                      },
+                      {
+                        path: 'validacao',
+                        element: <ValidacaoDemandasPage />,
+                        handle: {
+                          title: 'Validação de Demandas',
+                          subtitle:
+                            'Revise demandas finalizadas pelas equipes técnicas para aprovar o encerramento ou devolver para revisão.',
+                        },
+                      },
+                      {
+                        path: 'vencida',
+                        element: <FilaVencidaPage />,
+                        handle: {
+                          title: 'Fila Vencida',
+                          subtitle:
+                            'Demandas com SLA expirado, encaminhadas automaticamente à Central para reencaminhamento ou cancelamento.',
+                        },
+                      },
+                      {
+                        path: 'tickets/:idTicket',
+                        element: <TicketDetalhesPage />,
+                        handle: {
+                          title: 'Detalhes do Ticket',
+                          Localizacao: TicketLocalizacao,
+                          Cabecalho: TicketCabecalho,
+                          Acoes: TicketAcoes,
+                        },
+                      },
+                    ],
+                  },
+                  {
+                    path: PATHS.demandas,
+                    element: <RequireArea area="demandas" />,
+                    children: [
+                      {
+                        index: true,
+                        element: <MinhaFilaDemandasPage />,
+                        handle: {
+                          title: 'Minha Fila de Demandas',
+                          subtitle: 'Demandas técnicas atribuídas diretamente a você.',
+                        },
+                      },
+                      {
+                        path: 'equipe',
+                        element: <FilaEquipePage />,
+                        handle: {
+                          // Cabeçalho com saudação (mesmo padrão da Visão Geral).
+                          title: (user) => `Oi, ${user.name}`,
+                          subtitle: (user) =>
+                            `${VISOES[user.visao]?.label ?? 'Usuário'} · Atendimento em equipe e distribuição da fila`,
+                          localizacao: 'Fila da equipe',
+                          tituloDocumento: 'Fila da equipe',
+                        },
+                      },
+                      {
+                        path: ':idDemanda',
+                        element: <DemandaDetalhesPage />,
+                        handle: {
+                          title: 'Detalhes da Demanda',
+                          Localizacao: DemandaLocalizacao,
+                          Cabecalho: DemandaCabecalho,
+                          Acoes: DemandaAcoes,
+                        },
+                      },
+                    ],
+                  },
+                  {
+                    path: PATHS.consulta,
+                    element: <RequireArea area="consulta" />,
+                    children: [
+                      {
+                        index: true,
+                        element: <ConsultaPage />,
+                        handle: {
+                          title: 'Consulta',
+                          subtitle: 'Tickets e demandas do seu escopo, com busca e filtros.',
+                        },
+                      },
+                      {
+                        // Supervisor e Técnico não têm a área Triagem: consultam o Ticket por aqui.
+                        path: 'tickets/:idTicket',
+                        element: <TicketDetalhesPage />,
+                        handle: {
+                          title: 'Detalhes do Ticket',
+                          Localizacao: TicketLocalizacao,
+                          Cabecalho: TicketCabecalho,
+                          Acoes: TicketAcoes,
+                        },
+                      },
+                    ],
+                  },
+                  {
+                    path: PATHS.gerenciamento,
+                    element: <RequireArea area="gerenciamento" />,
+                    children: [
+                      {
+                        index: true,
+                        element: <Navigate to={PATHS.gerenciamentoAlocacoes} replace />,
+                      },
+                      {
+                        path: 'alocacoes',
+                        element: <AlocacaoUsuariosPage />,
+                        handle: {
+                          title: 'Gerenciamento — Alocação de Usuários',
+                          subtitle:
+                            'Função operacional, departamento e equipe de cada usuário (sem alterar contas).',
+                        },
+                      },
+                      {
+                        path: 'departamentos',
+                        element: <DepartamentosOperacionalPage />,
+                        handle: {
+                          title: 'Gerenciamento — Departamentos',
+                          subtitle:
+                            'Estrutura operacional, equipes vinculadas e supervisão de cada departamento.',
+                        },
+                      },
+                      {
+                        path: 'departamentos/:idDepartamento',
+                        element: <DepartamentosOperacionalPage />,
+                        handle: {
+                          title: 'Gerenciamento — Departamentos',
+                          subtitle:
+                            'Estrutura operacional, equipes vinculadas e supervisão de cada departamento.',
+                        },
+                      },
+                      {
+                        path: 'equipes',
+                        element: <EquipesOperacionalPage />,
+                        handle: {
+                          title: 'Gerenciamento — Equipes',
+                          subtitle:
+                            'Supervisores, subcategorias atendidas e composição operacional.',
+                        },
+                      },
+                      {
+                        path: 'equipes/:idEquipe',
+                        element: <EquipesOperacionalPage />,
+                        handle: {
+                          title: 'Gerenciamento — Equipes',
+                          subtitle:
+                            'Supervisores, subcategorias atendidas e composição operacional.',
+                        },
+                      },
+                      {
+                        path: 'configuracoes/sla',
+                        element: <ConfiguracaoSlaPage />,
+                        handle: {
+                          title: 'Gerenciamento — Configuração de SLA',
+                          subtitle:
+                            'Prazos em horas úteis por Tipo de Serviço e Prioridade, com histórico de versões.',
+                        },
+                      },
+                      {
+                        path: 'configuracoes/calendario',
+                        element: <ConfiguracaoSlaPage secao="calendario" />,
+                        handle: {
+                          title: 'Gerenciamento — Calendário Operacional',
+                          subtitle:
+                            'Dias, horário de expediente e intervalos usados na contagem do SLA.',
+                        },
+                      },
+                      {
+                        path: 'configuracoes/limites',
+                        element: <LimiteDemandasPage />,
+                        handle: {
+                          title: 'Gerenciamento — Limite de Demandas Simultâneas',
+                          subtitle:
+                            'Quantas demandas em atendimento um Atendente Técnico pode assumir ao mesmo tempo.',
+                        },
+                      },
+                      {
+                        path: 'configuracoes/classificacao',
+                        element: <Navigate to={PATHS.gerenciamentoCategorias} replace />,
+                      },
+                      {
+                        path: 'configuracoes/classificacao/categorias',
+                        element: <CategoriasPage />,
+                        handle: {
+                          title: 'Gerenciamento — Classificação de Demandas',
+                          subtitle:
+                            'Categorias: agrupamentos principais da classificação de tickets e demandas.',
+                        },
+                      },
+                      {
+                        path: 'configuracoes/classificacao/subcategorias',
+                        element: <SubcategoriasPage />,
+                        handle: {
+                          title: 'Gerenciamento — Classificação de Demandas',
+                          subtitle:
+                            'Subcategorias vinculadas às categorias e às equipes responsáveis.',
+                        },
+                      },
+                      {
+                        path: 'configuracoes/classificacao/tipos-servico',
+                        element: <TiposServicoPage />,
+                        handle: {
+                          title: 'Gerenciamento — Classificação de Demandas',
+                          subtitle:
+                            'Tipos de Serviço de cada subcategoria, base dos prazos de SLA.',
+                        },
+                      },
+                      {
+                        path: 'configuracoes/classificacao/servicos',
+                        element: <ServicosPage />,
+                        handle: {
+                          title: 'Gerenciamento — Classificação de Demandas',
+                          subtitle: 'Serviços vinculados às subcategorias e aos tipos de serviço.',
+                        },
+                      },
+                      {
+                        path: 'configuracoes/catalogo',
+                        element: <CatalogoServicosPage />,
+                        handle: {
+                          title: 'Gerenciamento — Catálogo de Serviços',
+                          subtitle:
+                            'Grupos de Serviços, serviços e itens pendentes de classificação.',
+                        },
+                      },
+                      {
+                        path: 'relatorios',
+                        element: <RelatoriosPage />,
+                        handle: {
+                          title: 'Gerenciamento — Relatórios Operacionais',
+                          subtitle:
+                            'Indicadores consolidados de SLA, volume de tickets e produtividade.',
+                        },
+                      },
+                      // Caminhos anteriores ao Sitemap v1.1 (links salvos continuam funcionando).
+                      {
+                        path: 'consulta/tickets',
+                        element: <Navigate to={PATHS.consultaTickets} replace />,
+                      },
+                      {
+                        path: 'consulta/departamentos',
+                        element: <Navigate to={PATHS.consultaDepartamentos} replace />,
+                      },
+                      {
+                        path: 'consulta/equipes',
+                        element: <Navigate to={PATHS.consultaEquipes} replace />,
+                      },
+                      {
+                        path: 'consulta/relatorios',
+                        element: <Navigate to={PATHS.gerenciamentoRelatorios} replace />,
+                      },
+                      {
+                        path: 'operacional/alocacoes',
+                        element: <Navigate to={PATHS.gerenciamentoAlocacoes} replace />,
+                      },
+                      {
+                        path: 'operacional/departamentos',
+                        element: <Navigate to={PATHS.gerenciamentoDepartamentos} replace />,
+                      },
+                      {
+                        path: 'operacional/equipes',
+                        element: <Navigate to={PATHS.gerenciamentoEquipes} replace />,
+                      },
+                      {
+                        path: 'configuracoes/categorias',
+                        element: <Navigate to={PATHS.gerenciamentoCategorias} replace />,
+                      },
+                      {
+                        path: 'configuracoes/subcategorias',
+                        element: <Navigate to={PATHS.gerenciamentoSubcategorias} replace />,
+                      },
+                      {
+                        path: 'configuracoes/tipos-servico',
+                        element: <Navigate to={PATHS.gerenciamentoTiposServico} replace />,
+                      },
+                      {
+                        path: 'configuracoes/servicos',
+                        element: <Navigate to={PATHS.gerenciamentoServicos} replace />,
+                      },
+                    ],
+                  },
+                  {
+                    path: PATHS.administracao,
+                    element: <RequireArea area="administracao" />,
+                    children: [
+                      {
+                        index: true,
+                        element: <AdministracaoInicioPage />,
+                        handle: {
+                          title: 'Administração',
+                          subtitle: 'Contas, estrutura, perfis, status e auditoria do Lufus.',
+                        },
+                      },
+                      {
+                        path: 'usuarios',
+                        element: <UsuariosPage />,
+                        handle: {
+                          title: 'Administração — Usuários',
+                          subtitle:
+                            'Contas de acesso com perfil, função operacional e situação de cada usuário.',
+                        },
+                      },
+                      {
+                        path: 'usuarios/:idUsuario',
+                        element: <UsuarioDetalhesPage />,
+                        handle: {
+                          title: 'Detalhes do Usuário',
+                          Cabecalho: UsuarioCabecalho,
+                          Acoes: UsuarioAcoes,
+                        },
+                      },
+                      {
+                        path: 'departamentos',
+                        element: <DepartamentosPage />,
+                        handle: {
+                          title: 'Administração — Departamentos',
+                          subtitle:
+                            'Estrutura organizacional: departamentos, equipes vinculadas e Central de Triagem protegida.',
+                        },
+                      },
+                      {
+                        path: 'departamentos/:idDepartamento',
+                        element: <DepartamentoDetalhesPage />,
+                        handle: {
+                          title: 'Detalhes do Departamento',
+                          Cabecalho: DepartamentoCabecalho,
+                          Acoes: DepartamentoAcoes,
+                        },
+                      },
+                      {
+                        path: 'equipes',
+                        element: <EquipesPage />,
+                        handle: {
+                          title: 'Administração — Equipes',
+                          subtitle: 'Equipes de cada departamento, supervisão e composição.',
+                        },
+                      },
+                      {
+                        path: 'equipes/:idEquipe',
+                        element: <EquipeDetalhesPage />,
+                        handle: {
+                          title: 'Detalhes da Equipe',
+                          Cabecalho: EquipeCabecalho,
+                          Acoes: EquipeAcoes,
+                        },
+                      },
+                      {
+                        path: 'perfis',
+                        element: <PerfisPage />,
+                        handle: {
+                          title: 'Administração — Perfis de Acesso',
+                          subtitle:
+                            'Perfis definem as permissões do usuário no sistema, independentemente da função operacional.',
+                        },
+                      },
+                      // Endereço anterior da matriz: abre o perfil na tela unificada.
+                      { path: 'perfis/:idPerfil/permissoes', element: <PerfilRedirect /> },
+                      {
+                        path: 'status',
+                        element: <StatusPage />,
+                        handle: {
+                          title: 'Administração — Status de Atendimento',
+                          subtitle:
+                            'Status de Demanda, com personalizados, e status automáticos de Ticket.',
+                        },
+                      },
+                      {
+                        path: 'auditoria',
+                        element: <AuditoriaPage />,
+                        handle: {
+                          title: 'Administração — Auditoria e Registros',
+                          subtitle:
+                            'Rastreabilidade imutável de ações administrativas, acessos e alterações críticas.',
+                        },
+                      },
+                    ],
+                  },
+                  {
+                    path: PATHS.meuPerfil,
+                    element: <MeuPerfilPage />,
                     handle: {
-                      title: (user) => VISOES[user.visao].home,
-                      subtitle: homeSubtitle,
+                      title: 'Meu Perfil',
+                      subtitle: 'Seus dados cadastrais, atividades e histórico no sistema.',
+                    },
+                  },
+                  {
+                    path: PATHS.alterarSenha,
+                    element: <AlterarSenhaPage />,
+                    handle: {
+                      title: 'Alterar senha',
+                      // Retorno conforme a origem: Meu Perfil (padrão) ou Configurações.
+                      back: (_user, location) => ({
+                        ...retornoAlterarSenha(location),
+                        current: 'Alteração de Senha',
+                      }),
+                      showUser: false,
+                    },
+                  },
+                  {
+                    path: PATHS.configuracoes,
+                    element: <ConfiguracoesPage />,
+                    handle: {
+                      title: 'Configurações',
+                      subtitle: 'Preferências pessoais da sua experiência na plataforma.',
+                    },
+                  },
+                  // Recursos (PA-12): todo usuário autenticado; sem RequireArea.
+                  {
+                    path: PATHS.wiki,
+                    element: <WikiPage />,
+                    handle: {
+                      title: 'Wiki',
+                      subtitle: 'Conteúdos e orientações sobre a utilização da plataforma.',
+                    },
+                  },
+                  {
+                    path: PATHS.ajuda,
+                    element: <AjudaPage />,
+                    handle: {
+                      title: 'Ajuda',
+                      subtitle: 'Como obter suporte ao encontrar dificuldades na plataforma.',
                     },
                   },
                 ],
-              },
-              {
-                path: PATHS.triagem,
-                element: <RequireArea area="triagem" />,
-                children: [
-                  {
-                    index: true,
-                    element: <TriagemMonitoramentoPage />,
-                    handle: {
-                      title: 'Triagem e Monitoramento',
-                      subtitle:
-                        'Receba tickets originados por e-mail, classifique em demandas e acompanhe o atendimento.',
-                    },
-                  },
-                  {
-                    path: 'minha-fila',
-                    element: <MinhaFilaTicketsPage />,
-                    handle: {
-                      title: 'Minha Fila de Tickets',
-                      subtitle:
-                        'Tickets sob seu acompanhamento contínuo até a validação final e encerramento.',
-                    },
-                  },
-                  {
-                    path: 'validacao',
-                    element: <ValidacaoDemandasPage />,
-                    handle: {
-                      title: 'Validação de Demandas',
-                      subtitle:
-                        'Revise demandas finalizadas pelas equipes técnicas para aprovar o encerramento ou devolver para revisão.',
-                    },
-                  },
-                  {
-                    path: 'vencida',
-                    element: <FilaVencidaPage />,
-                    handle: {
-                      title: 'Fila Vencida',
-                      subtitle:
-                        'Demandas com SLA expirado, encaminhadas automaticamente à Central para reencaminhamento ou cancelamento.',
-                    },
-                  },
-                  {
-                    path: 'tickets/:idTicket',
-                    element: <TicketDetalhesPage />,
-                    handle: {
-                      title: 'Detalhes do Ticket',
-                      Cabecalho: TicketCabecalho,
-                      Acoes: TicketAcoes,
-                    },
-                  },
-                ],
-              },
-              {
-                path: PATHS.demandas,
-                element: <RequireArea area="demandas" />,
-                children: [
-                  {
-                    index: true,
-                    element: <MinhaFilaDemandasPage />,
-                    handle: {
-                      title: 'Minha Fila de Demandas',
-                      subtitle: 'Demandas técnicas atribuídas diretamente a você.',
-                    },
-                  },
-                  {
-                    path: 'equipe',
-                    element: <FilaEquipePage />,
-                    handle: {
-                      title: 'Atendimento em equipe',
-                      subtitle:
-                        'Demandas disponíveis, em revisão devolvidas para a equipe e em execução.',
-                    },
-                  },
-                  {
-                    path: ':idDemanda',
-                    element: <DemandaDetalhesPage />,
-                    handle: {
-                      title: 'Detalhes da Demanda',
-                      Cabecalho: DemandaCabecalho,
-                      Acoes: DemandaAcoes,
-                    },
-                  },
-                ],
-              },
-              {
-                path: PATHS.gerenciamento,
-                element: <RequireArea area="gerenciamento" />,
-                children: [
-                  {
-                    index: true,
-                    element: <Navigate to={PATHS.gerenciamentoConsultaTickets} replace />,
-                  },
-                  {
-                    path: 'consulta/tickets',
-                    element: <ConsultaTicketsPage />,
-                    handle: {
-                      title: 'Gerenciamento — Consulta de Tickets',
-                      subtitle: 'Acompanhamento gerencial de tickets em toda a organização.',
-                    },
-                  },
-                  {
-                    path: 'consulta/departamentos',
-                    element: <ConsultaDepartamentosPage />,
-                    handle: {
-                      title: 'Gerenciamento — Consulta de Departamentos',
-                      subtitle:
-                        'Desempenho operacional, equipes vinculadas e SLA por departamento.',
-                    },
-                  },
-                  {
-                    path: 'consulta/equipes',
-                    element: <ConsultaEquipesPage />,
-                    handle: {
-                      title: 'Gerenciamento — Consulta de Equipes',
-                      subtitle: 'Capacidade, supervisão e volume de demandas por equipe técnica.',
-                    },
-                  },
-                  {
-                    path: 'consulta/relatorios',
-                    element: <RelatoriosPage />,
-                    handle: {
-                      title: 'Gerenciamento — Relatórios Operacionais',
-                      subtitle:
-                        'Indicadores consolidados de SLA, volume de tickets e produtividade.',
-                    },
-                  },
-                  {
-                    path: 'operacional/alocacoes',
-                    element: <AlocacaoUsuariosPage />,
-                    handle: {
-                      title: 'Gerenciamento — Alocação de Usuários',
-                      subtitle:
-                        'Função operacional, departamento e equipe de cada usuário (sem alterar contas).',
-                    },
-                  },
-                  {
-                    path: 'operacional/departamentos',
-                    element: <DepartamentosOperacionalPage />,
-                    handle: {
-                      title: 'Gerenciamento — Departamentos (Operacional)',
-                      subtitle: 'Visão gerencial da estrutura operacional, equipes e responsáveis.',
-                    },
-                  },
-                  {
-                    path: 'operacional/equipes',
-                    element: <EquipesOperacionalPage />,
-                    handle: {
-                      title: 'Gerenciamento — Equipes (Operacional)',
-                      subtitle: 'Supervisores, subcategorias atendidas e composição operacional.',
-                    },
-                  },
-                  {
-                    path: 'configuracoes/sla',
-                    element: <ConfiguracaoSlaPage />,
-                    handle: {
-                      title: 'Gerenciamento — Configuração de SLA',
-                      subtitle:
-                        'Prazos em horas úteis, calendário operacional e histórico de alterações.',
-                    },
-                  },
-                  {
-                    path: 'configuracoes/limites',
-                    element: <LimiteDemandasPage />,
-                    handle: {
-                      title: 'Gerenciamento — Limite de Demandas Simultâneas',
-                      subtitle:
-                        'Quantas demandas em atendimento um Atendente Técnico pode assumir ao mesmo tempo.',
-                    },
-                  },
-                  {
-                    path: 'configuracoes/categorias',
-                    element: <CategoriasPage />,
-                    handle: {
-                      title: 'Gerenciamento — Categorias',
-                      subtitle:
-                        'Agrupamentos principais utilizados na classificação de tickets e demandas.',
-                    },
-                  },
-                  {
-                    path: 'configuracoes/subcategorias',
-                    element: <SubcategoriasPage />,
-                    handle: {
-                      title: 'Gerenciamento — Subcategorias',
-                      subtitle:
-                        'Subcategorias vinculadas às categorias e às equipes responsáveis pelo atendimento.',
-                    },
-                  },
-                  {
-                    path: 'configuracoes/tipos-servico',
-                    element: <TiposServicoPage />,
-                    handle: {
-                      title: 'Gerenciamento — Tipos de Serviço',
-                      subtitle: 'Tipos de serviço de cada subcategoria, base dos prazos de SLA.',
-                    },
-                  },
-                  {
-                    path: 'configuracoes/servicos',
-                    element: <ServicosPage />,
-                    handle: {
-                      title: 'Gerenciamento — Serviços',
-                      subtitle:
-                        'Catálogo de serviços executáveis vinculados às subcategorias e tipos de serviço.',
-                    },
-                  },
-                ],
-              },
-              {
-                path: PATHS.administracao,
-                element: <RequireArea area="administracao" />,
-                children: [
-                  { index: true, element: <Navigate to={PATHS.administracaoUsuarios} replace /> },
-                  {
-                    path: 'usuarios',
-                    element: <UsuariosPage />,
-                    handle: {
-                      title: 'Administração — Usuários',
-                      subtitle:
-                        'Contas de acesso com perfil, função operacional e situação de cada usuário.',
-                    },
-                  },
-                  {
-                    path: 'usuarios/:idUsuario',
-                    element: <UsuarioDetalhesPage />,
-                    handle: {
-                      title: 'Detalhes do Usuário',
-                      Cabecalho: UsuarioCabecalho,
-                      Acoes: UsuarioAcoes,
-                    },
-                  },
-                  {
-                    path: 'departamentos',
-                    element: <DepartamentosPage />,
-                    handle: {
-                      title: 'Administração — Departamentos',
-                      subtitle:
-                        'Estrutura organizacional: departamentos, equipes vinculadas e Central de Atendimento protegida.',
-                    },
-                  },
-                  {
-                    path: 'departamentos/:idDepartamento',
-                    element: <DepartamentoDetalhesPage />,
-                    handle: {
-                      title: 'Detalhes do Departamento',
-                      Cabecalho: DepartamentoCabecalho,
-                      Acoes: DepartamentoAcoes,
-                    },
-                  },
-                  {
-                    path: 'equipes',
-                    element: <EquipesPage />,
-                    handle: {
-                      title: 'Administração — Equipes',
-                      subtitle: 'Equipes de cada departamento, supervisão e composição.',
-                    },
-                  },
-                  {
-                    path: 'equipes/:idEquipe',
-                    element: <EquipeDetalhesPage />,
-                    handle: {
-                      title: 'Detalhes da Equipe',
-                      Cabecalho: EquipeCabecalho,
-                      Acoes: EquipeAcoes,
-                    },
-                  },
-                  {
-                    path: 'perfis',
-                    element: <PerfisPage />,
-                    handle: {
-                      title: 'Administração — Perfis de Acesso',
-                      subtitle:
-                        'Perfis definem as permissões do usuário no sistema, independentemente da função operacional.',
-                    },
-                  },
-                  {
-                    path: 'perfis/:idPerfil/permissoes',
-                    element: <PermissoesPerfilPage />,
-                    handle: {
-                      title: 'Permissões do Perfil',
-                      Cabecalho: PermissoesCabecalho,
-                      Acoes: PermissoesAcoes,
-                    },
-                  },
-                  {
-                    path: 'status',
-                    element: <StatusPage />,
-                    handle: {
-                      title: 'Administração — Status de Atendimento',
-                      subtitle:
-                        'Distinção explícita entre o ciclo de vida de Tickets e o ciclo de vida de Demandas.',
-                    },
-                  },
-                  {
-                    path: 'auditoria',
-                    element: <AuditoriaPage />,
-                    handle: {
-                      title: 'Administração — Auditoria e Registros',
-                      subtitle:
-                        'Rastreabilidade imutável de ações administrativas, acessos e alterações críticas.',
-                    },
-                  },
-                ],
-              },
-              {
-                path: PATHS.meuPerfil,
-                element: <MeuPerfilPage />,
-                handle: {
-                  title: 'Meu Perfil',
-                  subtitle: 'Desempenho pessoal, histórico operacional e dados da sua conta.',
-                },
-              },
-              {
-                path: PATHS.alterarSenha,
-                element: <AlterarSenhaPage />,
-                handle: {
-                  title: 'Alterar senha',
-                  // Retorno conforme a origem: Meu Perfil (padrão) ou Configurações.
-                  back: (_user, location) => ({
-                    ...retornoAlterarSenha(location),
-                    current: 'Alteração de Senha',
-                  }),
-                  showUser: false,
-                },
-              },
-              {
-                path: PATHS.configuracoes,
-                element: <ConfiguracoesPage />,
-                handle: {
-                  title: 'Configurações',
-                  subtitle: 'Preferências pessoais da sua experiência na plataforma.',
-                },
-              },
-              // Recursos (PA-12): todo usuário autenticado; sem RequireArea.
-              {
-                path: PATHS.wiki,
-                element: <WikiPage />,
-                handle: {
-                  title: 'Wiki',
-                  subtitle: 'Conteúdos e orientações sobre a utilização da plataforma.',
-                },
-              },
-              {
-                path: PATHS.ajuda,
-                element: <AjudaPage />,
-                handle: {
-                  title: 'Ajuda',
-                  subtitle: 'Como obter suporte ao encontrar dificuldades na plataforma.',
-                },
               },
             ],
           },

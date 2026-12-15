@@ -22,7 +22,7 @@ import { codigoDemanda, codigoTicket } from './views'
 
 function exigirTriagem(db, usuario) {
   if (funcaoDo(db, usuario) !== 'triagem') {
-    throw forbidden('Operação exclusiva da Central de Atendimento.')
+    throw forbidden('Operação exclusiva da Central de Triagem.')
   }
 }
 
@@ -41,15 +41,13 @@ const FUNCOES_FINALIZAM_TICKET = ['triagem', 'gerente']
 
 function exigirFinalizacaoDoTicket(db, usuario) {
   if (!FUNCOES_FINALIZAM_TICKET.includes(funcaoDo(db, usuario))) {
-    throw forbidden(
-      'Encerramento e cancelamento exclusivos da Central de Atendimento e do Gerente.',
-    )
+    throw forbidden('Encerramento e cancelamento exclusivos da Central de Triagem e do Gerente.')
   }
 }
 
 function exigirCriacaoDeDemanda(db, usuario) {
   if (!FUNCOES_CRIAM_DEMANDA.includes(funcaoDo(db, usuario))) {
-    throw forbidden('Criação de Demanda exclusiva da Central de Atendimento e do Gerente.')
+    throw forbidden('Criação de Demanda exclusiva da Central de Triagem e do Gerente.')
   }
 }
 
@@ -267,7 +265,7 @@ function entrarNaFilaDaEquipe(db, demanda, usuario, agora, status) {
 
 /**
  * Encaminhamento explícito de Demanda criada sem encaminhamento (PA-3.4):
- * Central de Atendimento ou Gerente (mesmas funções da criação). A Demanda
+ * Central de Triagem ou Gerente (mesmas funções da criação). A Demanda
  * entra na fila da Equipe como Pendente; o Ticket é reavaliado e passa a
  * Distribuído quando todas as Demandas estiverem encaminhadas.
  */
@@ -315,7 +313,7 @@ export function registrarAssentamentoTicket({ db, usuario, agora }, idTicket, { 
 }
 
 /**
- * Cancelamento explícito (PA-3.8): Central de Atendimento ou Gerente, com
+ * Cancelamento explícito (PA-3.8): Central de Triagem ou Gerente, com
  * justificativa obrigatória, somente se o Ticket não tem Demandas ou se nenhuma
  * foi encaminhada. No mesmo ato, as Demandas não encaminhadas e não finalizadas
  * passam a Cancelado (em cascata), sem exclusão de registros e com histórico.
@@ -361,7 +359,7 @@ export function cancelarTicket({ db, usuario, agora }, idTicket, { justificativa
 }
 
 /**
- * Encerramento explícito (PA-1.5 e PA-3.7): Central de Atendimento ou Gerente,
+ * Encerramento explícito (PA-1.5 e PA-3.7): Central de Triagem ou Gerente,
  * nunca automático. Com Demandas, todas em `encerrada` (exibida como
  * "Validada") ou `cancelado`, inclusive todas canceladas; qualquer outra
  * situação (inclusive Vencida ou aguardando encaminhamento) bloqueia. Sem

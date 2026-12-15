@@ -10,7 +10,7 @@ import { useDepartamentos, useEquipes, useReferencias, useUsuarios } from '@/ser
 import { AguardarConsultas } from '@/features/triagem/componentes'
 import AlocacaoModal from './AlocacaoModal'
 import { BarraLista, Busca, Nota, PaginaGerenciamento, Restrito } from './componentes'
-import { contem, descreverAlocacao, ehGerente, fazGestao } from './regras'
+import { contem, descreverAlocacao, ehGerente, escopoDaGestao, fazGestao } from './regras'
 
 /*
  * Gerenciamento — Alocação de Usuários (gerenciamento_aloca_o_de_usu_rios).
@@ -21,7 +21,8 @@ import { contem, descreverAlocacao, ehGerente, fazGestao } from './regras'
  *
  * Alocar função / Editar alocação (IS-12; RN §8.6 e §9.1): exclusivas do
  * Gerente, em um único modal (AlocacaoModal). Contas inativas não são alocadas:
- * a reativação é feita antes, na Administração.
+ * a reativação é feita antes, na Administração. O Supervisor consulta só as
+ * pessoas do seu escopo.
  */
 
 const TODAS = ''
@@ -32,18 +33,18 @@ export default function AlocacaoUsuariosPage() {
   return (
     <PaginaGerenciamento>
       {fazGestao(user) ? (
-        <Alocacao gerente={ehGerente(user)} />
+        <Alocacao user={user} />
       ) : (
         <Restrito
           titulo="Alocação disponível para a gestão"
-          descricao="A alocação de usuários é consultada pelo Gerente, Supervisor e Administrador."
+          descricao="A alocação de usuários é consultada pelo Gerente e pelo Supervisor."
         />
       )}
     </PaginaGerenciamento>
   )
 }
 
-function Alocacao({ gerente }) {
+function Alocacao({ user }) {
   const usuarios = useUsuarios()
   const departamentos = useDepartamentos()
   const equipes = useEquipes()
@@ -56,8 +57,8 @@ function Alocacao({ gerente }) {
     >
       {() => (
         <Lista
-          gerente={gerente}
-          usuarios={usuarios.data}
+          gerente={ehGerente(user)}
+          usuarios={usuarios.data.filter(escopoDaGestao(user, equipes.data).usuario)}
           departamentos={departamentos.data}
           equipes={equipes.data}
           funcoes={referencias.data.funcoes_operacionais}
@@ -129,7 +130,7 @@ function Lista({ gerente, usuarios, departamentos, equipes, funcoes }) {
                     <span className="block font-title text-title-md text-light-on-surface">
                       {usuario.nome_completo}
                     </span>
-                    <span className="block font-mono text-mono-sm text-light-on-surface-variant">
+                    <span className="block font-body text-body-sm text-light-on-surface-variant">
                       {usuario.email}
                     </span>
                   </TD>
@@ -179,10 +180,9 @@ function Lista({ gerente, usuarios, departamentos, equipes, funcoes }) {
       <div className="px-gutter-xl pt-gutter-md pb-gutter-xl">
         <Nota titulo="Regras de alocação:">
           cada usuário tem no máximo uma função operacional; o Atendente Técnico precisa de uma
-          Equipe e o Atendente de Triagem pertence ao Departamento Central de Atendimento. O
-          Supervisor tem um único nível de escopo (Equipes ou Departamentos). A movimentação de
-          atendentes entre Equipes ainda depende de decisão; a criação de contas fica na
-          Administração.
+          Equipe e o Atendente de Triagem pertence ao Departamento Central de Triagem. O Supervisor
+          tem um único nível de escopo (Equipes ou Departamentos). A movimentação de atendentes
+          entre Equipes ainda depende de decisão; a criação de contas fica na Administração.
         </Nota>
       </div>
       {alocando && (

@@ -29,20 +29,36 @@ export function TriagemNav() {
   const vencidas = useDemandas({ status: ['vencida'] })
 
   const abas = [
-    { to: PATHS.triagem, label: 'Triagem e Monitoramento', total: todos.data?.length },
+    {
+      to: PATHS.triagem,
+      label: 'Triagem e Monitoramento',
+      icon: 'inbox',
+      total: todos.data?.length,
+    },
     operador && {
       to: PATHS.triagemMinhaFila,
       label: 'Minha Fila de Tickets',
+      icon: 'person',
       total: meus.data?.filter((t) => !ticketFinalizado(t)).length,
     },
-    { to: PATHS.triagemValidacao, label: 'Validação de Demandas', total: validacao.data?.length },
-    { to: PATHS.triagemVencida, label: 'Fila Vencida', total: vencidas.data?.length },
+    {
+      to: PATHS.triagemValidacao,
+      label: 'Validação de Demandas',
+      icon: 'fact_check',
+      total: validacao.data?.length,
+    },
+    {
+      to: PATHS.triagemVencida,
+      label: 'Fila Vencida',
+      icon: 'timer_off',
+      total: vencidas.data?.length,
+    },
   ].filter(Boolean)
 
   return (
     <TabList label="Seções da Triagem">
       {abas.map((aba) => (
-        <Tab key={aba.to} as={Link} to={aba.to} active={pathname === aba.to}>
+        <Tab key={aba.to} as={Link} to={aba.to} icon={aba.icon} active={pathname === aba.to}>
           {aba.label}
           {aba.total != null && ` (${aba.total})`}
         </Tab>
@@ -80,7 +96,6 @@ export function AguardarConsultas({ queries, titulo, carregando, children }) {
           action={
             <Button
               variant="secondary"
-              size="sm"
               icon="refresh"
               onClick={() => falhas.forEach((q) => q.refetch?.())}
             >
@@ -115,16 +130,18 @@ export function ErroOperacao({ error, className }) {
 }
 
 /** Linha rótulo/valor dos cards de resumo. */
-export function LinhaResumo({ label, children, mono = false }) {
+export function LinhaResumo({ label, children, mono = false, data = false }) {
   return (
     <div className="flex items-center justify-between gap-gutter-md py-2.5">
-      <dt className="font-body text-body-sm text-light-on-surface-variant">{label}</dt>
+      <dt className="font-body text-body-sm font-medium text-[#7a7382]">{label}</dt>
       <dd
         className={cn(
-          'text-right',
+          'text-right font-semibold',
           mono
             ? 'font-mono text-mono-sm text-light-primary'
-            : 'font-label text-label-md text-light-on-surface',
+            : data
+              ? 'font-mono text-mono-sm text-light-on-surface'
+              : 'font-label text-label-md text-light-on-surface',
         )}
       >
         {children}

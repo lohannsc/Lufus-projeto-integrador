@@ -3,8 +3,11 @@ import Badge from '@/components/ui/Badge'
 import Card, { IconBubble } from '@/components/ui/Card'
 import EmptyState from '@/components/ui/EmptyState'
 import Icon from '@/components/ui/Icon'
+import ProgressBar from '@/components/ui/ProgressBar'
 import Spinner from '@/components/ui/Spinner'
 import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/Table'
+import { SOMBRA_STATCARD } from '@/components/ui/cardPadrao'
+import { PILULA } from '@/components/ui/tones'
 import { cn } from '@/lib/cn'
 import { AguardarConsultas } from '@/features/triagem/componentes'
 import { SEM_DADOS, plural } from './indicadores'
@@ -41,11 +44,613 @@ export function DashboardGrid({ topo, main, aside }) {
  * e o rótulo reserva duas linhas, para que os números fiquem alinhados mesmo
  * quando algum rótulo quebra (padronização de StatCards das novas propostas).
  */
-export function Indicadores({ label, children }) {
+/*
+ * ---------- Estrutura v2 dos painéis (proposta relat_rios_gerais_proposta) ----------
+ * 1. Faixa de destaque com gradiente pastel: título e descrição à esquerda,
+ *    a grade de indicadores (3 faixas) e, na base à direita, o resumo.
+ * 2. Corpo assimétrico: à esquerda, a barra de acesso rápido (pílulas) e dois
+ *    gráficos de barras lado a lado; à direita (288px), a coluna de gestão com
+ *    badge de escopo, atalhos e rodapé, seguida dos painéis do perfil.
+ *    A lista operacional do perfil (ex.: Próximos prazos) fica na coluna
+ *    esquerda, logo abaixo dos gráficos.
+ * Só reorganizam dados que a tela já possui: nenhuma métrica nova é inventada.
+ */
+
+const DIVISOR = 'border-[#eae4ee]'
+
+/** Bolhas de ícone em tons pastel (acesso rápido e atalhos de gestão). */
+const BOLHAS = {
+  neutral: 'bg-light-surface-container text-light-on-surface-variant',
+  warning: 'bg-light-warning-container text-light-warning',
+  error: 'bg-light-error-container text-light-error',
+  info: 'bg-light-info-container text-light-info',
+  success: 'bg-light-success-container/60 text-light-success',
+  turquoise: 'bg-lufus-turquoise-bg text-lufus-turquoise-ink',
+  violet: 'bg-lufus-violet-bg text-lufus-violet-ink',
+  amber: 'bg-lufus-amber-bg text-lufus-amber-ink',
+}
+
+function Bolha({ icon, tone = 'neutral', size = 'md' }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'flex shrink-0 items-center justify-center rounded-full',
+        size === 'sm' ? 'h-7 w-7' : 'h-10 w-10',
+        BOLHAS[tone] ?? BOLHAS.neutral,
+      )}
+    >
+      <Icon name={icon} size={size === 'sm' ? 16 : 20} />
+    </span>
+  )
+}
+
+/**
+ * Faixa superior: título do escopo e descrição em negrito, a grade de
+ * indicadores e, na base à direita, o resumo discreto (`contador`). Sem
+ * contador, a `etiqueta` do perfil aparece no cabeçalho.
+ * `colunas`: 4 (padrão) ou 5 indicadores por linha.
+ */
+export function Destaque({ titulo, descricao, etiqueta, contador, label, colunas = 4, children }) {
+  return (
+    <div className="flex flex-col gap-gutter-lg rounded-md border border-[#eae4ee] bg-linear-to-r from-lufus-turquoise-bg/60 via-lufus-offwhite to-lufus-violet-bg/60 p-gutter-xl">
+      <div className="flex flex-wrap items-start justify-between gap-gutter-md">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <h2 className="font-headline text-[calc(19px*var(--escala-texto))] leading-snug font-bold text-light-on-surface">
+            {titulo}
+          </h2>
+          {descricao && (
+            <p className="font-body text-[calc(14px*var(--escala-texto))] leading-normal font-bold text-light-on-surface-variant">
+              {descricao}
+            </p>
+          )}
+        </div>
+        {!contador && etiqueta && <Badge tone="outline">{etiqueta}</Badge>}
+      </div>
+      <Indicadores label={label} colunas={colunas}>
+        {children}
+      </Indicadores>
+      {contador && (
+        <p className="text-right font-label text-[calc(12.5px*var(--escala-texto))] leading-normal text-[#7a7382] tabular-nums">
+          {contador}
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** Pílulas de rodapé dos indicadores, nas cores semânticas de status. */
+const PILULAS = {
+  neutral: 'bg-light-surface-container-high text-light-on-surface-variant',
+  limite: 'bg-[#ede9fe] text-[#4f46e5]',
+  info: 'bg-[#e0e7ff] text-[#3730a3]',
+  warning: 'bg-[#ffedd5] text-[#9a3412]',
+  success: 'bg-[#dcfce7] text-[#166534]',
+  error: 'bg-[#fee2e2] text-[#991b1b]',
+}
+
+/**
+ * Indicador da Visão Geral em 3 faixas: rótulo no topo, número no centro exato
+ * do card e pílula de apoio na base. As faixas externas têm a mesma altura
+ * (1fr), então os números ficam alinhados mesmo quando um texto quebra linha.
+ */
+export function Indicador({ label, value, helper, tone = 'neutral' }) {
+  return (
+    <article
+      className={cn(
+        'grid h-full min-h-[148px] min-w-0 grid-rows-[1fr_auto_1fr] justify-items-center gap-1 text-center',
+        'rounded-md border border-[#eae4ee] bg-light-surface-container-lowest px-3 py-3.5',
+        SOMBRA_STATCARD,
+      )}
+    >
+      <span className="font-label text-[calc(12.5px*var(--escala-texto))] leading-tight font-medium text-[#6c6574]">
+        {label}
+      </span>
+      <span className="font-headline text-[calc(31px*var(--escala-texto))] leading-none font-bold text-light-on-surface tabular-nums">
+        {value}
+      </span>
+      {helper ? (
+        <span className={cn(PILULA, 'self-end font-label text-badge leading-none', PILULAS[tone])}>
+          {helper}
+        </span>
+      ) : (
+        // Base vazia: mantém o número no centro.
+        <span aria-hidden="true" />
+      )}
+    </article>
+  )
+}
+
+/** Cabeçalho das seções v2: faixa clara com título, apoio (texto ou badge) e divisória. */
+function CabecalhoSecao({ titulo, subtitulo, apoio, badge = false }) {
+  return (
+    <header
+      className={cn(
+        'flex items-center justify-between gap-gutter-md border-b bg-light-surface-container-low px-gutter-lg py-gutter-md',
+        DIVISOR,
+      )}
+    >
+      <div className="min-w-0">
+        <h2 className="font-title text-title-lg text-light-on-surface">{titulo}</h2>
+        {subtitulo && (
+          <p className="font-body text-body-sm text-light-on-surface-variant">{subtitulo}</p>
+        )}
+      </div>
+      {apoio &&
+        (badge ? (
+          <span
+            className={cn(
+              PILULA,
+              'bg-lufus-turquoise-bg font-label text-badge leading-none text-lufus-turquoise-ink',
+            )}
+          >
+            {apoio}
+          </span>
+        ) : (
+          <span className="shrink-0 font-label text-label-sm text-light-on-surface-variant">
+            {apoio}
+          </span>
+        ))}
+    </header>
+  )
+}
+
+/** Barra horizontal de acesso rápido: card branco único com pílulas. */
+export function AcessoRapido({ titulo, apoio = 'Acesso rápido', label, children }) {
+  return (
+    <section
+      aria-label={label ?? titulo}
+      className={cn(
+        'overflow-hidden rounded-md border bg-light-surface-container-lowest shadow-card',
+        DIVISOR,
+      )}
+    >
+      <CabecalhoSecao titulo={titulo} apoio={apoio} />
+      <div className="grid grid-cols-1 gap-gutter-sm p-gutter-md sm:grid-cols-2 lg:grid-cols-4">
+        {children}
+      </div>
+    </section>
+  )
+}
+
+/** Fundo pastel e borda das pílulas de acesso rápido, no tom da bolha. */
+const FUNDOS_PILULA = {
+  neutral: 'border-light-surface-container-highest bg-light-surface-container-low',
+  warning: 'border-light-warning/20 bg-light-warning-container/35',
+  error: 'border-light-error/20 bg-light-error-container/40',
+  info: 'border-light-info/20 bg-light-info-container/45',
+  turquoise: 'border-lufus-turquoise-ink/20 bg-lufus-turquoise-bg/45',
+  violet: 'border-lufus-violet/20 bg-lufus-violet-bg/60',
+}
+
+/**
+ * Pílula de acesso rápido: ícone em bolha pastel e rótulo à esquerda,
+ * centralizados na vertical, e a contagem (`valor`, opcional) à direita.
+ */
+export function BlocoAcesso({ to, icon, rotulo, valor, tone = 'neutral' }) {
+  return (
+    <Link
+      to={to}
+      className={cn(
+        'flex min-h-[58px] min-w-0 items-center justify-between gap-2 rounded-full border py-2 pr-5 pl-2 transition-colors',
+        'hover:border-light-primary/40 hover:bg-light-surface-container-lowest focus-visible:ring-2 focus-visible:ring-light-primary/40 focus-visible:outline-none',
+        FUNDOS_PILULA[tone],
+      )}
+    >
+      <span className="flex min-w-0 items-center gap-2.5">
+        <Bolha icon={icon} tone={tone} />
+        <span className="min-w-0 font-label text-[calc(15px*var(--escala-texto))] leading-tight font-semibold text-light-on-surface">
+          {rotulo}
+        </span>
+      </span>
+      {valor != null && (
+        <span className="shrink-0 font-headline text-[calc(20px*var(--escala-texto))] leading-none font-bold text-light-on-surface tabular-nums">
+          {valor}
+        </span>
+      )}
+    </Link>
+  )
+}
+
+/**
+ * Coluna lateral de gestão: cabeçalho com badge de escopo (`apoio`), lista de
+ * cartões de navegação e rodapé resumido opcional.
+ */
+export function ColunaGestao({ titulo, subtitulo, apoio, label, rodape, children }) {
+  return (
+    <aside
+      aria-label={label ?? titulo}
+      className={cn(
+        'flex flex-col overflow-hidden rounded-md border bg-light-surface-container-lowest shadow-card',
+        DIVISOR,
+      )}
+    >
+      <CabecalhoSecao titulo={titulo} subtitulo={subtitulo} apoio={apoio} badge />
+      <nav aria-label={titulo} className="flex flex-col gap-gutter-sm p-gutter-md">
+        {children}
+      </nav>
+      {rodape && (
+        <div
+          className={cn(
+            'mt-auto border-t bg-light-surface-container-low/60 px-gutter-lg py-gutter-sm font-label text-label-sm text-light-on-surface-variant',
+            DIVISOR,
+          )}
+        >
+          {rodape}
+        </div>
+      )}
+    </aside>
+  )
+}
+
+/** Cartão de navegação da coluna de gestão: bolha, título, subtítulo e seta. */
+export function ItemGestao({ to, icon, titulo, detalhe, tone = 'neutral' }) {
+  return (
+    <Link
+      to={to}
+      className={cn(
+        'flex items-center gap-gutter-sm rounded-md border bg-lufus-cream-low/40 px-gutter-sm py-2 transition-colors',
+        'hover:border-light-primary/40 hover:bg-light-surface-container-lowest focus-visible:ring-2 focus-visible:ring-light-primary/40 focus-visible:outline-none',
+        DIVISOR,
+      )}
+    >
+      <Bolha icon={icon} tone={tone} size="sm" />
+      <span className="flex min-w-0 flex-1 flex-col leading-tight">
+        <span className="font-label text-label-md font-semibold text-light-on-surface">
+          {titulo}
+        </span>
+        {detalhe && (
+          <span className="font-body text-label-sm text-light-on-surface-variant">{detalhe}</span>
+        )}
+      </span>
+      <Icon name="chevron_right" size={18} className="shrink-0 text-light-on-surface-variant" />
+    </Link>
+  )
+}
+
+/**
+ * Gráfico de distribuição em barras horizontais (rótulo, barra e valor).
+ * `itens`: [{ rotulo, valor }], já ordenados pelo chamador.
+ */
+export function GraficoDistribuicao({ titulo, descricao, itens, vazio, unidade = 'demanda' }) {
+  const total = itens.reduce((soma, item) => soma + item.valor, 0)
+  return (
+    <Card aria-label={titulo} className="flex h-full min-h-[220px] flex-col gap-gutter-md">
+      <header
+        className={cn('flex items-start justify-between gap-2 border-b pb-gutter-sm', DIVISOR)}
+      >
+        <div className="min-w-0">
+          <h3 className="font-title text-title-lg text-light-on-surface">{titulo}</h3>
+          {descricao && (
+            <p className="font-body text-body-sm text-light-on-surface-variant">{descricao}</p>
+          )}
+        </div>
+        <span
+          className={cn(
+            PILULA,
+            'bg-light-surface-container-low font-label text-badge leading-none text-light-on-surface tabular-nums',
+          )}
+        >
+          {plural(total, unidade)}
+        </span>
+      </header>
+      {total === 0 ? (
+        <ListaVazia>{vazio}</ListaVazia>
+      ) : (
+        <ul className="flex flex-col gap-[14px]">
+          {itens.map((item) => {
+            const pct = Math.round((item.valor / total) * 100)
+            return (
+              <li key={item.rotulo} className="flex flex-col gap-1">
+                <span className="flex items-baseline justify-between gap-2">
+                  <span className="truncate font-label text-label-md text-light-on-surface">
+                    {item.rotulo}
+                  </span>
+                  <span className="shrink-0 font-label text-label-md text-light-on-surface tabular-nums">
+                    {item.valor} · {pct}%
+                  </span>
+                </span>
+                <ProgressBar value={pct} label={item.rotulo} />
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </Card>
+  )
+}
+
+/** Cabeçalho comum dos cards de gráfico: título, descrição e total em pílula. */
+function CabecalhoGrafico({ titulo, descricao, total }) {
+  return (
+    <header className={cn('flex items-start justify-between gap-2 border-b pb-gutter-sm', DIVISOR)}>
+      <div className="min-w-0">
+        <h3 className="font-title text-title-lg text-light-on-surface">{titulo}</h3>
+        {descricao && (
+          <p className="font-body text-body-sm text-light-on-surface-variant">{descricao}</p>
+        )}
+      </div>
+      {total && (
+        <span
+          className={cn(
+            PILULA,
+            'bg-light-surface-container-low font-label text-badge leading-none text-light-on-surface tabular-nums',
+          )}
+        >
+          {total}
+        </span>
+      )}
+    </header>
+  )
+}
+
+/** Cores das fatias da rosca, na ordem dos itens (paleta da identidade). */
+const CORES_ROSCA = [
+  { traco: 'var(--color-lufus-turquoise)', ponto: 'bg-lufus-turquoise' },
+  { traco: 'var(--color-lufus-violet)', ponto: 'bg-lufus-violet' },
+  { traco: 'var(--color-lufus-amber)', ponto: 'bg-lufus-amber' },
+  { traco: 'var(--color-lufus-blue)', ponto: 'bg-lufus-blue' },
+  { traco: 'var(--color-lufus-coral)', ponto: 'bg-lufus-coral' },
+  { traco: 'var(--color-lufus-success)', ponto: 'bg-lufus-success' },
+]
+const COR_NEUTRA = { traco: 'var(--color-lufus-outline)', ponto: 'bg-lufus-outline' }
+const RAIO = 44
+const CIRCUNFERENCIA = 2 * Math.PI * RAIO
+
+/**
+ * Gráfico em rosca (SVG) com legenda: rótulo e quantidade num só texto e o
+ * percentual à direita. `itens`: [{ rotulo, valor, neutro?, cor? }] (dados reais;
+ * `neutro` usa o cinza, ex.: contas sem função; `cor` fixa a posição na paleta).
+ */
+export function GraficoRosca({ titulo, descricao, itens, vazio, unidade = 'demanda' }) {
+  const total = itens.reduce((soma, item) => soma + item.valor, 0)
+  const arco = (n) => (total ? (n / total) * CIRCUNFERENCIA : 0)
+  const fatias = itens.map((item, i) => ({
+    ...item,
+    cor: item.neutro ? COR_NEUTRA : CORES_ROSCA[(item.cor ?? i) % CORES_ROSCA.length],
+    comprimento: arco(item.valor),
+    inicio: arco(itens.slice(0, i).reduce((soma, x) => soma + x.valor, 0)),
+  }))
+  const resumo = fatias.map((f) => `${f.rotulo}: ${f.valor}`).join('; ')
+  return (
+    <Card aria-label={titulo} className="flex h-full min-h-[220px] flex-col gap-gutter-md">
+      <CabecalhoGrafico titulo={titulo} descricao={descricao} total={plural(total, unidade)} />
+      {total === 0 ? (
+        <ListaVazia>{vazio}</ListaVazia>
+      ) : (
+        <div className="my-auto flex flex-wrap items-center justify-center gap-gutter-lg">
+          <div className="relative h-36 w-36 shrink-0">
+            <svg
+              viewBox="0 0 120 120"
+              className="h-full w-full -rotate-90"
+              role="img"
+              aria-label={`${titulo}, ${plural(total, unidade)}: ${resumo}`}
+            >
+              <circle
+                cx="60"
+                cy="60"
+                r={RAIO}
+                fill="none"
+                stroke="var(--color-light-surface-container)"
+                strokeWidth="18"
+              />
+              {fatias.map((fatia) => (
+                <circle
+                  key={fatia.rotulo}
+                  cx="60"
+                  cy="60"
+                  r={RAIO}
+                  fill="none"
+                  stroke={fatia.cor.traco}
+                  strokeWidth="18"
+                  strokeDasharray={`${fatia.comprimento} ${CIRCUNFERENCIA}`}
+                  strokeDashoffset={-fatia.inicio}
+                />
+              ))}
+            </svg>
+            {/* Total no centro do anel (o SVG já informa os valores aos leitores de tela). */}
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 flex flex-col items-center justify-center leading-tight"
+            >
+              <span className="font-headline text-headline-sm text-light-on-surface tabular-nums">
+                {total}
+              </span>
+              <span className="font-label text-label-sm text-light-on-surface-variant">
+                {total === 1 ? unidade : `${unidade}s`}
+              </span>
+            </span>
+          </div>
+          <ul className="flex min-w-40 flex-1 flex-col gap-[12px]">
+            {fatias.map((fatia) => (
+              <li key={fatia.rotulo} className="flex items-center justify-between gap-gutter-sm">
+                <span className="flex min-w-0 items-center gap-gutter-sm font-body text-body-sm text-light-on-surface">
+                  <span
+                    aria-hidden="true"
+                    className={cn('h-2.5 w-2.5 shrink-0 rounded-full', fatia.cor.ponto)}
+                  />
+                  <span className="truncate">{`${fatia.rotulo} (${fatia.valor})`}</span>
+                </span>
+                <span className="shrink-0 font-label text-label-md text-light-on-surface-variant tabular-nums">
+                  {Math.round((fatia.valor / total) * 100)}%
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </Card>
+  )
+}
+
+/**
+ * Barras horizontais empilhadas comparando duas quantidades por linha (ex.:
+ * contas ativas × inativas por perfil). `linhas`: [{ rotulo, a, b }];
+ * `legendas`: [rótulo de a, rótulo de b]. `percentual`: mostra, à direita da
+ * contagem, a fatia de `a` no total da linha (ex.: % de contas ativas).
+ * `totalRegistros`: total do cabeçalho quando um registro conta em mais de uma linha.
+ */
+export function GraficoComparativo({
+  titulo,
+  descricao,
+  linhas,
+  legendas,
+  vazio,
+  unidade,
+  percentual = false,
+  totalRegistros,
+}) {
+  const maior = Math.max(0, ...linhas.map((l) => l.a + l.b))
+  const total = linhas.reduce((soma, l) => soma + l.a + l.b, 0)
+  return (
+    <Card aria-label={titulo} className="flex h-full min-h-[220px] flex-col gap-gutter-md">
+      <CabecalhoGrafico
+        titulo={titulo}
+        descricao={descricao}
+        total={plural(totalRegistros ?? total, unidade)}
+      />
+      {total === 0 ? (
+        <ListaVazia>{vazio}</ListaVazia>
+      ) : (
+        <>
+          <ul className="flex flex-col gap-[14px]">
+            {linhas.map((linha) => (
+              <li key={linha.rotulo} className="flex flex-col gap-1">
+                <span className="flex items-baseline justify-between gap-2">
+                  <span className="truncate font-label text-label-md text-light-on-surface">
+                    {linha.rotulo}
+                  </span>
+                  <span className="flex shrink-0 items-baseline gap-2 font-label text-label-md tabular-nums">
+                    <span className="text-light-on-surface">{`${linha.a} · ${linha.b}`}</span>
+                    {percentual && (
+                      <span className="min-w-[4.5ch] text-right text-light-on-surface-variant">
+                        {Math.round((linha.a / (linha.a + linha.b || 1)) * 100)}%
+                      </span>
+                    )}
+                  </span>
+                </span>
+                <span
+                  role="img"
+                  aria-label={`${linha.rotulo}: ${linha.a} ${legendas[0].toLowerCase()}, ${linha.b} ${legendas[1].toLowerCase()}`}
+                  className="flex h-2.5 w-full overflow-hidden rounded-full bg-light-surface-container-low"
+                >
+                  <span
+                    className="h-full bg-light-success"
+                    style={{ width: `${maior ? (linha.a / maior) * 100 : 0}%` }}
+                  />
+                  <span
+                    className="h-full bg-light-outline-variant"
+                    style={{ width: `${maior ? (linha.b / maior) * 100 : 0}%` }}
+                  />
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p
+            aria-hidden="true"
+            className="flex flex-wrap gap-gutter-md font-label text-label-sm text-light-on-surface-variant"
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-light-success" />
+              {legendas[0]}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-light-outline-variant" />
+              {legendas[1]}
+            </span>
+          </p>
+        </>
+      )}
+    </Card>
+  )
+}
+
+/**
+ * Cumprimento de SLA por grupo: barra com o percentual de demandas no prazo
+ * (dados de `resumoPorGrupo`). Tom: verde (todas no prazo), âmbar (alerta ou
+ * encerradas fora do prazo) e vermelho (demanda ativa vencida).
+ */
+export function GraficoSla({ titulo, descricao, linhas, vazio }) {
+  const comDados = linhas.filter((l) => l.sla)
+  return (
+    <Card aria-label={titulo} className="flex h-full min-h-[220px] flex-col gap-gutter-md">
+      <CabecalhoGrafico
+        titulo={titulo}
+        descricao={descricao}
+        total={plural(comDados.length, 'área', 'áreas')}
+      />
+      {comDados.length === 0 ? (
+        <ListaVazia>{vazio}</ListaVazia>
+      ) : (
+        <ul className="flex flex-col gap-[14px]">
+          {comDados.map((linha) => {
+            const foraDoPrazo = linha.sla.noPrazo < linha.sla.total
+            const tone = linha.emAtraso
+              ? 'error'
+              : linha.emAlerta || foraDoPrazo
+                ? 'warning'
+                : 'success'
+            return (
+              <li key={linha.id} className="flex flex-col gap-1">
+                <span className="flex items-baseline justify-between gap-2">
+                  <span className="truncate font-label text-label-md text-light-on-surface">
+                    {linha.nome}
+                  </span>
+                  <span className="shrink-0 font-label text-label-md text-light-on-surface tabular-nums">
+                    {`${linha.sla.percentual}% · ${linha.sla.noPrazo}/${linha.sla.total}`}
+                  </span>
+                </span>
+                <ProgressBar
+                  value={linha.sla.percentual}
+                  tone={tone}
+                  label={`${linha.nome}: SLA`}
+                />
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </Card>
+  )
+}
+
+/**
+ * Grade v2 em 2 níveis:
+ * 1. `destaque` (largura total);
+ * 2. à esquerda, `acesso`, `graficos` lado a lado e `children` (listas e
+ *    tabelas operacionais); à direita (288px), `gestao` e `lateral`.
+ */
+export function LayoutV2({ destaque, acesso, gestao, lateral, graficos, children }) {
+  return (
+    <div className="flex flex-col gap-[28px]">
+      {destaque}
+      <div className="grid grid-cols-1 items-start gap-x-[32px] gap-y-[28px] xl:grid-cols-[minmax(0,1fr)_288px]">
+        <div className="flex min-w-0 flex-col gap-[28px]">
+          {acesso}
+          {graficos && (
+            <div className="grid grid-cols-1 items-stretch gap-[28px] md:grid-cols-2">
+              {graficos}
+            </div>
+          )}
+          {children}
+        </div>
+        <div className="flex min-w-0 flex-col gap-[28px]">
+          {gestao}
+          {lateral}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function Indicadores({ label, colunas = 4, children }) {
   return (
     <section
       aria-label={label}
-      className="grid grid-cols-2 gap-gutter-md sm:gap-gutter-xl md:grid-cols-4 [&>article>span:first-child]:min-h-[2lh]"
+      className={cn(
+        'grid grid-cols-2 items-stretch gap-gutter-md sm:gap-gutter-xl',
+        colunas === 5 ? 'md:grid-cols-3 xl:grid-cols-5' : 'md:grid-cols-4',
+      )}
     >
       {children}
     </section>

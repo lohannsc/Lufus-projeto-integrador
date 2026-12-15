@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import Button from '@/components/ui/Button'
 import Card, { CardHeader } from '@/components/ui/Card'
@@ -6,15 +7,16 @@ import { PATHS, caminhoEquipeAdmin, caminhoUsuarioAdmin } from '@/app/paths'
 import { useDepartamento, useEquipes, useOperacao } from '@/services/queries'
 import { AguardarConsultas } from '@/features/triagem/componentes'
 import { dataHora } from '@/features/triagem/regras'
-import { AcaoIndisponivel, Situacao } from '@/features/gerenciamento/componentes'
-import { CabecalhoDetalhe, ItemVinculo, SemFonteDeDados } from './componentes'
+import { Situacao } from '@/features/gerenciamento/componentes'
+import { CabecalhoDetalhe, HistoricoRegistro, ItemVinculo } from './componentes'
+import { DepartamentoModal, DepartamentoSituacao } from './EstruturaModais'
 import { usuariosVinculados } from './regras'
 
 /*
  * Administração — Detalhes do Departamento (administra_o_detalhes_do_departamento).
  * Dados cadastrais, Equipes vinculadas e usuários associados (supervisores do
  * Departamento e das Equipes e membros das Equipes), com links para os
- * detalhes. A Central de Atendimento é protegida e não oferece inativação (RN §9).
+ * detalhes. A Central de Triagem é protegida e não oferece inativação (RN §9).
  */
 
 const idDaRota = (params) => Number(params.idDepartamento)
@@ -67,7 +69,7 @@ export function DepartamentoCabecalho({ acoes }) {
           conteudo: (
             <>
               <strong className="font-semibold">Departamento protegido:</strong> obrigatório para os
-              Atendentes de Triagem; não pode ser renomeado, inativado ou substituído.
+              Atendentes de Triagem; não pode ser renomeado, inativado ou excluído.
             </>
           ),
         }
@@ -81,13 +83,24 @@ DepartamentoCabecalho.integraAcoes = true
 
 export function DepartamentoAcoes() {
   const departamento = useDepartamento(idDaRota(useParams())).data
+  const [aberto, setAberto] = useState(null)
   if (!departamento || departamento.padrao) return null
+  const fechar = () => setAberto(null)
   return (
     <>
-      <AcaoIndisponivel icon="edit">Editar departamento</AcaoIndisponivel>
-      <AcaoIndisponivel icon="block">
+      <Button variant="secondary" icon="edit" onClick={() => setAberto('editar')}>
+        Editar departamento
+      </Button>
+      <Button
+        variant={departamento.ativo ? 'secondary' : 'primary'}
+        onClick={() => setAberto('situacao')}
+      >
         {departamento.ativo ? 'Inativar departamento' : 'Reativar departamento'}
-      </AcaoIndisponivel>
+      </Button>
+      {aberto === 'editar' && <DepartamentoModal departamento={departamento} onClose={fechar} />}
+      {aberto === 'situacao' && (
+        <DepartamentoSituacao departamento={departamento} onClose={fechar} />
+      )}
     </>
   )
 }
@@ -170,11 +183,7 @@ function Conteudo({ departamento, equipes }) {
       </div>
 
       <aside className="flex flex-col gap-section xl:col-span-4">
-        <SemFonteDeDados
-          icon="history"
-          titulo="Histórico de alterações"
-          descricao="A camada de dados ainda não expõe o histórico estrutural do departamento."
-        />
+        <HistoricoRegistro tipo="Departamento" id={departamento.id_departamento} />
       </aside>
     </div>
   )

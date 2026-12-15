@@ -159,11 +159,11 @@ function LinhaServico({ item, autor, somenteLeitura, marcador, onAbrir }) {
       >
         <span
           title={item.servico.nome}
-          className="truncate font-body text-[12.5px] font-medium text-light-on-surface"
+          className="truncate font-body text-body-sm font-medium text-light-on-surface"
         >
           {item.servico.nome}
         </span>
-        <span className="truncate font-label text-[11.5px] text-light-on-surface-variant">
+        <span className="truncate font-label text-badge text-light-on-surface-variant">
           {autor}
           {somenteLeitura && ' · Somente leitura'}
         </span>

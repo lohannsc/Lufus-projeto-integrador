@@ -17,13 +17,10 @@ export default function AcessoNegadoPage() {
       icon="gpp_bad"
       iconTone="error"
       heading="Área protegida por perfil"
-      description={
-        <>
-          Você não possui autorização para acessar este registro.
-          <br />
-          As permissões são controladas pela administração.
-        </>
-      }
+      description={[
+        'Você não possui autorização para acessar este registro.',
+        'As permissões são controladas pela administração.',
+      ]}
       close={{ to: PATHS.visaoGeral, label: 'Sair da página' }}
       action={
         <Button as={Link} to={PATHS.visaoGeral} replace icon="home">

@@ -7,6 +7,7 @@ import ToastProvider from '@/components/ui/ToastProvider'
 import { createQueryClient } from '@/app/queryClient'
 import { routes } from '@/app/router'
 import SessionProvider from '@/app/session/SessionProvider'
+import { getDb } from '@/mocks/db'
 import { U } from '@/test/fixtures'
 
 /*
@@ -126,7 +127,7 @@ describe('telas de autenticação', () => {
   it('com sessão ativa, o login leva à Visão Geral', async () => {
     entrarComo(U.camila)
     renderApp('/login')
-    expect(await heading('Visão Geral — Atendente Técnico')).toBeTruthy()
+    expect(await heading('Oi, Camila Duarte')).toBeTruthy()
   })
 })
 
@@ -138,13 +139,17 @@ describe('Meu Perfil e alteração de senha', () => {
 
     const info = screen.getByRole('region', { name: 'Informações profissionais e da conta' })
     expect(within(info).getByText('camila.duarte@empresa.com.br')).toBeTruthy()
-    // Perfil de acesso e função operacional.
-    expect(within(info).getAllByText('Atendente Técnico', { selector: 'dd' })).toHaveLength(2)
+    // Função operacional na grade; perfil de acesso no badge ao lado do nome.
+    expect(within(info).getByText('Atendente Técnico', { selector: 'dd' })).toBeTruthy()
+    expect(within(info).getAllByText('Atendente Técnico')).toHaveLength(2)
+    expect(within(info).getByText('03/02/2025')).toBeTruthy()
     expect(within(info).getByText('Infraestrutura & Redes')).toBeTruthy()
     expect(await within(info).findByText('Tecnologia da Informação')).toBeTruthy()
-    // Cartões sem fonte de dados usam o mesmo estado informativo das demais telas.
-    expect(screen.getAllByText('Informação não disponível')).toHaveLength(2)
+    expect(screen.queryByLabelText('Nome completo (editável)')).toBeNull()
 
+    click('Editar')
+    expect(screen.getByRole('button', { name: 'Alterar foto de perfil' })).toBeTruthy()
+    expect(screen.getByLabelText('Selecionar foto de perfil').type).toBe('file')
     type('Nome completo (editável)', 'C')
     click('Salvar alterações')
     expect((await screen.findByRole('alert')).textContent).toBe(
@@ -158,7 +163,74 @@ describe('Meu Perfil e alteração de senha', () => {
     await waitFor(() => expect(screen.getAllByText('Camila Duarte Lima')).toHaveLength(3))
   })
 
-  it('abre Alterar senha pelo cartão Segurança e volta pelo breadcrumb', async () => {
+  const DESEMPENHO = [
+    'Desenvolvimento Mensal',
+    'Evolução de Demandas & SLA',
+    'Tempo médio de atendimento',
+    'Atividades Recentes',
+    'Resumo do Dia',
+    'Demandas Atendidas',
+    'Estatísticas dos Serviços',
+  ]
+  const secoes = () => within(screen.getByRole('navigation', { name: 'Seções do perfil' }))
+  const abas = () =>
+    secoes()
+      .getAllByRole('link')
+      .map((a) => a.lastChild.textContent)
+
+  it.each([
+    ['Supervisor', U.bruno],
+    ['Atendente de Triagem', U.lucas],
+    ['Atendente Técnico', U.camila],
+  ])('%s: desempenho individual, Estatísticas e Histórico', async (_perfil, id) => {
+    entrarComo(id)
+    renderApp('/conta/perfil')
+    await heading('Meu Perfil')
+    for (const nome of DESEMPENHO) {
+      expect(await screen.findByRole('region', { name: nome })).toBeTruthy()
+    }
+    expect(abas()).toEqual(['Meu Perfil', 'Estatísticas', 'Histórico'])
+
+    link('Ver estatísticas completas')
+    expect(await screen.findByRole('region', { name: 'Atendidas por serviço' })).toBeTruthy()
+    fireEvent.click(secoes().getByRole('link', { name: 'Histórico' }))
+    expect(await screen.findByRole('region', { name: 'Histórico de atividades' })).toBeTruthy()
+  })
+
+  it('Técnico: os números vêm das próprias demandas', async () => {
+    entrarComo(U.camila)
+    renderApp('/conta/perfil')
+    const card = await screen.findByRole('region', { name: 'Demandas Atendidas' })
+    const validadas = getDb().demandas.filter(
+      (d) => d.id_usuario_responsavel === U.camila && d.id_status_demanda === 6,
+    ).length
+    expect(validadas).toBeGreaterThan(0)
+    expect(within(card).getByText('Total acumulado').nextSibling.textContent).toBe(
+      String(validadas),
+    )
+    // Tempo médio por mês: meses sem demandas atendidas não recebem valor inventado.
+    const tempo = screen.getByRole('img', { name: /^Tempo médio de atendimento: / })
+    expect(tempo.getAttribute('aria-label')).toContain('sem dados')
+  })
+
+  it.each([
+    ['Administrador', U.renata],
+    ['Gerente', U.helena],
+  ])('%s: identidade, histórico da conta e segurança, sem desempenho', async (_perfil, id) => {
+    entrarComo(id)
+    renderApp('/conta/perfil?aba=estatisticas')
+    await heading('Meu Perfil')
+    expect(await screen.findByRole('region', { name: 'Histórico da conta' })).toBeTruthy()
+    expect(
+      screen.getByRole('region', { name: 'Informações profissionais e da conta' }),
+    ).toBeTruthy()
+    const seguranca = screen.getByRole('region', { name: 'Segurança da conta' })
+    expect(within(seguranca).getByRole('link', { name: 'Alterar senha' })).toBeTruthy()
+    for (const nome of DESEMPENHO) expect(screen.queryByRole('region', { name: nome })).toBeNull()
+    expect(abas()).toEqual(['Meu Perfil', 'Histórico'])
+  })
+
+  it('abre Alterar senha e volta pelo breadcrumb', async () => {
     entrarComo(U.camila)
     renderApp('/conta/perfil')
     await heading('Meu Perfil')

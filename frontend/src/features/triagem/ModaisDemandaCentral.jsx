@@ -11,7 +11,7 @@ import { useConfirmacaoEncaminhamento } from '@/features/demandas/useConfirmacao
 import { ErroOperacao } from './componentes'
 
 /*
- * Ações da Central de Atendimento sobre Demandas (revisão do Lote 1):
+ * Ações da Central de Triagem sobre Demandas (revisão do Lote 1):
  * - Cancelar demanda: ação própria da Central, com justificativa, para Demanda
  *   que não será mais atendida. Diferente da solicitação de cancelamento do
  *   atendente, que passa pela validação. Histórico preservado. Se o
@@ -121,7 +121,7 @@ export function CancelarDemandaModal({ demanda, onClose }) {
           <p role="alert" className="font-body text-body-md text-light-on-surface">
             Esta é a última Demanda não finalizada deste Ticket. Ao cancelá-la, todas as Demandas
             estarão finalizadas e o Ticket ficará Em validação, pronto para o encerramento pela
-            Central de Atendimento ou pelo Gerente. Deseja continuar?
+            Central de Triagem ou pelo Gerente. Deseja continuar?
           </p>
           <div className="flex flex-wrap items-center justify-end gap-2">
             <Button variant="secondary" onClick={() => setAviso(null)}>

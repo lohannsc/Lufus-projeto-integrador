@@ -1,14 +1,14 @@
 import { Link, useParams } from 'react-router'
-import { AreaTrabalho, PainelAtendimento } from '@/components/layout/AreaTrabalho'
+import { AbasAtendimento, AreaTrabalho, PainelAtendimento } from '@/components/layout/AreaTrabalho'
 import CabecalhoDetalhes from '@/components/layout/CabecalhoDetalhes'
-import Card from '@/components/ui/Card'
 import ProgressBar from '@/components/ui/ProgressBar'
 import StatusBadge from '@/components/ui/StatusBadge'
 import { rotuloStatus } from '@/components/ui/statusApresentacao'
-import { PATHS, caminhoTicket } from '@/app/paths'
+import { PATHS } from '@/app/paths'
 import { useDemanda, useReferencias } from '@/services/queries'
 import { duracao } from '@/features/visao-geral/indicadores'
 import { AguardarConsultas, LinhaResumo } from '@/features/triagem/componentes'
+import LinkTicket from '@/features/triagem/LinkTicket'
 import { dataHora } from '@/features/triagem/regras'
 import { cn } from '@/lib/cn'
 import AcoesDemanda from './AcoesDemanda'
@@ -46,6 +46,13 @@ const idDaRota = (params) => Number(params.idDemanda)
  * departamento, equipe e classificação (nível 2); descrição do trabalho
  * solicitado (nível 3). Cada informação aparece uma única vez na página.
  */
+/** Código da Demanda na localização da barra superior. */
+export function DemandaLocalizacao() {
+  const demanda = useDemanda(idDaRota(useParams())).data
+  if (!demanda) return 'Demanda'
+  return <span className="font-mono text-mono-sm font-semibold">{demanda.codigo}</span>
+}
+
 export function DemandaCabecalho({ acoes }) {
   const demanda = useDemanda(idDaRota(useParams())).data
   const voltar = { label: 'Demandas', to: PATHS.demandas }
@@ -75,11 +82,7 @@ export function DemandaCabecalho({ acoes }) {
           {
             rotulo: 'Ticket de origem',
             mono: true,
-            valor: (
-              <Link to={caminhoTicket(demanda.ticket.id_ticket)} className="hover:underline">
-                {demanda.ticket.codigo}
-              </Link>
-            ),
+            valor: <LinkTicket ticket={demanda.ticket} />,
           },
           { rotulo: 'Solicitante', valor: demanda.ticket.nome_solicitante },
           {
@@ -130,21 +133,24 @@ export default function DemandaDetalhesPage() {
 }
 
 /*
- * Área de trabalho inferior (Fase 3), simétrica aos Detalhes do Ticket:
- * - esquerda: "Registre seu atendimento" + histórico de assentamentos em
- *   balões e, abaixo, as movimentações e atribuições (registros do Sistema);
- * - direita: SLA e a coluna integrada "Serviços realizados" (Checklist).
+ * Área de trabalho inferior (proposta v2 atual), simétrica aos Detalhes do
+ * Ticket e separada só por uma divisória vertical fina:
+ * - esquerda: abas "Atividade" (registro do atendimento + histórico de
+ *   assentamentos em balões) e "Detalhes" (movimentações e atribuições);
+ * - direita: coluna integrada "Serviços realizados" (Checklist, com
+ *   "+ Adicionar serviço" no topo e progresso na base) e o resumo do SLA.
  */
 function Conteudo({ demanda, statusDemanda }) {
   return (
     <AreaTrabalho>
-      <div className="flex min-w-0 flex-col gap-section">
-        <Assentamentos demanda={demanda} />
-        <Historico demanda={demanda} statusDemanda={statusDemanda} />
-      </div>
-      <div className="flex min-w-0 flex-col gap-section">
+      <AbasAtendimento
+        rotulo="Abas da demanda"
+        atividade={<Assentamentos demanda={demanda} />}
+        detalhes={<Historico demanda={demanda} statusDemanda={statusDemanda} />}
+      />
+      <div className="flex min-w-0 flex-col gap-gutter-lg">
+        <ChecklistDemanda demanda={demanda} />
         <PainelSla demanda={demanda} />
-        <ChecklistDemanda demanda={demanda} className="flex-1" />
       </div>
     </AreaTrabalho>
   )
@@ -152,7 +158,7 @@ function Conteudo({ demanda, statusDemanda }) {
 
 function Assentamentos({ demanda }) {
   return (
-    <PainelAtendimento rotulo="Assentamentos da demanda" titulo="Atendimento">
+    <PainelAtendimento rotulo="Assentamentos da demanda">
       <FormAssentamento demanda={demanda} />
       <div className="flex flex-col gap-gutter-md border-t border-[#eae4ee] pt-gutter-md">
         <h3 className="font-title text-title-md text-light-on-surface">Histórico</h3>
@@ -164,7 +170,7 @@ function Assentamentos({ demanda }) {
 
 function Historico({ demanda, statusDemanda }) {
   return (
-    <PainelAtendimento rotulo="Histórico da demanda" titulo="Histórico da demanda">
+    <PainelAtendimento rotulo="Histórico da demanda">
       <AbasHistorico demanda={demanda} statusDemanda={statusDemanda} />
     </PainelAtendimento>
   )
@@ -182,30 +188,39 @@ function PainelSla({ demanda }) {
       : `Vencido há ${duracao(sla.minutos_restantes)}`
 
   return (
-    <Card aria-label="SLA em horas úteis" className="flex flex-col gap-gutter-sm">
-      <h2 className="font-title text-title-lg text-light-on-surface">SLA em horas úteis</h2>
+    <section
+      aria-label="SLA em horas úteis"
+      className="flex flex-col gap-gutter-sm border-t border-[#eae4ee] pt-gutter-md"
+    >
+      <h2 className="font-title text-title-md text-light-on-surface">SLA em horas úteis</h2>
       <div className="flex items-baseline justify-between gap-2">
         <span
           className={cn(
-            'font-headline text-headline-md',
-            encerrada ? 'text-light-primary' : TOM_TEXTO[tone],
+            // Duração do SLA em Red Hat Mono; status final (encerrada) em Plus Jakarta Sans.
+            encerrada
+              ? 'font-headline text-headline-sm text-light-primary'
+              : cn('font-mono text-kpi-sm font-semibold tabular-nums', TOM_TEXTO[tone]),
           )}
         >
           {destaque}
         </span>
-        <span className="font-mono text-mono-sm text-light-on-surface-variant">
+        <span className="font-label text-label-md text-light-on-surface-variant">
           {sla.percentual_consumido}% consumido
         </span>
       </div>
       <ProgressBar value={sla.percentual_consumido} tone={tone} size="sm" label="Consumo do SLA" />
       <dl className="divide-y divide-light-outline-variant">
         <LinhaResumo label="Prazo">{sla.prazo_horas}h úteis</LinhaResumo>
-        <LinhaResumo label="Início">{dataHora(sla.inicio)}</LinhaResumo>
-        <LinhaResumo label="Vencimento">{dataHora(sla.vencimento)}</LinhaResumo>
+        <LinhaResumo label="Início" data>
+          {dataHora(sla.inicio)}
+        </LinhaResumo>
+        <LinhaResumo label="Vencimento" data>
+          {dataHora(sla.vencimento)}
+        </LinhaResumo>
       </dl>
       <p className="font-body text-body-sm text-light-on-surface-variant">
         O prazo começa na criação da demanda e não é reiniciado por redistribuição ou revisão.
       </p>
-    </Card>
+    </section>
   )
 }

@@ -88,7 +88,7 @@ describe('sessão integrada à camada de dados', () => {
     fireEvent.click(screen.getByText('entrar camila'))
     await waitFor(() =>
       expect(screen.getByTestId('user').textContent).toBe(
-        'Camila Duarte | Atendente Técnico | tecnico | triagem,demandas',
+        'Camila Duarte | Atendente Técnico | tecnico | demandas',
       ),
     )
 
@@ -101,9 +101,7 @@ describe('sessão integrada à camada de dados', () => {
 
     fireEvent.click(screen.getByText('entrar renata'))
     await waitFor(() =>
-      expect(screen.getByTestId('user').textContent).toContain(
-        'administrador | triagem,demandas,administracao',
-      ),
+      expect(screen.getByTestId('user').textContent).toContain('administrador | administracao'),
     )
     expect(JSON.parse(sessionStorage.getItem('lufus.demo.session'))).toEqual({
       status: 'active',

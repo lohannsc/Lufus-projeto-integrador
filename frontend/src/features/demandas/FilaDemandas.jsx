@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import Button from '@/components/ui/Button'
-import Card, { CardHeader } from '@/components/ui/Card'
+import Card, { IconBubble } from '@/components/ui/Card'
 import EmptyState from '@/components/ui/EmptyState'
 import Input from '@/components/ui/Input'
 import SegmentedControl from '@/components/ui/SegmentedControl'
@@ -9,14 +9,9 @@ import Select from '@/components/ui/Select'
 import StatusBadge from '@/components/ui/StatusBadge'
 import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/Table'
 import { caminhoDemanda } from '@/app/paths'
+import { GRADE_LATERAL } from '@/components/layout/grade'
 import { cn } from '@/lib/cn'
-import {
-  CardDemanda,
-  CardDemandaCompacto,
-  PainelEmAtendimento,
-  PainelSelecionada,
-  Sla,
-} from './componentes'
+import { CardDemandaCompacto, PainelEmAtendimento, PainelSelecionada, Sla } from './componentes'
 import { textoIdade } from '@/features/visao-geral/indicadores'
 import { ORDENACOES, correspondeBusca, ordenar } from './regras'
 
@@ -26,28 +21,32 @@ import { ORDENACOES, correspondeBusca, ordenar } from './regras'
  * entre cards e lista (Fila da Equipe); painel da Demanda selecionada e
  * resumo lateral (`resumo`).
  *
- * `layout="paineis"` (Atendimento em equipe): painel da fila e painel "Em
- * atendimento" lado a lado quando há largura (container query); abaixo disso,
- * uma coluna na ordem: cabeçalho e filtros, resumo, cards e "Em atendimento".
- * Os cards passam de três para duas e uma coluna conforme a largura da fila.
- * Só a lista de cards rola: cabeçalho, filtros e resumo ficam visíveis. Com os
- * painéis lado a lado, a coluna da fila ocupa a altura da tela; empilhada, a
- * lista tem altura máxima (no celular, sem rolagem interna).
+ * Layout (proposta v2 atendimento_em_equipe): grade GRADE_LATERAL — título, filtros e
+ * mini-cards 3 × 2 com paginação à esquerda; resumo à direita. Abaixo, o
+ * painel da Demanda escolhida: `painel="em-atendimento"` (Fila da equipe) ou
+ * `painel="selecionada"` (Minha Fila, cabeçalho em 3 níveis).
+ * `rotuloContador`: texto do contador no rodapé da caixa de cards.
  * `rotulo` é o nome acessível da região quando o título visível é mais curto.
  */
 
 const TODOS = ''
+const SEM_RESPONSAVEL = 'sem-responsavel'
+/** Mini-cards por página (proposta v2: grade 3 × 2 com paginação). */
+const POR_PAGINA = 6
+
+const situacaoSla = (d) =>
+  d.sla.situacao === 'vencido' || d.sla.situacao === 'proximo' ? d.sla.situacao : 'no-prazo'
 
 export default function FilaDemandas({
   titulo,
-  icon,
   demandas,
   resumo,
   filtrosExtras,
   mostrarAtendente = false,
   permitirLista = false,
   vazio,
-  layout = 'empilhado',
+  painel = 'em-atendimento',
+  rotuloContador = 'Caixa das demandas',
   rotulo = titulo,
 }) {
   const [busca, setBusca] = useState('')
@@ -55,21 +54,44 @@ export default function FilaDemandas({
   const [ordem, setOrdem] = useState(ORDENACOES[0].value)
   const [visualizacao, setVisualizacao] = useState('cards')
   const [idSelecionada, setIdSelecionada] = useState(null)
+  // Filtros extras do Atendimento em equipe (proposta v2).
+  const [prioridade, setPrioridade] = useState(TODOS)
+  const [responsavel, setResponsavel] = useState(TODOS)
+  const [sla, setSla] = useState(TODOS)
+  const [pagina, setPagina] = useState(1)
 
   const statusPresentes = [...new Map(demandas.map((d) => [d.status.codigo, d.status])).values()]
   const visiveis = ordenar(
     demandas
       .filter((d) => correspondeBusca(d, busca))
-      .filter((d) => status === TODOS || d.status.codigo === status),
+      .filter((d) => status === TODOS || d.status.codigo === status)
+      .filter((d) => prioridade === TODOS || d.prioridade.codigo === prioridade)
+      .filter(
+        (d) =>
+          responsavel === TODOS ||
+          (responsavel === SEM_RESPONSAVEL
+            ? !d.responsavel
+            : String(d.responsavel?.id_usuario) === responsavel),
+      )
+      .filter((d) => sla === TODOS || situacaoSla(d) === sla),
     ordem,
   )
+  const prioridadesPresentes = [
+    ...new Map(demandas.map((d) => [d.prioridade.codigo, d.prioridade])).values(),
+  ]
+  const responsaveisPresentes = [
+    ...new Map(
+      demandas.filter((d) => d.responsavel).map((d) => [d.responsavel.id_usuario, d.responsavel]),
+    ).values(),
+  ].sort((a, b) => a.nome_completo.localeCompare(b.nome_completo))
   const selecionada = visiveis.find((d) => d.id_demanda === idSelecionada) ?? visiveis[0] ?? null
-  const paineis = layout === 'paineis'
+  // Filtros de prioridade, responsável e SLA: só na fila da equipe.
+  const filtrosEquipe = mostrarAtendente
 
   const filtros = (
     <div role="search" className="flex flex-wrap items-center gap-gutter-sm">
       {filtrosExtras}
-      <div className={paineis ? 'min-w-56 flex-[2]' : 'w-full sm:w-64'}>
+      <div className="min-w-56 flex-[2]">
         <Input
           type="search"
           icon="search"
@@ -80,7 +102,7 @@ export default function FilaDemandas({
           aria-label="Buscar demandas"
         />
       </div>
-      <div className={paineis ? 'min-w-40 flex-1' : 'w-full sm:w-52'}>
+      <div className="min-w-40 flex-1">
         <Select
           size="sm"
           aria-label="Filtrar por status"
@@ -95,7 +117,7 @@ export default function FilaDemandas({
           ))}
         </Select>
       </div>
-      <div className={paineis ? 'min-w-40 flex-1' : 'w-full sm:w-52'}>
+      <div className="min-w-40 flex-1">
         <Select
           size="sm"
           aria-label="Ordenar demandas"
@@ -104,6 +126,54 @@ export default function FilaDemandas({
           options={ORDENACOES}
         />
       </div>
+      {filtrosEquipe && (
+        <>
+          <div className="min-w-40 flex-1">
+            <Select
+              size="sm"
+              aria-label="Filtrar por prioridade"
+              value={prioridade}
+              onChange={(event) => setPrioridade(event.target.value)}
+            >
+              <option value={TODOS}>Todas as prioridades</option>
+              {prioridadesPresentes.map((p) => (
+                <option key={p.codigo} value={p.codigo}>
+                  {p.nome}
+                </option>
+              ))}
+            </Select>
+          </div>
+          <div className="min-w-40 flex-1">
+            <Select
+              size="sm"
+              aria-label="Filtrar por responsável"
+              value={responsavel}
+              onChange={(event) => setResponsavel(event.target.value)}
+            >
+              <option value={TODOS}>Todos os responsáveis</option>
+              <option value={SEM_RESPONSAVEL}>Sem responsável</option>
+              {responsaveisPresentes.map((r) => (
+                <option key={r.id_usuario} value={String(r.id_usuario)}>
+                  {r.nome_completo}
+                </option>
+              ))}
+            </Select>
+          </div>
+          <div className="min-w-40 flex-1">
+            <Select
+              size="sm"
+              aria-label="Filtrar por situação do SLA"
+              value={sla}
+              onChange={(event) => setSla(event.target.value)}
+            >
+              <option value={TODOS}>Todas as situações de SLA</option>
+              <option value="vencido">Vencido</option>
+              <option value="proximo">Próximo do vencimento</option>
+              <option value="no-prazo">No prazo</option>
+            </Select>
+          </div>
+        </>
+      )}
       {permitirLista && (
         <SegmentedControl
           label="Visualização"
@@ -113,7 +183,7 @@ export default function FilaDemandas({
             { value: 'cards', icon: 'grid_view', label: 'Cards' },
             { value: 'lista', icon: 'list', label: 'Lista' },
           ]}
-          className={paineis ? 'shrink-0' : 'sm:ml-auto'}
+          className="shrink-0"
         />
       )}
     </div>
@@ -131,99 +201,81 @@ export default function FilaDemandas({
     />
   )
 
-  if (paineis) {
+  {
     const lista = visualizacao === 'lista'
+    const totalPaginas = Math.max(1, Math.ceil(visiveis.length / POR_PAGINA))
+    const paginaAtual = Math.min(pagina, totalPaginas)
+    const daPagina = visiveis.slice((paginaAtual - 1) * POR_PAGINA, paginaAtual * POR_PAGINA)
     return (
-      <section aria-label={rotulo} className="@container/atendimento">
-        <div
-          className={cn(
-            'grid grid-cols-1 items-start gap-section',
-            !lista && '@6xl/atendimento:grid-cols-2',
-          )}
-        >
-          {/* Painel da fila: cabeçalho e filtros, resumo e cards. */}
-          <div
-            className={cn(
-              '@container/fila flex min-w-0 flex-col gap-section',
-              !lista && '@6xl/atendimento:h-[calc(100dvh-3.5rem)] @6xl/atendimento:min-h-[40rem]',
-            )}
-          >
-            <Card className="flex shrink-0 flex-col gap-gutter-md">
-              <h2 className="font-title text-title-lg text-light-on-surface">
-                {titulo} ({demandas.length})
-              </h2>
-              {filtros}
-            </Card>
-            <div className="shrink-0">{resumo}</div>
+      <div className="flex flex-col gap-section">
+        {/* Card único (título, filtros e lista) e resumo na coluna da direita. */}
+        <section aria-label={rotulo} className={GRADE_LATERAL}>
+          <Card as="div" padding="md" className="flex min-w-0 flex-col gap-gutter-lg">
+            <div className="flex items-center gap-3">
+              <IconBubble icon="assignment_ind" />
+              <h2 className="font-headline text-headline-sm text-light-on-surface">{titulo}</h2>
+            </div>
+            {filtros}
             {!visiveis.length ? (
-              <Card padding="none">{nenhuma}</Card>
+              nenhuma
             ) : lista ? (
               <ListaDemandas demandas={visiveis} />
             ) : (
-              <ul
-                aria-label={`Cards: ${rotulo}`}
-                className={cn(
-                  // Rolagem interna; o recuo evita cortar o destaque do card selecionado.
-                  '-m-1 grid grid-cols-1 content-start gap-gutter-md p-1',
-                  '@xl/fila:max-h-[36rem] @xl/fila:grid-cols-2 @xl/fila:overflow-y-auto @5xl/fila:grid-cols-3',
-                  '@6xl/atendimento:max-h-none @6xl/atendimento:min-h-0 @6xl/atendimento:flex-1',
-                )}
-              >
-                {visiveis.map((demanda) => (
-                  <CardDemandaCompacto
-                    key={demanda.id_demanda}
-                    demanda={demanda}
-                    selecionada={demanda.id_demanda === selecionada?.id_demanda}
-                    onSelecionar={() => setIdSelecionada(demanda.id_demanda)}
-                  />
-                ))}
-              </ul>
+              <>
+                <ul
+                  aria-label={`Cards: ${rotulo}`}
+                  className="grid grid-cols-1 items-stretch gap-[14px] sm:grid-cols-2 lg:grid-cols-3"
+                >
+                  {daPagina.map((demanda) => (
+                    <CardDemandaCompacto
+                      key={demanda.id_demanda}
+                      demanda={demanda}
+                      selecionada={demanda.id_demanda === selecionada?.id_demanda}
+                      onSelecionar={() => setIdSelecionada(demanda.id_demanda)}
+                    />
+                  ))}
+                </ul>
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-gutter-sm">
+                  <span className="font-label text-label-sm text-light-on-surface-variant">
+                    {rotuloContador} ·{' '}
+                    {visiveis.length === 1 ? '1 item' : `${visiveis.length} itens`}
+                  </span>
+                  {totalPaginas > 1 && (
+                    <nav aria-label="Paginação da fila" className="flex items-center gap-1.5">
+                      {Array.from({ length: totalPaginas }, (_, i) => i + 1).map((n) => (
+                        <button
+                          key={n}
+                          type="button"
+                          aria-label={`Página ${n}`}
+                          aria-current={n === paginaAtual ? 'page' : undefined}
+                          onClick={() => setPagina(n)}
+                          className={cn(
+                            'flex h-7 w-7 items-center justify-center rounded-full font-label text-label-sm tabular-nums',
+                            n === paginaAtual
+                              ? 'bg-light-on-surface text-light-surface-container-lowest'
+                              : 'border border-[#eae4ee] bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low',
+                          )}
+                        >
+                          {n}
+                        </button>
+                      ))}
+                    </nav>
+                  )}
+                </div>
+              </>
             )}
-          </div>
-          {!lista && <PainelEmAtendimento demanda={selecionada} />}
-        </div>
-      </section>
+          </Card>
+          <div className="flex min-w-0 flex-col [&>*]:flex-1">{resumo}</div>
+        </section>
+        {!lista &&
+          (painel === 'selecionada' ? (
+            selecionada && <PainelSelecionada demanda={selecionada} />
+          ) : (
+            <PainelEmAtendimento demanda={selecionada} />
+          ))}
+      </div>
     )
   }
-
-  return (
-    <>
-      <Card as="section" aria-label={titulo} className="flex flex-col gap-gutter-lg">
-        <CardHeader icon={icon} title={`${titulo} (${demandas.length})`} />
-        {filtros}
-
-        {!visiveis.length ? (
-          nenhuma
-        ) : visualizacao === 'lista' ? (
-          <ListaDemandas demandas={visiveis} />
-        ) : (
-          <ul
-            aria-label={`Cards: ${titulo}`}
-            className="grid grid-cols-1 gap-gutter-lg md:grid-cols-2 xl:grid-cols-3"
-          >
-            {visiveis.map((demanda) => (
-              <CardDemanda
-                key={demanda.id_demanda}
-                demanda={demanda}
-                mostrarAtendente={mostrarAtendente}
-                selecionada={demanda.id_demanda === selecionada?.id_demanda}
-                onSelecionar={() => setIdSelecionada(demanda.id_demanda)}
-              />
-            ))}
-          </ul>
-        )}
-      </Card>
-
-      <div className="grid grid-cols-1 items-start gap-section xl:grid-cols-12">
-        <div className="xl:col-span-8">
-          {selecionada && visualizacao === 'cards' ? (
-            <PainelSelecionada demanda={selecionada} />
-          ) : null}
-        </div>
-        <div className="xl:col-span-4">{resumo}</div>
-      </div>
-    </>
-  )
 }
 
 function ListaDemandas({ demandas }) {

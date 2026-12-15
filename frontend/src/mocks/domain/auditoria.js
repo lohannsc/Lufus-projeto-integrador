@@ -48,16 +48,20 @@ export const TIPOS_EVENTO = Object.freeze({
   USUARIO_REATIVADO: t('usuarios', 'Usuário reativado'),
   // 2. Perfis de Acesso
   PERFIS_ALTERADOS: t('perfis-acesso', 'Perfis de acesso alterados'),
-  PERMISSOES_ALTERADAS: t('perfis-acesso', 'Permissões do perfil alteradas', SEM_OPERACAO),
+  PERFIL_CADASTRADO: t('perfis-acesso', 'Perfil de acesso cadastrado'),
+  PERFIL_EDITADO: t('perfis-acesso', 'Perfil de acesso editado'),
+  PERFIL_INATIVADO: t('perfis-acesso', 'Perfil de acesso inativado'),
+  PERFIL_REATIVADO: t('perfis-acesso', 'Perfil de acesso reativado'),
+  PERMISSOES_ALTERADAS: t('perfis-acesso', 'Permissões do perfil alteradas'),
   // 3. Estrutura Organizacional
-  DEPARTAMENTO_CADASTRADO: t('estrutura-organizacional', 'Departamento cadastrado', SEM_OPERACAO),
-  DEPARTAMENTO_EDITADO: t('estrutura-organizacional', 'Departamento editado', SEM_OPERACAO),
-  DEPARTAMENTO_INATIVADO: t('estrutura-organizacional', 'Departamento inativado', SEM_OPERACAO),
-  DEPARTAMENTO_REATIVADO: t('estrutura-organizacional', 'Departamento reativado', SEM_OPERACAO),
-  EQUIPE_CADASTRADA: t('estrutura-organizacional', 'Equipe cadastrada', SEM_OPERACAO),
-  EQUIPE_EDITADA: t('estrutura-organizacional', 'Equipe editada', SEM_OPERACAO),
-  EQUIPE_INATIVADA: t('estrutura-organizacional', 'Equipe inativada', SEM_OPERACAO),
-  EQUIPE_REATIVADA: t('estrutura-organizacional', 'Equipe reativada', SEM_OPERACAO),
+  DEPARTAMENTO_CADASTRADO: t('estrutura-organizacional', 'Departamento cadastrado'),
+  DEPARTAMENTO_EDITADO: t('estrutura-organizacional', 'Departamento editado'),
+  DEPARTAMENTO_INATIVADO: t('estrutura-organizacional', 'Departamento inativado'),
+  DEPARTAMENTO_REATIVADO: t('estrutura-organizacional', 'Departamento reativado'),
+  EQUIPE_CADASTRADA: t('estrutura-organizacional', 'Equipe cadastrada'),
+  EQUIPE_EDITADA: t('estrutura-organizacional', 'Equipe editada'),
+  EQUIPE_INATIVADA: t('estrutura-organizacional', 'Equipe inativada'),
+  EQUIPE_REATIVADA: t('estrutura-organizacional', 'Equipe reativada'),
   // 4. Alocação
   ALOCACAO_ALTERADA: t('alocacao', 'Alocação alterada'),
   // 5. Tickets
@@ -94,7 +98,10 @@ export const TIPOS_EVENTO = Object.freeze({
   // 8. Catálogo e Parâmetros
   SERVICO_CATALOGO_CADASTRADO: t('catalogo-parametros', 'Serviço cadastrado no Catálogo'),
   LIMITE_DEMANDAS_ALTERADO: t('catalogo-parametros', 'Limite de Demandas da Equipe alterado'),
-  STATUS_DEMANDA_ALTERADO: t('catalogo-parametros', 'Status de Demanda alterado', SEM_OPERACAO),
+  STATUS_DEMANDA_CADASTRADO: t('catalogo-parametros', 'Status de Demanda cadastrado'),
+  STATUS_DEMANDA_INATIVADO: t('catalogo-parametros', 'Status de Demanda inativado'),
+  STATUS_DEMANDA_REATIVADO: t('catalogo-parametros', 'Status de Demanda reativado'),
+  STATUS_DEMANDA_ALTERADO: t('catalogo-parametros', 'Status de Demanda alterado'),
   CLASSIFICACAO_ALTERADA: t('catalogo-parametros', 'Classificação alterada', SEM_OPERACAO),
   GRUPO_SERVICOS_ALTERADO: t('catalogo-parametros', 'Grupo de Serviços alterado', SEM_OPERACAO),
   // 9. Configurações de SLA

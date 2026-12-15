@@ -1,22 +1,24 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import Button from '@/components/ui/Button'
 import Card, { CardHeader } from '@/components/ui/Card'
 import EmptyState from '@/components/ui/EmptyState'
 import { PATHS, caminhoDepartamentoAdmin, caminhoUsuarioAdmin } from '@/app/paths'
-import { useCatalogo, useEquipe, useUsuarios } from '@/services/queries'
+import { useCatalogo, useDepartamentos, useEquipe, useUsuarios } from '@/services/queries'
 import { AguardarConsultas } from '@/features/triagem/componentes'
 import { dataHora } from '@/features/triagem/regras'
-import { AcaoIndisponivel, Nota, Situacao } from '@/features/gerenciamento/componentes'
+import { Nota, Situacao } from '@/features/gerenciamento/componentes'
 import { nomes } from '@/features/gerenciamento/regras'
-import { CabecalhoDetalhe, ItemVinculo, SemFonteDeDados } from './componentes'
+import { CabecalhoDetalhe, HistoricoRegistro, ItemVinculo } from './componentes'
+import { EquipeModal, EquipeSituacao } from './EstruturaModais'
 import { papelNaEquipe } from './regras'
 
 /*
  * Administração — Detalhes da Equipe (administra_o_detalhes_da_equipe).
  * Membros e supervisores vigentes, dados estruturais (Departamento,
  * Subcategorias atendidas, limite) e situação (GET /equipes/:id).
- * As Equipes padrão Triagem e Validação são protegidas. O histórico de
- * alocação existe na base, mas não é exposto pela camada de dados.
+ * As Equipes padrão Triagem, Validação e Vencimento são protegidas. O
+ * histórico traz as alterações do cadastro registradas na Auditoria.
  */
 
 const idDaRota = (params) => Number(params.idEquipe)
@@ -54,7 +56,7 @@ export function EquipeCabecalho({ acoes }) {
               ),
             },
             { rotulo: 'Supervisor', valor: nomes(equipe.supervisores, 'nome_completo') },
-            { rotulo: 'Demandas ativas', mono: true, valor: equipe.demandas_ativas },
+            { rotulo: 'Demandas ativas', valor: equipe.demandas_ativas },
             {
               rotulo: 'Limite simultâneo',
               valor: equipe.limite_demandas_simultaneas ?? 'Não se aplica (equipe da Central)',
@@ -80,7 +82,7 @@ export function EquipeCabecalho({ acoes }) {
               {equipe.padrao && (
                 <span className="font-body text-body-sm text-light-on-surface-variant">
                   <strong className="font-semibold">Equipe protegida:</strong> equipe padrão da
-                  Central; não pode ser inativada ou removida.
+                  Central; não pode ser renomeada, inativada ou excluída.
                 </span>
               )}
             </span>
@@ -96,13 +98,30 @@ EquipeCabecalho.integraAcoes = true
 
 export function EquipeAcoes() {
   const equipe = useEquipe(idDaRota(useParams())).data
+  const departamentos = useDepartamentos().data
+  const [aberto, setAberto] = useState(null)
   if (!equipe || equipe.padrao) return null
+  const fechar = () => setAberto(null)
   return (
     <>
-      <AcaoIndisponivel icon="edit">Editar equipe</AcaoIndisponivel>
-      <AcaoIndisponivel icon="block">
+      <Button
+        variant="secondary"
+        icon="edit"
+        disabled={!departamentos}
+        onClick={() => setAberto('editar')}
+      >
+        Editar equipe
+      </Button>
+      <Button
+        variant={equipe.ativo ? 'secondary' : 'primary'}
+        onClick={() => setAberto('situacao')}
+      >
         {equipe.ativo ? 'Inativar equipe' : 'Reativar equipe'}
-      </AcaoIndisponivel>
+      </Button>
+      {aberto === 'editar' && (
+        <EquipeModal equipe={equipe} departamentos={departamentos} onClose={fechar} />
+      )}
+      {aberto === 'situacao' && <EquipeSituacao equipe={equipe} onClose={fechar} />}
     </>
   )
 }
@@ -167,11 +186,7 @@ function Conteudo({ equipe, usuarios }) {
       </div>
 
       <aside className="xl:col-span-4">
-        <SemFonteDeDados
-          icon="history"
-          titulo="Histórico de alocação e movimentação"
-          descricao="Os vínculos têm início e fim na base, mas a camada de dados ainda não expõe esse histórico."
-        />
+        <HistoricoRegistro tipo="Equipe" id={equipe.id_equipe} />
       </aside>
     </div>
   )

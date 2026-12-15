@@ -47,7 +47,8 @@ function MinhaFila({ user }) {
           return (
             <FilaDemandas
               titulo="Minhas demandas"
-              icon="assignment_ind"
+              painel="selecionada"
+              rotuloContador="Minhas demandas"
               demandas={ativas}
               vazio={{
                 titulo: 'Nenhuma demanda na sua fila',
@@ -78,7 +79,7 @@ function ResumoMinhaFila({ user, ativas, encerradas, equipes }) {
 
   return (
     <Card aria-label="Resumo da minha fila" className="flex flex-col gap-gutter-md">
-      <h2 className="flex items-center gap-2 font-title text-title-lg text-light-on-surface">
+      <h2 className="flex items-center gap-2 border-b border-[#eae4ee] pb-3 font-title text-title-lg text-light-on-surface">
         <Icon name="monitoring" className="text-light-primary" />
         Resumo da minha fila
       </h2>
@@ -123,7 +124,7 @@ function ResumoMinhaFila({ user, ativas, encerradas, equipes }) {
           <>
             <ProgressBar value={sla.percentual} label="Meu SLA" />
             <div className="flex items-baseline justify-between gap-2">
-              <span className="font-headline text-headline-md text-light-primary tabular-nums">
+              <span className="font-headline text-kpi-sm text-light-primary tabular-nums">
                 {sla.percentual}%
               </span>
               <span className="font-body text-body-sm text-light-on-surface-variant">

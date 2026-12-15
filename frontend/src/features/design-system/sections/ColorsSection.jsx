@@ -84,7 +84,7 @@ function Swatch({ token }) {
       />
       <div className="flex flex-col gap-0.5 px-2.5 py-2">
         <span className="font-label text-label-sm break-all text-light-on-surface">{token}</span>
-        <span className="font-mono text-mono-sm text-light-on-surface-variant uppercase">
+        <span className="font-label text-label-sm text-light-on-surface-variant uppercase">
           {value}
         </span>
       </div>

@@ -18,7 +18,7 @@ export default function ErroInesperadoPage() {
       icon="error"
       iconTone="error"
       heading="Não foi possível exibir esta página"
-      description="Ocorreu uma falha inesperada. Volte à página inicial e tente novamente."
+      description={['Ocorreu uma falha inesperada.', 'Volte à página inicial e tente novamente.']}
       action={
         <Button icon="home" onClick={() => window.location.assign(PATHS.visaoGeral)}>
           Ir para a página inicial

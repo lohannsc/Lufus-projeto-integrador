@@ -20,7 +20,7 @@ export default function RedefinirSenhaPage() {
         </GuidanceAside>
       }
     >
-      <h1 className="mb-6 text-center font-headline text-headline-md tracking-wide text-white">
+      <h1 className="mb-6 text-center font-headline text-headline-auth text-white">
         Cadastrar nova senha
       </h1>
       <DefinirSenhaForm submitLabel="Salvar nova senha" requirements={InlineRequirements} />

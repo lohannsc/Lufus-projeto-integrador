@@ -101,7 +101,7 @@ export function candidatosRedistribuicao(usuarios, equipe, demanda) {
 
 /**
  * Destino da transferência: Equipe técnica ativa de qualquer Departamento,
- * exceto as Equipes da Central de Atendimento e a própria Equipe (P5).
+ * exceto as Equipes da Central de Triagem e a própria Equipe (P5).
  */
 export function equipesDestinoTransferencia(equipes, departamentos, demanda) {
   const centrais = departamentos.filter((d) => d.padrao).map((d) => d.id_departamento)

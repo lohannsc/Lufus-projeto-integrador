@@ -94,6 +94,7 @@ describe('Triagem e Monitoramento', () => {
     abrirComo(U.fernanda, ticketPath(2494))
     await heading(/TK-2494/)
     fireEvent.click(await screen.findByRole('button', { name: 'Assumir Ticket TK-2494' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Detalhes' }))
     const historico = await screen.findByRole('region', { name: 'Histórico de responsáveis' })
     await waitFor(() => expect(within(historico).getAllByRole('listitem')).toHaveLength(2))
     const [atual, anterior] = within(historico).getAllByRole('listitem')
@@ -161,29 +162,30 @@ describe('Minha Fila de Tickets', () => {
   it('mostra os tickets do usuário em acompanhamento, sem encerrados ou cancelados', async () => {
     abrirComo(U.lucas, '/triagem/minha-fila')
     await heading('Minha Fila de Tickets')
-    const cards = await screen.findByRole('region', { name: 'Cards da minha fila de tickets' })
-    const artigos = within(cards).getAllByRole('article')
-    const nomes = artigos.map((a) => a.getAttribute('aria-label'))
+    // Proposta v2: a fila é uma tabela; cada linha leva o código do Ticket.
+    const cards = await screen.findByRole('region', { name: 'Minha fila de tickets' })
+    const linhas = within(cards).getAllByRole('row').slice(1)
+    const nomes = linhas.map((a) => a.getAttribute('aria-label'))
 
     expect(nomes).not.toContain('TK-2461') // encerrado
     expect(nomes).not.toContain('TK-2459') // cancelado
     expect(nomes).not.toContain('TK-2495') // sem responsável na Central
 
     // Todas as demandas finalizadas: pronto para a Triagem encerrar.
-    const pronto = within(cards).getByRole('article', { name: 'TK-2472' })
+    const pronto = within(cards).getByRole('row', { name: 'TK-2472' })
     expect(pronto.textContent).toContain('Pronto para encerrar')
     expect(pronto.textContent).toContain('Todas finalizadas')
     expect(within(pronto).getByRole('link', { name: 'Encerrar TK-2472' })).toBeTruthy()
     // Card do Ticket: idade do registro em dias.
     expect(pronto.textContent).toMatch(/Aberto (hoje|há [0-9]+ dias?)/)
 
-    const emAndamento = within(cards).getByRole('article', { name: 'TK-2483' })
+    const emAndamento = within(cards).getByRole('row', { name: 'TK-2483' })
     expect(emAndamento.textContent).toContain('Em andamento')
-    expect(within(cards).getByRole('article', { name: 'TK-2478' }).textContent).toContain(
+    expect(within(cards).getByRole('row', { name: 'TK-2478' }).textContent).toContain(
       'Em validação',
     )
 
-    const semDemandas = within(cards).getByRole('article', { name: 'TK-2494' })
+    const semDemandas = within(cards).getByRole('row', { name: 'TK-2494' })
     expect(semDemandas.textContent).toContain('Aguardando encaminhamento')
   })
 })
@@ -203,6 +205,8 @@ describe('Detalhes do Ticket', () => {
     expect(within(demandas).getAllByRole('listitem')).toHaveLength(2)
     expect(within(demandas).getByRole('link', { name: 'Validar demanda DM-7804' })).toBeTruthy()
 
+    // Responsáveis e regras ficam na aba "Detalhes" (proposta v2).
+    fireEvent.click(screen.getByRole('button', { name: 'Detalhes' }))
     const regras = screen.getByRole('region', { name: 'Regras deste ticket' })
     expect(regras.textContent).toContain('O cancelamento direto está bloqueado')
     // PA-1.5: sem encerramento nem cancelamento automáticos.
@@ -365,7 +369,7 @@ describe('Detalhes do Ticket', () => {
     const aviso = await screen.findByRole('dialog', { name: 'Última demanda não finalizada' })
     // PA-1.5 (14/12/2026): o Ticket não é mais cancelado automaticamente.
     expect(within(aviso).getByRole('alert').textContent).toBe(
-      'Esta é a última Demanda não finalizada deste Ticket. Ao cancelá-la, todas as Demandas estarão finalizadas e o Ticket ficará Em validação, pronto para o encerramento pela Central de Atendimento ou pelo Gerente. Deseja continuar?',
+      'Esta é a última Demanda não finalizada deste Ticket. Ao cancelá-la, todas as Demandas estarão finalizadas e o Ticket ficará Em validação, pronto para o encerramento pela Central de Triagem ou pelo Gerente. Deseja continuar?',
     )
     fireEvent.click(within(aviso).getByRole('button', { name: 'Continuar com o cancelamento' }))
     // Responsável em atendimento: Confirmar encaminhamento antes do cancelamento.
@@ -501,7 +505,7 @@ describe('Detalhes do Ticket', () => {
 describe('Nova demanda pelas filas (Triagem e Gerente em contingência)', () => {
   const FILAS = [
     ['/triagem/minha-fila', 'Minha Fila de Tickets'],
-    ['/demandas/equipe', 'Atendimento em equipe'],
+    ['/demandas/equipe', /^Oi, /], // Atendimento em equipe: cabeçalho com saudação
   ]
 
   it.each([
@@ -521,13 +525,10 @@ describe('Nova demanda pelas filas (Triagem e Gerente em contingência)', () => 
     ['Supervisor de Departamento', U.carlos],
     ['Atendente Técnico', U.camila],
   ])('%s não vê "Nova demanda"', async (_, usuario) => {
-    for (const [path, titulo] of FILAS) {
-      abrirComo(usuario, path)
-      await heading(titulo)
-      await waitFor(() => expect(screen.queryByText(/^Carregando/)).toBeNull())
-      expect(screen.queryByRole('button', { name: 'Nova demanda' })).toBeNull()
-      cleanup()
-    }
+    abrirComo(usuario, '/demandas/equipe')
+    await heading(/^Oi, /)
+    await waitFor(() => expect(screen.queryByText(/^Carregando/)).toBeNull())
+    expect(screen.queryByRole('button', { name: 'Nova demanda' })).toBeNull()
   })
 
   it('Gerente cria a demanda com pré-seleção obrigatória do ticket', async () => {
@@ -713,14 +714,8 @@ describe('Validação de Demandas', () => {
 })
 
 describe('Acesso à Triagem', () => {
-  it('Atendente Técnico consulta, sem operar e sem Minha Fila', async () => {
-    abrirComo(U.camila)
-    await heading('Triagem e Monitoramento')
-    await screen.findByRole('table')
-    expect(screen.queryByRole('link', { name: /Minha Fila de Tickets/ })).toBeNull()
-    expect(screen.queryByRole('link', { name: /^Analisar/ })).toBeNull()
-    fireEvent.click(screen.getByRole('link', { name: 'Consultar TK-2495' }))
-
+  it('Atendente Técnico abre o Ticket pela Consulta, sem operar', async () => {
+    abrirComo(U.camila, `/consulta/tickets/${idTicket(2495)}`)
     await heading('TK-2495 — Impressora do financeiro sem conexão')
     await screen.findByRole('region', { name: 'Demandas vinculadas ao ticket' })
     expect(screen.queryByRole('button', { name: 'Criar demanda' })).toBeNull()
@@ -839,7 +834,7 @@ describe('Gatilhos do Ticket na interface — Bloco 2 do Ciclo 5 (PA-3)', () => 
 
   it('Supervisor apenas consulta: sem encerrar, cancelar ou encaminhar', async () => {
     criarSemEncaminhar(2494, 'Necessidade em análise')
-    abrirComo(U.bruno, ticketPath(2494))
+    abrirComo(U.bruno, `/consulta/tickets/${idTicket(2494)}`)
     await heading('TK-2494 — Erro de permissão no módulo fiscal do ERP')
     const demandas = await screen.findByRole('region', { name: 'Demandas vinculadas ao ticket' })
     expect(await within(demandas).findByText(/Aguardando encaminhamento/)).toBeTruthy()

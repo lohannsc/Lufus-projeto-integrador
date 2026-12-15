@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
+import { FaixaMetadados } from '@/components/layout/CabecalhoDetalhes'
 import EmptyState from '@/components/ui/EmptyState'
 import Field from '@/components/ui/Field'
 import Icon from '@/components/ui/Icon'
@@ -152,7 +153,7 @@ function Conferencia({ demanda }) {
 
   return (
     <>
-      <div className="flex flex-col gap-1.5 border-b border-light-outline-variant pb-gutter-lg">
+      <div className="flex flex-col gap-1.5">
         <p className="font-mono text-mono-sm font-semibold text-light-primary">
           {demanda.codigo}{' '}
           <Link
@@ -166,13 +167,26 @@ function Conferencia({ demanda }) {
         <div>
           <StatusBadge type="demanda" value={demanda.status.nome} />
         </div>
-        <p className="font-body text-body-sm text-light-on-surface-variant">
-          {demanda.categoria.nome} › {demanda.subcategoria.nome} › {demanda.tipo_servico.nome}
-          {demanda.servico && ` › ${demanda.servico.nome}`} · Equipe: {demanda.equipe.nome}
-          {responsavel &&
-            (cancelamento ? ` · Responsável: ${responsavel}` : ` · Concluída por ${responsavel}`)}
-        </p>
       </div>
+
+      <FaixaMetadados
+        rotulo="Informações da demanda"
+        itens={[
+          { rotulo: 'Equipe', valor: demanda.equipe.nome },
+          responsavel && {
+            rotulo: cancelamento ? 'Responsável' : 'Concluída por',
+            valor: responsavel,
+          },
+          {
+            rotulo: 'Classificação',
+            valor: [demanda.categoria, demanda.subcategoria, demanda.tipo_servico, demanda.servico]
+              .filter(Boolean)
+              .map((item) => item.nome)
+              .join(' › '),
+            largo: true,
+          },
+        ]}
+      />
 
       {cancelamento && (
         <section
@@ -187,8 +201,11 @@ function Conferencia({ demanda }) {
           <p className="font-body text-body-md text-light-on-surface">
             {demanda.cancelamento_solicitado.justificativa}
           </p>
-          <p className="font-mono text-mono-sm text-light-on-surface-variant">
-            {responsavel} · {dataRelativa(demanda.cancelamento_solicitado.data)}
+          <p className="font-label text-label-md text-light-on-surface-variant">
+            {responsavel} ·{' '}
+            <span className="font-mono text-mono-sm">
+              {dataRelativa(demanda.cancelamento_solicitado.data)}
+            </span>
           </p>
         </section>
       )}
@@ -342,7 +359,6 @@ function DecisaoValidacao({ demanda }) {
       <div className="flex flex-wrap items-center justify-end gap-gutter-sm border-t border-light-outline-variant pt-gutter-lg">
         <Button
           variant="secondary"
-          size="sm"
           icon="undo"
           onClick={() => decidir('devolver')}
           loading={validar.isPending && validar.variables?.decisao === 'devolver'}
@@ -353,7 +369,6 @@ function DecisaoValidacao({ demanda }) {
           Devolver para revisão
         </Button>
         <Button
-          size="sm"
           onClick={() => decidir('aprovar')}
           loading={validar.isPending && validar.variables?.decisao === 'aprovar'}
           disabled={validar.isPending}

@@ -1,20 +1,25 @@
 import { Link } from 'react-router'
 import Button from '@/components/ui/Button'
-import StatCard from '@/components/ui/StatCard'
 import { PATHS } from '@/app/paths'
 import { useDemandas, useDepartamentos, useReferencias, useTickets } from '@/services/queries'
 import {
+  AcessoRapido,
   AguardarDados,
-  Atalho,
-  DashboardGrid,
-  Indicadores,
+  BlocoAcesso,
+  ColunaGestao,
+  Destaque,
+  GraficoDistribuicao,
+  GraficoSla,
+  Indicador,
+  ItemGestao,
+  LayoutV2,
   Painel,
-  PainelLateral,
   TabelaDistribuicao,
 } from './componentes'
 import {
   codigosFinalizadores,
   comStatus,
+  contarPor,
   distintos,
   emAtraso,
   estaAtiva,
@@ -57,73 +62,142 @@ function Conteudo({ tickets, demandas, departamentos, referencias }) {
   const ativas = demandas.filter(estaAtiva(finalizadoras))
   const atrasadas = emAtraso(ativas).length
   const sla = percentualNoPrazo(demandas)
-  // Departamentos que recebem Demandas (a Central de Atendimento só recebe Tickets).
+  // Departamentos que recebem Demandas (a Central de Triagem só recebe Tickets).
   const operacionais = departamentos.filter((d) => !d.padrao)
 
+  const naFila = comStatus(ticketsAbertos, 'na-fila').length
   return (
-    <DashboardGrid
-      topo={
-        <Indicadores label="Indicadores globais">
-          <StatCard
+    <LayoutV2
+      destaque={
+        <Destaque
+          titulo="Operação consolidada"
+          descricao="Tickets, demandas e SLA de todos os departamentos."
+          etiqueta="Gerente"
+          contador={`${plural(ativas.length, 'demanda ativa', 'demandas ativas')} · ${plural(atrasadas, 'vencida')}`}
+          label="Indicadores globais"
+        >
+          <Indicador
             label="Tickets abertos"
             value={ticketsAbertos.length}
-            helper={`${comStatus(ticketsAbertos, 'na-fila').length} na fila`}
-            helperVariant="pill"
-            helperTone="warning"
+            helper={`${naFila} na fila`}
+            tone="warning"
           />
-          <StatCard
+          <Indicador
             label="Demandas em andamento"
             value={ativas.length}
             helper={`Em ${plural(
               distintos(ativas, (d) => d.departamento?.id_departamento),
               'departamento',
             )}`}
-            helperTone="info"
+            tone="info"
           />
-          <StatCard
+          <Indicador
             label="Demandas vencidas"
             value={atrasadas}
             helper={atrasadas ? 'Requer priorização' : 'Nenhuma demanda vencida'}
-            helperVariant="pill"
-            helperTone={atrasadas ? 'error' : 'success'}
+            tone={atrasadas ? 'error' : 'success'}
           />
-          <StatCard
+          <Indicador
             label="SLA global"
             value={textoPercentual(sla)}
             helper={sla ? `${sla.noPrazo} de ${plural(sla.total, 'demanda')} no prazo` : undefined}
+            tone="limite"
           />
-        </Indicadores>
+        </Destaque>
       }
-      main={
+      acesso={
+        <AcessoRapido titulo="Acompanhamento & SLA" label="Acompanhamento e SLA">
+          <BlocoAcesso
+            to={PATHS.consultaTickets}
+            icon="inbox"
+            rotulo="Tickets na fila"
+            valor={naFila}
+            tone={naFila ? 'warning' : 'neutral'}
+          />
+          <BlocoAcesso
+            to={PATHS.consultaDepartamentos}
+            icon="warning"
+            rotulo="SLA vencido"
+            valor={atrasadas}
+            tone={atrasadas ? 'error' : 'neutral'}
+          />
+          <BlocoAcesso
+            to={PATHS.gerenciamentoRelatorios}
+            icon="assessment"
+            rotulo="Relatórios"
+            tone="turquoise"
+          />
+          <BlocoAcesso to={PATHS.gerenciamentoSla} icon="schedule" rotulo="Políticas de SLA" />
+        </AcessoRapido>
+      }
+      graficos={
         <>
-          <Painel
-            icon="domain"
-            title="Distribuição operacional por departamento"
-            subtitle="Demandas ativas, cumprimento de SLA e pendências por área."
-            action={
-              <Button as={Link} to={PATHS.gerenciamentoConsultaDepartamentos} variant="link">
-                Consultar departamentos
-              </Button>
-            }
-          >
-            <TabelaDistribuicao
-              grupo="Departamento"
-              linhas={resumoPorGrupo(operacionais, demandas, finalizadoras, 'departamento')}
-            />
-          </Painel>
+          <GraficoSla
+            titulo="Cumprimento de SLA por departamento"
+            descricao="Percentual de demandas no prazo em cada área."
+            linhas={resumoPorGrupo(operacionais, demandas, finalizadoras, 'departamento')}
+            vazio="Nenhuma demanda registrada nos departamentos."
+          />
+          <GraficoDistribuicao
+            titulo="Demandas ativas por departamento"
+            descricao="Onde está a carga em aberto."
+            itens={contarPor(ativas, (d) => d.departamento?.nome)}
+            vazio="Nenhuma demanda ativa."
+          />
         </>
       }
-      aside={
-        <>
-          <PainelLateral title="Atalhos rápidos" icon="bolt">
-            <nav aria-label="Atalhos de gerenciamento" className="flex flex-col gap-gutter-sm">
-              <Atalho to={PATHS.gerenciamentoRelatorios}>Relatórios Operacionais</Atalho>
-              <Atalho to={PATHS.gerenciamentoSla}>Configuração de SLA</Atalho>
-              <Atalho to={PATHS.gerenciamentoLimites}>Limite de Demandas Simultâneas</Atalho>
-            </nav>
-          </PainelLateral>
-        </>
+      gestao={
+        <ColunaGestao
+          titulo="Gestão"
+          apoio="Todos os departamentos"
+          label="Atalhos de gerenciamento"
+          rodape={plural(
+            operacionais.length,
+            'departamento operacional',
+            'departamentos operacionais',
+          )}
+        >
+          <ItemGestao
+            to={PATHS.gerenciamentoRelatorios}
+            icon="bar_chart"
+            titulo="Relatórios Operacionais"
+            detalhe="Indicadores consolidados"
+          />
+          <ItemGestao
+            to={PATHS.gerenciamentoSla}
+            icon="schedule"
+            titulo="Configuração de SLA"
+            detalhe="Prazos por prioridade"
+          />
+          <ItemGestao
+            to={PATHS.gerenciamentoLimites}
+            icon="tune"
+            titulo="Limite de Demandas Simultâneas"
+            detalhe="Capacidade por equipe"
+          />
+          <ItemGestao
+            to={PATHS.gerenciamentoAlocacoes}
+            icon="person_add"
+            titulo="Alocação de usuários"
+            detalhe="Funções e equipes"
+          />
+        </ColunaGestao>
       }
-    />
+    >
+      <Painel
+        title="Distribuição operacional por departamento"
+        subtitle="Demandas ativas, cumprimento de SLA e pendências por área."
+        action={
+          <Button as={Link} to={PATHS.consultaDepartamentos} variant="link">
+            Consultar departamentos
+          </Button>
+        }
+      >
+        <TabelaDistribuicao
+          grupo="Departamento"
+          linhas={resumoPorGrupo(operacionais, demandas, finalizadoras, 'departamento')}
+        />
+      </Painel>
+    </LayoutV2>
   )
 }

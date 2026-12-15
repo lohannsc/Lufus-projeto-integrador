@@ -32,5 +32,5 @@ export function Specimen({ title, note, className, children }) {
 
 /** Rótulo pequeno sob um exemplo. */
 export function Caption({ children }) {
-  return <span className="font-mono text-mono-sm text-light-on-surface-variant">{children}</span>
+  return <span className="font-label text-label-sm text-light-on-surface-variant">{children}</span>
 }

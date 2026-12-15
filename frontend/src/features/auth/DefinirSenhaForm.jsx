@@ -34,7 +34,11 @@ export default function DefinirSenhaForm({ submitLabel, requirements: Requiremen
         toggleLabel="Mostrar ou ocultar confirmação de senha"
       />
       <Requirements />
-      {error && <p role="alert" className="text-red-300">{error}</p>}
+      {error && (
+        <p role="alert" className="text-red-300">
+          {error}
+        </p>
+      )}
       <Button type="submit" variant="light" size="lg" className="mt-1 w-full">
         {submitLabel}
       </Button>

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import Button from '@/components/ui/Button'
-import Card from '@/components/ui/Card'
+import Card, { ZonaCabecalho, ZonaCorpo, ZonaRodape } from '@/components/ui/Card'
+import { CARD_TRES_ZONAS } from '@/components/ui/cardPadrao'
 import EmptyState from '@/components/ui/EmptyState'
 import Icon from '@/components/ui/Icon'
 import StatusBadge from '@/components/ui/StatusBadge'
@@ -15,7 +16,7 @@ import { CancelarDemandaModal, EncaminharAtendenteModal } from './ModaisDemandaC
 import { podeOperarTriagem } from './regras'
 
 /*
- * Fila Vencida da Central de Atendimento (revisão do Lote 1, 08/12/2026).
+ * Fila Vencida da Central de Triagem (revisão do Lote 1, 08/12/2026).
  *
  * A entrada é automática: o monitoramento do SLA move para cá a Demanda cujo
  * prazo expirou, com status Vencida, preservando o responsável anterior e o
@@ -80,8 +81,9 @@ function CardVencida({ demanda }) {
   }
 
   return (
-    <Card as="article" aria-label={demanda.codigo} className="flex flex-col gap-gutter-md">
-      <div className="flex items-start justify-between gap-gutter-sm">
+    <Card as="article" aria-label={demanda.codigo} className={CARD_TRES_ZONAS}>
+      {/* Zona 1: códigos à esquerda; prioridade e status à direita. */}
+      <ZonaCabecalho>
         <span className="font-mono text-mono-sm font-semibold text-light-primary">
           {demanda.codigo} ·{' '}
           <Link
@@ -95,28 +97,34 @@ function CardVencida({ demanda }) {
           <StatusBadge type="prioridade" value={demanda.prioridade.nome} />
           <StatusBadge type="demanda" value={demanda.status.nome} />
         </span>
-      </div>
-      <div className="flex-1">
-        <h2 className="font-title text-title-lg text-light-on-surface">{demanda.titulo}</h2>
-        <p className="mt-1 font-body text-body-sm text-light-on-surface-variant">
-          Equipe: {demanda.equipe.nome} · Responsável anterior:{' '}
-          {demanda.responsavel_anterior?.nome_completo ?? 'Não atribuído'}
+      </ZonaCabecalho>
+      {/* Zona 2: título, equipe, responsável anterior, idade e tempo fora do SLA. */}
+      <ZonaCorpo className="flex flex-col gap-gutter-sm">
+        <div>
+          <h2 className="font-title text-title-lg text-light-on-surface">{demanda.titulo}</h2>
+          <p className="mt-1 font-body text-body-sm text-light-on-surface-variant">
+            Equipe: {demanda.equipe.nome} · Responsável anterior:{' '}
+            {demanda.responsavel_anterior?.nome_completo ?? 'Não atribuído'}
+          </p>
+          <p className="font-body text-body-sm text-light-on-surface-variant">
+            {textoIdade('Criada', demanda.data_criacao)}
+          </p>
+        </div>
+        {/* Tempo fora do SLA: horas úteis desde o vencimento (cálculo de SLA existente). */}
+        <p className="inline-flex items-center gap-1 font-label text-label-md text-light-error">
+          <Icon name="schedule" size={16} />
+          Fora do SLA há{' '}
+          <span className="font-mono text-mono-sm tabular-nums">
+            {duracao(demanda.sla.minutos_restantes)}
+          </span>
         </p>
-        <p className="font-body text-body-sm text-light-on-surface-variant">
-          {textoIdade('Criada', demanda.data_criacao)}
-        </p>
-      </div>
-      {/* Tempo fora do SLA: horas úteis desde o vencimento (cálculo de SLA existente). */}
-      <p className="inline-flex items-center gap-1 font-mono text-mono-sm text-light-error">
-        <Icon name="schedule" size={16} />
-        Fora do SLA há {duracao(demanda.sla.minutos_restantes)}
-      </p>
+      </ZonaCorpo>
       {/*
-       * Mesmo padrão das ações dos Tickets Na fila (Triagem e Monitoramento):
-       * alinhadas à direita, tamanho sm, operações secundárias com ícone e a
-       * ação principal por último; rótulo acessível com o código.
+       * Zona 3 — mesmo padrão das ações dos Tickets Na fila (Triagem e
+       * Monitoramento): alinhadas à direita, tamanho sm, operações secundárias
+       * com ícone e a ação principal por último; rótulo acessível com o código.
        */}
-      <div className="flex flex-wrap items-center justify-end gap-gutter-sm border-t border-light-outline-variant pt-3">
+      <ZonaRodape alinhar="fim">
         {operador && (
           <>
             <Button
@@ -163,7 +171,7 @@ function CardVencida({ demanda }) {
         >
           Ver detalhes
         </Button>
-      </div>
+      </ZonaRodape>
       {aberto === 'encaminhar' && <EncaminharAtendenteModal demanda={demanda} onClose={fechar} />}
       {aberto === 'cancelar' && <CancelarDemandaModal demanda={demanda} onClose={fechar} />}
     </Card>

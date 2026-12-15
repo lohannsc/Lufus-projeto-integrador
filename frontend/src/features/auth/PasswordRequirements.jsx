@@ -21,7 +21,7 @@ export function CompactRequirements({ checks = {} }) {
     },
   ]
   return (
-    <ul className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-[12px]">
+    <ul className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-label-sm">
       {itens.map((item) => (
         <Requirement
           key={item.id}
@@ -80,7 +80,7 @@ export function InlineRequirements({ checks = {}, score = 0 }) {
   return (
     <div className="flex flex-col gap-1.5 px-1">
       <StrengthBar score={score} dark />
-      <ul className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+      <ul className="flex flex-wrap items-center justify-between gap-2 text-label-sm">
         {['tamanho', 'maiuscula', 'numero', 'simbolo'].map((id) => (
           <Requirement key={id} ok={checks[id]} dark compact>
             {ROTULOS_CURTOS[id]}

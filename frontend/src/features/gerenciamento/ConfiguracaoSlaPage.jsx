@@ -47,7 +47,13 @@ const prazosDo = (config) =>
     ]),
   )
 
-export default function ConfiguracaoSlaPage() {
+/**
+ * `secao`: 'sla' (prazos por Tipo de Serviço + Prioridade) ou 'calendario'
+ * (Calendário Operacional). As duas telas gravam a mesma configuração
+ * versionada (PUT /configuracoes/sla): cada uma edita a sua parte e envia a
+ * outra como está.
+ */
+export default function ConfiguracaoSlaPage({ secao = 'sla' }) {
   const sla = useConfiguracaoSla()
   const catalogo = useCatalogo()
   const referencias = useReferencias()
@@ -60,6 +66,7 @@ export default function ConfiguracaoSlaPage() {
       >
         {() => (
           <Configuracao
+            secao={secao}
             sla={sla.data}
             catalogo={catalogo.data}
             prioridades={[...referencias.data.prioridades].sort((a, b) => b.nivel - a.nivel)}
@@ -70,7 +77,7 @@ export default function ConfiguracaoSlaPage() {
   )
 }
 
-function Configuracao({ sla, catalogo, prioridades }) {
+function Configuracao({ secao, sla, catalogo, prioridades }) {
   const { user } = useSession()
   const toast = useToast()
   const gerente = ehGerente(user)
@@ -111,20 +118,24 @@ function Configuracao({ sla, catalogo, prioridades }) {
     <form
       noValidate
       onSubmit={salvar}
-      aria-label="Configuração de SLA"
+      aria-label={secao === 'calendario' ? 'Calendário Operacional' : 'Configuração de SLA'}
       className="grid grid-cols-1 items-start gap-section xl:grid-cols-12"
     >
-      <div className="xl:col-span-12">
-        <Prazos
-          catalogo={catalogo}
-          prioridades={prioridades}
-          prazos={prazos}
-          editavel={gerente}
-          onChange={(k, valor) => setPrazos((atual) => ({ ...atual, [k]: valor }))}
-        />
-      </div>
+      {secao === 'sla' && (
+        <div className="xl:col-span-12">
+          <Prazos
+            catalogo={catalogo}
+            prioridades={prioridades}
+            prazos={prazos}
+            editavel={gerente}
+            onChange={(k, valor) => setPrazos((atual) => ({ ...atual, [k]: valor }))}
+          />
+        </div>
+      )}
       <div className="flex flex-col gap-section xl:col-span-8">
-        <Calendario calendario={calendario} editavel={gerente} onChange={setCalendario} />
+        {secao === 'calendario' && (
+          <Calendario calendario={calendario} editavel={gerente} onChange={setCalendario} />
+        )}
 
         {gerente ? (
           <Card className="flex flex-col gap-gutter-lg">

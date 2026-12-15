@@ -1,48 +1,119 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
-import Card, { CardHeader } from '@/components/ui/Card'
+import Card from '@/components/ui/Card'
 import EmptyState from '@/components/ui/EmptyState'
 import Input from '@/components/ui/Input'
 import Select from '@/components/ui/Select'
+import StatCard from '@/components/ui/StatCard'
+import { Tab, TabList } from '@/components/ui/Tabs'
 import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/Table'
-import { rotuloStatus } from '@/components/ui/statusApresentacao'
 import { useAuditoria } from '@/services/queries'
 import { AguardarConsultas } from '@/features/triagem/componentes'
 import { dataHora } from '@/features/triagem/regras'
-import { PaginaAdministracao } from './componentes'
+import { Destaque } from '@/features/visao-geral/componentes'
+import { contem } from '@/features/gerenciamento/regras'
+import { CabecalhoLista, PaginaAdministracao } from './componentes'
+import EventoModal from './EventoModal'
+import { ABAS_AUDITORIA } from './regras'
 
 /*
- * Administração — Auditoria Geral (IS-13; PA-14.1 a PA-14.5).
+ * Administração — Auditoria e Registros (IS-13; PA-14.1 a PA-14.5; propostas
+ * Stitch "Logs de Auditoria" e "Auditoria e Registros").
  *
- * Visão global da origem canônica de eventos (a mesma que alimenta o
- * Histórico do Fluxo de Tickets e Demandas). Somente leitura: não há edição
- * nem exclusão. Filtros por período, usuário, tipo de evento e módulo; o
- * painel de detalhes mostra apenas os metadados aplicáveis ao evento.
- * Exclusiva do Administrador (área de Administração e API).
+ * Três abas na URL (?aba=): Registros de Acesso, Histórico de Alterações e
+ * Auditoria Operacional. As duas últimas leem a origem canônica de eventos (a
+ * mesma do Histórico do Fluxo), separada por módulo. Os acessos ainda não são
+ * registrados (PA-14.2): a aba diz isso, sem eventos fictícios.
+ * Tudo é somente leitura: não há edição nem exclusão.
  */
 
 const PAGINA = 50
 
 const FILTROS_VAZIOS = { inicio: '', fim: '', usuario: '', modulo: '', tipo: '' }
 
-/** Rótulos dos metadados da PA-14.4, na ordem de exibição. */
-const METADADOS = [
-  ['valoresAnteriores', 'Valores anteriores'],
-  ['valoresNovos', 'Valores novos'],
-  ['justificativa', 'Justificativa'],
-  ['origemOperacao', 'Origem da operação'],
-  ['registrosRelacionados', 'Registros relacionados'],
-  ['detalhes', 'Detalhes'],
-  ['efeitosDecorrentes', 'Efeitos decorrentes'],
-]
-
 const autorDe = (evento) => evento.usuario?.nome_completo ?? 'Sistema (automático)'
 
 export default function AuditoriaPage() {
+  const [params, setParams] = useSearchParams()
+  const aba =
+    ABAS_AUDITORIA.find((a) => a.valor === params.get('aba')) ??
+    ABAS_AUDITORIA.find((a) => a.valor === 'alteracoes')
+  return (
+    <PaginaAdministracao>
+      <div className="flex flex-wrap items-center justify-between gap-gutter-md">
+        <TabList label="Tipos de registro">
+          {ABAS_AUDITORIA.map((a) => (
+            <Tab
+              key={a.valor}
+              icon={a.icone}
+              active={a === aba}
+              onClick={() => setParams({ aba: a.valor }, { replace: true })}
+            >
+              {a.rotulo}
+            </Tab>
+          ))}
+        </TabList>
+        <Badge tone="neutral" icon="lock">
+          Registros imutáveis
+        </Badge>
+      </div>
+      {aba.valor === 'acessos' ? (
+        <RegistrosDeAcesso />
+      ) : (
+        // A chave limpa filtros e paginação ao trocar de aba.
+        <Eventos key={aba.valor} aba={aba} />
+      )}
+    </PaginaAdministracao>
+  )
+}
+
+/** Acessos: sem fonte de dados até existir autenticação real (PA-14.2). */
+function RegistrosDeAcesso() {
+  const auditoria = useAuditoria()
+  return (
+    <Card as="section" aria-label="Registros de Acesso" padding="none" className="overflow-hidden">
+      <CabecalhoLista
+        titulo="Registros de Acesso"
+        apoio="Entradas, saídas e tentativas de login."
+      />
+      <EmptyState
+        icon="login"
+        title="Acessos ainda não registrados"
+        description="O Lufus passará a registrar os acessos quando a autenticação real estiver ativa. Até lá, nenhum dado é exibido aqui."
+      />
+      <AguardarConsultas
+        queries={[auditoria]}
+        titulo="Não foi possível carregar os tipos de registro"
+        carregando="Carregando os tipos de registro"
+      >
+        {() => (
+          <div className="flex flex-col gap-gutter-sm border-t border-light-outline-variant p-gutter-xl">
+            <h3 className="font-label text-label-md font-semibold text-light-on-surface">
+              Registros previstos
+            </h3>
+            <ul aria-label="Registros previstos" className="flex flex-wrap gap-2">
+              {auditoria.data.tipos
+                .filter((t) => t.modulo == null)
+                .map((t) => (
+                  <li key={t.codigo}>
+                    <Badge tone="outline">{t.nome}</Badge>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        )}
+      </AguardarConsultas>
+    </Card>
+  )
+}
+
+function Eventos({ aba }) {
   const [filtros, setFiltros] = useState(FILTROS_VAZIOS)
-  const [selecionado, setSelecionado] = useState(null)
+  const [busca, setBusca] = useState('')
   const [limite, setLimite] = useState(PAGINA)
+  const [aberto, setAberto] = useState(null)
   const auditoria = useAuditoria(filtros)
 
   const alterar = (campo) => (event) => {
@@ -54,20 +125,66 @@ export default function AuditoriaPage() {
       ...(campo === 'modulo' ? { tipo: '' } : {}),
     }))
     setLimite(PAGINA)
-    setSelecionado(null)
+  }
+  const limpar = () => {
+    setFiltros(FILTROS_VAZIOS)
+    setBusca('')
+    setLimite(PAGINA)
   }
 
   // Catálogo dos filtros: o último carregado (mantido durante a nova consulta).
   const catalogo = auditoria.data
+  const modulos = catalogo?.modulos.filter((m) => aba.modulos.includes(m.codigo)) ?? []
+  const tipos = catalogo?.tipos.filter((t) => aba.modulos.includes(t.modulo) && !t.previsto) ?? []
+  const eventos = (catalogo?.eventos ?? [])
+    .filter((e) => aba.modulos.includes(e.modulo.codigo))
+    .filter((e) => contem(busca, e.descricao, e.entidade?.rotulo, e.tipo.nome, autorDe(e)))
+  const automaticos = eventos.filter((e) => e.usuario == null).length
 
   return (
-    <PaginaAdministracao>
-      <Card as="section" aria-label="Auditoria Geral" padding="none" className="flex flex-col">
+    <>
+      {catalogo && (
+        <Destaque titulo={aba.rotulo} descricao={aba.descricao} label="Indicadores da auditoria">
+          <StatCard label="Eventos encontrados" value={eventos.length} />
+          <StatCard label="Feitos por usuários" value={eventos.length - automaticos} />
+          <StatCard label="Automáticos" value={automaticos} helper="Registrados pelo sistema" />
+          <StatCard
+            label="Usuários envolvidos"
+            value={new Set(eventos.filter((e) => e.usuario).map((e) => e.usuario.id_usuario)).size}
+          />
+        </Destaque>
+      )}
+      <Card
+        as="section"
+        aria-label="Eventos de auditoria"
+        padding="none"
+        className="overflow-hidden"
+      >
+        <CabecalhoLista
+          titulo="Eventos"
+          apoio={
+            eventos.length === 1 ? '1 evento encontrado' : `${eventos.length} eventos encontrados`
+          }
+          acao={
+            <Button variant="link" size="sm" onClick={limpar}>
+              Limpar filtros
+            </Button>
+          }
+        />
         <div
           role="search"
           aria-label="Filtros da auditoria"
-          className="grid grid-cols-1 gap-gutter-sm p-gutter-xl sm:grid-cols-2 xl:grid-cols-5"
+          className="grid grid-cols-1 gap-gutter-sm p-gutter-xl sm:grid-cols-2 xl:grid-cols-6"
         >
+          <Input
+            size="sm"
+            type="search"
+            icon="search"
+            aria-label="Buscar registros"
+            placeholder="Buscar registro..."
+            value={busca}
+            onChange={(event) => setBusca(event.target.value)}
+          />
           <Input
             size="sm"
             type="date"
@@ -98,234 +215,109 @@ export default function AuditoriaPage() {
           </Select>
           <Select size="sm" aria-label="Módulo" value={filtros.modulo} onChange={alterar('modulo')}>
             <option value="">Todos os módulos</option>
-            {catalogo?.modulos.map((m) => (
+            {modulos.map((m) => (
               <option key={m.codigo} value={m.codigo}>
                 {m.nome}
               </option>
             ))}
           </Select>
-          <SeletorTipo catalogo={catalogo} filtros={filtros} onChange={alterar('tipo')} />
-        </div>
-        <div className="flex justify-end px-gutter-xl pb-gutter-md">
-          <Button
-            variant="link"
+          <Select
             size="sm"
-            onClick={() => {
-              setFiltros(FILTROS_VAZIOS)
-              setSelecionado(null)
-              setLimite(PAGINA)
-            }}
+            aria-label="Tipo de evento"
+            value={filtros.tipo}
+            onChange={alterar('tipo')}
           >
-            Limpar filtros
-          </Button>
+            <option value="">Todos os eventos</option>
+            {modulos
+              .filter((m) => !filtros.modulo || m.codigo === filtros.modulo)
+              .map((m) => (
+                <optgroup key={m.codigo} label={m.nome}>
+                  {tipos
+                    .filter((t) => t.modulo === m.codigo)
+                    .map((t) => (
+                      <option key={t.codigo} value={t.codigo}>
+                        {t.nome}
+                      </option>
+                    ))}
+                </optgroup>
+              ))}
+          </Select>
         </div>
-      </Card>
-
-      <AguardarConsultas
-        queries={[auditoria]}
-        titulo="Não foi possível carregar a auditoria"
-        carregando="Carregando os eventos de auditoria"
-      >
-        {() => (
-          <div className="grid grid-cols-1 items-start gap-gutter-xl xl:grid-cols-12">
+        <AguardarConsultas
+          queries={[auditoria]}
+          titulo="Não foi possível carregar a auditoria"
+          carregando="Carregando os eventos de auditoria"
+        >
+          {() => (
             <ListaEventos
-              eventos={auditoria.data.eventos}
+              eventos={eventos}
               limite={limite}
               onMais={() => setLimite((l) => l + PAGINA)}
-              selecionado={selecionado}
-              onSelecionar={setSelecionado}
+              onAbrir={setAberto}
             />
-            <DetalhesEvento
-              evento={auditoria.data.eventos.find((e) => e.id_evento === selecionado) ?? null}
-            />
-          </div>
-        )}
-      </AguardarConsultas>
-    </PaginaAdministracao>
+          )}
+        </AguardarConsultas>
+      </Card>
+      {aberto && <EventoModal evento={aberto} onClose={() => setAberto(null)} />}
+    </>
   )
 }
 
-/** Tipos agrupados por módulo; tipos apenas previstos aparecem desabilitados. */
-function SeletorTipo({ catalogo, filtros, onChange }) {
-  const modulos = (catalogo?.modulos ?? []).filter(
-    (m) => !filtros.modulo || m.codigo === filtros.modulo,
-  )
-  const tipos = catalogo?.tipos ?? []
-  const previstosSemModulo = filtros.modulo ? [] : tipos.filter((t) => t.modulo == null)
-  const opcao = (t) => (
-    <option key={t.codigo} value={t.codigo} disabled={t.previsto} title={t.motivo ?? undefined}>
-      {t.previsto ? `${t.nome} (previsto)` : t.nome}
-    </option>
-  )
-  return (
-    <Select size="sm" aria-label="Tipo de evento" value={filtros.tipo} onChange={onChange}>
-      <option value="">Todos os eventos</option>
-      {modulos.map((m) => (
-        <optgroup key={m.codigo} label={m.nome}>
-          {tipos.filter((t) => t.modulo === m.codigo).map(opcao)}
-        </optgroup>
-      ))}
-      {previstosSemModulo.length > 0 && (
-        <optgroup label="Sessão (previsto)">{previstosSemModulo.map(opcao)}</optgroup>
-      )}
-    </Select>
-  )
-}
-
-function ListaEventos({ eventos, limite, onMais, selecionado, onSelecionar }) {
+function ListaEventos({ eventos, limite, onMais, onAbrir }) {
+  if (eventos.length === 0) {
+    return (
+      <EmptyState
+        icon="manage_search"
+        title="Nenhum evento encontrado"
+        description="Nenhum evento corresponde aos filtros informados."
+      />
+    )
+  }
   const visiveis = eventos.slice(0, limite)
   return (
-    <Card
-      as="section"
-      aria-label="Eventos de auditoria"
-      padding="none"
-      className="flex flex-col xl:col-span-8"
-    >
-      <div className="p-gutter-xl pb-gutter-md">
-        <CardHeader
-          icon="history"
-          title="Eventos"
-          subtitle={
-            eventos.length === 1 ? '1 evento encontrado' : `${eventos.length} eventos encontrados`
-          }
-        />
-      </div>
-      {eventos.length === 0 ? (
-        <EmptyState
-          icon="manage_search"
-          title="Nenhum evento encontrado"
-          description="Nenhum evento auditável corresponde aos filtros informados."
-        />
-      ) : (
-        <>
-          <Table>
-            <THead>
-              <tr>
-                <TH>Data e hora</TH>
-                <TH>Usuário</TH>
-                <TH>Módulo</TH>
-                <TH>Evento</TH>
-                <TH>Registro afetado</TH>
-                <TH align="right" acoes>
-                  Detalhes
-                </TH>
-              </tr>
-            </THead>
-            <TBody>
-              {visiveis.map((e) => (
-                <TR key={e.id_evento} selected={e.id_evento === selecionado}>
-                  <TD variant="mono">{dataHora(e.data_hora)}</TD>
-                  <TD>{autorDe(e)}</TD>
-                  <TD>{e.modulo.nome}</TD>
-                  <TD>{e.tipo.nome}</TD>
-                  <TD>{e.entidade?.rotulo ?? '—'}</TD>
-                  <TD align="right">
-                    <Button
-                      variant="link"
-                      size="sm"
-                      aria-label={`Ver detalhes do evento ${e.id_evento}`}
-                      aria-pressed={e.id_evento === selecionado}
-                      onClick={() => onSelecionar(e.id_evento)}
-                    >
-                      Ver detalhes
-                    </Button>
-                  </TD>
-                </TR>
-              ))}
-            </TBody>
-          </Table>
-          {eventos.length > visiveis.length && (
-            <div className="flex justify-center p-gutter-md">
-              <Button variant="secondary" size="sm" onClick={onMais}>
-                Mostrar mais ({eventos.length - visiveis.length} restantes)
-              </Button>
-            </div>
-          )}
-        </>
-      )}
-      <p className="px-gutter-xl pb-gutter-xl font-body text-body-sm text-light-on-surface-variant">
-        Registros imutáveis: não podem ser editados nem excluídos. Acessos e navegação não são
-        registrados enquanto não houver autenticação real (PA-14.2).
-      </p>
-    </Card>
-  )
-}
-
-/** Valores anteriores/novos: pares rótulo → valor; status com o rótulo oficial. */
-function Valores({ valores, modulo }) {
-  return (
-    <dl className="flex flex-col gap-1">
-      {Object.entries(valores).map(([rotulo, valor]) => (
-        <div key={rotulo} className="flex flex-wrap gap-x-2">
-          <dt className="font-semibold">{rotulo}:</dt>
-          <dd>
-            {rotulo === 'Status' && modulo === 'demandas' ? rotuloStatus('demanda', valor) : valor}
-          </dd>
+    <>
+      <Table>
+        <THead>
+          <tr>
+            <TH>Data e hora</TH>
+            <TH>Responsável</TH>
+            <TH>Módulo</TH>
+            <TH>Evento</TH>
+            <TH>Registro afetado</TH>
+            <TH align="right" acoes>
+              Detalhes
+            </TH>
+          </tr>
+        </THead>
+        <TBody>
+          {visiveis.map((e) => (
+            <TR key={e.id_evento}>
+              <TD variant="mono">{dataHora(e.data_hora)}</TD>
+              <TD>{autorDe(e)}</TD>
+              <TD>{e.modulo.nome}</TD>
+              <TD>{e.tipo.nome}</TD>
+              <TD>{e.entidade?.rotulo ?? '—'}</TD>
+              <TD align="right">
+                <Button
+                  variant="link"
+                  size="sm"
+                  aria-label={`Ver detalhes do evento ${e.id_evento}`}
+                  onClick={() => onAbrir(e)}
+                >
+                  Ver detalhes
+                </Button>
+              </TD>
+            </TR>
+          ))}
+        </TBody>
+      </Table>
+      {eventos.length > visiveis.length && (
+        <div className="flex justify-center p-gutter-md">
+          <Button variant="secondary" onClick={onMais}>
+            Mostrar mais ({eventos.length - visiveis.length} restantes)
+          </Button>
         </div>
-      ))}
-    </dl>
-  )
-}
-
-function DetalhesEvento({ evento }) {
-  return (
-    <Card
-      as="section"
-      aria-label="Detalhes do evento"
-      className="flex flex-col gap-gutter-md xl:col-span-4"
-    >
-      <CardHeader icon="info" title="Detalhes do evento" />
-      {!evento ? (
-        <p className="font-body text-body-md text-light-on-surface-variant">
-          Selecione um evento para ver os detalhes.
-        </p>
-      ) : (
-        <>
-          <div className="flex flex-col gap-1.5">
-            <span className="flex flex-wrap items-center gap-2">
-              <Badge tone="outline">{evento.modulo.nome}</Badge>
-              <strong className="font-body text-body-md">{evento.tipo.nome}</strong>
-            </span>
-            <p className="font-body text-body-md">{evento.descricao}</p>
-          </div>
-          <dl className="grid grid-cols-1 gap-gutter-sm font-body text-body-sm">
-            <Item rotulo="Data e hora">{dataHora(evento.data_hora)}</Item>
-            <Item rotulo="Usuário">{autorDe(evento)}</Item>
-            {evento.entidade?.rotulo && (
-              <Item rotulo="Registro afetado">{evento.entidade.rotulo}</Item>
-            )}
-            {METADADOS.filter(([chave]) => evento.metadados[chave] != null).map(
-              ([chave, rotulo]) => {
-                const valor = evento.metadados[chave]
-                return (
-                  <Item key={chave} rotulo={rotulo}>
-                    {chave.startsWith('valores') ? (
-                      <Valores valores={valor} modulo={evento.modulo.codigo} />
-                    ) : Array.isArray(valor) ? (
-                      <ul className="list-disc pl-5">
-                        {valor.map((v) => (
-                          <li key={v}>{v}</li>
-                        ))}
-                      </ul>
-                    ) : (
-                      valor
-                    )}
-                  </Item>
-                )
-              },
-            )}
-          </dl>
-        </>
       )}
-    </Card>
-  )
-}
-
-function Item({ rotulo, children }) {
-  return (
-    <div className="flex flex-col gap-0.5">
-      <dt className="text-light-on-surface-variant">{rotulo}</dt>
-      <dd>{children}</dd>
-    </div>
+    </>
   )
 }

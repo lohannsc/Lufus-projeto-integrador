@@ -204,7 +204,7 @@ function ConteudoProdutividade({ resumo }) {
                 {resumo.porProfissional.map((p) => (
                   <TR key={p.profissional?.id_usuario ?? 'nao-identificado'}>
                     <TD className="text-body-md">{nomeProfissional(p.profissional)}</TD>
-                    <TD variant="mono">{p.quantidade}</TD>
+                    <TD variant="numero">{p.quantidade}</TD>
                     <TD>
                       <ListaFrequencia servicos={p.servicos} comGrupo />
                     </TD>
@@ -228,7 +228,7 @@ function ConteudoProdutividade({ resumo }) {
                 {resumo.porGrupo.map((g) => (
                   <TR key={g.grupo?.id_grupo_servico ?? 'pendente'}>
                     <TD className="text-body-md">{nomeDoGrupo(g.grupo)}</TD>
-                    <TD variant="mono">{g.quantidade}</TD>
+                    <TD variant="numero">{g.quantidade}</TD>
                     <TD>
                       <div className="flex min-w-32 items-center gap-2">
                         <ProgressBar
@@ -236,7 +236,7 @@ function ConteudoProdutividade({ resumo }) {
                           size="sm"
                           label={`Distribuição de ${nomeDoGrupo(g.grupo)}`}
                         />
-                        <span className="font-mono text-mono-sm">
+                        <span className="font-label text-label-md">
                           {formatarPercentual(g.percentual)}
                         </span>
                       </div>
@@ -264,7 +264,7 @@ function ConteudoProdutividade({ resumo }) {
                   <TR key={s.servico.id_servico_catalogo}>
                     <TD className="text-body-md">{nomeDoServico(s.servico)}</TD>
                     <TD>{nomeDoGrupo(s.grupo)}</TD>
-                    <TD variant="mono">{s.quantidade}</TD>
+                    <TD variant="numero">{s.quantidade}</TD>
                   </TR>
                 ))}
               </TBody>
@@ -296,7 +296,7 @@ function ListaFrequencia({ servicos, comGrupo = false }) {
           {comGrupo && (
             <span className="text-light-on-surface-variant"> · {nomeDoGrupo(s.grupo)}</span>
           )}
-          <span className="font-mono text-mono-sm text-light-on-surface-variant">
+          <span className="font-label text-label-md text-light-on-surface-variant">
             {' '}
             × {s.quantidade}
           </span>

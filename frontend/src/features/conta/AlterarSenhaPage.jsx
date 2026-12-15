@@ -15,7 +15,7 @@ import { retornoAlterarSenha } from './retornoAlterarSenha'
 const POLITICA = [
   'Mínimo de 8 caracteres e máximo de 128.',
   'Recomendação: combine letras, números e símbolos.',
-  'Após a alteração, todas as sessões são revogadas.'
+  'Após a alteração, todas as sessões são revogadas.',
 ]
 
 const CAMPOS = [
@@ -55,13 +55,23 @@ export default function AlterarSenhaPage() {
   const [busy, setBusy] = useState(false)
   async function submit(event) {
     event.preventDefault()
-    const { senha_atual, nova_senha, confirmacao } = Object.fromEntries(new FormData(event.currentTarget))
+    const { senha_atual, nova_senha, confirmacao } = Object.fromEntries(
+      new FormData(event.currentTarget),
+    )
     if (!real) return setError('Alteração de senha disponível apenas em sessão real.')
-    if (!senha_atual || nova_senha.length < 8 || nova_senha !== confirmacao) return setError('Confira a senha atual, mínimo de 8 caracteres e confirmação.')
-    setBusy(true); setError('')
-    try { await auth.changePassword(token, { senha_atual, nova_senha }); await signOut(); navigate(PATHS.login, { replace: true, state: { passwordChanged: true } }) }
-    catch (e) { setError(e.message) }
-    finally { setBusy(false) }
+    if (!senha_atual || nova_senha.length < 8 || nova_senha !== confirmacao)
+      return setError('Confira a senha atual, mínimo de 8 caracteres e confirmação.')
+    setBusy(true)
+    setError('')
+    try {
+      await auth.changePassword(token, { senha_atual, nova_senha })
+      await signOut()
+      navigate(PATHS.login, { replace: true, state: { passwordChanged: true } })
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
@@ -97,12 +107,16 @@ export default function AlterarSenhaPage() {
             </Field>
           ))}
           <RequirementsList />
-          {error && <p role="alert" className="text-light-error">{error}</p>}
+          {error && (
+            <p role="alert" className="text-light-error">
+              {error}
+            </p>
+          )}
           <div className="grid grid-cols-2 gap-gutter-md pt-2">
-            <Button as={Link} to={retorno.to} variant="secondary" className="py-2.5">
+            <Button as={Link} to={retorno.to} variant="secondary">
               Cancelar
             </Button>
-            <Button loading={busy} type="submit" className="py-2.5">
+            <Button loading={busy} type="submit">
               Aplicar alterações
             </Button>
           </div>

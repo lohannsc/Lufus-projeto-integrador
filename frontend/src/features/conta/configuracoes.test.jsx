@@ -186,12 +186,14 @@ describe('acessibilidade: efeito real e persistência', () => {
   it('a escala tipográfica central usa a preferência, sem alterar o tamanho padrão', () => {
     const tema = readFileSync('src/styles/theme.css', 'utf8')
     const tamanhos = tema.match(/--type-[a-z0-9]+-size: [^;]+;/g)
-    expect(tamanhos).toHaveLength(11)
+    expect(tamanhos).toHaveLength(12)
     for (const t of tamanhos) expect(t).toMatch(/: calc\([0-9.]+px \* var\(--escala-texto\)\);$/)
     // Tokens compostos da Fase 1 (nomes com hífen interno, fora da expressão acima).
     const compostos = [
       '--type-kpi-secondary-size',
       '--type-h1-compact-size',
+      '--type-h1-auth-size',
+      '--type-input-auth-size',
       '--type-h2-sub-size',
       '--type-body-secondary-size',
     ]
@@ -211,12 +213,7 @@ describe('página inicial', () => {
     entrarComo(U.camila)
     renderApp('/conta/configuracoes')
     await heading('Configurações')
-    expect(opcoes('Página inicial')).toEqual([
-      'Visão Geral',
-      'Triagem',
-      'Demandas',
-      'Gerenciamento',
-    ])
+    expect(opcoes('Página inicial')).toEqual(['Visão Geral', 'Atendimento', 'Consulta'])
 
     novaEntrada(U.beatriz)
     renderApp('/conta/configuracoes')
@@ -238,7 +235,7 @@ describe('página inicial', () => {
 
     // Dentro da mesma entrada, Visão Geral continua acessível pelo menu.
     fireEvent.click(screen.getByRole('link', { name: 'Visão Geral' }))
-    expect(await heading('Visão Geral — Atendente Técnico')).toBeTruthy()
+    expect(await heading('Oi, Camila Duarte')).toBeTruthy()
 
     // Entrada por link direto: a página pedida é mantida.
     novaEntrada(U.camila)
@@ -254,7 +251,7 @@ describe('página inicial', () => {
     )
     entrarComo(U.beatriz)
     const router = renderApp('/')
-    expect(await heading('Visão Geral')).toBeTruthy()
+    expect(await heading('Oi, Beatriz Costa')).toBeTruthy()
     expect(router.state.location.pathname).toBe('/')
   })
 })
@@ -369,10 +366,11 @@ describe('página inicial e o fluxo de login', () => {
     entrarComo(U.camila)
     const router = renderApp({
       pathname: '/login',
-      state: { from: { pathname: '/gerenciamento/consulta/equipes' } },
+      state: { from: { pathname: '/consulta', search: '?aba=equipes' } },
     })
-    expect(await heading('Gerenciamento — Consulta de Equipes')).toBeTruthy()
-    expect(router.state.location.pathname).toBe('/gerenciamento/consulta/equipes')
+    expect(await heading('Consulta')).toBeTruthy()
+    expect(router.state.location.pathname).toBe('/consulta')
+    expect(router.state.location.search).toBe('?aba=equipes')
   })
 
   it('login sem destino: vai à raiz e abre a página inicial preferida, sem ciclos', async () => {
@@ -383,7 +381,7 @@ describe('página inicial e o fluxo de login', () => {
     expect(router.state.location.pathname).toBe('/demandas')
     // Sem novos redirecionamentos: a raiz volta a abrir a Visão Geral.
     await router.navigate('/')
-    expect(await heading('Visão Geral — Atendente Técnico')).toBeTruthy()
+    expect(await heading('Oi, Camila Duarte')).toBeTruthy()
     expect(router.state.location.pathname).toBe('/')
   })
 

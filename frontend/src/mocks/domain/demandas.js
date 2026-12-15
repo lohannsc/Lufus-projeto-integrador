@@ -69,7 +69,7 @@ function exigirEncaminhada(demanda) {
   if (aguardaEncaminhamento(demanda)) {
     throw conflict(
       'DEMANDA_NAO_ENCAMINHADA',
-      'A Demanda ainda não foi encaminhada à Equipe pela Central de Atendimento.',
+      'A Demanda ainda não foi encaminhada à Equipe pela Central de Triagem.',
     )
   }
 }
@@ -245,7 +245,7 @@ export function solicitarCancelamento({ db, usuario, agora }, idDemanda, { justi
 export function validarDemanda({ db, usuario, agora }, idDemanda, { decisao, parecer }) {
   const demanda = requireDemanda(db, idDemanda)
   if (funcaoDo(db, usuario) !== 'triagem') {
-    throw forbidden('A validação de Demandas é feita pela Central de Atendimento.')
+    throw forbidden('A validação de Demandas é feita pela Central de Triagem.')
   }
   if (codigoStatusDemanda(db, demanda) !== 'aguardando-validacao') {
     throw conflict('STATUS_INVALIDO', 'A Demanda não está aguardando validação.')
@@ -323,7 +323,7 @@ const COM_A_EQUIPE = [...DISPONIVEIS, ...EM_TRATAMENTO]
 
 function exigirCentral(db, usuario) {
   if (funcaoDo(db, usuario) !== 'triagem') {
-    throw forbidden('Operação exclusiva da Central de Atendimento.')
+    throw forbidden('Operação exclusiva da Central de Triagem.')
   }
 }
 
@@ -452,7 +452,7 @@ export function cancelarDemandaPelaCentral(
     id_demanda: demanda.id_demanda,
     idUsuario: usuario.id_usuario,
     evento: 'CANCELAMENTO_CENTRAL',
-    descricao: `Cancelada pela Central de Atendimento: ${texto}`,
+    descricao: `Cancelada pela Central de Triagem: ${texto}`,
     agora,
     status,
     justificativa: texto,
@@ -576,7 +576,7 @@ export function enviarDemandaParaFila(
  * Transferência pelo Atendente Técnico responsável (Documento Mestre §8.4;
  * PA-4, P5, P6, P7, Q3 e Q4): Demanda Em atendimento ou Em revisão, para
  * qualquer Equipe técnica ativa, inclusive de outro Departamento, exceto as
- * Equipes da Central de Atendimento e a própria Equipe. Sem aprovação do
+ * Equipes da Central de Triagem e a própria Equipe. Sem aprovação do
  * Supervisor, sem indicar atendente e sem validação de capacidade. A Demanda
  * vai para a fila da Equipe de destino como Pendente em atendimento; Equipe e
  * Departamento passam a ser os do destino.

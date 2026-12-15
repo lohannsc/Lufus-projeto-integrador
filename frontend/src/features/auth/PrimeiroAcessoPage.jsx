@@ -21,7 +21,7 @@ export default function PrimeiroAcessoPage() {
         </GuidanceAside>
       }
     >
-      <h1 className="mb-5 text-center font-headline text-headline-md tracking-wide text-white">
+      <h1 className="mb-5 text-center font-headline text-headline-auth text-white">
         Primeiro acesso
       </h1>
       <DefinirSenhaForm submitLabel="Ativar conta" requirements={CompactRequirements} />

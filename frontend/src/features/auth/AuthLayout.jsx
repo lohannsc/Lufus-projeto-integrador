@@ -45,11 +45,14 @@ export function BrandAside() {
   )
 }
 
-/** Painel direito das demais telas: ilustração, título e orientação. */
+/**
+ * Painel direito das demais telas: ilustração, título e orientação. Abaixo de
+ * `lg` o painel claro fica no topo e o formulário escuro na base.
+ */
 export function GuidanceAside({ illustration, title, children, width = 'max-w-[230px]' }) {
   return (
-    <div className="flex min-h-[440px] flex-col items-center justify-center rounded-xl bg-light-surface-container-lowest p-10 text-center text-light-on-surface lg:col-span-5">
-      <div className="my-8 flex flex-col items-center gap-gutter-lg">
+    <div className="order-first flex min-h-[260px] flex-col items-center justify-center rounded-xl bg-light-surface-container-lowest p-8 text-center text-light-on-surface sm:min-h-[320px] lg:order-none lg:col-span-5 lg:min-h-[440px] lg:p-10">
+      <div className="my-4 flex flex-col items-center gap-gutter-lg lg:my-8">
         <div className="relative flex h-28 w-36 items-center justify-center" aria-hidden="true">
           {illustration}
         </div>
@@ -70,7 +73,7 @@ export function BackToLogin({ className }) {
     <Link
       to={PATHS.login}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-sm font-body text-body-sm text-white/80 hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none',
+        'inline-flex items-center gap-2 rounded-sm font-label text-label-md leading-none font-semibold text-white/80 hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none',
         className,
       )}
     >

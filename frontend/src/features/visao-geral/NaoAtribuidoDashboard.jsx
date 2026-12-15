@@ -43,10 +43,10 @@ export default function NaoAtribuidoDashboard({ user }) {
             escopo.
           </p>
           <div className="mt-1 flex flex-wrap justify-center gap-gutter-sm">
-            <Button as={Link} to={PATHS.meuPerfil} size="sm" icon="person">
+            <Button as={Link} to={PATHS.meuPerfil} icon="person">
               Acessar Meu Perfil
             </Button>
-            <Button as={Link} to={PATHS.ajuda} size="sm" variant="secondary" icon="help_outline">
+            <Button as={Link} to={PATHS.ajuda} variant="secondary" icon="help_outline">
               Central de Ajuda
             </Button>
           </div>

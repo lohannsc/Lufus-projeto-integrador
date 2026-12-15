@@ -105,7 +105,10 @@ function Conteudo({ tickets, statusTicket }) {
 
   return (
     <>
-      <section aria-label="Filtros de tickets" className="flex flex-col gap-gutter-lg">
+      <section
+        aria-label="Filtros de tickets"
+        className="flex flex-col gap-gutter-lg rounded-md border border-[#eae4ee] bg-light-surface-container-lowest p-4 shadow-card"
+      >
         <div className="w-full max-w-sm">
           <Input
             type="search"
@@ -206,7 +209,7 @@ function LinhaTicket({ ticket, operador }) {
         <StatusBadge type="ticket" value={nomeStatusTicket(ticket)} className="whitespace-nowrap" />
       </TD>
       <TD align="right">
-        <div className="flex flex-wrap items-center justify-end gap-gutter-sm">
+        <div className="flex flex-wrap items-center justify-end gap-gutter-sm min-[1400px]:flex-nowrap">
           <AssumirTicketButton ticket={ticket} />
           <Button
             as={Link}

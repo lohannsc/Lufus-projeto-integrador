@@ -179,7 +179,7 @@ export default function AlocacaoModal({ usuario, funcoes, equipes, departamentos
 
         {['tecnico', 'triagem'].includes(dados.funcao) && (
           <Field
-            label={dados.funcao === 'tecnico' ? 'Equipe' : 'Equipe da Central de Atendimento'}
+            label={dados.funcao === 'tecnico' ? 'Equipe' : 'Equipe da Central de Triagem'}
             required
           >
             {({ id }) => (

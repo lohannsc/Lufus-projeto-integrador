@@ -21,20 +21,30 @@ export const PATHS = {
   demandas: '/demandas',
   demandasEquipe: '/demandas/equipe',
   demanda: '/demandas/:idDemanda',
+  // Consulta unificada (Sitemap v1.1): abas Tickets, Demandas, Departamentos e Equipes.
+  consulta: '/consulta',
+  consultaTicket: '/consulta/tickets/:idTicket',
+  consultaTickets: '/consulta?aba=tickets',
+  consultaDemandas: '/consulta?aba=demandas',
+  consultaDepartamentos: '/consulta?aba=departamentos',
+  consultaEquipes: '/consulta?aba=equipes',
+  // Gerenciamento (Sitemap v1.1): Estrutura e Alocação, Configurações Gerenciais e Relatórios.
   gerenciamento: '/gerenciamento',
-  gerenciamentoConsultaTickets: '/gerenciamento/consulta/tickets',
-  gerenciamentoConsultaDepartamentos: '/gerenciamento/consulta/departamentos',
-  gerenciamentoConsultaEquipes: '/gerenciamento/consulta/equipes',
-  gerenciamentoRelatorios: '/gerenciamento/consulta/relatorios',
-  gerenciamentoAlocacoes: '/gerenciamento/operacional/alocacoes',
-  gerenciamentoDepartamentos: '/gerenciamento/operacional/departamentos',
-  gerenciamentoEquipes: '/gerenciamento/operacional/equipes',
+  gerenciamentoAlocacoes: '/gerenciamento/alocacoes',
+  gerenciamentoDepartamentos: '/gerenciamento/departamentos',
+  gerenciamentoDepartamento: '/gerenciamento/departamentos/:idDepartamento',
+  gerenciamentoEquipes: '/gerenciamento/equipes',
+  gerenciamentoEquipe: '/gerenciamento/equipes/:idEquipe',
+  gerenciamentoRelatorios: '/gerenciamento/relatorios',
   gerenciamentoSla: '/gerenciamento/configuracoes/sla',
+  gerenciamentoCalendario: '/gerenciamento/configuracoes/calendario',
   gerenciamentoLimites: '/gerenciamento/configuracoes/limites',
-  gerenciamentoCategorias: '/gerenciamento/configuracoes/categorias',
-  gerenciamentoSubcategorias: '/gerenciamento/configuracoes/subcategorias',
-  gerenciamentoTiposServico: '/gerenciamento/configuracoes/tipos-servico',
-  gerenciamentoServicos: '/gerenciamento/configuracoes/servicos',
+  gerenciamentoClassificacao: '/gerenciamento/configuracoes/classificacao',
+  gerenciamentoCategorias: '/gerenciamento/configuracoes/classificacao/categorias',
+  gerenciamentoSubcategorias: '/gerenciamento/configuracoes/classificacao/subcategorias',
+  gerenciamentoTiposServico: '/gerenciamento/configuracoes/classificacao/tipos-servico',
+  gerenciamentoServicos: '/gerenciamento/configuracoes/classificacao/servicos',
+  gerenciamentoCatalogo: '/gerenciamento/configuracoes/catalogo',
   administracao: '/administracao',
   administracaoUsuarios: '/administracao/usuarios',
   administracaoUsuario: '/administracao/usuarios/:idUsuario',
@@ -43,7 +53,6 @@ export const PATHS = {
   administracaoEquipes: '/administracao/equipes',
   administracaoEquipe: '/administracao/equipes/:idEquipe',
   administracaoPerfis: '/administracao/perfis',
-  administracaoPermissoes: '/administracao/perfis/:idPerfil/permissoes',
   administracaoStatus: '/administracao/status',
   administracaoAuditoria: '/administracao/auditoria',
 
@@ -63,12 +72,19 @@ export const PATHS = {
 /** Detalhes do Ticket (Triagem). */
 export const caminhoTicket = (idTicket) => `/triagem/tickets/${idTicket}`
 
+/** A mesma página, pela Consulta, para quem não tem a área Triagem (ver caminhoTicketPara). */
+export const caminhoTicketConsulta = (idTicket) => `/consulta/tickets/${idTicket}`
+
 /** Validação de Demandas com a Demanda indicada já selecionada. */
 export const caminhoValidacao = (idDemanda) =>
   idDemanda == null ? PATHS.triagemValidacao : `/triagem/validacao?demanda=${idDemanda}`
 
 /** Detalhes da Demanda. */
 export const caminhoDemanda = (idDemanda) => `/demandas/${idDemanda}`
+export const caminhoDepartamentoGerencia = (id) => `/gerenciamento/departamentos/${id}`
+export const caminhoEquipeGerencia = (id) => `/gerenciamento/equipes/${id}`
+export const caminhoConsultaEquipesDoDepartamento = (id) =>
+  `/consulta?aba=equipes&departamento=${id}`
 
 /** Fila Geral da Equipe, opcionalmente com a Equipe indicada. */
 export const caminhoFilaEquipe = (idEquipe) =>
@@ -78,4 +94,4 @@ export const caminhoFilaEquipe = (idEquipe) =>
 export const caminhoUsuarioAdmin = (id) => `/administracao/usuarios/${id}`
 export const caminhoDepartamentoAdmin = (id) => `/administracao/departamentos/${id}`
 export const caminhoEquipeAdmin = (id) => `/administracao/equipes/${id}`
-export const caminhoPermissoesPerfil = (id) => `/administracao/perfis/${id}/permissoes`
+export const caminhoPerfilAdmin = (id) => `/administracao/perfis?perfil=${id}`

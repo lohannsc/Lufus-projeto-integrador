@@ -34,7 +34,12 @@ export async function request(path, { method = 'GET', params, body } = {}) {
   const url = buildUrl(path, params)
   const headers = { Accept: 'application/json' }
   if (body !== undefined) headers['Content-Type'] = 'application/json'
-  if (sessionUserId != null && url.origin === (globalThis.location?.origin ?? 'http://localhost') && url.pathname.startsWith('/api/')) headers[SESSION_HEADER] = String(sessionUserId)
+  if (
+    sessionUserId != null &&
+    url.origin === (globalThis.location?.origin ?? 'http://localhost') &&
+    url.pathname.startsWith('/api/')
+  )
+    headers[SESSION_HEADER] = String(sessionUserId)
 
   let response
   try {

@@ -403,9 +403,7 @@ function SelecaoTicket({ valor, erro, onChange }) {
         >
           <dl className="divide-y divide-light-outline-variant">
             <LinhaResumo label="Solicitante">{ticket.nome_solicitante}</LinhaResumo>
-            <LinhaResumo label="E-mail" mono>
-              {ticket.email_solicitante}
-            </LinhaResumo>
+            <LinhaResumo label="E-mail">{ticket.email_solicitante}</LinhaResumo>
             <LinhaResumo label="Demandas vinculadas">
               {ticket.demandas?.length
                 ? ticket.demandas.map((d) => d.codigo).join(', ')

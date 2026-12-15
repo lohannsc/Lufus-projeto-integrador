@@ -14,11 +14,8 @@ export const OPERACAO_INDISPONIVEL = 'Operação ainda não disponível na camad
 /** Configurações Gerenciais (SLA e Limite): responsabilidade do perfil Gerente (RN §10.1). */
 export const ehGerente = (user) => user?.perfis.includes('gerente') ?? false
 
-/** Gestão (alocação e estrutura operacional): Gerente, Supervisor e Administrador (RN §12.3). */
-export const fazGestao = (user) =>
-  ehGerente(user) ||
-  user?.perfis.includes('administrador') ||
-  ['gerente', 'supervisor', 'administrador'].includes(user?.funcao)
+/** Gestão (alocação e estrutura operacional): Gerente e Supervisor, no seu escopo (PA-12). */
+export const fazGestao = (user) => ['gerente', 'supervisor'].includes(user?.visao)
 
 /** Relatórios: Gerente (consolidado) e Supervisor (próprio escopo); atendentes não (RN §11). */
 export const veRelatorios = (user) =>
@@ -26,12 +23,12 @@ export const veRelatorios = (user) =>
 
 /**
  * Equipes cujos indicadores operacionais o usuário pode ver (RN §9.2):
- * Gerente e Administrador, todas; Supervisor, as do próprio escopo;
+ * Gerente, todas; Supervisor, as do próprio escopo;
  * atendentes, nenhuma (consultam apenas a estrutura).
  * Devolve `null` quando não há restrição.
  */
 export function equipesComIndicadores(user, equipes) {
-  if (ehGerente(user) || ['gerente', 'administrador'].includes(user?.funcao)) return null
+  if (user?.visao === 'gerente') return null
   if (user?.funcao === 'supervisor') {
     return new Set(equipesDoEscopo(user.supervisao, equipes).map((e) => e.id_equipe))
   }
@@ -45,6 +42,29 @@ export function veIndicadoresDoDepartamento(escopo, departamento, equipes) {
   if (escopo == null) return true
   const doDepartamento = equipes.filter((e) => e.id_departamento === departamento.id_departamento)
   return doDepartamento.length > 0 && doDepartamento.every((e) => escopo.has(e.id_equipe))
+}
+
+/**
+ * Recorte do Gerenciamento: devolve funções que dizem se a equipe, o
+ * departamento ou o usuário está no escopo. Gerente: tudo. Supervisor: as
+ * equipes que supervisiona, os departamentos delas e as pessoas vinculadas.
+ */
+export function escopoDaGestao(user, equipes) {
+  const ids = equipesComIndicadores(user, equipes)
+  if (ids == null) return { equipe: () => true, departamento: () => true, usuario: () => true }
+  const supervisionados = new Set(user.supervisao.departamentos.map((d) => d.id_departamento))
+  const departamentos = new Set([
+    ...supervisionados,
+    ...equipes.filter((e) => ids.has(e.id_equipe)).map((e) => e.id_departamento),
+  ])
+  return {
+    equipe: (id) => ids.has(id),
+    departamento: (id) => departamentos.has(id),
+    usuario: (u) =>
+      u.id_usuario === user.id ||
+      [...u.equipes, ...u.supervisao.equipes].some((e) => ids.has(e.id_equipe)) ||
+      u.supervisao.departamentos.some((d) => supervisionados.has(d.id_departamento)),
+  }
 }
 
 /** Busca simples, sem diferenciar maiúsculas e minúsculas. */

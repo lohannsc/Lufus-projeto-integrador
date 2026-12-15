@@ -1,3 +1,5 @@
+import { permissoesIniciais } from './permissoes'
+
 /*
  * Tabelas de referência: perfis de acesso, funções operacionais, status e
  * prioridades.
@@ -9,6 +11,7 @@
  *   identifica esses registros apenas pelo nome (M-25).
  */
 
+// Protegidos: Administrador, Gerente (Gerência) e Atendente de Triagem (Central).
 export const perfisAcesso = [
   {
     id_perfil_acesso: 1,
@@ -17,6 +20,7 @@ export const perfisAcesso = [
     descricao: 'Gestão de contas, estrutura organizacional, perfis, status e auditoria.',
     protegido: true,
     ativo: true,
+    permissoes: permissoesIniciais.administrador,
   },
   {
     id_perfil_acesso: 2,
@@ -25,6 +29,7 @@ export const perfisAcesso = [
     descricao: 'Visão global, relatórios, alocação operacional e configurações de SLA e catálogo.',
     protegido: true,
     ativo: true,
+    permissoes: permissoesIniciais.gerente,
   },
   {
     id_perfil_acesso: 3,
@@ -33,6 +38,7 @@ export const perfisAcesso = [
     descricao: 'Gestão da própria equipe, alocação de demandas e execução sem limite simultâneo.',
     protegido: false,
     ativo: true,
+    permissoes: permissoesIniciais.supervisor,
   },
   {
     id_perfil_acesso: 4,
@@ -41,14 +47,16 @@ export const perfisAcesso = [
     descricao: 'Atendimento das Demandas encaminhadas à Equipe.',
     protegido: false,
     ativo: true,
+    permissoes: permissoesIniciais.tecnico,
   },
   {
     id_perfil_acesso: 5,
     codigo: 'triagem',
     nome: 'Atendente de Triagem',
     descricao: 'Triagem e acompanhamento de Tickets e validação de Demandas.',
-    protegido: false,
+    protegido: true,
     ativo: true,
+    permissoes: permissoesIniciais.triagem,
   },
 ]
 
@@ -83,42 +91,44 @@ export const statusTicket = [
   st(8, 'cancelado', 'Cancelado', true),
 ]
 
-/** Especificação §6.2 e RN §4.4. */
+/**
+ * Status da Demanda (Especificação §6.2 e RN §4.4). `origem`:
+ * - nativo: os 6 status do ciclo obrigatório;
+ * - automatico: Cancelado (desistência validada pela Central; DM §7.6 e §8.2) e
+ *   Vencida (SLA expirado, fila Vencida da Central; 08/12/2026), aplicados pelo sistema;
+ * - personalizado: criados na Administração (nunca na carga inicial).
+ * Nativos e automáticos são protegidos (domain/administracao.js).
+ */
+const sd = (
+  id_status_demanda,
+  codigo,
+  nome,
+  descricao,
+  origem = 'nativo',
+  finalizador = false,
+) => ({
+  id_status_demanda,
+  codigo,
+  nome,
+  descricao,
+  origem,
+  finalizador,
+  ativo: true,
+})
 export const statusDemanda = [
-  { id_status_demanda: 1, codigo: 'pendente', nome: 'Pendente', finalizador: false, ativo: true },
-  {
-    id_status_demanda: 2,
-    codigo: 'em-atendimento',
-    nome: 'Em atendimento',
-    finalizador: false,
-    ativo: true,
-  },
-  {
-    id_status_demanda: 3,
-    codigo: 'aguardando-validacao',
-    nome: 'Aguardando validação',
-    finalizador: false,
-    ativo: true,
-  },
-  {
-    id_status_demanda: 4,
-    codigo: 'em-revisao',
-    nome: 'Em revisão',
-    finalizador: false,
-    ativo: true,
-  },
-  {
-    id_status_demanda: 5,
-    codigo: 'pendente-em-atendimento',
-    nome: 'Pendente em atendimento',
-    finalizador: false,
-    ativo: true,
-  },
-  { id_status_demanda: 6, codigo: 'encerrada', nome: 'Encerrada', finalizador: true, ativo: true },
-  // Desistência validada pela Central (Documento Mestre §7.6 e §8.2).
-  { id_status_demanda: 7, codigo: 'cancelado', nome: 'Cancelado', finalizador: true, ativo: true },
-  // SLA expirado: Demanda na fila Vencida da Central (revisão do Lote 1, 08/12/2026).
-  { id_status_demanda: 8, codigo: 'vencida', nome: 'Vencida', finalizador: false, ativo: true },
+  sd(1, 'pendente', 'Pendente', 'Aguarda um atendente na fila da equipe.'),
+  sd(2, 'em-atendimento', 'Em atendimento', 'Assumida por um atendente e em execução.'),
+  sd(3, 'aguardando-validacao', 'Aguardando validação', 'Execução concluída; aguarda a Central.'),
+  sd(4, 'em-revisao', 'Em revisão', 'Devolvida pela Central para correção.'),
+  sd(
+    5,
+    'pendente-em-atendimento',
+    'Pendente em atendimento',
+    'Atendimento já iniciado que voltou à fila da equipe.',
+  ),
+  sd(6, 'encerrada', 'Encerrada', 'Resolução validada pela Central.', 'nativo', true),
+  sd(7, 'cancelado', 'Cancelado', 'Cancelamento confirmado pela Central.', 'automatico', true),
+  sd(8, 'vencida', 'Vencida', 'Prazo de SLA encerrado; fica na Fila Vencida.', 'automatico'),
 ]
 
 /** RN §6. `nivel` cresce com a urgência (campo equivalente do banco). */

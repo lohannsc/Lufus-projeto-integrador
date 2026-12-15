@@ -5,11 +5,13 @@ import EmptyState from '@/components/ui/EmptyState'
 import Select from '@/components/ui/Select'
 import StatCard from '@/components/ui/StatCard'
 import Tabs from '@/components/ui/Tabs'
+import { PATHS } from '@/app/paths'
 import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/Table'
 import { useSession } from '@/app/session/session-context'
 import { useDemandas, useDepartamentos, useEquipes, useTickets } from '@/services/queries'
 import {
   SEM_DADOS,
+  contarPor,
   duracao,
   emAtraso,
   nosUltimosDias,
@@ -17,7 +19,16 @@ import {
   plural,
   textoPercentual,
 } from '@/features/visao-geral/indicadores'
-import { SlaBadge } from '@/features/visao-geral/componentes'
+import {
+  AcessoRapido,
+  BlocoAcesso,
+  ColunaGestao,
+  Destaque,
+  GraficoDistribuicao,
+  ItemGestao,
+  LayoutV2,
+  SlaBadge,
+} from '@/features/visao-geral/componentes'
 import { AguardarConsultas } from '@/features/triagem/componentes'
 import { AcaoIndisponivel, Nota, PaginaGerenciamento, Restrito } from './componentes'
 import ProdutividadeServicos from './ProdutividadeServicos'
@@ -47,8 +58,8 @@ const TODOS = ''
 // Abas sublinhadas abaixo da faixa de KPIs (proposta Stitch de Relatórios):
 // cada relatório longo fica na sua aba, sem empilhar seções na mesma página.
 const ABAS = [
-  { value: 'categorias', label: 'Desempenho por categoria' },
-  { value: 'servicos', label: 'Serviços realizados' },
+  { value: 'categorias', label: 'Desempenho por categoria', icon: 'category' },
+  { value: 'servicos', label: 'Serviços realizados', icon: 'build' },
 ]
 
 export default function RelatoriosPage() {
@@ -141,6 +152,38 @@ function Indicadores({
 
   return (
     <>
+      {/* Proposta v2 "Relatórios gerais": destaque com KPIs do período. */}
+      <Destaque
+        titulo="Relatórios gerais da operação"
+        descricao={
+          escopo == null
+            ? 'Indicadores consolidados de toda a operação.'
+            : 'Indicadores consolidados das equipes do seu escopo.'
+        }
+        label="Indicadores do período"
+      >
+        <StatCard label="Tickets recebidos" value={recebidos.length} />
+        <StatCard label="Demandas geradas" value={geradas.length} />
+        <StatCard
+          label="Cumprimento de SLA"
+          value={textoPercentual(sla)}
+          helper={
+            sla
+              ? `${sla.noPrazo} de ${plural(sla.total, 'demanda')} no prazo`
+              : 'Sem demandas no período'
+          }
+        />
+        <StatCard
+          label="Tempo médio útil"
+          value={tempo == null ? SEM_DADOS : duracao(tempo)}
+          helper={
+            tempo == null
+              ? 'Sem demandas encerradas no período'
+              : `${plural(encerradas.length, 'demanda encerrada', 'demandas encerradas')}`
+          }
+        />
+      </Destaque>
+
       <Card
         as="section"
         aria-label="Filtros dos relatórios"
@@ -174,39 +217,81 @@ function Indicadores({
           </Select>
         </div>
         <div className="flex flex-wrap gap-2 sm:ml-auto">
-          <AcaoIndisponivel icon="picture_as_pdf">Exportar PDF</AcaoIndisponivel>
-          <AcaoIndisponivel icon="table_view">Exportar Excel</AcaoIndisponivel>
+          <AcaoIndisponivel size="sm" icon="picture_as_pdf">
+            Exportar PDF
+          </AcaoIndisponivel>
+          <AcaoIndisponivel size="sm" icon="table_view">
+            Exportar Excel
+          </AcaoIndisponivel>
           <Button size="sm" icon="refresh" loading={atualizando} onClick={onAtualizar}>
             Atualizar indicadores
           </Button>
         </div>
       </Card>
 
-      <section
-        aria-label="Indicadores do período"
-        className="grid grid-cols-1 gap-gutter-lg sm:grid-cols-2 xl:grid-cols-4"
-      >
-        <StatCard label="Tickets recebidos" value={recebidos.length} />
-        <StatCard label="Demandas geradas" value={geradas.length} />
-        <StatCard
-          label="Cumprimento de SLA"
-          value={textoPercentual(sla)}
-          helper={
-            sla
-              ? `${sla.noPrazo} de ${plural(sla.total, 'demanda')} no prazo`
-              : 'Sem demandas no período'
-          }
-        />
-        <StatCard
-          label="Tempo médio útil"
-          value={tempo == null ? SEM_DADOS : duracao(tempo)}
-          helper={
-            tempo == null
-              ? 'Sem demandas encerradas no período'
-              : `${plural(encerradas.length, 'demanda encerrada', 'demandas encerradas')}`
-          }
-        />
-      </section>
+      <LayoutV2
+        acesso={
+          <AcessoRapido titulo="Relatórios por visão" label="Relatórios por visão">
+            <BlocoAcesso
+              to={PATHS.consultaTickets}
+              icon="confirmation_number"
+              rotulo="Tickets"
+              valor={recebidos.length}
+            />
+            <BlocoAcesso
+              to={PATHS.consultaDepartamentos}
+              icon="corporate_fare"
+              rotulo="Por departamento"
+              valor={opcoes.length}
+            />
+            <BlocoAcesso to={PATHS.consultaEquipes} icon="groups" rotulo="Por equipe" />
+            <BlocoAcesso
+              to={PATHS.gerenciamentoSla}
+              icon="schedule"
+              rotulo="SLA"
+              valor={textoPercentual(sla)}
+            />
+          </AcessoRapido>
+        }
+        graficos={
+          <>
+            <GraficoDistribuicao
+              titulo="Demandas geradas por departamento"
+              descricao="Distribuição das demandas do período."
+              itens={contarPor(geradas, (d) => d.departamento?.nome)}
+              vazio="Sem demandas no período."
+            />
+            <GraficoDistribuicao
+              titulo="Demandas geradas por prioridade"
+              descricao="Prioridade das demandas do período."
+              itens={contarPor(geradas, (d) => d.prioridade?.nome)}
+              vazio="Sem demandas no período."
+            />
+          </>
+        }
+        gestao={
+          <ColunaGestao titulo="Painéis & consultas" apoio="Atalhos">
+            <ItemGestao
+              to={PATHS.visaoGeral}
+              icon="space_dashboard"
+              titulo="Visão Geral"
+              detalhe="Painel da sua função"
+            />
+            <ItemGestao
+              to={PATHS.consultaTickets}
+              icon="search"
+              titulo="Consulta de tickets"
+              detalhe="Todos os tickets"
+            />
+            <ItemGestao
+              to={PATHS.consultaEquipes}
+              icon="groups"
+              titulo="Consulta de equipes"
+              detalhe="Composição e carga"
+            />
+          </ColunaGestao>
+        }
+      />
 
       {abas}
 
@@ -267,8 +352,8 @@ function TabelaCategorias({ geradas, encerradas }) {
             return (
               <TR key={categoria.id_categoria}>
                 <TD className="text-body-md">{categoria.nome}</TD>
-                <TD variant="mono">{volume.length}</TD>
-                <TD variant="mono">{fechadas.length}</TD>
+                <TD variant="numero">{volume.length}</TD>
+                <TD variant="numero">{fechadas.length}</TD>
                 <TD variant="mono">{tempo == null ? SEM_DADOS : duracao(tempo)}</TD>
                 <TD>
                   <SlaBadge

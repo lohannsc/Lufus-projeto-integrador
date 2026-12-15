@@ -1,3 +1,4 @@
+import { administracaoHandlers } from './administracao'
 import { auditoriaHandlers } from './auditoria'
 import { catalogoHandlers } from './catalogo'
 import { configuracoesHandlers } from './configuracoes'
@@ -10,6 +11,7 @@ import { ticketsHandlers } from './tickets'
 export const handlers = [
   ...sessaoHandlers,
   ...organizacaoHandlers,
+  ...administracaoHandlers,
   ...catalogoHandlers,
   ...ticketsHandlers,
   ...demandasHandlers,

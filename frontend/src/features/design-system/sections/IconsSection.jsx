@@ -134,7 +134,7 @@ export default function IconsSection() {
             className="flex flex-col items-center gap-1.5 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest px-1 py-3 text-center"
           >
             <Icon name={name} size={20} className="text-light-on-surface" />
-            <span className="font-mono text-[10.5px] leading-tight break-all text-light-on-surface-variant">
+            <span className="font-label text-badge leading-tight break-all text-light-on-surface-variant">
               {name}
             </span>
           </div>

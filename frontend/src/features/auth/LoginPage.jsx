@@ -20,7 +20,12 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false)
 
   if (status === 'active') {
-    return <Navigate to={location.state?.from?.pathname ?? PATHS.visaoGeral} replace />
+    // Mantém a query e o hash do destino (ex.: /consulta?aba=equipes).
+    const from = location.state?.from
+    const destino = from?.pathname
+      ? { pathname: from.pathname, search: from.search ?? '', hash: from.hash ?? '' }
+      : PATHS.visaoGeral
+    return <Navigate to={destino} replace />
   }
 
   async function submit(event) {
@@ -29,15 +34,23 @@ export default function LoginPage() {
     if (!real) return setErro('Modo simulado: utilize o seletor DEV ou volte ao modo real.')
     setBusy(true)
     setErro(null)
-    try { await signIn(usuario.trim(), senha, remember) }
-    catch (error) { setErro(error.message) }
-    finally { setBusy(false) }
+    try {
+      await signIn(usuario.trim(), senha, remember)
+    } catch (error) {
+      setErro(error.message)
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
     <AuthLayout title="Login" label="Autenticação Lufus Helpdesk" aside={<BrandAside />}>
-      <h1 className="mb-8 font-headline text-headline-lg tracking-wide text-white">Login</h1>
-      {location.state?.passwordChanged && <p role="status" className="mb-3 text-sm text-white">Senha alterada. Entre novamente.</p>}
+      <h1 className="mb-8 font-headline text-headline-auth text-white">Login</h1>
+      {location.state?.passwordChanged && (
+        <p role="status" className="mb-3 font-body text-body-md text-white">
+          Senha alterada. Entre novamente.
+        </p>
+      )}
       <form className="flex w-full flex-col gap-4" noValidate onSubmit={submit}>
         <Input
           variant="dark"
@@ -64,10 +77,15 @@ export default function LoginPage() {
           )}
         </Field>
         <div className="flex items-center justify-between gap-2 px-1 text-body-sm">
-          <Checkbox dark label="Lembrar de mim" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+          <Checkbox
+            dark
+            label="Lembrar de mim"
+            checked={remember}
+            onChange={(e) => setRemember(e.target.checked)}
+          />
           <Link
             to={PATHS.recuperarSenha}
-            className="rounded-sm font-body text-body-sm text-white/80 hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none"
+            className="rounded-sm font-label text-label-md leading-none font-semibold text-white/80 hover:text-white hover:underline focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none"
           >
             Esqueceu a senha?
           </Link>

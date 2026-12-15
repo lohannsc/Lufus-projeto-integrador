@@ -43,8 +43,8 @@ import { codigoDemanda } from './views'
  * - Perfis e função são independentes (M-17): a função atribuível não depende
  *   dos perfis da conta. Proteção mantida: o Gerente não altera a função de
  *   contas com perfil Administrador ou Gerente (PERFIL_PROTEGIDO).
- * - Atendente Técnico: uma Equipe técnica (fora da Central de Atendimento).
- * - Atendente de Triagem: uma Equipe da Central de Atendimento.
+ * - Atendente Técnico: uma Equipe técnica (fora da Central de Triagem).
+ * - Atendente de Triagem: uma Equipe da Central de Triagem.
  * - Supervisor: um único nível de escopo, com um ou mais vínculos de Equipe
  *   técnica OU de Departamento operacional (PA-4, P10).
  * - Movimentação de atendente entre Equipes depende de decisão (RN §9.1 ×
@@ -367,10 +367,10 @@ function equipeValida(db, idEquipe, { central }) {
   const equipe = byId(db, 'equipes', Number(idEquipe))
   if (!equipe || !equipe.ativo) throw invalid('Selecione uma Equipe ativa.')
   if (central && !daCentral(db, equipe)) {
-    throw invalid('O Atendente de Triagem pertence a uma Equipe da Central de Atendimento.')
+    throw invalid('O Atendente de Triagem pertence a uma Equipe da Central de Triagem.')
   }
   if (!central && daCentral(db, equipe)) {
-    throw invalid('Selecione uma Equipe técnica (fora da Central de Atendimento).')
+    throw invalid('Selecione uma Equipe técnica (fora da Central de Triagem).')
   }
   return equipe
 }
@@ -431,7 +431,7 @@ function vinculosDaFuncao(db, codigo, dados) {
     throw invalid(
       codigo === 'tecnico'
         ? 'O Atendente Técnico precisa de uma Equipe.'
-        : 'O Atendente de Triagem precisa de uma Equipe da Central de Atendimento.',
+        : 'O Atendente de Triagem precisa de uma Equipe da Central de Triagem.',
     )
   }
   const equipe = equipeValida(db, dados.id_equipe, { central: codigo === 'triagem' })

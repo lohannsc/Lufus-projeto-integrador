@@ -237,3 +237,16 @@ export function textoPrazoRestante(sla) {
     ? `Prazo restante: ${duracao(sla.minutos_restantes)}`
     : `Fora do SLA há ${duracao(sla.minutos_restantes)}`
 }
+
+/** Conta itens por uma chave e devolve [{ rotulo, valor }] em ordem decrescente. */
+export function contarPor(lista, chave, limite = 5) {
+  const mapa = new Map()
+  lista.forEach((item) => {
+    const rotulo = chave(item)
+    if (rotulo) mapa.set(rotulo, (mapa.get(rotulo) ?? 0) + 1)
+  })
+  return [...mapa.entries()]
+    .map(([rotulo, valor]) => ({ rotulo, valor }))
+    .sort((a, b) => b.valor - a.valor || a.rotulo.localeCompare(b.rotulo))
+    .slice(0, limite)
+}

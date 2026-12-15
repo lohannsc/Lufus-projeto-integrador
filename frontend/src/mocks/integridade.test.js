@@ -60,10 +60,10 @@ describe('integridade dos dados simulados', () => {
 
   it('mantém a estrutura padrão protegida (RN §9)', () => {
     const central = db.departamentos.find((d) => d.padrao)
-    expect(central.nome).toBe('Central de Atendimento')
+    expect(central.nome).toBe('Central de Triagem')
     expect(
       db.equipes.filter((e) => e.id_departamento === central.id_departamento).map((e) => e.nome),
-    ).toEqual(['Triagem', 'Validação'])
+    ).toEqual(['Triagem', 'Validação', 'Vencimento'])
     expect(db.equipes.filter((e) => e.padrao).every((e) => e.id_departamento === 1)).toBe(true)
   })
 

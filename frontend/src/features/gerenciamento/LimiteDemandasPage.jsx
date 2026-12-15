@@ -12,8 +12,8 @@ import { useAtualizarLimite, useDepartamentos, useLimites } from '@/services/que
 import { plural } from '@/features/visao-geral/indicadores'
 import { AguardarConsultas, ErroOperacao } from '@/features/triagem/componentes'
 import { dataHora } from '@/features/triagem/regras'
-import { Nota, PaginaGerenciamento } from './componentes'
-import { ehGerente } from './regras'
+import { Nota, PaginaGerenciamento, Restrito } from './componentes'
+import { ehGerente, escopoDaGestao } from './regras'
 
 /*
  * Gerenciamento — Limite de Demandas Simultâneas (gerenciamento_limite_de_demandas; RN §7).
@@ -30,6 +30,7 @@ const noLimite = (equipe) =>
   equipe.atendentes.filter((a) => a.demandas_ativas >= equipe.limite_demandas_simultaneas)
 
 export default function LimiteDemandasPage() {
+  const { user } = useSession()
   const limites = useLimites()
   const departamentos = useDepartamentos()
   return (
@@ -39,7 +40,22 @@ export default function LimiteDemandasPage() {
         titulo="Não foi possível carregar os limites"
         carregando="Carregando os limites de demandas"
       >
-        {() => <Limites limites={limites.data} departamentos={departamentos.data} />}
+        {() => {
+          const noEscopo = ({ id_equipe: id }) =>
+            escopoDaGestao(user, limites.data.equipes).equipe(id)
+          const equipes = limites.data.equipes.filter(noEscopo)
+          return equipes.length ? (
+            <Limites
+              limites={{ equipes, historico: limites.data.historico.filter(noEscopo) }}
+              departamentos={departamentos.data}
+            />
+          ) : (
+            <Restrito
+              titulo="Nenhuma equipe no seu escopo"
+              descricao="Os limites aparecem aqui quando você supervisionar uma equipe técnica."
+            />
+          )
+        }}
       </AguardarConsultas>
     </PaginaGerenciamento>
   )
@@ -64,9 +80,7 @@ function Limites({ limites, departamentos }) {
             title="Limite ativo por atendente técnico"
             subtitle="Aplicável ao assumir novas demandas na fila da equipe."
             action={
-              <Badge tone="primary" className="font-mono">
-                {plural(equipe.limite_demandas_simultaneas, 'demanda')}
-              </Badge>
+              <Badge tone="primary">{plural(equipe.limite_demandas_simultaneas, 'demanda')}</Badge>
             }
           />
           <div className="w-full sm:w-[28rem]">
@@ -88,8 +102,7 @@ function Limites({ limites, departamentos }) {
             <FormLimite key={equipe.id_equipe} equipe={equipe} />
           ) : (
             <p className="font-body text-body-md text-light-on-surface">
-              Máximo de demandas simultâneas:{' '}
-              <strong className="font-mono">{equipe.limite_demandas_simultaneas}</strong>
+              Máximo de demandas simultâneas: <strong>{equipe.limite_demandas_simultaneas}</strong>
               <span className="block text-body-sm text-light-on-surface-variant">
                 A configuração do limite é de responsabilidade do Gerente.
               </span>
@@ -121,10 +134,10 @@ function Limites({ limites, departamentos }) {
                 <TR key={e.id_equipe} selected={e.id_equipe === equipe.id_equipe}>
                   <TD className="text-body-md">{e.nome}</TD>
                   <TD>{departamento(e.id_departamento)}</TD>
-                  <TD variant="mono">{e.limite_demandas_simultaneas}</TD>
-                  <TD variant="mono">{e.atendentes.length}</TD>
+                  <TD variant="numero">{e.limite_demandas_simultaneas}</TD>
+                  <TD variant="numero">{e.atendentes.length}</TD>
                   <TD
-                    variant="mono"
+                    variant="numero"
                     className={noLimite(e).length ? 'text-light-warning' : undefined}
                   >
                     {noLimite(e).length}
@@ -207,13 +220,13 @@ function Ocupacao({ equipe }) {
       <dl className="flex flex-col gap-gutter-sm font-label text-label-md">
         <div className="flex items-center justify-between gap-2 rounded-sm bg-light-surface-container-low p-gutter-md">
           <dt className="text-light-on-surface">{`Técnicos no limite (${limite}/${limite})`}</dt>
-          <dd className="font-mono text-mono-sm text-light-warning">
+          <dd className="font-label text-label-md text-light-warning tabular-nums">
             {plural(cheios.length, 'atendente')}
           </dd>
         </div>
         <div className="flex items-center justify-between gap-2 rounded-sm bg-light-surface-container-low p-gutter-md">
           <dt className="text-light-on-surface">{`Técnicos disponíveis (< ${limite})`}</dt>
-          <dd className="font-mono text-mono-sm text-light-success">
+          <dd className="font-label text-label-md text-light-success tabular-nums">
             {plural(equipe.atendentes.length - cheios.length, 'atendente')}
           </dd>
         </div>
@@ -229,8 +242,8 @@ function Ocupacao({ equipe }) {
               <span
                 className={
                   a.demandas_ativas >= limite
-                    ? 'font-mono text-mono-sm text-light-warning'
-                    : 'font-mono text-mono-sm text-light-on-surface-variant'
+                    ? 'font-label text-label-md text-light-warning tabular-nums'
+                    : 'font-label text-label-md text-light-on-surface-variant tabular-nums'
                 }
               >
                 {`${a.demandas_ativas} / ${limite}`}

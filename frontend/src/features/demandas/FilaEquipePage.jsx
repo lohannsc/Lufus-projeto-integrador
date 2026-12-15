@@ -1,7 +1,6 @@
 import { useSearchParams } from 'react-router'
 import Card from '@/components/ui/Card'
 import EmptyState from '@/components/ui/EmptyState'
-import Icon from '@/components/ui/Icon'
 import ProgressBar from '@/components/ui/ProgressBar'
 import Select from '@/components/ui/Select'
 import { useSession } from '@/app/session/session-context'
@@ -9,12 +8,14 @@ import { useDemandas, useEquipes } from '@/services/queries'
 import {
   comStatus,
   emAlertaDeSla,
+  noMesCorrente,
   percentualNoPrazo,
   semResponsavel,
 } from '@/features/visao-geral/indicadores'
+import { cn } from '@/lib/cn'
 import { AguardarConsultas } from '@/features/triagem/componentes'
 import { BotaoNovaDemanda } from '@/features/triagem/NovaDemandaModal'
-import { DemandasNav, ItemResumo } from './componentes'
+import { DemandasNav } from './componentes'
 import FilaDemandas from './FilaDemandas'
 import { STATUS_FILA_EQUIPE, equipesConsultadas } from './regras'
 
@@ -99,8 +100,6 @@ function FilaDaEquipe({ equipe, seletor }) {
         <FilaDemandas
           titulo={equipe.nome}
           rotulo={`Demandas da equipe ${equipe.nome}`}
-          layout="paineis"
-          icon="groups"
           demandas={fila.data}
           filtrosExtras={seletor}
           mostrarAtendente
@@ -116,77 +115,127 @@ function FilaDaEquipe({ equipe, seletor }) {
   )
 }
 
+/*
+ * Coluna lateral (proposta v2): região "Resumo da fila" com dois cards no
+ * padrão de 3 zonas — contadores da fila e "Indicadores SLA" (cumprimento,
+ * validadas no mês e ocupação dos atendentes, com o limite simultâneo).
+ */
 function ResumoFila({ equipe, demandas }) {
+  const validadas = useDemandas({ equipe: equipe.id_equipe, status: ['encerrada'] })
   const sla = percentualNoPrazo(demandas)
   const limite = equipe.limite_demandas_simultaneas
+  const aguardando =
+    comStatus(demandas, 'pendente').length + comStatus(demandas, 'pendente-em-atendimento').length
+  const vencidas = demandas.filter((d) => d.sla.situacao === 'vencido').length
+
   return (
-    <Card aria-label="Resumo da fila" className="@container/resumo flex flex-col gap-gutter-md">
-      <h2 className="flex items-center gap-2 font-title text-title-lg text-light-on-surface">
-        <Icon name="monitoring" className="text-light-primary" />
-        Resumo da fila
-      </h2>
-      <div className="grid grid-cols-1 gap-gutter-md @2xl/resumo:grid-cols-2 @2xl/resumo:gap-x-section">
-        <dl>
-          <ItemResumo
-            icon="play_circle"
-            label="Em atendimento"
-            valor={comStatus(demandas, 'em-atendimento').length}
-          />
-          <ItemResumo
-            icon="inbox"
-            label="Pendente"
-            valor={comStatus(demandas, 'pendente').length}
-          />
-          <ItemResumo
-            icon="move_to_inbox"
-            label="Para retomada"
-            valor={comStatus(demandas, 'pendente-em-atendimento').length}
-          />
-          <ItemResumo
-            icon="replay"
-            label="Em revisão"
-            valor={comStatus(demandas, 'em-revisao').length}
-          />
-          <ItemResumo
-            icon="person_off"
-            label="Não atribuídas"
-            valor={semResponsavel(demandas).length}
+    <section aria-label="Resumo da fila" className="flex flex-col gap-gutter-lg">
+      <Card className="flex flex-col gap-gutter-sm">
+        <h2 className="border-b border-[#eae4ee] pb-3 font-title text-title-lg text-light-on-surface">
+          Resumo da fila
+        </h2>
+        <dl className="flex flex-col divide-y divide-[#eae4ee]">
+          <Contador rotulo="Aguardando na fila" valor={aguardando} />
+          <Contador rotulo="Em atendimento" valor={comStatus(demandas, 'em-atendimento').length} />
+          <Contador rotulo="Em revisão" valor={comStatus(demandas, 'em-revisao').length} />
+          <Contador rotulo="Não atribuídas" valor={semResponsavel(demandas).length} />
+          <Contador rotulo="SLA vencido" valor={vencidas} alerta={vencidas > 0} />
+        </dl>
+      </Card>
+
+      <Card
+        aria-label="Indicadores SLA"
+        as="section"
+        className="flex flex-1 flex-col gap-gutter-md"
+      >
+        <h2 className="border-b border-[#eae4ee] pb-3 font-title text-title-lg text-light-on-surface">
+          Indicadores SLA
+        </h2>
+        <div className="flex flex-col gap-2">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="font-label text-label-md text-light-on-surface-variant">
+              SLA da fila
+            </span>
+            <span className="font-headline text-kpi-sm text-light-on-surface tabular-nums">
+              {sla ? `${sla.percentual}%` : '—'}
+            </span>
+          </div>
+          {sla ? (
+            <>
+              <ProgressBar value={sla.percentual} label="SLA da fila" size="sm" />
+              <div className="flex justify-between gap-2 font-label text-label-sm">
+                <span className="text-light-success">{sla.noPrazo} no prazo</span>
+                <span className="text-light-error">
+                  {emAlertaDeSla(demandas).length} próximas do vencimento ou vencidas
+                </span>
+              </div>
+            </>
+          ) : (
+            <p className="font-body text-body-sm text-light-on-surface-variant">
+              Sem demandas ativas na fila.
+            </p>
+          )}
+        </div>
+        <dl className="flex flex-col divide-y divide-[#eae4ee] border-t border-[#eae4ee]">
+          <Contador
+            rotulo="Validadas no mês"
+            valor={validadas.data ? noMesCorrente(validadas.data, 'data_encerramento').length : '—'}
           />
         </dl>
-        <div className="flex flex-col gap-gutter-md">
-          <p className="border-t border-light-outline-variant pt-gutter-md font-body text-body-sm text-light-on-surface-variant @2xl/resumo:border-t-0 @2xl/resumo:pt-0">
-            {limite == null
-              ? 'Equipe sem limite simultâneo configurado.'
-              : `Limite simultâneo por atendente técnico: ${limite}. O supervisor não tem limite.`}
-          </p>
-          <div className="flex flex-col gap-2 border-t border-light-outline-variant pt-gutter-md">
-            <h3 className="font-title text-title-md text-light-on-surface">SLA da fila</h3>
-            {sla ? (
-              <>
-                <ProgressBar value={sla.percentual} label="SLA da fila" />
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-headline text-headline-md text-light-primary tabular-nums">
-                    {sla.percentual}%
-                  </span>
-                  <span className="font-body text-body-sm text-light-on-surface-variant">
-                    Dentro do prazo
-                  </span>
-                </div>
-                <div className="flex justify-between gap-2 font-label text-label-sm">
-                  <span className="text-light-success">{sla.noPrazo} no prazo</span>
-                  <span className="text-light-error">
-                    {emAlertaDeSla(demandas).length} próximas do vencimento ou vencidas
-                  </span>
-                </div>
-              </>
-            ) : (
-              <p className="font-body text-body-sm text-light-on-surface-variant">
-                Sem demandas ativas na fila.
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
-    </Card>
+        <Ocupacao demandas={demandas} limite={limite} />
+      </Card>
+    </section>
+  )
+}
+
+function Contador({ rotulo, valor, alerta = false }) {
+  return (
+    <div className="flex items-center justify-between gap-2 py-2">
+      <dt className="font-body text-body-sm text-light-on-surface-variant">{rotulo}</dt>
+      <dd
+        className={cn(
+          'font-label text-label-md font-semibold tabular-nums',
+          alerta ? 'text-light-error' : 'text-light-on-surface',
+        )}
+      >
+        {valor}
+      </dd>
+    </div>
+  )
+}
+
+/** Ocupação dos atendentes: demandas da fila por responsável e o limite simultâneo. */
+function Ocupacao({ demandas, limite }) {
+  const contagem = new Map()
+  demandas.forEach((d) => {
+    const nome = d.responsavel?.nome_completo
+    if (nome) contagem.set(nome, (contagem.get(nome) ?? 0) + 1)
+  })
+  const linhas = [...contagem.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  return (
+    <div className="flex flex-col gap-2 border-t border-[#eae4ee] pt-gutter-md">
+      <h3 className="font-title text-title-md text-light-on-surface">Ocupação dos atendentes</h3>
+      <p className="font-body text-body-sm text-light-on-surface-variant">
+        {limite == null
+          ? 'Equipe sem limite simultâneo configurado.'
+          : `Limite simultâneo por atendente técnico: ${limite}. O supervisor não tem limite.`}
+      </p>
+      {linhas.length ? (
+        <ul className="flex flex-col divide-y divide-[#eae4ee]">
+          {linhas.map(([nome, total]) => (
+            <li key={nome} className="flex items-center justify-between gap-2 py-1.5">
+              <span className="font-body text-body-sm text-light-on-surface">{nome}</span>
+              <span className="font-label text-label-md text-light-on-surface tabular-nums">
+                {limite == null ? total : `${total} / ${limite}`}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="font-body text-body-sm text-light-on-surface-variant">
+          Nenhuma demanda atribuída na fila.
+        </p>
+      )}
+    </div>
   )
 }

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import CatalogSection, { Specimen } from '../CatalogSection'
 
 /*
- * Tipografia oficial aprovada em 13/12/2026 (Documento Mestre revisado, seção A).
+ * Tipografia oficial de 15/12/2026.
  * Cada linha da escala é renderizada com a classe real usada pela aplicação, e a
  * coluna "Medida real" lê o estilo calculado pelo navegador (tamanho, peso e
  * altura de linha), de modo que o catálogo reflete os tokens `--type-*` do :root
@@ -23,7 +23,7 @@ const scale = [
     token: 'headline-lg',
     variable: '--type-kpi-*',
     className: 'font-headline text-headline-lg',
-    family: 'Mulish',
+    family: 'Plus Jakarta Sans',
     use: 'KPI principal',
     sample: '1.248',
   },
@@ -31,7 +31,7 @@ const scale = [
     token: 'kpi-sm',
     variable: '--type-kpi-secondary-*',
     className: 'font-headline text-kpi-sm',
-    family: 'Mulish',
+    family: 'Plus Jakarta Sans',
     use: 'KPI secundário',
     sample: '87%',
   },
@@ -39,99 +39,120 @@ const scale = [
     token: 'headline-md',
     variable: '--type-h1-*',
     className: 'font-headline text-headline-md',
-    family: 'Mulish',
-    use: 'H1 — título da página',
+    family: 'Plus Jakarta Sans',
+    use: 'H1 — título de tela e modal',
+  },
+  {
+    token: 'headline-auth',
+    variable: '--type-h1-auth-size',
+    className: 'font-headline text-headline-auth',
+    family: 'Plus Jakarta Sans',
+    use: 'H1 — login e telas de sistema',
+  },
+  {
+    token: 'subtitle',
+    variable: '--type-subtitle-*',
+    className: 'font-body text-subtitle',
+    family: 'Plus Jakarta Sans',
+    use: 'Subtítulo da página, abaixo do H1',
   },
   {
     token: 'headline-compact',
     variable: '--type-h1-compact-size',
     className: 'font-headline text-headline-compact',
-    family: 'Mulish',
-    use: 'H1 compacto — páginas de detalhes',
+    family: 'Plus Jakarta Sans',
+    use: 'Cabeçalhos de detalhe',
   },
   {
     token: 'headline-sm',
     variable: '--type-h2-*',
     className: 'font-headline text-headline-sm',
-    family: 'Mulish',
-    use: 'H2 — seção e modal',
+    family: 'Plus Jakarta Sans',
+    use: 'H2 — título de card e seção',
   },
   {
     token: 'headline-xs',
     variable: '--type-h2-sub-size',
     className: 'font-headline text-headline-xs',
-    family: 'Mulish',
-    use: 'H2 interno — subníveis',
+    family: 'Plus Jakarta Sans',
+    use: 'H3 — subtítulo de grupo',
   },
   {
     token: 'title-lg',
     variable: '--type-h3-*',
     className: 'font-title text-title-lg',
-    family: 'Mulish',
-    use: 'H3 — títulos de grupos e cards',
+    family: 'Plus Jakarta Sans',
+    use: 'H3 — grupos e cards',
   },
   {
     token: 'title-md',
     variable: '--type-h4-*',
     className: 'font-title text-title-md',
-    family: 'Mulish',
+    family: 'Plus Jakarta Sans',
     use: 'Título de item e lista',
   },
   {
     token: 'body-md',
     variable: '--type-body-*',
     className: 'font-body text-body-md',
-    family: 'Radio Canada Big',
-    use: 'Corpo principal, valores e inputs',
+    family: 'Plus Jakarta Sans',
+    use: 'Corpo principal e inputs',
+  },
+  {
+    token: 'input-auth',
+    variable: '--type-input-auth-size',
+    className: 'font-body text-input-auth',
+    family: 'Plus Jakarta Sans',
+    use: 'Inputs do login e das senhas',
   },
   {
     token: 'body-sm',
     variable: '--type-body-secondary-*',
     className: 'font-body text-body-sm',
-    family: 'Radio Canada Big',
-    use: 'Corpo secundário — descrições',
+    family: 'Plus Jakarta Sans',
+    use: 'Apoio — células de tabela e descrições',
   },
   {
     token: 'label-lg',
     variable: '--type-h4-*',
     className: 'font-label text-label-lg',
-    family: 'Radio Canada Big',
-    use: 'Abas e navegação',
+    family: 'Plus Jakarta Sans',
+    use: 'Abas, navegação e botões grandes',
   },
   {
     token: 'label-md',
     variable: '--type-ui-*',
     className: 'font-label text-label-md',
-    family: 'Radio Canada Big',
-    use: 'Botões, tabelas e menus',
+    family: 'Plus Jakarta Sans',
+    use: 'Botões, links e valores (600 e altura 1,0 nos botões)',
   },
   {
     token: 'label-sm',
     variable: '--type-label-*',
     className: 'font-label text-label-sm',
-    family: 'Radio Canada Big',
-    use: 'Labels e metadados',
+    family: 'Plus Jakarta Sans',
+    use: 'Rótulos e metadados',
   },
   {
     token: 'badge',
     variable: '--type-badge-*',
     className: 'font-label text-badge',
-    family: 'Radio Canada Big',
-    use: 'Badges e microtexto',
+    family: 'Plus Jakarta Sans',
+    use: 'Badges',
   },
   {
     token: 'mono-sm',
     variable: '--type-mono-*',
     className: 'font-mono text-mono-sm',
     family: 'Red Hat Mono',
-    use: 'Protocolos, datas, e-mails, SLA e contadores',
-    sample: 'DM-2026-00412 · 13/12/2026 14:05',
+    use: 'Somente datas, horários/durações de SLA e códigos TK-/DM-',
+    sample: 'DM-7811 · TK-2483 · 15/12/2026 · 18:46 · 9h 9m',
   },
   {
     token: 'display-lg',
     variable: '--type-display-size',
     className: 'font-display text-display-lg',
-    family: 'Mulish',
+    family: 'Plus Jakarta Sans',
     use: 'Legado — alinhado ao KPI principal',
     sample: '1.248',
   },
@@ -146,22 +167,16 @@ const families = [
     use: 'Exclusivamente a palavra LUFUS nos lockups',
   },
   {
-    name: 'Mulish',
-    className: 'font-display text-headline-sm',
-    role: 'display · headline · title',
-    use: 'Títulos, KPIs e hierarquia de destaque',
-  },
-  {
-    name: 'Radio Canada Big',
+    name: 'Plus Jakarta Sans',
     className: 'font-sans text-body-md',
-    role: 'sans · body · label',
-    use: 'Corpo, valores, formulários, abas, botões, labels e metadados',
+    role: 'display · headline · title · body · label',
+    use: 'Toda a interface: títulos, KPIs, corpo, formulários, abas, botões, links, rótulos, badges e e-mails',
   },
   {
     name: 'Red Hat Mono',
     className: 'font-mono text-mono-sm',
     role: 'mono',
-    use: 'Protocolos, códigos e dados técnicos',
+    use: 'Somente datas, horários/durações de SLA e códigos TK-/DM-',
   },
 ]
 
@@ -188,8 +203,8 @@ function LinhaEscala({ item }) {
   return (
     <div className="grid grid-cols-1 items-baseline gap-1 px-5 py-3 md:grid-cols-[170px_1fr_220px] md:gap-4">
       <div className="flex flex-col">
-        <span className="font-mono text-mono-sm text-light-primary">text-{item.token}</span>
-        <span className="font-mono text-mono-sm text-light-on-surface-variant">
+        <span className="font-label text-label-sm text-light-primary">text-{item.token}</span>
+        <span className="font-label text-label-sm text-light-on-surface-variant">
           {item.variable}
         </span>
       </div>
@@ -200,7 +215,7 @@ function LinhaEscala({ item }) {
         <span className="font-body text-body-sm text-light-on-surface-variant">
           {item.family} · {item.use}
         </span>
-        <span className="font-mono text-mono-sm text-light-on-surface-variant">
+        <span className="font-label text-label-sm text-light-on-surface-variant">
           {medida ? `${medida.tamanho} · ${medida.peso} · ${medida.linha}` : '—'}
         </span>
       </div>
@@ -213,7 +228,7 @@ export default function TypographySection() {
     <CatalogSection
       id="tipografia"
       title="Tipografia"
-      description="Tipografia oficial de 13/12/2026: quatro famílias e a escala centralizada em variáveis --type-* do :root, que acompanham a preferência de tamanho do texto. Cada estilo define tamanho, altura de linha, espaçamento entre letras e peso. Numerais tabulares em toda a aplicação."
+      description="Tipografia oficial de 15/12/2026: três famílias e a escala centralizada em variáveis --type-* do :root, que acompanham a preferência de tamanho do texto. Cada estilo define tamanho, altura de linha, espaçamento entre letras e peso. Numerais tabulares só em KPIs, contadores e colunas numéricas."
     >
       <Specimen title="Famílias" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {families.map((family) => (
@@ -226,7 +241,7 @@ export default function TypographySection() {
             <span className="font-body text-body-sm text-light-on-surface-variant">
               {family.use}
             </span>
-            <span className="font-mono text-mono-sm text-light-on-surface-variant">
+            <span className="font-label text-label-sm text-light-on-surface-variant">
               font-{family.role}
             </span>
           </div>
@@ -235,7 +250,7 @@ export default function TypographySection() {
 
       <Specimen
         title="Lockup da marca"
-        note="Bebas Neue somente na palavra LUFUS; Helpdesk em Radio Canada Big."
+        note="Bebas Neue somente na palavra LUFUS; Helpdesk em Plus Jakarta Sans."
       >
         <span className="flex items-baseline gap-2 text-light-on-surface">
           <span className="font-brand text-brand uppercase">Lufus</span>

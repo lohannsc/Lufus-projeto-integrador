@@ -56,8 +56,8 @@ export default function DataDisplaySection() {
             action={<Button variant="link">Ver todos</Button>}
           />
           <p className="mt-4 font-body text-body-sm text-light-on-surface-variant">
-            Conteúdo do card com padding <code className="font-mono text-mono-sm">p-section</code> e
-            raio <code className="font-mono text-mono-sm">rounded-md</code>.
+            Conteúdo do card com padding <code className="font-label text-label-sm">p-section</code>{' '}
+            e raio <code className="font-label text-label-sm">rounded-md</code>.
           </p>
         </Card>
         <Card radius="lg">

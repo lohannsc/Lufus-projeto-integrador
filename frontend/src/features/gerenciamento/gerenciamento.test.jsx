@@ -56,64 +56,81 @@ afterEach(() => {
 })
 
 describe('Navegação e acesso', () => {
-  it('Gerente entra pela Consulta de Tickets e vê os três grupos', async () => {
+  it('Gerente entra por Alocação de Usuários e vê os três grupos do Sitemap v1.1', async () => {
     const router = abrirComo(U.helena)
-    await heading('Gerenciamento — Consulta de Tickets')
-    expect(router.state.location.pathname).toBe('/gerenciamento/consulta/tickets')
+    await heading('Gerenciamento — Alocação de Usuários')
+    expect(router.state.location.pathname).toBe('/gerenciamento/alocacoes')
     const grupos = within(nav('Seções do Gerenciamento')).getAllByRole('link')
-    expect(grupos.map((l) => l.textContent)).toEqual([
-      'Consulta operacional',
+    expect(grupos.map((l) => l.lastChild.textContent)).toEqual([
       'Estrutura e alocação',
       'Configurações gerenciais',
+      'Relatórios',
     ])
     expect(
-      within(nav('Páginas: Consulta operacional'))
+      within(nav('Páginas: Estrutura e alocação'))
         .getAllByRole('link')
-        .map((l) => l.textContent),
-    ).toEqual(['Tickets', 'Departamentos', 'Equipes', 'Relatórios'])
+        .map((l) => l.lastChild.textContent),
+    ).toEqual(['Alocação de Usuários', 'Departamentos', 'Equipes'])
 
-    fireEvent.click(grupos[2])
+    fireEvent.click(grupos[1])
     await heading('Gerenciamento — Configuração de SLA')
     expect(
       within(nav('Páginas: Configurações gerenciais'))
         .getAllByRole('link')
-        .map((l) => l.textContent),
+        .map((l) => l.lastChild.textContent),
     ).toEqual([
-      'Configuração de SLA',
+      'Configurações de SLA',
+      'Calendário Operacional',
       'Limite de Demandas',
-      'Categorias',
-      'Subcategorias',
-      'Tipos de Serviço',
-      'Serviços',
+      'Classificação de Demandas',
+      'Catálogo de Serviços',
     ])
-  })
 
-  it('Atendente Técnico consulta sem Relatórios nem Estrutura e alocação', async () => {
-    abrirComo(U.camila)
-    await heading('Gerenciamento — Consulta de Tickets')
+    fireEvent.click(screen.getByRole('link', { name: 'Classificação de Demandas' }))
+    await heading('Gerenciamento — Classificação de Demandas')
+    expect(router.state.location.pathname).toBe(
+      '/gerenciamento/configuracoes/classificacao/categorias',
+    )
     expect(
-      within(nav('Seções do Gerenciamento'))
+      within(nav('Níveis da classificação'))
         .getAllByRole('link')
-        .map((l) => l.textContent),
-    ).toEqual(['Consulta operacional', 'Configurações gerenciais'])
-    expect(
-      within(nav('Páginas: Consulta operacional')).queryByRole('link', { name: 'Relatórios' }),
-    ).toBeNull()
+        .map((l) => l.lastChild.textContent),
+    ).toEqual(['Categorias', 'Subcategorias', 'Tipos de Serviço', 'Serviços'])
+
+    fireEvent.click(
+      within(nav('Seções do Gerenciamento')).getByRole('link', { name: 'Relatórios' }),
+    )
+    await heading('Gerenciamento — Relatórios Operacionais')
+    expect(router.state.location.pathname).toBe('/gerenciamento/relatorios')
   })
 
-  it('URLs restritas mostram o aviso de acesso para a função', async () => {
-    abrirComo(U.lucas, '/gerenciamento/consulta/relatorios')
-    expect(await screen.findByText('Relatórios indisponíveis para a sua função')).toBeTruthy()
+  it('Administrador não acessa o Gerenciamento', async () => {
+    const router = abrirComo(U.renata)
+    await heading('Acesso negado')
+    expect(router.state.location.pathname).toBe('/acesso-negado')
+  })
+
+  it('Atendente Técnico e Atendente de Triagem não acessam o Gerenciamento', async () => {
+    abrirComo(U.camila, '/gerenciamento/alocacoes')
+    expect(await screen.findByRole('heading', { name: /Acesso negado/i })).toBeTruthy()
     cleanup()
-    abrirComo(U.camila, '/gerenciamento/operacional/alocacoes')
-    expect(await screen.findByText('Alocação disponível para a gestão')).toBeTruthy()
+    abrirComo(U.lucas, '/gerenciamento/configuracoes/sla')
+    expect(await screen.findByRole('heading', { name: /Acesso negado/i })).toBeTruthy()
+  })
+
+  it('caminhos anteriores ao Sitemap v1.1 redirecionam para os novos', async () => {
+    const router = abrirComo(U.helena, '/gerenciamento/operacional/alocacoes')
+    await heading('Gerenciamento — Alocação de Usuários')
+    expect(router.state.location.pathname).toBe('/gerenciamento/alocacoes')
     cleanup()
-    abrirComo(U.camila, '/gerenciamento/operacional/equipes')
-    expect(await screen.findByText('Visão operacional disponível para a gestão')).toBeTruthy()
+    const consulta = abrirComo(U.helena, '/gerenciamento/consulta/equipes')
+    await heading('Consulta')
+    expect(consulta.state.location.pathname).toBe('/consulta')
+    expect(consulta.state.location.search).toBe('?aba=equipes')
   })
 
   it('usuário sem função operacional não acessa o Gerenciamento', async () => {
-    abrirComo(U.beatriz, '/gerenciamento/consulta/tickets')
+    abrirComo(U.beatriz, '/gerenciamento/alocacoes')
     expect(await screen.findByRole('heading', { name: /Acesso negado/i })).toBeTruthy()
   })
 })
@@ -178,7 +195,7 @@ describe('Consulta de Tickets', () => {
   })
 
   it('busca sem resultado mostra o estado vazio', async () => {
-    abrirComo(U.camila, '/gerenciamento/consulta/tickets')
+    abrirComo(U.camila, '/consulta?aba=tickets')
     fireEvent.change(await screen.findByRole('searchbox', { name: 'Buscar tickets' }), {
       target: { value: 'nada-corresponde' },
     })
@@ -188,11 +205,11 @@ describe('Consulta de Tickets', () => {
 
 describe('Departamentos e Equipes — consulta', () => {
   it('Gerente vê a estrutura com indicadores e navega para as equipes do departamento', async () => {
-    abrirComo(U.helena, '/gerenciamento/consulta/departamentos')
+    abrirComo(U.helena, '/consulta?aba=departamentos')
     const lista = await screen.findByRole('list', { name: 'Departamentos da operação' })
     const cards = within(lista).getAllByRole('article')
     expect(cards.map((c) => c.getAttribute('aria-label'))).toEqual([
-      'Central de Atendimento',
+      'Central de Triagem',
       'Tecnologia da Informação',
       'Sistemas Corporativos',
     ])
@@ -206,7 +223,6 @@ describe('Departamentos e Equipes — consulta', () => {
         name: 'Ver equipes do departamento Tecnologia da Informação',
       }),
     )
-    await heading('Gerenciamento — Consulta de Equipes')
     const tabela = within(await regiao('Equipes')).getByRole('table')
     expect(primeiraColuna(tabela)).toEqual([
       'Infraestrutura & Redes',
@@ -214,17 +230,29 @@ describe('Departamentos e Equipes — consulta', () => {
       'Suporte Interno',
     ])
     expect(screen.getByRole('combobox', { name: 'Departamento' }).value).toBe('2')
+    expect(screen.getByRole('button', { name: /^Equipes/ }).getAttribute('aria-pressed')).toBe(
+      'true',
+    )
+
+    // Gestão: a equipe abre a visão focada em /gerenciamento/equipes/:id.
+    fireEvent.click(screen.getByRole('link', { name: 'Gerenciar equipe Suporte Interno' }))
+    await heading('Gerenciamento — Equipes')
+    const focada = within(await regiao('Equipes')).getByRole('table')
+    expect(primeiraColuna(focada)).toEqual(['Suporte Interno'])
+    expect(screen.getByRole('link', { name: 'Ver todas as equipes' })).toBeTruthy()
   })
 
   it('Atendente Técnico vê apenas a estrutura, sem indicadores', async () => {
-    abrirComo(U.camila, '/gerenciamento/consulta/departamentos')
+    abrirComo(U.camila, '/consulta?aba=departamentos')
     const ti = await screen.findByRole('article', { name: 'Tecnologia da Informação' })
     expect(ti.textContent).not.toMatch(/demandas? ativas?/)
     expect(within(ti).queryByText(/^\d+%$/)).toBeNull()
+    // Sem acesso ao Gerenciamento: sem o atalho "Gerenciar".
+    expect(within(ti).queryByRole('link', { name: /^Gerenciar/ })).toBeNull()
   })
 
   it('Supervisor de Equipe vê indicadores só da própria equipe e busca por supervisor', async () => {
-    abrirComo(U.bruno, '/gerenciamento/consulta/equipes')
+    abrirComo(U.bruno, '/consulta?aba=equipes')
     const tabela = within(await regiao('Equipes')).getByRole('table')
     const linha = (nome) => linhas(tabela).find((l) => l.textContent.startsWith(nome))
     const ativasInfra = getDb().demandas.filter(
@@ -594,7 +622,7 @@ describe('Estrutura e alocação', () => {
     expect(impacto.textContent).toContain('Em validação): DM-7799')
     expect(impacto.textContent).toMatch(/Para retomada: .*DM-7811/)
     fireEvent.change(
-      within(dialogo).getByLabelText('Equipe da Central de Atendimento', { exact: false }),
+      within(dialogo).getByLabelText('Equipe da Central de Triagem', { exact: false }),
       {
         target: { value: '1' },
       },
@@ -703,15 +731,48 @@ describe('Estrutura e alocação', () => {
     expect(within(tabela).queryByRole('columnheader', { name: 'Ações' })).toBeNull()
   })
 
+  it('Supervisor vê só o próprio escopo em Alocação, Departamentos, Equipes e Limites', async () => {
+    const nomesDe = async (path, nome) => {
+      abrirComo(U.bruno, path)
+      const tabela = within(await regiao(nome)).getByRole('table')
+      const valores = linhas(tabela).map(
+        (l) => within(l).getAllByRole('cell')[0].firstChild.textContent,
+      )
+      cleanup()
+      return valores
+    }
+    expect(await nomesDe('/gerenciamento/alocacoes', 'Usuários e alocações')).toEqual([
+      'Bruno Santos',
+      'Camila Duarte',
+    ])
+    expect(await nomesDe('/gerenciamento/departamentos', 'Departamentos')).toEqual([
+      'Tecnologia da Informação',
+    ])
+    expect(await nomesDe('/gerenciamento/equipes', 'Equipes')).toEqual(['Infraestrutura & Redes'])
+    expect(await nomesDe('/gerenciamento/configuracoes/limites', 'Limites por equipe')).toEqual([
+      'Infraestrutura & Redes',
+    ])
+    // Equipe fora do escopo, direto pela URL.
+    abrirComo(U.bruno, '/gerenciamento/equipes/6')
+    expect(await screen.findByText('Registro fora do seu escopo')).toBeTruthy()
+    expect(screen.queryByText('ERP & Fiscal')).toBeNull()
+  })
+
   it('Departamentos e Equipes (operacional) mostram vínculos e estruturas protegidas', async () => {
-    abrirComo(U.helena, '/gerenciamento/operacional/departamentos')
+    abrirComo(U.helena, '/gerenciamento/departamentos')
     const departamentos = within(await regiao('Departamentos')).getByRole('table')
     const triagem = linhas(departamentos)[0]
-    expect(triagem.textContent).toContain('Central de Atendimento')
+    expect(triagem.textContent).toContain('Central de Triagem')
     expect(within(triagem).getByText('Padrão')).toBeTruthy()
     expect(within(linhas(departamentos)[1]).getAllByRole('cell')[1].textContent).toBe('3')
 
-    fireEvent.click(screen.getByRole('link', { name: 'Equipes (Operacional)' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Tecnologia da Informação' }))
+    await waitFor(() =>
+      expect(linhas(screen.getByRole('region', { name: 'Departamentos' }))).toHaveLength(1),
+    )
+    expect(screen.getByRole('link', { name: 'Ver todos os departamentos' })).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('link', { name: 'Equipes' }))
     const equipes = within(await regiao('Equipes')).getByRole('table')
     const infra = linhas(equipes).find((l) => l.textContent.startsWith('Infraestrutura & Redes'))
     expect(infra.textContent).toContain(
@@ -756,7 +817,7 @@ describe('Catálogo de classificação', () => {
   })
 
   it('busca sem resultado e consulta sem ações para o técnico', async () => {
-    abrirComo(U.camila, '/gerenciamento/configuracoes/servicos')
+    abrirComo(U.bruno, '/gerenciamento/configuracoes/classificacao/servicos')
     await regiao('Serviços')
     expect(screen.queryByRole('button', { name: 'Novo serviço' })).toBeNull()
     fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar serviços' }), {
@@ -792,17 +853,26 @@ describe('Configuração de SLA', () => {
 
   it('Gerente altera prazos e calendário; nova versão sem reiniciar o SLA das demandas', async () => {
     const vencimentoAntes = getDb().demandas.find((d) => d.numero_demanda === 7811).sla_vencimento
+    // Calendário Operacional: tela própria, mesma configuração versionada.
+    abrirComo(U.helena, '/gerenciamento/configuracoes/calendario')
+    await heading('Gerenciamento — Calendário Operacional')
+    expect(screen.queryByRole('spinbutton', { name: prazoVpnAlta })).toBeNull()
+    fireEvent.click(await screen.findByRole('button', { name: 'Adicionar intervalo' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar configuração' }))
+    expect(await screen.findByText('Configuração de SLA salva (versão 3).')).toBeTruthy()
+    cleanup()
+
     abrirComo(U.helena, '/gerenciamento/configuracoes/sla')
     const campo = await screen.findByRole('spinbutton', { name: prazoVpnAlta })
     expect(campo.value).toBe('4')
+    expect(screen.queryByRole('button', { name: 'Adicionar intervalo' })).toBeNull()
     fireEvent.change(campo, { target: { value: '5' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Adicionar intervalo' }))
     fireEvent.change(screen.getByLabelText('Descrição da alteração'), {
       target: { value: 'VPN Alta ajustada para 5h' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Salvar configuração' }))
 
-    expect(await screen.findByText('Configuração de SLA salva (versão 3).')).toBeTruthy()
+    expect(await screen.findByText('Configuração de SLA salva (versão 4).')).toBeTruthy()
     expect(prazoDb()).toBe(5)
     expect(getDb().configuracaoSla.calendario.intervalos).toEqual([
       { inicio: '12:00', fim: '13:00' },
@@ -848,7 +918,10 @@ describe('Configuração de SLA', () => {
     expect(screen.queryByRole('spinbutton')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Salvar configuração' })).toBeNull()
     expect(screen.getByText(/responsabilidade do Gerente/)).toBeTruthy()
-    expect(screen.getByRole('checkbox', { name: 'Seg' }).disabled).toBe(true)
+    cleanup()
+    abrirComo(U.bruno, '/gerenciamento/configuracoes/calendario')
+    expect((await screen.findByRole('checkbox', { name: 'Seg' })).disabled).toBe(true)
+    expect(screen.queryByRole('button', { name: 'Salvar configuração' })).toBeNull()
   })
 })
 
@@ -889,7 +962,7 @@ describe('Limite de Demandas', () => {
   })
 
   it('troca de equipe e consulta sem edição para o Supervisor', async () => {
-    abrirComo(U.bruno, '/gerenciamento/configuracoes/limites')
+    abrirComo(U.carlos, '/gerenciamento/configuracoes/limites')
     const seletor = await screen.findByRole('combobox', { name: 'Equipe' })
     expect(screen.queryByLabelText('Máximo de demandas simultâneas')).toBeNull()
     fireEvent.change(seletor, { target: { value: '5' } })
@@ -897,5 +970,29 @@ describe('Limite de Demandas', () => {
     expect(ocupacao.textContent).toContain('Suporte Interno')
     expect(ocupacao.textContent).toContain('Marina Costa')
     expect(screen.getByText(/responsabilidade do Gerente/)).toBeTruthy()
+  })
+})
+
+describe('Catálogo de Serviços', () => {
+  it('lista Grupos de Serviços, Serviços e os pendentes de classificação', async () => {
+    const db = getDb()
+    const pendentes = db.servicosCatalogo.filter((s) => s.id_grupo_servico == null)
+    abrirComo(U.helena, '/gerenciamento/configuracoes/catalogo')
+    await heading('Gerenciamento — Catálogo de Serviços')
+    const grupos = await screen.findByRole('table', { name: 'Grupos de Serviços' })
+    expect(linhas(grupos)).toHaveLength(db.gruposServicos.length)
+
+    fireEvent.click(screen.getByRole('button', { name: /^Serviços/ }))
+    expect(linhas(screen.getByRole('table', { name: 'Serviços do catálogo' }))).toHaveLength(
+      db.servicosCatalogo.length,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: /^Pendentes de classificação/ }))
+    if (pendentes.length) {
+      const tabela = screen.getByRole('table', { name: 'Serviços do catálogo' })
+      expect(primeiraColuna(tabela).sort()).toEqual(pendentes.map((s) => s.nome).sort())
+    } else {
+      expect(screen.getByText('Nenhum item encontrado')).toBeTruthy()
+    }
   })
 })

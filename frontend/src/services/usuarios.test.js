@@ -306,7 +306,7 @@ describe('Alocação pelo Gerente (IS-12)', () => {
     expect(
       (await falha(organizacao.alocarUsuario(U.lucas, { funcao: 'triagem', id_equipe: 3 })))
         .mensagem,
-    ).toContain('Central de Atendimento')
+    ).toContain('Central de Triagem')
     expect(
       (
         await falha(

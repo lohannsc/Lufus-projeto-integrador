@@ -17,7 +17,7 @@ import { ErroOperacao } from './componentes'
  *   registrada no Ticket; o envio do e-mail não faz parte do frontend.
  * - Cancelar (PA-3.8): só enquanto nenhuma Demanda foi encaminhada e com
  *   justificativa; as Demandas ainda não encaminhadas são canceladas junto.
- * Central de Atendimento e Gerente. Os dois são definitivos: o Ticket não é
+ * Central de Triagem e Gerente. Os dois são definitivos: o Ticket não é
  * reaberto.
  */
 

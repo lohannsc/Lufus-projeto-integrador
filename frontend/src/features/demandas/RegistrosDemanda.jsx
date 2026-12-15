@@ -102,8 +102,18 @@ export function AbasHistorico({ demanda, statusDemanda }) {
         value={aba}
         onChange={setAba}
         items={[
-          { value: 'fluxo', label: 'Movimentações', count: demanda.historico.length },
-          { value: 'atribuicoes', label: 'Atribuições', count: demanda.atribuicoes.length },
+          {
+            value: 'fluxo',
+            label: 'Movimentações',
+            icon: 'swap_horiz',
+            count: demanda.historico.length,
+          },
+          {
+            value: 'atribuicoes',
+            label: 'Atribuições',
+            icon: 'assignment_ind',
+            count: demanda.atribuicoes.length,
+          },
         ]}
       />
       {aba === 'fluxo' ? (

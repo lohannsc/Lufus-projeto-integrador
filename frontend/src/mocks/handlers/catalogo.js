@@ -1,3 +1,4 @@
+import { modulosPermissoes } from '../data/permissoes'
 import { buscarServicosCatalogo, catalogoServicos } from '../domain/catalogoServicos'
 import { get } from './utils'
 
@@ -5,6 +6,7 @@ import { get } from './utils'
 export const catalogoHandlers = [
   get('/referencias', ({ db }) => ({
     perfis_acesso: db.perfisAcesso,
+    modulos_permissoes: modulosPermissoes,
     funcoes_operacionais: db.funcoesOperacionais,
     status_ticket: db.statusTicket,
     status_demanda: db.statusDemanda,

@@ -57,7 +57,7 @@ import {
  *   modais e confirmações do detalhe da Demanda.
  */
 
-export default function AcoesDemanda({ demanda, size = 'sm', children }) {
+export default function AcoesDemanda({ demanda, size = 'md', children }) {
   const { user } = useSession()
   const toast = useToast()
   const equipes = useEquipes()
@@ -271,7 +271,7 @@ function ConcluirModal({ demanda, onClose }) {
       demanda={demanda}
       titulo="Enviar para validação"
       rotuloConfirmar="Confirmar envio"
-      operacao="Enviar para validação da Central de Atendimento"
+      operacao="Enviar para validação da Central de Triagem"
       onVoltar={onClose}
       onConfirmar={confirmar}
       pending={enviar.isPending}
@@ -326,7 +326,7 @@ function SolicitarCancelamentoModal({ demanda, onClose }) {
       open
       onClose={onClose}
       title={`Solicitar cancelamento de ${demanda.codigo}`}
-      description="Use quando o solicitante desistir após o início do atendimento. A demanda será encaminhada à Central de Atendimento e só passa a Cancelado após a aprovação."
+      description="Use quando o solicitante desistir após o início do atendimento. A demanda será encaminhada à Central de Triagem e só passa a Cancelado após a aprovação."
     >
       <form noValidate onSubmit={confirmar} className="flex flex-col gap-gutter-lg">
         <Field label="Justificativa" required error={erro}>

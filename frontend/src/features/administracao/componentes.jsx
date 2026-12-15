@@ -1,10 +1,17 @@
+import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import CabecalhoDetalhes from '@/components/layout/CabecalhoDetalhes'
+import Button from '@/components/ui/Button'
 import Card, { CardHeader } from '@/components/ui/Card'
 import EmptyState from '@/components/ui/EmptyState'
 import { Tab, TabList } from '@/components/ui/Tabs'
 import { PATHS } from '@/app/paths'
+import { useAuditoria } from '@/services/queries'
+import { AguardarConsultas } from '@/features/triagem/componentes'
+import { dataHora } from '@/features/triagem/regras'
 import { cn } from '@/lib/cn'
+import EventoModal from './EventoModal'
+import { FRENTES } from './regras'
 
 /*
  * Peças compartilhadas pelas telas da Administração (RN §10.2 e §12.1).
@@ -12,30 +19,33 @@ import { cn } from '@/lib/cn'
  * feito pelo guard da rota (RequireArea "administracao"), já existente.
  */
 
-const SECOES = [
-  { to: PATHS.administracaoUsuarios, label: 'Usuários' },
-  { to: PATHS.administracaoDepartamentos, label: 'Departamentos' },
-  { to: PATHS.administracaoEquipes, label: 'Equipes' },
-  { to: PATHS.administracaoPerfis, label: 'Perfis de Acesso' },
-  { to: PATHS.administracaoStatus, label: 'Status' },
-  { to: PATHS.administracaoAuditoria, label: 'Auditoria' },
-]
-
+/** Navegação em dois níveis: início e as duas frentes; depois, as páginas da frente. */
 export function AdministracaoNav() {
   const { pathname } = useLocation()
+  const ativa = ({ to }) => pathname === to || pathname.startsWith(`${to}/`)
+  const frente = FRENTES.find((f) => f.paginas.some(ativa))
   return (
-    <TabList label="Seções da Administração">
-      {SECOES.map((secao) => (
-        <Tab
-          key={secao.to}
-          as={Link}
-          to={secao.to}
-          active={pathname === secao.to || pathname.startsWith(`${secao.to}/`)}
-        >
-          {secao.label}
+    <div className="flex flex-col gap-gutter-md">
+      <TabList label="Seções da Administração">
+        <Tab as={Link} to={PATHS.administracao} icon="home" active={!frente}>
+          Início
         </Tab>
-      ))}
-    </TabList>
+        {FRENTES.map((f) => (
+          <Tab key={f.id} as={Link} to={f.paginas[0].to} icon={f.icone} active={f === frente}>
+            {f.label}
+          </Tab>
+        ))}
+      </TabList>
+      {frente && (
+        <TabList label={`Páginas: ${frente.label}`} size="sm">
+          {frente.paginas.map((p) => (
+            <Tab key={p.to} as={Link} to={p.to} size="sm" icon={p.icone} active={ativa(p)}>
+              {p.label}
+            </Tab>
+          ))}
+        </TabList>
+      )}
+    </div>
   )
 }
 
@@ -70,12 +80,96 @@ export function CabecalhoDetalhe({ voltar, atual, titulo, children, acoes, metad
   )
 }
 
-/** Informação sem fonte de dados na camada atual (histórico, auditoria, permissões). */
-export function SemFonteDeDados({ titulo, icon = 'info', descricao, label, className }) {
+/** Faixa de título das listas, com a ação principal à direita. */
+export function CabecalhoLista({ titulo, apoio, acao }) {
   return (
-    <Card as="section" aria-label={label ?? titulo} className={cn('flex flex-col', className)}>
-      <CardHeader icon={icon} title={titulo} />
-      <EmptyState icon="cloud_off" title="Informação não disponível" description={descricao} />
+    <header className="flex flex-wrap items-center justify-between gap-gutter-md border-b border-light-outline-variant bg-light-surface-container-low px-gutter-xl py-gutter-md">
+      <div className="min-w-0">
+        <h2 className="font-title text-title-lg text-light-on-surface">{titulo}</h2>
+        {apoio && <p className="font-body text-body-sm text-light-on-surface-variant">{apoio}</p>}
+      </div>
+      {acao}
+    </header>
+  )
+}
+
+const ULTIMOS = 10
+
+/**
+ * Histórico de alterações de um registro: eventos da Auditoria Geral em que
+ * ele é a entidade afetada (`tipo` e `id`). Somente leitura.
+ */
+export function HistoricoRegistro({ tipo, id, titulo = 'Histórico de alterações' }) {
+  const auditoria = useAuditoria()
+  const [aberto, setAberto] = useState(null)
+  return (
+    <Card as="section" aria-label={titulo} className="flex flex-col gap-gutter-md">
+      <CardHeader
+        icon="history"
+        title={titulo}
+        action={
+          <Button as={Link} to={PATHS.administracaoAuditoria} variant="link" size="sm">
+            Abrir Auditoria
+          </Button>
+        }
+      />
+      <AguardarConsultas
+        queries={[auditoria]}
+        titulo="Não foi possível carregar o histórico"
+        carregando="Carregando o histórico"
+      >
+        {() => {
+          const eventos = auditoria.data.eventos.filter(
+            (e) => e.entidade?.tipo === tipo && e.entidade.id === id,
+          )
+          if (!eventos.length) {
+            return (
+              <EmptyState
+                icon="history"
+                title="Nenhuma alteração registrada"
+                description="As próximas alterações deste cadastro aparecerão aqui."
+              />
+            )
+          }
+          return (
+            <>
+              <ul className="flex flex-col divide-y divide-light-outline-variant">
+                {eventos.slice(0, ULTIMOS).map((e) => (
+                  <li
+                    key={e.id_evento}
+                    className="flex flex-wrap items-center justify-between gap-2 py-2.5"
+                  >
+                    <span className="min-w-0">
+                      <span className="block font-label text-label-md font-semibold text-light-on-surface">
+                        {e.tipo.nome}
+                      </span>
+                      <span className="block font-body text-body-sm text-light-on-surface-variant">
+                        Por {e.usuario?.nome_completo ?? 'Sistema (automático)'} ·{' '}
+                        <span className="font-mono text-mono-sm">{dataHora(e.data_hora)}</span>
+                      </span>
+                    </span>
+                    <Button
+                      variant="link"
+                      size="sm"
+                      aria-label={`Ver detalhes do evento ${e.id_evento}`}
+                      onClick={() => setAberto(e)}
+                    >
+                      Ver detalhes
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+              {eventos.length > ULTIMOS && (
+                <p className="font-body text-body-sm text-light-on-surface-variant">
+                  Mostrando os {ULTIMOS} mais recentes de {eventos.length}. Os demais estão na
+                  Auditoria.
+                </p>
+              )}
+            </>
+          )
+        }}
+      </AguardarConsultas>
+      {aberto && <EventoModal evento={aberto} onClose={() => setAberto(null)} />}
     </Card>
   )
 }

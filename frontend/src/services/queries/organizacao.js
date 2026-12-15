@@ -54,6 +54,7 @@ function useOrganizacaoMutation(mutationFn, { atendimento = false } = {}) {
       Promise.all(
         [
           ['organizacao'],
+          ['auditoria'],
           ...(atendimento ? [['tickets'], ['demandas'], queryKeys.limites] : []),
         ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
       ),

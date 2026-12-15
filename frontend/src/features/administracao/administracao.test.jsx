@@ -15,10 +15,9 @@ import { AGORA, U } from '@/test/fixtures'
 import { historicoFluxo } from '@/mocks/domain/auditoria'
 
 /*
- * Administração (Etapa 10): telas de consulta de Usuários, Estrutura, Perfis,
- * Status e Auditoria. Contas de usuário têm cadastro, edição básica,
- * inativação e reativação (IS-11); as demais ações previstas sem operação na
- * camada de dados aparecem desabilitadas e nenhum dado é simulado.
+ * Administração (Sitemap v1.1, 2ª etapa): início com as duas frentes, contas,
+ * estrutura, perfis e permissões, status e auditoria. As regras de proteção da
+ * API têm testes próprios em services/administracao.test.js.
  */
 
 function abrirComo(userId, path = '/administracao') {
@@ -39,6 +38,8 @@ function abrirComo(userId, path = '/administracao') {
 const heading = (name) => screen.findByRole('heading', { level: 1, name })
 const regiao = (name) => screen.findByRole('region', { name })
 const linhas = (tabela) => within(tabela).getAllByRole('row').slice(1)
+const campo = (dialogo, nome) => within(dialogo).getByLabelText(nome, { exact: false })
+const clicar = (name, escopo = screen) => fireEvent.click(escopo.getByRole('button', { name }))
 const desabilitado = (name, escopo = screen) => escopo.getByRole('button', { name }).disabled
 
 beforeEach(() => {
@@ -53,35 +54,56 @@ afterEach(() => {
 })
 
 describe('Acesso', () => {
-  it('Administrador entra em Usuários e navega pelas seis seções', async () => {
+  it('Início reúne as duas frentes e leva às seis páginas', async () => {
     const router = abrirComo(U.renata)
+    await heading('Administração')
+    const estrutura = await screen.findByRole('navigation', {
+      name: 'Estrutura Organizacional e Contas',
+    })
+    const configuracoes = screen.getByRole('navigation', { name: 'Configurações Administrativas' })
+    const destinos = (nav) =>
+      within(nav)
+        .getAllByRole('link')
+        .map((l) => l.getAttribute('href'))
+    expect(destinos(estrutura)).toEqual([
+      '/administracao/usuarios',
+      '/administracao/departamentos',
+      '/administracao/equipes',
+    ])
+    expect(destinos(configuracoes)).toEqual([
+      '/administracao/perfis',
+      '/administracao/status',
+      '/administracao/auditoria',
+    ])
+    fireEvent.click(within(configuracoes).getByRole('link', { name: /Perfis de Acesso/ }))
+    expect(await heading('Administração — Perfis de Acesso')).toBeTruthy()
+    expect(router.state.location.pathname).toBe('/administracao/perfis')
+  })
+
+  it('a navegação interna tem as frentes e as páginas da frente aberta', async () => {
+    abrirComo(U.renata, '/administracao/usuarios')
     await heading('Administração — Usuários')
-    expect(router.state.location.pathname).toBe('/administracao/usuarios')
-    const nav = screen.getByRole('navigation', { name: 'Seções da Administração' })
-    const secoes = within(nav).getAllByRole('link')
-    expect(secoes.map((l) => l.textContent)).toEqual([
+    const rotulos = (nome) =>
+      within(screen.getByRole('navigation', { name: nome }))
+        .getAllByRole('link')
+        .map((l) => l.lastChild.textContent)
+    expect(rotulos('Seções da Administração')).toEqual([
+      'Início',
+      'Estrutura Organizacional e Contas',
+      'Configurações Administrativas',
+    ])
+    expect(rotulos('Páginas: Estrutura Organizacional e Contas')).toEqual([
       'Usuários',
       'Departamentos',
       'Equipes',
-      'Perfis de Acesso',
-      'Status',
-      'Auditoria',
     ])
-    const titulos = [
-      'Administração — Departamentos',
-      'Administração — Equipes',
-      'Administração — Perfis de Acesso',
-      'Administração — Status de Atendimento',
-      'Administração — Auditoria e Registros',
-    ]
-    for (const [i, titulo] of titulos.entries()) {
-      fireEvent.click(
-        within(screen.getByRole('navigation', { name: 'Seções da Administração' })).getAllByRole(
-          'link',
-        )[i + 1],
-      )
-      expect(await heading(titulo)).toBeTruthy()
-    }
+    fireEvent.click(screen.getByRole('link', { name: 'Configurações Administrativas' }))
+    await heading('Administração — Perfis de Acesso')
+    expect(rotulos('Páginas: Configurações Administrativas')).toEqual([
+      'Perfis de Acesso',
+      'Status de Atendimento',
+      'Auditoria e Registros',
+    ])
   })
 
   it.each([
@@ -138,12 +160,47 @@ describe('Usuários', () => {
     expect(desabilitado('Redefinir senha')).toBe(true)
     expect(desabilitado('Inativar conta')).toBe(false)
     expect(desabilitado('Editar dados cadastrais')).toBe(false)
-    expect(screen.getByRole('region', { name: 'Histórico administrativo' }).textContent).toContain(
-      'Informação não disponível',
-    )
-
     fireEvent.click(within(perfil).getByRole('link', { name: 'Ver equipe' }))
     expect(await heading('Infraestrutura & Redes')).toBeTruthy()
+  })
+
+  it('detalhes têm três abas; Histórico vem da Auditoria e Acessos não inventa logins', async () => {
+    const router = abrirComo(U.renata, `/administracao/usuarios/${U.beatriz}`)
+    await heading('Beatriz Costa')
+    const abas = await screen.findByRole('navigation', { name: 'Seções do usuário' })
+    expect(
+      within(abas)
+        .getAllByRole('button')
+        .map((b) => b.lastChild.textContent),
+    ).toEqual(['Dados do Usuário', 'Histórico', 'Acessos'])
+
+    clicar('Histórico', within(abas))
+    expect(router.state.location.search).toBe('?aba=historico')
+    const historico = await regiao('Histórico de alterações')
+    expect(await within(historico).findByText('Nenhuma alteração registrada')).toBeTruthy()
+
+    // Uma alteração feita agora aparece na própria aba.
+    clicar('Inativar conta')
+    const dialogo = await screen.findByRole('dialog', { name: 'Inativar conta' })
+    clicar('Inativar conta', within(dialogo))
+    expect(await within(historico).findByText('Usuário inativado')).toBeTruthy()
+
+    clicar('Acessos', within(abas))
+    const acesso = await regiao('Acesso ao sistema')
+    expect(acesso.textContent).toContain('Bloqueada (conta inativa)')
+    expect(screen.getByRole('region', { name: 'Registros de login' }).textContent).toContain(
+      'Acessos ainda não registrados',
+    )
+  })
+
+  it('Acessos mostra as áreas do menu que a conta vê', async () => {
+    abrirComo(U.renata, `/administracao/usuarios/${U.helena}?aba=acessos`)
+    const areas = await screen.findByRole('list', { name: 'Áreas visíveis no menu' })
+    expect(
+      within(areas)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(['Visão Geral', 'Triagem', 'Atendimento', 'Consulta', 'Gerenciamento'])
   })
 
   it('usuário inexistente mostra o erro da API', async () => {
@@ -153,8 +210,6 @@ describe('Usuários', () => {
 })
 
 describe('Usuários — administração de contas (IS-11)', () => {
-  const campo = (dialogo, nome) => within(dialogo).getByLabelText(nome, { exact: false })
-
   it('Novo usuário cria a conta com nomeSobrenomeNNN e a lista na tabela', async () => {
     abrirComo(U.renata, '/administracao/usuarios')
     const tabela = within(await regiao('Usuários')).getByRole('table')
@@ -164,6 +219,7 @@ describe('Usuários — administração de contas (IS-11)', () => {
     fireEvent.click(within(dialogo).getByRole('button', { name: 'Criar usuário' }))
     expect(within(dialogo).getByText('Informe o nome completo.')).toBeTruthy()
     fireEvent.change(campo(dialogo, 'Nome completo'), { target: { value: 'Júlia Araújo' } })
+    expect(within(dialogo).getByText('juliaAraujoNNN')).toBeTruthy()
     fireEvent.change(campo(dialogo, 'E-mail'), { target: { value: 'julia.araujo@empresa.com.br' } })
     fireEvent.click(within(dialogo).getByRole('button', { name: 'Criar usuário' }))
     expect(
@@ -288,20 +344,45 @@ describe('Usuários — administração de contas (IS-11)', () => {
 })
 
 describe('Estrutura organizacional', () => {
-  it('Central de Atendimento é protegida e não oferece inativação', async () => {
+  it('Central de Triagem é protegida e não oferece edição nem inativação', async () => {
     abrirComo(U.renata, '/administracao/departamentos')
     const tabela = within(await regiao('Departamentos')).getByRole('table')
-    expect(linhas(tabela)[0].textContent).toContain('Padrão')
-    expect(desabilitado('Novo departamento')).toBe(true)
+    const central = linhas(tabela)[0]
+    expect(central.textContent).toContain('Padrão')
+    expect(central.textContent).toContain('Triagem, Validação, Vencimento')
+    expect(within(central).queryByRole('button')).toBeNull()
 
-    fireEvent.click(screen.getByRole('link', { name: 'Detalhes de Central de Atendimento' }))
-    await heading('Central de Atendimento')
+    fireEvent.click(screen.getByRole('link', { name: 'Detalhes de Central de Triagem' }))
+    await heading('Central de Triagem')
     await regiao('Dados cadastrais')
-    expect(screen.queryByRole('button', { name: /Inativar departamento/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /(Editar|Inativar) departamento/ })).toBeNull()
     expect(screen.getByText(/Departamento protegido:/)).toBeTruthy()
   })
 
-  it('detalhes do departamento listam equipes e usuários associados', async () => {
+  it('cria departamento só com o nome e o inativa pela lista', async () => {
+    abrirComo(U.renata, '/administracao/departamentos')
+    const tabela = within(await regiao('Departamentos')).getByRole('table')
+    clicar('Novo departamento')
+    let dialogo = await screen.findByRole('dialog', { name: 'Novo departamento' })
+    // Cadastro estrutural: sem função operacional nem supervisor.
+    expect(within(dialogo).getAllByRole('textbox')).toHaveLength(1)
+    expect(within(dialogo).queryByRole('combobox')).toBeNull()
+    clicar('Criar departamento', within(dialogo))
+    expect(within(dialogo).getByText('Informe o nome.')).toBeTruthy()
+    fireEvent.change(campo(dialogo, 'Nome'), { target: { value: 'Recursos Humanos' } })
+    clicar('Criar departamento', within(dialogo))
+    expect(await screen.findByText('Departamento Recursos Humanos criado.')).toBeTruthy()
+
+    clicar('Inativar Recursos Humanos')
+    dialogo = await screen.findByRole('dialog', { name: 'Inativar departamento' })
+    clicar('Inativar departamento', within(dialogo))
+    expect(await screen.findByText('Departamento Recursos Humanos inativado.')).toBeTruthy()
+    const linha = linhas(tabela).find((l) => l.textContent.includes('Recursos Humanos'))
+    expect(linha.textContent).toContain('Inativo')
+    expect(within(linha).getByRole('button', { name: 'Reativar Recursos Humanos' })).toBeTruthy()
+  })
+
+  it('detalhes do departamento listam vínculos e a inativação com dependências é recusada', async () => {
     abrirComo(U.renata, '/administracao/departamentos/2')
     await heading('Tecnologia da Informação')
     const equipes = await regiao('Equipes vinculadas')
@@ -314,16 +395,29 @@ describe('Estrutura organizacional', () => {
     expect(usuarios.textContent).toContain('Carlos Menezes (Supervisor de departamento)')
     expect(usuarios.textContent).toContain('Bruno Santos (Supervisor)')
     expect(usuarios.textContent).toContain('Camila Duarte (Membro)')
-    expect(desabilitado('Inativar departamento')).toBe(true)
+
+    clicar('Inativar departamento')
+    const dialogo = await screen.findByRole('dialog', { name: 'Inativar departamento' })
+    clicar('Inativar departamento', within(dialogo))
+    expect(await within(dialogo).findByText(/Ainda há: 3 equipes ativas/)).toBeTruthy()
+    expect(getDb().departamentos[1].ativo).toBe(true)
+    clicar('Voltar', within(dialogo))
 
     fireEvent.click(within(usuarios).getByRole('link', { name: 'Ver usuário Camila Duarte' }))
     expect(await heading('Camila Duarte')).toBeTruthy()
   })
 
-  it('lista de equipes filtra por departamento e equipe padrão é protegida', async () => {
+  it('lista de equipes filtra por departamento e as três equipes padrão são protegidas', async () => {
     abrirComo(U.renata, '/administracao/equipes')
     const tabela = within(await regiao('Equipes')).getByRole('table')
-    expect(linhas(tabela)).toHaveLength(7)
+    expect(linhas(tabela)).toHaveLength(8)
+    const padrao = linhas(tabela).filter((l) => l.textContent.includes('Padrão'))
+    expect(padrao.map((l) => within(l).getAllByRole('cell')[0].textContent)).toEqual([
+      'Triagem',
+      'Validação',
+      'Vencimento',
+    ])
+    expect(padrao.every((l) => within(l).queryByRole('button') == null)).toBe(true)
     fireEvent.change(screen.getByRole('combobox', { name: 'Departamento' }), {
       target: { value: '3' },
     })
@@ -333,119 +427,250 @@ describe('Estrutura organizacional', () => {
     ])
     cleanup()
 
-    abrirComo(U.renata, '/administracao/equipes/1')
-    await heading('Triagem')
+    abrirComo(U.renata, '/administracao/equipes/8')
+    await heading('Vencimento')
     const dados = await regiao('Dados estruturais e operacionais')
     expect(dados.textContent).toContain('Não se aplica (equipe da Central)')
-    expect(screen.queryByRole('button', { name: /Inativar equipe/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /(Editar|Inativar) equipe/ })).toBeNull()
     expect(screen.getByText(/Equipe protegida:/)).toBeTruthy()
   })
 
-  it('detalhes da equipe mostram membros e papel, sem histórico simulado', async () => {
+  it('nova equipe pede o departamento, sem oferecer a Central', async () => {
+    abrirComo(U.renata, '/administracao/equipes')
+    await regiao('Equipes')
+    clicar('Nova equipe')
+    const dialogo = await screen.findByRole('dialog', { name: 'Nova equipe' })
+    const departamento = campo(dialogo, 'Departamento')
+    expect([...departamento.options].map((o) => o.textContent)).toEqual([
+      'Selecione o departamento',
+      'Tecnologia da Informação',
+      'Sistemas Corporativos',
+    ])
+    fireEvent.change(campo(dialogo, 'Nome'), { target: { value: 'Suporte de Campo' } })
+    clicar('Criar equipe', within(dialogo))
+    expect(within(dialogo).getByText('Selecione o departamento.')).toBeTruthy()
+    fireEvent.change(departamento, { target: { value: '2' } })
+    clicar('Criar equipe', within(dialogo))
+    expect(await screen.findByText('Equipe Suporte de Campo criada.')).toBeTruthy()
+    expect(getDb().equipes.at(-1)).toMatchObject({ nome: 'Suporte de Campo', id_departamento: 2 })
+  })
+
+  it('detalhes da equipe mostram membros e papel; a edição aparece no histórico', async () => {
     abrirComo(U.renata, '/administracao/equipes/3')
     const membros = await regiao('Membros da equipe')
     expect(membros.textContent).toContain('Bruno Santos · Supervisor')
     expect(membros.textContent).toContain('Camila Duarte · Atendente Técnico')
-    expect(desabilitado('Inativar equipe')).toBe(true)
-    expect(
-      screen.getByRole('region', { name: 'Histórico de alocação e movimentação' }).textContent,
-    ).toContain('Informação não disponível')
+
+    await waitFor(() => expect(desabilitado('Editar equipe')).toBe(false))
+    clicar('Editar equipe')
+    const dialogo = await screen.findByRole('dialog', { name: 'Editar equipe' })
+    fireEvent.change(campo(dialogo, 'Nome'), { target: { value: 'Redes' } })
+    clicar('Salvar', within(dialogo))
+    expect(await screen.findByText('Equipe Redes atualizada.')).toBeTruthy()
+    expect(await heading('Redes')).toBeTruthy()
+    const historico = screen.getByRole('region', { name: 'Histórico de alterações' })
+    expect(await within(historico).findByText('Equipe editada')).toBeTruthy()
   })
 })
 
 describe('Perfis de acesso', () => {
-  it('lista perfis com proteção e contas; permissões não são inventadas', async () => {
+  const abrirPerfil = async (nome) => {
+    const lista = await screen.findByRole('list', { name: 'Lista de perfis' })
+    clicar(nome, within(lista))
+    return regiao(`Permissões do perfil ${nome}`)
+  }
+
+  it('lista à esquerda e matriz por módulo à direita', async () => {
     abrirComo(U.renata, '/administracao/perfis')
     const lista = await screen.findByRole('list', { name: 'Lista de perfis' })
-    const cards = within(lista).getAllByRole('article')
-    expect(cards.map((c) => c.getAttribute('aria-label'))).toEqual([
+    const itens = within(lista).getAllByRole('button')
+    expect(itens.map((b) => b.getAttribute('aria-label'))).toEqual([
       'Administrador',
       'Gerente',
       'Supervisor',
       'Atendente Técnico',
       'Atendente de Triagem',
     ])
-    expect(within(cards[0]).getByText('Protegido')).toBeTruthy()
-    expect(within(cards[2]).queryByText('Protegido')).toBeNull()
-    expect(desabilitado('Novo perfil')).toBe(true)
-
-    fireEvent.click(within(cards[2]).getByRole('link', { name: 'Permissões: Supervisor' }))
-    expect(await heading('Permissões — Supervisor')).toBeTruthy()
-    const modulos = screen.getByRole('list', { name: 'Módulos' })
+    expect(itens.map((b) => b.textContent.includes('Protegido'))).toEqual([
+      true,
+      true,
+      false,
+      false,
+      true,
+    ])
+    const matriz = await abrirPerfil('Supervisor')
     expect(
-      within(modulos)
-        .getAllByRole('listitem')
-        .map((li) => li.firstChild.textContent),
-    ).toEqual(['Visão Geral', 'Triagem', 'Demandas', 'Gerenciamento', 'Administração', 'Conta'])
-    expect(within(modulos).getAllByText('Sem dados de permissões')).toHaveLength(6)
-    expect(screen.queryByRole('checkbox')).toBeNull()
-    expect(desabilitado('Salvar permissões')).toBe(true)
-    expect(desabilitado('Inativar perfil')).toBe(true)
+      within(matriz)
+        .getAllByRole('region')
+        .map((r) => r.getAttribute('aria-label')),
+    ).toEqual([
+      'Visão Geral',
+      'Triagem',
+      'Atendimento',
+      'Consulta',
+      'Gerenciamento',
+      'Administração',
+    ])
+    expect(within(matriz).getByText(/O acesso às telas ainda é decidido/)).toBeTruthy()
   })
 
-  it('perfil protegido não pode ser inativado nem ter permissões editadas', async () => {
-    abrirComo(U.renata, '/administracao/perfis/2/permissoes')
-    expect(await heading('Permissões — Gerente')).toBeTruthy()
-    await regiao('Resumo do perfil')
-    expect(screen.queryByRole('button', { name: /Salvar permissões/ })).toBeNull()
-    expect(screen.queryByRole('button', { name: /Inativar perfil/ })).toBeNull()
-    expect(screen.getByText(/definidas pelo sistema e não podem ser editadas/)).toBeTruthy()
+  it.each(['Administrador', 'Gerente', 'Atendente de Triagem'])(
+    'perfil protegido %s é somente leitura',
+    async (nome) => {
+      abrirComo(U.renata, '/administracao/perfis')
+      const matriz = await abrirPerfil(nome)
+      expect(within(matriz).getByText(/não podem ser alteradas/)).toBeTruthy()
+      for (const acao of [/Editar perfil/, /Inativar perfil/, /Salvar permissões/]) {
+        expect(within(matriz).queryByRole('button', { name: acao })).toBeNull()
+      }
+      const caixas = within(matriz).getAllByRole('checkbox', { hidden: true })
+      expect(caixas.every((c) => c.disabled)).toBe(true)
+    },
+  )
+
+  it('altera, descarta e salva permissões; Administração é exclusiva', async () => {
+    abrirComo(U.renata, '/administracao/perfis?perfil=3')
+    const matriz = await regiao('Permissões do perfil Supervisor')
+    expect(desabilitado('Salvar permissões', within(matriz))).toBe(true)
+    const desempenho = within(matriz).getByRole('checkbox', { name: 'Ver o próprio desempenho' })
+    expect(desempenho.checked).toBe(true)
+    fireEvent.click(desempenho)
+    expect(within(matriz).getByText('Alterações não salvas')).toBeTruthy()
+    clicar('Descartar', within(matriz))
+    expect(desempenho.checked).toBe(true)
+
+    fireEvent.click(within(matriz).getByRole('checkbox', { name: 'Selecionar todas: Triagem' }))
+    clicar('Salvar permissões', within(matriz))
+    expect(await screen.findByText('Permissões do perfil Supervisor salvas.')).toBeTruthy()
+    expect(getDb().perfisAcesso[2].permissoes.filter((c) => c.startsWith('TRI_'))).toHaveLength(6)
+
+    const administracao = within(matriz).getByRole('region', { name: 'Administração' })
+    expect(within(administracao).queryByRole('checkbox', { name: /Selecionar todas/ })).toBeNull()
+    clicar(/Administração/, within(administracao))
+    expect(
+      within(administracao).getByText('Módulo exclusivo do perfil Administrador.'),
+    ).toBeTruthy()
+    expect(
+      within(administracao)
+        .getAllByRole('checkbox')
+        .every((c) => c.disabled),
+    ).toBe(true)
   })
 
-  it('perfil inexistente mostra estado de erro', async () => {
-    abrirComo(U.renata, '/administracao/perfis/99/permissoes')
+  it('cria perfil personalizado, já aberto, e ele passa a ser oferecido nas contas', async () => {
+    abrirComo(U.renata, '/administracao/perfis')
+    await screen.findByRole('list', { name: 'Lista de perfis' })
+    clicar('Novo perfil')
+    let dialogo = await screen.findByRole('dialog', { name: 'Novo perfil' })
+    fireEvent.change(campo(dialogo, 'Nome'), { target: { value: 'Auditor externo' } })
+    clicar('Criar perfil', within(dialogo))
+    const matriz = await regiao('Permissões do perfil Auditor externo')
+    expect(within(matriz).getByText('Personalizado')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('link', { name: 'Estrutura Organizacional e Contas' }))
+    await regiao('Usuários')
+    clicar('Novo usuário')
+    dialogo = await screen.findByRole('dialog', { name: 'Novo usuário' })
+    expect(await within(dialogo).findByRole('checkbox', { name: 'Auditor externo' })).toBeTruthy()
+  })
+
+  it('o endereço antigo das permissões abre o perfil; perfil inexistente avisa', async () => {
+    const router = abrirComo(U.renata, '/administracao/perfis/4/permissoes')
+    expect(await regiao('Permissões do perfil Atendente Técnico')).toBeTruthy()
+    expect(router.state.location.pathname).toBe('/administracao/perfis')
+    cleanup()
+    abrirComo(U.renata, '/administracao/perfis?perfil=99')
     expect(await screen.findByText('Perfil não encontrado')).toBeTruthy()
   })
 })
 
 describe('Status e Auditoria', () => {
-  it('status de Ticket e de Demanda separados, sem operações', async () => {
+  it('status do sistema e de Ticket são somente leitura', async () => {
     abrirComo(U.renata, '/administracao/status')
-    const tickets = await regiao('Status de Ticket')
-    const demandas = screen.getByRole('region', { name: 'Status de Demanda' })
+    const tabela = await screen.findByRole('table', { name: 'Lista de status de Demanda' })
+    expect(linhas(tabela)).toHaveLength(8)
+    expect(within(tabela).getAllByText('Nativo')).toHaveLength(6)
+    expect(within(tabela).getAllByText('Automático')).toHaveLength(2)
+    expect(within(tabela).getAllByText('Somente leitura')).toHaveLength(8)
+    expect(within(tabela).queryByRole('button')).toBeNull()
+    for (const rotulo of ['Para retomada', 'Em validação', 'Validada']) {
+      expect(within(tabela).getByText(rotulo)).toBeTruthy()
+    }
+    const tickets = screen.getByRole('region', { name: 'Status de Ticket' })
     expect(within(tickets).getAllByRole('listitem')).toHaveLength(8)
-    expect(within(demandas).getAllByRole('listitem')).toHaveLength(8)
-    expect(demandas.textContent).toContain('Pendente em atendimento')
     expect(within(tickets).getAllByText('Finalizador')).toHaveLength(2)
-    expect(desabilitado('Novo status')).toBe(true)
-    expect(screen.getByText(/P-11/)).toBeTruthy()
+    expect(within(tickets).queryByRole('button')).toBeNull()
   })
 
-  it('Auditoria Geral lista os eventos da origem canônica, filtra e mostra só os metadados aplicáveis', async () => {
-    const total = getDb().eventos.length
+  it('cria, edita e inativa um status personalizado', async () => {
+    abrirComo(U.renata, '/administracao/status')
+    const tabela = await screen.findByRole('table', { name: 'Lista de status de Demanda' })
+    clicar('Novo status')
+    let dialogo = await screen.findByRole('dialog', { name: 'Novo status' })
+    fireEvent.change(campo(dialogo, 'Nome'), { target: { value: 'Validada' } })
+    clicar('Criar status', within(dialogo))
+    expect(await within(dialogo).findByText(/Já existe um status de Demanda/)).toBeTruthy()
+    fireEvent.change(campo(dialogo, 'Nome'), { target: { value: 'Aguardando fornecedor' } })
+    clicar('Criar status', within(dialogo))
+    expect(await screen.findByText('Status Aguardando fornecedor criado.')).toBeTruthy()
+    expect(linhas(tabela)).toHaveLength(9)
+
+    clicar('Editar Aguardando fornecedor')
+    dialogo = await screen.findByRole('dialog', { name: 'Editar status' })
+    fireEvent.change(campo(dialogo, 'Descrição'), { target: { value: 'Depende de terceiros.' } })
+    clicar('Salvar', within(dialogo))
+    expect(await within(tabela).findByText('Depende de terceiros.')).toBeTruthy()
+
+    clicar('Inativar Aguardando fornecedor')
+    dialogo = await screen.findByRole('dialog', { name: 'Inativar status' })
+    clicar('Inativar status', within(dialogo))
+    expect(await within(tabela).findByText('Inativo')).toBeTruthy()
+    expect(
+      within(tabela).getByRole('button', { name: 'Reativar Aguardando fornecedor' }),
+    ).toBeTruthy()
+  })
+
+  it('Auditoria separa as abas, filtra e mostra só os metadados aplicáveis', async () => {
+    const { eventos } = getDb()
+    const total = eventos.length
+    const operacionais = eventos.filter((e) =>
+      ['tickets', 'demandas', 'servicos-realizados'].includes(e.modulo),
+    ).length
     abrirComo(U.renata, '/administracao/auditoria')
-    const lista = await regiao('Eventos de auditoria')
-    await waitFor(() => expect(lista.textContent).toContain(`${total} eventos encontrados`))
-    // Paginação: 50 por vez.
-    expect(linhas(within(lista).getByRole('table'))).toHaveLength(Math.min(50, total))
-
-    // Tipos de sessão: apenas previstos (PA-14.2), não selecionáveis.
-    const tipo = screen.getByRole('combobox', { name: 'Tipo de evento' })
-    expect(within(tipo).getByRole('option', { name: 'Login realizado (previsto)' }).disabled).toBe(
-      true,
+    // Abre em Histórico de Alterações: a alteração de limite da carga inicial.
+    let lista = await regiao('Eventos de auditoria')
+    await waitFor(() =>
+      expect(lista.textContent).toContain(`${total - operacionais} evento encontrado`),
     )
-
-    // Módulo Catálogo e Parâmetros: a alteração de limite da carga inicial.
-    fireEvent.change(screen.getByRole('combobox', { name: 'Módulo' }), {
-      target: { value: 'catalogo-parametros' },
-    })
-    await waitFor(() => expect(lista.textContent).toContain('1 evento encontrado'))
-    const [linha] = linhas(within(lista).getByRole('table'))
+    const [linha] = linhas(await within(lista).findByRole('table'))
     expect(linha.textContent).toContain('Helena Oliveira')
     expect(linha.textContent).toContain('Limite de Demandas da Equipe alterado')
-    fireEvent.click(within(linha).getByRole('button', { name: /Ver detalhes do evento/ }))
-    const detalhes = screen.getByRole('region', { name: 'Detalhes do evento' })
+    clicar(/Ver detalhes do evento/, within(linha))
+    const detalhes = await screen.findByRole('dialog', { name: 'Detalhes do evento' })
     expect(detalhes.textContent).toContain('Valores anteriores')
     expect(detalhes.textContent).toContain('Limite simultâneo:5')
     expect(detalhes.textContent).toContain('Limite simultâneo:4')
     for (const ausente of ['Justificativa', 'Origem da operação', 'Efeitos decorrentes']) {
       expect(detalhes.textContent).not.toContain(ausente)
     }
+    // Somente leitura: o modal só fecha.
+    expect(within(detalhes).queryByRole('button', { name: /editar|excluir/i })).toBeNull()
+    clicar('Fechar detalhes', within(detalhes))
 
-    // Usuário "Sistema (automático)" no módulo Tickets: só operações automáticas.
-    fireEvent.change(screen.getByRole('combobox', { name: 'Módulo' }), {
-      target: { value: 'tickets' },
-    })
+    const abas = screen.getByRole('navigation', { name: 'Tipos de registro' })
+    clicar('Auditoria Operacional', within(abas))
+    lista = await regiao('Eventos de auditoria')
+    await waitFor(() => expect(lista.textContent).toContain(`${operacionais} eventos encontrados`))
+    // Paginação: 50 por vez.
+    expect(linhas(await within(lista).findByRole('table'))).toHaveLength(Math.min(50, operacionais))
+    const modulo = screen.getByRole('combobox', { name: 'Módulo' })
+    expect([...modulo.options].map((o) => o.value)).toEqual([
+      '',
+      'tickets',
+      'demandas',
+      'servicos-realizados',
+    ])
+    fireEvent.change(modulo, { target: { value: 'tickets' } })
     fireEvent.change(screen.getByRole('combobox', { name: 'Usuário' }), {
       target: { value: 'sistema' },
     })
@@ -456,12 +681,21 @@ describe('Status e Auditoria', () => {
         ),
       ).toBe(true),
     )
-
-    // Período sem eventos: estado vazio.
     fireEvent.change(screen.getByLabelText('Data inicial'), { target: { value: '2099-01-01' } })
     expect(await within(lista).findByText('Nenhum evento encontrado')).toBeTruthy()
+    clicar('Limpar filtros')
+    await waitFor(() => expect(lista.textContent).toContain(`${operacionais} eventos encontrados`))
     // A consulta não gravou nenhum evento (sem registros de acesso).
     expect(getDb().eventos).toHaveLength(total)
+  })
+
+  it('Registros de Acesso informa que ainda não há fonte, sem eventos fictícios', async () => {
+    abrirComo(U.renata, '/administracao/auditoria?aba=acessos')
+    const acessos = await regiao('Registros de Acesso')
+    expect(acessos.textContent).toContain('Acessos ainda não registrados')
+    const previstos = await within(acessos).findByRole('list', { name: 'Registros previstos' })
+    expect(previstos.textContent).toContain('Login realizado')
+    expect(within(acessos).queryByRole('table')).toBeNull()
   })
 
   it('operação feita na Administração aparece na Auditoria com valores anteriores e novos', async () => {
@@ -470,18 +704,19 @@ describe('Status e Auditoria', () => {
     const dialogo = await screen.findByRole('dialog', { name: 'Editar dados cadastrais' })
     const perfis = within(dialogo).getByRole('group', { name: 'Perfis de acesso (opcional)' })
     fireEvent.click(await within(perfis).findByRole('checkbox', { name: 'Atendente de Triagem' }))
-    fireEvent.click(within(dialogo).getByRole('button', { name: 'Salvar' }))
+    clicar('Salvar', within(dialogo))
     expect(await screen.findByText('Dados cadastrais atualizados.')).toBeTruthy()
 
     cleanup()
     abrirComo(U.renata, '/administracao/auditoria')
     const lista = await regiao('Eventos de auditoria')
-    fireEvent.change(await screen.findByRole('combobox', { name: 'Módulo' }), {
+    await waitFor(() => expect(lista.textContent).toContain('2 eventos encontrados'))
+    fireEvent.change(screen.getByRole('combobox', { name: 'Módulo' }), {
       target: { value: 'perfis-acesso' },
     })
     await waitFor(() => expect(lista.textContent).toContain('1 evento encontrado'))
-    fireEvent.click(within(lista).getByRole('button', { name: /Ver detalhes do evento/ }))
-    const detalhes = screen.getByRole('region', { name: 'Detalhes do evento' })
+    clicar(/Ver detalhes do evento/, within(lista))
+    const detalhes = await screen.findByRole('dialog', { name: 'Detalhes do evento' })
     expect(detalhes.textContent).toContain('Perfis de acesso de Beatriz Costa alterados')
     expect(detalhes.textContent).toContain('Perfis de acesso:Atendente Técnico')
     expect(detalhes.textContent).toContain(

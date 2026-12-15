@@ -17,7 +17,8 @@ const STORAGE_KEY = 'lufus.demo.dados'
 // Versão 6: finalização dos registros do Checklist e redistribuição (IS-6).
 // Versão 7: Demanda vinculada à versão de SLA ativa na criação (IS-7).
 // Versão 8: origem canônica de eventos auditáveis (PA-14.3; Ciclo 5, Bloco 4).
-const SCHEMA_VERSION = 8
+// Versão 9: equipe Vencimento, permissões dos perfis e origem dos status (Administração).
+const SCHEMA_VERSION = 9
 
 let storage = null
 let state = null

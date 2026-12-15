@@ -30,7 +30,7 @@ export default function NavigationSection() {
         <div className="flex w-full max-w-sidebar-width flex-col gap-6 rounded-md eclipse-sidebar p-4">
           <BrandSidebarLockup />
           <div className="flex flex-col gap-1">
-            <span className="px-2 pb-1 font-label text-label-sm tracking-wider text-white/65 uppercase">
+            <span className="px-2 pb-1 font-label text-label-sm text-white/65 uppercase">
               Navegação
             </span>
             <SidebarNavItem
@@ -57,7 +57,9 @@ export default function NavigationSection() {
           </div>
           <div className="rounded-md border border-white/10 bg-white/5 px-2.5 py-3">
             <p className="font-label text-label-sm text-white/65">Horário comercial SLA</p>
-            <p className="font-mono text-mono-sm text-white/85">Seg–Sex • 08h às 18h</p>
+            <p className="font-label text-label-sm text-white/85">
+              Seg–Sex • <span className="font-mono text-mono-sm">08h às 18h</span>
+            </p>
           </div>
         </div>
 

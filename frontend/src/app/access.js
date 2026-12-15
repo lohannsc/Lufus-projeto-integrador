@@ -15,11 +15,13 @@
  *   Demandas, Gerenciamento e Administração bloqueados; pela PA-12 essas áreas
  *   deixam de aparecer no menu desse usuário.
  *
- * A "visão" escolhe a Visão Geral e os textos do cabeçalho: é a função
- * operacional do usuário, ou "nao-atribuido" quando não há função.
+ * A "visão" é o papel do usuário: escolhe as áreas, a Visão Geral e os textos
+ * do cabeçalho (ver papelDoUsuario).
  * Este arquivo controla somente a navegação; as permissões de cada operação
  * são verificadas pela API (camada de serviços/mocks).
  */
+
+import { caminhoTicket, caminhoTicketConsulta } from './paths'
 
 export const VISOES = {
   administrador: { label: 'Administrador', home: 'Visão Geral — Administrador' },
@@ -30,10 +32,23 @@ export const VISOES = {
   'nao-atribuido': { label: 'Não alocado', home: 'Visão Geral' },
 }
 
+/**
+ * Papel único do usuário. O perfil Administrador prevalece sobre qualquer
+ * função operacional; em seguida, o perfil Gerente. Nos demais casos vale a
+ * função: o perfil sozinho não aloca ninguém (RN §8.1).
+ */
+function papelDoUsuario(usuario) {
+  const funcao = usuario.funcao?.codigo
+  const tem = (codigo) => funcao === codigo || usuario.perfis.some((p) => p.codigo === codigo)
+  if (tem('administrador')) return 'administrador'
+  if (tem('gerente')) return 'gerente'
+  return funcao ?? 'nao-atribuido'
+}
+
 /** Rótulo do cabeçalho (chip do usuário), conforme os protótipos. */
 function describeRole(usuario) {
-  const funcao = usuario.funcao?.codigo
-  if (!funcao) return 'Não alocado'
+  const funcao = papelDoUsuario(usuario)
+  if (['administrador', 'gerente', 'nao-atribuido'].includes(funcao)) return VISOES[funcao].label
   if (funcao === 'supervisor') {
     const escopo = usuario.supervisao.equipes[0] ?? usuario.supervisao.departamentos[0]
     return escopo ? `Supervisor • ${escopo.nome}` : usuario.funcao.nome
@@ -51,8 +66,9 @@ export function toSessionUser(usuario) {
     name: usuario.nome_completo,
     email: usuario.email,
     avatar: usuario.avatar ?? null,
+    cadastro: usuario.data_criacao ?? null,
     subtitle: describeRole(usuario),
-    visao: usuario.funcao?.codigo ?? 'nao-atribuido',
+    visao: papelDoUsuario(usuario),
     perfis: usuario.perfis.map((perfil) => perfil.codigo),
     perfisNomes: usuario.perfis.map((perfil) => perfil.nome),
     funcaoNome: usuario.funcao?.nome ?? null,
@@ -62,10 +78,31 @@ export function toSessionUser(usuario) {
   }
 }
 
+/**
+ * Matriz de acesso (PA-12): áreas do menu e das rotas de cada papel. O menu
+ * (areasVisiveis) e os guards (RequireArea) leem somente esta tabela.
+ * O Administrador cuida do sistema e não participa da operação.
+ */
+export const AREAS_POR_PAPEL = {
+  administrador: ['visao-geral', 'administracao'],
+  gerente: ['visao-geral', 'triagem', 'demandas', 'consulta', 'gerenciamento'],
+  supervisor: ['visao-geral', 'demandas', 'consulta', 'gerenciamento'],
+  triagem: ['visao-geral', 'triagem', 'demandas', 'consulta'],
+  tecnico: ['visao-geral', 'demandas', 'consulta'],
+  'nao-atribuido': ['visao-geral'],
+}
+
 export function canAccessArea(user, area) {
   if (!user) return false
   if (area === 'visao-geral') return true
+  // Conta real ainda sem dados operacionais integrados.
   if (user.real && !user.mockAvailable) return false
-  if (area === 'administracao') return user.perfis.includes('administrador')
-  return user.funcao != null
+  return AREAS_POR_PAPEL[user.visao]?.includes(area) ?? false
 }
+
+/**
+ * Detalhes do Ticket para o usuário: na Triagem, para quem tem essa área; na
+ * Consulta (mesma página, somente leitura), para Supervisor e Técnico.
+ */
+export const caminhoTicketPara = (user, idTicket) =>
+  canAccessArea(user, 'triagem') ? caminhoTicket(idTicket) : caminhoTicketConsulta(idTicket)

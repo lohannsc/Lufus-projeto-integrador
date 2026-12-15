@@ -52,7 +52,11 @@ function OrientacoesPorPerfil() {
       <Tabs
         label="Perfis"
         size="sm"
-        items={ORIENTACOES_POR_PERFIL.map((p) => ({ value: p.codigo, label: p.nome }))}
+        items={ORIENTACOES_POR_PERFIL.map((p) => ({
+          value: p.codigo,
+          label: p.nome,
+          icon: p.icone,
+        }))}
         value={selecionado}
         onChange={setSelecionado}
       />

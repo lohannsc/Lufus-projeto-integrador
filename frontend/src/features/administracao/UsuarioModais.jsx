@@ -13,6 +13,7 @@ import {
   useReferencias,
 } from '@/services/queries'
 import { ErroOperacao } from '@/features/triagem/componentes'
+import { previaUsername } from './regras'
 
 /*
  * Administração de usuários (IS-11): cadastro, edição básica, inativação e
@@ -131,6 +132,21 @@ function Rodape({ onClose, pending, rotulo }) {
   )
 }
 
+/** Nome de usuário gerado pelo sistema; o número final é definido na criação. */
+function PreviaUsername({ nome }) {
+  const previa = previaUsername(nome)
+  return (
+    <div className="flex flex-col gap-1 rounded-sm border border-light-outline-variant bg-light-surface-container-low px-4 py-2.5">
+      <span className="font-label text-label-sm text-light-on-surface-variant">
+        Nome de usuário (gerado automaticamente)
+      </span>
+      <output className="font-label text-label-md text-light-on-surface">
+        {previa ?? 'Informe nome e sobrenome'}
+      </output>
+    </div>
+  )
+}
+
 export function NovoUsuarioModal({ onClose }) {
   const toast = useToast()
   const criar = useCriarUsuario()
@@ -156,6 +172,7 @@ export function NovoUsuarioModal({ onClose }) {
     >
       <form noValidate onSubmit={enviar} className="flex flex-col gap-gutter-lg">
         <CamposConta {...form} />
+        <PreviaUsername nome={form.dados.nome_completo} />
         <CamposPerfis selecionados={form.dados.ids_perfil_acesso} alternar={form.alternarPerfil} />
         <ErroOperacao error={criar.error} />
         <Rodape onClose={onClose} pending={criar.isPending} rotulo="Criar usuário" />

@@ -1,5 +1,6 @@
 import {
   AdministracaoIcon,
+  ConsultaIcon,
   DemandasIcon,
   GerenciamentoIcon,
   TriagemIcon,
@@ -24,23 +25,32 @@ export const MAIN_NAV = [
   { area: 'triagem', label: 'Triagem', icon: TriagemIcon, to: PATHS.triagem, base: PATHS.triagem },
   {
     area: 'demandas',
-    label: 'Demandas',
+    // Menu "Atendimento": Minha Fila de Demandas e Fila da equipe.
+    label: 'Atendimento',
     icon: DemandasIcon,
     to: PATHS.demandas,
     base: PATHS.demandas,
   },
   {
+    // Consulta unificada de Tickets e Demandas (oculta para não alocados, PA-12).
+    area: 'consulta',
+    label: 'Consulta',
+    icon: ConsultaIcon,
+    to: PATHS.consulta,
+    base: PATHS.consulta,
+  },
+  {
     area: 'gerenciamento',
     label: 'Gerenciamento',
     icon: GerenciamentoIcon,
-    to: PATHS.gerenciamentoConsultaTickets,
+    to: PATHS.gerenciamentoAlocacoes,
     base: PATHS.gerenciamento,
   },
   {
     area: 'administracao',
     label: 'Administração',
     icon: AdministracaoIcon,
-    to: PATHS.administracaoUsuarios,
+    to: PATHS.administracao,
     base: PATHS.administracao,
   },
 ]
@@ -49,10 +59,10 @@ export const MAIN_NAV = [
 export const areasVisiveis = (user) => MAIN_NAV.filter((item) => canAccessArea(user, item.area))
 
 /*
- * Grupo Recursos (PA-12): conteúdo de consulta e suporte, separado das cinco
- * áreas operacionais e disponível a todo usuário autenticado. Não são áreas
- * do menu principal: as rotas ficam protegidas apenas pela sessão, como Meu
- * Perfil.
+ * Recursos (PA-12): Wiki e Ajuda, disponíveis a todo usuário autenticado e
+ * acessados pelos links do rodapé da área de trabalho (não ficam na barra
+ * lateral). Esta lista dá o título da página no cabeçalho; as rotas ficam
+ * protegidas apenas pela sessão, como Meu Perfil.
  */
 export const RECURSOS_NAV = [
   { id: 'wiki', label: 'Wiki', icon: WikiIcon, to: PATHS.wiki },

@@ -342,7 +342,6 @@ export function DetalhesServicoModal({ demanda, item, registro, proprio, onExclu
               <>
                 <Button
                   variant="secondary"
-                  size="sm"
                   loading={marcar.isPending}
                   onClick={() =>
                     marcar.mutate({ idItem: atual.id_item_checklist, marcado: !atual.marcado })
@@ -352,7 +351,6 @@ export function DetalhesServicoModal({ demanda, item, registro, proprio, onExclu
                 </Button>
                 <Button
                   variant="danger"
-                  size="sm"
                   aria-label={`Excluir ${nome}`}
                   loading={excluir.isPending}
                   onClick={excluirServico}
@@ -362,7 +360,7 @@ export function DetalhesServicoModal({ demanda, item, registro, proprio, onExclu
               </>
             )}
           </div>
-          <Button variant="secondary" size="sm" onClick={onClose}>
+          <Button variant="secondary" onClick={onClose}>
             Fechar
           </Button>
         </div>

@@ -1,5 +1,4 @@
 import { Link } from 'react-router'
-import { BrandMark } from '@/components/brand/BrandLogo'
 import EclipseCanvas from '@/components/layout/EclipseCanvas'
 import Icon from '@/components/ui/Icon'
 import { cn } from '@/lib/cn'
@@ -29,7 +28,7 @@ const eyebrowTones = {
  * - `close`: { to, label } — botão de fechar no canto do cartão (telas 5 e 6).
  * - `canvas`: variação do fundo Eclipse (default | teal | amber).
  * - `frame`: variação da moldura luminosa (soft | teal | amber).
- * - `brand`: exibe a marca no topo do cartão e o domínio no rodapé (tela 7).
+ * - `description`: frase, ou lista de frases (uma por linha).
  * - `action`: elemento exibido abaixo da descrição (tela 7: voltar ao login).
  */
 export default function SystemMessage({
@@ -43,7 +42,6 @@ export default function SystemMessage({
   description,
   close,
   action,
-  brand = false,
   canvas = 'default',
   frame = 'soft',
 }) {
@@ -54,21 +52,21 @@ export default function SystemMessage({
         <section
           aria-label={label}
           className={cn(
-            'grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-xl shadow-2xl lg:grid-cols-12',
+            'grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-xl shadow-2xl lg:grid-cols-12',
             frames[frame],
           )}
         >
-          <div className="flex min-h-[220px] flex-col items-center justify-center px-8 py-14 text-center lg:col-span-7 lg:min-h-[440px]">
+          <div className="flex min-h-[220px] flex-col items-center justify-center px-8 py-14 text-center lg:col-span-5 lg:min-h-[440px]">
             <div className="flex max-w-xs flex-col items-center gap-4">
               <span
                 className={cn(
-                  'font-mono text-mono-sm tracking-wider uppercase',
+                  'font-label text-label-sm font-semibold tracking-[0.04em] uppercase',
                   eyebrowTones[eyebrowTone],
                 )}
               >
                 {eyebrow}
               </span>
-              <h1 className="text-center font-headline text-headline-lg text-balance text-white">
+              <h1 className="text-center font-headline text-headline-auth text-balance text-white">
                 {title}
               </h1>
             </div>
@@ -76,8 +74,9 @@ export default function SystemMessage({
 
           <div
             className={cn(
-              'relative flex min-h-[440px] flex-col items-center rounded-xl bg-light-surface-container-lowest p-10 text-center text-light-on-surface lg:col-span-5',
-              brand ? 'justify-between' : 'justify-center',
+              // Abaixo de `lg`: painel claro no topo e painel escuro na base.
+              'relative order-first flex min-h-[320px] flex-col items-center rounded-xl bg-light-surface-container-lowest p-8 text-center text-light-on-surface lg:order-none lg:col-span-7 lg:min-h-[440px] lg:p-10',
+              'justify-center',
             )}
           >
             {close && (
@@ -91,17 +90,9 @@ export default function SystemMessage({
               </Link>
             )}
 
-            {brand && (
-              <div className="flex items-center gap-2.5">
-                <BrandMark variant="dark" />
-                <span className="font-title text-title-lg text-light-on-surface">
-                  Lufus Helpdesk
-                </span>
-              </div>
-            )}
-
             <div
-              className={cn('flex flex-col items-center gap-gutter-lg', brand ? 'my-6' : 'my-4')}
+              // Sem logomarca nem URL no painel branco: só ícone, título, texto e ação.
+              className="my-6 flex flex-col items-center gap-gutter-lg"
             >
               <div
                 className={cn(
@@ -111,20 +102,19 @@ export default function SystemMessage({
               >
                 <Icon name={icon} size={44} />
               </div>
-              <div className="flex max-w-[240px] flex-col gap-gutter-xs">
-                <h2 className="font-body text-title-md text-light-on-surface">{heading}</h2>
-                <p className="font-body text-body-sm text-pretty text-light-on-surface-variant">
-                  {description}
+              <div className="flex w-full max-w-[560px] flex-col gap-gutter-sm">
+                <h2 className="font-headline text-headline-sm text-light-on-surface">{heading}</h2>
+                <p className="font-body text-body-md text-light-on-surface-variant">
+                  {/* Uma frase por linha; em telas estreitas a frase ainda pode quebrar. */}
+                  {[description].flat().map((frase, i, todas) => (
+                    <span key={frase} className="block">
+                      {i < todas.length - 1 ? `${frase} ` : frase}
+                    </span>
+                  ))}
                 </p>
               </div>
               {action}
             </div>
-
-            {brand && (
-              <span className="font-mono text-mono-sm text-light-on-surface-variant">
-                lufus.com.br
-              </span>
-            )}
           </div>
         </section>
       </main>

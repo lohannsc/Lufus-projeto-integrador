@@ -7,11 +7,11 @@ import Select from '@/components/ui/Select'
 import StatCard from '@/components/ui/StatCard'
 import StatusBadge from '@/components/ui/StatusBadge'
 import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/Table'
-import { caminhoTicket } from '@/app/paths'
-import { useReferencias, useTickets } from '@/services/queries'
+import { caminhoTicketPara } from '@/app/access'
+import { useSession } from '@/app/session/session-context'
 import { comStatus, noMesCorrente, plural, textoIdade } from '@/features/visao-geral/indicadores'
-import { AguardarConsultas, PrioridadeTicket } from '@/features/triagem/componentes'
-import { BarraLista, Busca, PaginaGerenciamento } from './componentes'
+import { PrioridadeTicket } from '@/features/triagem/componentes'
+import { BarraLista, Busca } from './componentes'
 import { contem } from './regras'
 import {
   FILTRO_SEM_STATUS,
@@ -23,33 +23,23 @@ import {
 /*
  * Gerenciamento — Consulta de Tickets (gerenciamento_consulta_de_tickets).
  * Acompanhamento gerencial, somente leitura, de todos os Tickets (GET /tickets).
- * As operações sobre o Ticket continuam na Central de Atendimento: "Ver detalhes"
+ * As operações sobre o Ticket continuam na Central de Triagem: "Ver detalhes"
  * abre a página do Ticket, onde as ações aparecem apenas para a Triagem.
  */
 
 const TODOS = ''
 
-export default function ConsultaTicketsPage() {
-  const tickets = useTickets()
-  const referencias = useReferencias()
-  return (
-    <PaginaGerenciamento>
-      <AguardarConsultas
-        queries={[tickets, referencias]}
-        titulo="Não foi possível carregar os tickets"
-        carregando="Carregando os tickets"
-      >
-        {() => <Consulta tickets={tickets.data} status={referencias.data.status_ticket} />}
-      </AguardarConsultas>
-    </PaginaGerenciamento>
-  )
-}
-
-function Consulta({ tickets, status }) {
+/**
+ * Aba "Tickets" da Consulta (Sitemap v1.1): indicadores, busca e filtros de
+ * status e prioridade. `tickets` já vem no escopo do usuário.
+ */
+export function ConsultaTicketsConteudo({ tickets, status, prioridades }) {
   const [busca, setBusca] = useState('')
   const [filtro, setFiltro] = useState(TODOS)
+  const [prioridade, setPrioridade] = useState(TODOS)
   const visiveis = tickets
     .filter((t) => filtro === TODOS || codigoFiltroTicket(t) === filtro)
+    .filter((t) => prioridade === TODOS || t.prioridade?.codigo === prioridade)
     .filter((t) => contem(busca, t.codigo, t.assunto, t.nome_solicitante, t.email_solicitante))
 
   return (
@@ -69,25 +59,51 @@ function Consulta({ tickets, status }) {
       </section>
 
       <Card as="section" aria-label="Tickets" padding="none" className="flex flex-col">
+        {/* Título da lista com contagem (as abas ficam no topo da página). */}
+        <header className="flex items-center justify-between gap-gutter-md border-b border-light-outline-variant px-gutter-xl py-gutter-md">
+          <h2 className="flex items-center gap-2 font-title text-title-lg text-light-on-surface">
+            Todos os tickets
+            <span className="font-label text-label-md text-light-on-surface-variant tabular-nums">
+              {tickets.length}
+            </span>
+          </h2>
+        </header>
         <div className="p-gutter-xl">
           <BarraLista
             acao={
-              <div className="w-full sm:w-56">
-                <Select
-                  size="sm"
-                  aria-label="Filtrar por status"
-                  value={filtro}
-                  onChange={(event) => setFiltro(event.target.value)}
-                >
-                  <option value={TODOS}>Todos os status</option>
-                  {status.map((s) => (
-                    <option key={s.codigo} value={s.codigo}>
-                      {s.nome}
-                    </option>
-                  ))}
-                  {/* Ticket sem status (NULL) também é filtrável (M-01). */}
-                  <option value={FILTRO_SEM_STATUS}>{SEM_STATUS}</option>
-                </Select>
+              <div className="flex w-full flex-wrap gap-gutter-sm sm:w-auto">
+                <div className="w-full sm:w-48">
+                  <Select
+                    size="sm"
+                    aria-label="Filtrar por prioridade"
+                    value={prioridade}
+                    onChange={(event) => setPrioridade(event.target.value)}
+                  >
+                    <option value={TODOS}>Todas as prioridades</option>
+                    {prioridades.map((p) => (
+                      <option key={p.codigo} value={p.codigo}>
+                        {p.nome}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+                <div className="w-full sm:w-56">
+                  <Select
+                    size="sm"
+                    aria-label="Filtrar por status"
+                    value={filtro}
+                    onChange={(event) => setFiltro(event.target.value)}
+                  >
+                    <option value={TODOS}>Todos os status</option>
+                    {status.map((s) => (
+                      <option key={s.codigo} value={s.codigo}>
+                        {s.nome}
+                      </option>
+                    ))}
+                    {/* Ticket sem status (NULL) também é filtrável (M-01). */}
+                    <option value={FILTRO_SEM_STATUS}>{SEM_STATUS}</option>
+                  </Select>
+                </div>
               </div>
             }
           >
@@ -100,7 +116,12 @@ function Consulta({ tickets, status }) {
           </BarraLista>
         </div>
         {visiveis.length ? (
-          <TabelaTickets tickets={visiveis} />
+          <>
+            <TabelaTickets tickets={visiveis} />
+            <p className="border-t border-light-outline-variant px-gutter-xl py-gutter-md font-label text-label-sm text-light-on-surface-variant">
+              Mostrando {visiveis.length} de {plural(tickets.length, 'ticket')}
+            </p>
+          </>
         ) : (
           <EmptyState
             icon={tickets.length ? 'search_off' : 'inbox'}
@@ -140,13 +161,15 @@ function EmailQuebravel({ email }) {
 }
 
 function TabelaTickets({ tickets }) {
+  const { user } = useSession()
   return (
-    <Table>
+    <Table aria-label="Tickets encontrados">
       <THead>
         <tr>
           <TH>Código</TH>
           <TH>Assunto</TH>
           <TH>Solicitante</TH>
+          <TH>Atendente</TH>
           <TH>Demandas</TH>
           <TH>Prioridade</TH>
           <TH>Status</TH>
@@ -170,6 +193,11 @@ function TabelaTickets({ tickets }) {
               <EmailQuebravel email={ticket.email_solicitante} />
             </TD>
             <TD className="whitespace-nowrap">
+              {ticket.responsavel_triagem?.nome_completo ?? (
+                <span className="text-light-on-surface-variant">Sem responsável</span>
+              )}
+            </TD>
+            <TD className="whitespace-nowrap">
               {ticket.total_demandas ? (
                 <>
                   <span className="block">{plural(ticket.total_demandas, 'demanda')}</span>
@@ -190,7 +218,7 @@ function TabelaTickets({ tickets }) {
             <TD align="right">
               <Button
                 as={Link}
-                to={caminhoTicket(ticket.id_ticket)}
+                to={caminhoTicketPara(user, ticket.id_ticket)}
                 variant="link"
                 aria-label={`Ver detalhes de ${ticket.codigo}`}
               >

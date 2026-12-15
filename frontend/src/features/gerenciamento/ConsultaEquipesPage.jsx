@@ -1,5 +1,8 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
+import Button from '@/components/ui/Button'
+import { canAccessArea } from '@/app/access'
+import { caminhoEquipeGerencia } from '@/app/paths'
 import Badge from '@/components/ui/Badge'
 import Card from '@/components/ui/Card'
 import EmptyState from '@/components/ui/EmptyState'
@@ -10,7 +13,7 @@ import { useDemandas, useDepartamentos, useEquipes, useReferencias } from '@/ser
 import { SEM_DADOS, codigosFinalizadores, resumoPorGrupo } from '@/features/visao-geral/indicadores'
 import { SlaBadge } from '@/features/visao-geral/componentes'
 import { AguardarConsultas } from '@/features/triagem/componentes'
-import { BarraLista, Busca, Nota, PaginaGerenciamento } from './componentes'
+import { BarraLista, Busca, Nota } from './componentes'
 import { contem, equipesComIndicadores, nomes, veIndicadoresDaEquipe } from './regras'
 
 /*
@@ -22,13 +25,14 @@ import { contem, equipesComIndicadores, nomes, veIndicadoresDaEquipe } from './r
 
 const TODOS = ''
 
-export default function ConsultaEquipesPage() {
+/** Aba da Consulta unificada (Sitemap v1.1). */
+export function ConsultaEquipesConteudo() {
   const equipes = useEquipes()
   const departamentos = useDepartamentos()
   const demandas = useDemandas()
   const referencias = useReferencias()
   return (
-    <PaginaGerenciamento>
+    <>
       <AguardarConsultas
         queries={[equipes, departamentos, demandas, referencias]}
         titulo="Não foi possível carregar as equipes"
@@ -47,7 +51,7 @@ export default function ConsultaEquipesPage() {
           />
         )}
       </AguardarConsultas>
-    </PaginaGerenciamento>
+    </>
   )
 }
 
@@ -57,6 +61,7 @@ function Consulta({ equipes, departamentos, resumos }) {
   const [busca, setBusca] = useState('')
   const departamento = params.get('departamento') ?? TODOS
   const escopo = equipesComIndicadores(user, equipes)
+  const gestao = canAccessArea(user, 'gerenciamento')
 
   const visiveis = equipes
     .filter((e) => departamento === TODOS || String(e.id_departamento) === departamento)
@@ -80,9 +85,16 @@ function Consulta({ equipes, departamentos, resumos }) {
               aria-label="Departamento"
               value={departamento}
               onChange={(event) =>
-                setParams(event.target.value ? { departamento: event.target.value } : {}, {
-                  replace: true,
-                })
+                setParams(
+                  (atual) => {
+                    // Preserva os demais parâmetros (ex.: a aba da Consulta).
+                    const proximo = new URLSearchParams(atual)
+                    if (event.target.value) proximo.set('departamento', event.target.value)
+                    else proximo.delete('departamento')
+                    return proximo
+                  },
+                  { replace: true },
+                )
               }
             >
               <option value={TODOS}>Todos os departamentos</option>
@@ -105,6 +117,8 @@ function Consulta({ equipes, departamentos, resumos }) {
               <TH>Membros</TH>
               <TH>Demandas ativas</TH>
               <TH>SLA</TH>
+              <TH>Limite simultâneo</TH>
+              {gestao && <TH align="right">Ações</TH>}
             </tr>
           </THead>
           <TBody>
@@ -125,8 +139,8 @@ function Consulta({ equipes, departamentos, resumos }) {
                   </TD>
                   <TD>{equipe.departamento.nome}</TD>
                   <TD>{nomes(equipe.supervisores, 'nome_completo')}</TD>
-                  <TD variant="mono">{equipe.membros.length}</TD>
-                  <TD variant="mono">{indicadores ? equipe.demandas_ativas : SEM_DADOS}</TD>
+                  <TD variant="numero">{equipe.membros.length}</TD>
+                  <TD variant="numero">{indicadores ? equipe.demandas_ativas : SEM_DADOS}</TD>
                   <TD>
                     {indicadores ? (
                       <SlaBadge
@@ -138,6 +152,21 @@ function Consulta({ equipes, departamentos, resumos }) {
                       SEM_DADOS
                     )}
                   </TD>
+                  <TD variant="numero">
+                    {equipe.padrao ? '—' : (equipe.limite_demandas_simultaneas ?? 'Sem limite')}
+                  </TD>
+                  {gestao && (
+                    <TD align="right">
+                      <Button
+                        as={Link}
+                        to={caminhoEquipeGerencia(equipe.id_equipe)}
+                        variant="link"
+                        aria-label={`Gerenciar equipe ${equipe.nome}`}
+                      >
+                        Gerenciar
+                      </Button>
+                    </TD>
+                  )}
                 </TR>
               )
             })}

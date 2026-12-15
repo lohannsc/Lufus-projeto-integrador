@@ -108,7 +108,9 @@ describe('Minha Fila de Demandas', () => {
 
   it('quem não atende demandas é levado à Fila da equipe', async () => {
     abrirComo(U.lucas)
-    await heading('Atendimento em equipe')
+    // Atendimento em equipe: cabeçalho com saudação (aba ativa identifica a tela).
+    await heading('Oi, Lucas Ferreira')
+    expect(await screen.findByRole('link', { name: /Fila da equipe \(\d+\)$/ })).toBeTruthy()
     expect(screen.queryByRole('link', { name: /Minha Fila de Demandas/ })).toBeNull()
   })
 })
@@ -116,23 +118,26 @@ describe('Minha Fila de Demandas', () => {
 describe('Fila Geral da Equipe', () => {
   it('Atendimento em equipe: fila, resumo, cards e painel Em atendimento', async () => {
     abrirComo(U.camila, '/demandas/equipe')
-    expect(await heading('Atendimento em equipe')).toBeTruthy()
+    expect(await heading('Oi, Camila Duarte')).toBeTruthy()
+    expect(
+      screen.getByText('Atendente Técnico · Atendimento em equipe e distribuição da fila'),
+    ).toBeTruthy()
     const fila = await screen.findByRole('region', {
       name: 'Demandas da equipe Infraestrutura & Redes',
     })
-    // Nome da equipe como título da seção; sem "Fila da equipe".
-    expect(within(fila).getByRole('heading', { name: 'Infraestrutura & Redes (5)' })).toBeTruthy()
-    expect(screen.queryByText(/Fila da equipe/)).toBeNull()
+    // Nome da equipe como título da seção; "Fila da equipe" aparece só na aba.
+    expect(within(fila).getByRole('heading', { name: 'Infraestrutura & Redes' })).toBeTruthy()
+    expect(within(fila).queryByText(/Fila da equipe/)).toBeNull()
     expect(within(fila).queryByText(/Demandas da equipe/)).toBeNull()
 
-    // Ordem: filtros, resumo da fila (card preservado), cards e Em atendimento.
+    // Ordem: card da fila (filtros e cards), resumo da fila e Em atendimento.
     const busca = within(fila).getByRole('search')
     const resumo = within(fila).getByRole('region', { name: 'Resumo da fila' })
     const cards = within(fila).getByRole('list', { name: /^Cards:/ })
     const emAtendimento = painel()
     const depois = (a, b) =>
       Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
-    expect(depois(busca, resumo) && depois(resumo, cards) && depois(cards, emAtendimento)).toBe(
+    expect(depois(busca, cards) && depois(cards, resumo) && depois(resumo, emAtendimento)).toBe(
       true,
     )
     expect(within(resumo).getByRole('heading', { name: 'Resumo da fila' })).toBeTruthy()
@@ -611,6 +616,8 @@ describe('Detalhes da Demanda', () => {
   it('mostra histórico e atribuições após a retirada e navega ao Ticket de origem', async () => {
     abrirComo(U.bruno, demandaPath(7802))
     await heading('DM-7802 — Liberar regra de firewall do ERP')
+    // Movimentações e atribuições ficam na aba "Detalhes" (proposta v2).
+    fireEvent.click(await screen.findByRole('button', { name: 'Detalhes' }))
     const historico = await screen.findByRole('region', { name: 'Histórico da demanda' })
     const movimentacoes = within(historico).getByRole('list', { name: 'Movimentações' })
     expect(movimentacoes.textContent).toContain('Retirada de Camila Duarte')

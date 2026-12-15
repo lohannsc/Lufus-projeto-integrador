@@ -29,6 +29,24 @@ export const aguardaEncaminhamento = (demanda) => demanda.encaminhada === false
 export const ticketFinalizado = (ticket) =>
   ['encerrado', 'cancelado'].includes(ticket.status?.codigo)
 
+/**
+ * Finalização: Tickets em aberto com Demandas e todas elas Validadas.
+ * `validadas` são as Demandas com o código interno `encerrada`; as canceladas
+ * não contam como validadas.
+ */
+export function prontosParaEncerrar(tickets, validadas) {
+  const porTicket = new Map()
+  validadas.forEach(({ ticket }) =>
+    porTicket.set(ticket.id_ticket, (porTicket.get(ticket.id_ticket) ?? 0) + 1),
+  )
+  return tickets.filter(
+    (t) =>
+      !ticketFinalizado(t) &&
+      t.total_demandas > 0 &&
+      porTicket.get(t.id_ticket) === t.total_demandas,
+  )
+}
+
 /** Ticket ainda sem status (NULL): exibido como "Sem status" (Documento Mestre §7.3). */
 export const SEM_STATUS = 'Sem status'
 export const nomeStatusTicket = (ticket) => ticket.status?.nome ?? SEM_STATUS

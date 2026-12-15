@@ -16,6 +16,7 @@ import TicketDetalhesPage, {
 import TriagemMonitoramentoPage from '@/features/triagem/TriagemMonitoramentoPage'
 import ValidacaoDemandasPage from '@/features/triagem/ValidacaoDemandasPage'
 import FilaVencidaPage from '@/features/triagem/FilaVencidaPage'
+import FinalizacaoPage from '@/features/triagem/FinalizacaoPage'
 import AlocacaoUsuariosPage from '@/features/gerenciamento/AlocacaoUsuariosPage'
 import {
   CategoriasPage,
@@ -65,7 +66,7 @@ import AcessoNegadoPage from '@/features/sistema/AcessoNegadoPage'
 import ErroInesperadoPage from '@/features/sistema/ErroInesperadoPage'
 import NaoEncontradaPage from '@/features/sistema/NaoEncontradaPage'
 import SessaoExpiradaPage from '@/features/sistema/SessaoExpiradaPage'
-import { VISOES } from './access'
+import { VISOES, papelNaVisaoGeral } from './access'
 import RequireArea from './guards/RequireArea'
 import RequireAreaDoMenu from './guards/RequireAreaDoMenu'
 import ConsultaPage from '@/features/consulta/ConsultaPage'
@@ -118,7 +119,7 @@ const nomes = (lista) => new Intl.ListFormat('pt-BR').format(lista.map((item) =>
 function homeSubtitle(user) {
   const subtitle = HOME_SUBTITLES[user.visao]
   const resumo = typeof subtitle === 'function' ? subtitle(user) : subtitle
-  const papel = VISOES[user.visao]?.label
+  const papel = papelNaVisaoGeral(user)
   return papel && resumo ? `${papel} · ${resumo}` : resumo
 }
 
@@ -157,7 +158,7 @@ export const routes = [
                           title: (user) => `Oi, ${user.name}`,
                           subtitle: homeSubtitle,
                           // Barra superior: "Visão Geral › {Papel}"; aba do navegador: "Visão Geral".
-                          localizacao: (user) => VISOES[user.visao]?.label,
+                          localizacao: papelNaVisaoGeral,
                           tituloDocumento: 'Visão Geral',
                         },
                       },
@@ -201,6 +202,15 @@ export const routes = [
                           title: 'Fila Vencida',
                           subtitle:
                             'Demandas com SLA expirado, encaminhadas automaticamente à Central para reencaminhamento ou cancelamento.',
+                        },
+                      },
+                      {
+                        path: 'finalizacao',
+                        element: <FinalizacaoPage />,
+                        handle: {
+                          title: 'Finalização',
+                          subtitle:
+                            'Tickets com todas as demandas validadas, prontos para o encerramento formal.',
                         },
                       },
                       {
@@ -260,7 +270,7 @@ export const routes = [
                         element: <ConsultaPage />,
                         handle: {
                           title: 'Consulta',
-                          subtitle: 'Tickets e demandas do seu escopo, com busca e filtros.',
+                          subtitle: 'Tickets e demandas da operação, com busca e filtros.',
                         },
                       },
                       {

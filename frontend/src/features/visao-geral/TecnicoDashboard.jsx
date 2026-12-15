@@ -96,7 +96,7 @@ function Conteudo({ equipe, minhas, daEquipe, finalizadoras }) {
         <Destaque
           titulo={equipe?.nome ?? 'Minhas demandas'}
           descricao="Sua fila pessoal, prazos e demandas disponíveis na equipe."
-          etiqueta="Atendente Técnico"
+          etiqueta="Atendente"
           contador={`${plural(ativas.length, 'demanda ativa', 'demandas ativas')} · ${plural(emRevisao.length, 'em revisão', 'em revisão')}`}
           label="Minhas demandas"
         >

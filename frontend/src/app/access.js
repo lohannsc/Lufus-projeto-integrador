@@ -28,9 +28,18 @@ export const VISOES = {
   gerente: { label: 'Gerente', home: 'Visão Geral — Gerente' },
   supervisor: { label: 'Supervisor', home: 'Visão Geral — Supervisor' },
   triagem: { label: 'Atendente de Triagem', home: 'Visão Geral — Atendente de Triagem' },
-  tecnico: { label: 'Atendente Técnico', home: 'Visão Geral — Atendente Técnico' },
+  // Na Visão Geral, o papel aparece na forma curta (`naVisaoGeral`).
+  tecnico: {
+    label: 'Atendente Técnico',
+    naVisaoGeral: 'Atendente',
+    home: 'Visão Geral — Atendente',
+  },
   'nao-atribuido': { label: 'Não alocado', home: 'Visão Geral' },
 }
+
+/** Papel exibido no topo da Visão Geral (trilha e subtítulo). */
+export const papelNaVisaoGeral = (user) =>
+  VISOES[user.visao]?.naVisaoGeral ?? VISOES[user.visao]?.label
 
 /**
  * Papel único do usuário. O perfil Administrador prevalece sobre qualquer

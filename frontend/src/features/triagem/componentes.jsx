@@ -12,13 +12,19 @@ import { PATHS } from '@/app/paths'
 import { useSession } from '@/app/session/session-context'
 import { useAssumirTicket, useDemandas, useTickets } from '@/services/queries'
 import { cn } from '@/lib/cn'
-import { SEM_PRIORIDADE, podeAssumirTicket, podeOperarTriagem, ticketFinalizado } from './regras'
+import {
+  SEM_PRIORIDADE,
+  podeAssumirTicket,
+  podeOperarTriagem,
+  prontosParaEncerrar,
+  ticketFinalizado,
+} from './regras'
 
 /*
  * Peças compartilhadas pelas telas da Triagem (RN §3, §4.3 e §12.1).
  */
 
-/** Sub-navegação da Central: Triagem e Monitoramento, Minha Fila, Validação e Fila Vencida. */
+/** Sub-navegação da Central: Triagem e Monitoramento, Minha Fila, Validação, Fila Vencida e Finalização. */
 export function TriagemNav() {
   const { user } = useSession()
   const { pathname } = useLocation()
@@ -27,6 +33,7 @@ export function TriagemNav() {
   const meus = useTickets({ responsavel: 'eu' })
   const validacao = useDemandas({ status: ['aguardando-validacao'] })
   const vencidas = useDemandas({ status: ['vencida'] })
+  const validadas = useDemandas({ status: ['encerrada'] })
 
   const abas = [
     {
@@ -52,6 +59,13 @@ export function TriagemNav() {
       label: 'Fila Vencida',
       icon: 'timer_off',
       total: vencidas.data?.length,
+    },
+    {
+      to: PATHS.triagemFinalizacao,
+      label: 'Finalização',
+      icon: 'assignment_turned_in',
+      // Só os pendentes de encerramento.
+      total: todos.data && validadas.data && prontosParaEncerrar(todos.data, validadas.data).length,
     },
   ].filter(Boolean)
 

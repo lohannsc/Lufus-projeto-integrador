@@ -132,13 +132,13 @@ describe('Visão Geral por função operacional', () => {
     const tabela = await regiao('Distribuição operacional por departamento')
 
     // TK-2494 tem responsável na Central: Em triagem (PA-3.2); só TK-2495 está Na fila.
-    expect(indicador('Tickets abertos')).toBe('111 na fila')
-    expect(indicador('Demandas em andamento')).toBe('9Em 2 departamentos')
-    expect(indicador('Demandas vencidas')).toBe('1Requer priorização')
-    expect(indicador('SLA global')).toBe('91%10 de 11 demandas no prazo')
+    expect(indicador('Tickets abertos')).toBe('121 na fila')
+    expect(indicador('Demandas em andamento')).toBe('10Em 2 departamentos')
+    expect(indicador('Demandas vencidas')).toBe('2Requer priorização')
+    expect(indicador('SLA global')).toBe('83%10 de 12 demandas no prazo')
     expect(linha(tabela, 'Tecnologia da Informação')).toBe(
       // O motivo do tom âmbar acompanha o percentual (texto para leitores de tela).
-      'Tecnologia da Informação70100% — 1 demanda próxima do vencimento',
+      'Tecnologia da Informação8190% — 1 demanda em atraso',
     )
     expect(linha(tabela, 'Sistemas Corporativos')).toBe(
       'Sistemas Corporativos2150% — 1 demanda em atraso',
@@ -205,15 +205,16 @@ describe('Visão Geral por função operacional', () => {
     await heading('Oi, Carlos Menezes')
     const equipes = await regiao('Distribuição por equipe')
 
-    expect(indicador('Demandas do departamento')).toBe('72 não atribuídas')
-    expect(indicador('SLA do departamento')).toBe('100%9 de 9 demandas no prazo')
+    expect(indicador('Demandas do departamento')).toBe('83 não atribuídas')
+    expect(indicador('SLA do departamento')).toBe('90%9 de 10 demandas no prazo')
     expect(linha(equipes, 'Infraestrutura & Redes')).toBe(
       'Infraestrutura & Redes60100% — 1 demanda próxima do vencimento',
     )
     expect(linha(equipes, 'Suporte Estações de Trabalho')).toBe('Suporte Estações de Trabalho00—')
     const membros = screen.getByRole('region', { name: 'Distribuição entre membros' })
-    expect(within(membros).getAllByRole('row')).toHaveLength(3) // cabeçalho + 2 técnicos
-    expect(screen.queryByText(/Paulo Henrique/)).toBeNull() // Sistemas Corporativos
+    expect(within(membros).getAllByRole('row')).toHaveLength(4) // cabeçalho + 3 técnicos
+    expect(within(membros).getByText(/Paulo Henrique/)).toBeTruthy() // Suporte Interno
+    expect(screen.queryByText(/Rafael Lima/)).toBeNull() // Sistemas Corporativos
   })
 
   it('Atendente de Triagem: operação da Central', async () => {
@@ -224,7 +225,7 @@ describe('Visão Geral por função operacional', () => {
     // TK-2494 já está Em triagem (PA-3.2): aguarda análise somente TK-2495.
     expect(indicador('Aguardando análise')).toBe('1Status: Na fila')
     // Em acompanhamento inclui Em triagem e Demandas geradas (M-01): TK-2494 conta.
-    expect(indicador('Em acompanhamento')).toBe('10Na minha fila de tickets')
+    expect(indicador('Em acompanhamento')).toBe('11Na minha fila de tickets')
     expect(indicador('Em validação')).toBe('2Prontas para revisão')
     expect(indicador('Encerrados (7 dias)')).toBe('1Tickets encerrados pela Central')
     const aguardando = within(analise).getAllByRole('listitem')
@@ -269,7 +270,7 @@ describe('Visão Geral por função operacional', () => {
     const [item] = within(emTriagem).getAllByRole('listitem')
     expect(item.textContent).toContain('TK-2494')
     expect(item.textContent).toContain('Demandas geradas')
-    expect(indicador('Em acompanhamento')).toBe('10Na minha fila de tickets')
+    expect(indicador('Em acompanhamento')).toBe('11Na minha fila de tickets')
     fireEvent.click(within(emTriagem).getByRole('link', { name: 'Continuar TK-2494' }))
     expect(await heading(/^TK-2494 — /)).toBeTruthy()
   })
@@ -278,6 +279,11 @@ describe('Visão Geral por função operacional', () => {
     abrirComo(U.camila)
     await heading('Oi, Camila Duarte')
     const prazos = await regiao('Próximos prazos')
+    expect(
+      screen.getByText(
+        'Atendente · Suas demandas atribuídas, prazos próximos e situação da equipe.',
+      ),
+    ).toBeTruthy()
 
     expect(indicador('Em atendimento')).toBe('2Limite simultâneo: 4 / 5')
     expect(indicador('Em revisão')).toBe('1Devolvidas pela Central de Triagem')

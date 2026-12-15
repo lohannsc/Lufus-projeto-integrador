@@ -17,6 +17,7 @@ export const PATHS = {
   triagemMinhaFila: '/triagem/minha-fila',
   triagemValidacao: '/triagem/validacao',
   triagemVencida: '/triagem/vencida',
+  triagemFinalizacao: '/triagem/finalizacao',
   triagemTicket: '/triagem/tickets/:idTicket',
   demandas: '/demandas',
   demandasEquipe: '/demandas/equipe',

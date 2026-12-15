@@ -2,7 +2,11 @@ import Icon from './Icon'
 import { cn } from '@/lib/cn'
 
 /**
- * Abas sublinhadas (sub-navegação dos módulos e abas internas de cards).
+ * Abas sublinhadas (sub-navegação dos módulos e abas internas de cards),
+ * conforme references/imagens/demandas_minha_fila_de_demandas_png: divisória de
+ * 1px, ícone outline de 16px, rótulo e contador entre parênteses; a ativa em
+ * burgundy com sublinhado de 2px. Toda navegação por abas usa este componente;
+ * pílulas (FilterChips) são só para filtros de lista.
  *
  * Uso controlado:
  *   <Tabs label="Seções" items={[{ value, label, icon, count }]} value={v} onChange={setV} />
@@ -14,7 +18,7 @@ export function TabList({ label, size = 'lg', className, children }) {
     <nav
       aria-label={label}
       className={cn(
-        'flex flex-wrap items-center border-b border-light-outline-variant',
+        'flex flex-wrap items-center border-b border-[#eae4ee]',
         size === 'lg' ? 'gap-6' : 'gap-5',
         className,
       )}
@@ -40,18 +44,19 @@ export function Tab({
   return (
     <Component
       className={cn(
-        'flex items-center gap-2 border-b-2 font-label transition-colors duration-state-change ease-state-change',
+        '-mb-px flex items-center gap-2 border-b-2 font-label transition-colors duration-state-change ease-state-change',
         'focus-visible:ring-2 focus-visible:ring-light-primary/40 focus-visible:outline-none',
-        size === 'lg' ? 'pb-3 text-label-lg' : 'pb-2.5 text-label-md',
+        // Abas: Plus Jakarta Sans 14px (tabela tipográfica oficial).
+        size === 'lg' ? 'pb-3 text-label-lg leading-none' : 'pb-2.5 text-label-lg leading-none',
         active
-          ? 'border-light-primary text-light-primary'
-          : 'border-transparent text-light-on-surface-variant hover:text-light-on-surface',
+          ? 'border-light-primary font-semibold text-light-primary'
+          : 'border-transparent font-medium text-light-on-surface-variant hover:text-light-on-surface',
         className,
       )}
       {...extra}
       {...props}
     >
-      {icon && <Icon name={icon} size={18} />}
+      {icon && <Icon name={icon} size={16} />}
       <span>{children}</span>
     </Component>
   )

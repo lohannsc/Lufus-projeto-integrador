@@ -4,14 +4,18 @@ import { BrandSidebarLockup } from '@/components/brand/BrandLogo'
 import SidebarNavItem from '@/components/navigation/SidebarNavItem'
 import Avatar from '@/components/ui/Avatar'
 import IconButton from '@/components/ui/IconButton'
-import { RECURSOS_NAV, areasVisiveis, isNavItemActive } from '@/app/navigation'
+import { areasVisiveis, isNavItemActive } from '@/app/navigation'
 import { PATHS } from '@/app/paths'
 import { cn } from '@/lib/cn'
 
 /**
- * Barra lateral da aplicação (nova proposta visual: fundo ameixa).
- * O menu principal exibe só as áreas que o usuário pode acessar (PA-12); o
- * grupo Recursos (Wiki e Ajuda) fica abaixo dele. No rodapé, a identificação
+ * Barra lateral da aplicação: superfície Eclipse (`eclipse-sidebar`, obsidiana
+ * com brilhos radiais) e itens em pílula (Documento de Interface, 1.5 e 3.2).
+ * O menu principal exibe só as áreas que o usuário pode acessar (PA-12),
+ * na ordem Visão Geral, Triagem, Atendimento, Consulta, Gerenciamento e
+ * Administração, conforme a matriz AREAS_POR_PAPEL (app/access.js):
+ * itens sem permissão são omitidos, nunca exibidos com cadeado. Wiki e Ajuda
+ * ficam no rodapé da área de trabalho (AppShell). No rodapé, a identificação
  * do usuário (nome, perfil de acesso e função), que leva a Meu Perfil.
  * O horário comercial do SLA fica no rodapé das páginas (AppShell).
  * Ocultar um item não autoriza nem bloqueia nada: os guards das rotas
@@ -42,12 +46,12 @@ export default function Sidebar({ user, open, onClose }) {
         id="app-sidebar"
         aria-label="Navegação principal"
         className={cn(
-          'fixed inset-y-0 left-0 z-50 w-sidebar-width shrink-0 flex-col justify-between overflow-y-auto border-r border-lufus-plum-soft bg-lufus-plum text-lufus-offwhite',
+          'fixed inset-y-0 left-0 z-50 w-sidebar-width shrink-0 flex-col overflow-y-auto border-r border-white/10 eclipse-sidebar text-lufus-offwhite shadow-[inset_-1px_0_0_rgba(255,176,103,0.08)]',
           'lg:static lg:flex',
           open ? 'flex' : 'hidden',
         )}
       >
-        <div className="flex flex-col gap-4 p-gutter-lg">
+        <div className="flex flex-1 flex-col gap-4 p-gutter-lg">
           <div className="flex items-center justify-between gap-gutter-md px-2 pt-2">
             <BrandSidebarLockup />
             <IconButton
@@ -60,35 +64,28 @@ export default function Sidebar({ user, open, onClose }) {
             />
           </div>
 
-          <GrupoNavegacao rotulo="Navegação" ariaLabel="Menu do sistema">
-            {areasVisiveis(user).map((item) => (
-              <li key={item.area}>
-                <SidebarNavItem
-                  as={Link}
-                  to={item.to}
-                  icon={item.icon}
-                  label={item.label}
-                  active={isNavItemActive(item, pathname)}
-                  onClick={onClose}
-                />
-              </li>
-            ))}
-          </GrupoNavegacao>
-
-          <GrupoNavegacao rotulo="Recursos" ariaLabel="Recursos">
-            {RECURSOS_NAV.map((item) => (
-              <li key={item.id}>
-                <SidebarNavItem
-                  as={Link}
-                  to={item.to}
-                  icon={item.icon}
-                  label={item.label}
-                  active={isNavItemActive(item, pathname)}
-                  onClick={onClose}
-                />
-              </li>
-            ))}
-          </GrupoNavegacao>
+          {/*
+           * Um só menu (PA-12: só as áreas permitidas, sem cadeados), em dois
+           * blocos: operação no topo e gestão ancorada na base, acima do usuário.
+           */}
+          <nav aria-label="Menu do sistema" className="flex flex-1 flex-col justify-between gap-6">
+            <GrupoNavegacao rotulo="Navegação">
+              {areasVisiveis(user)
+                .filter((item) => !AREAS_GESTAO.includes(item.area))
+                .map((item) => (
+                  <ItemMenu key={item.area} item={item} pathname={pathname} onClose={onClose} />
+                ))}
+            </GrupoNavegacao>
+            {areasVisiveis(user).some((item) => AREAS_GESTAO.includes(item.area)) && (
+              <GrupoNavegacao rotulo="Gestão">
+                {areasVisiveis(user)
+                  .filter((item) => AREAS_GESTAO.includes(item.area))
+                  .map((item) => (
+                    <ItemMenu key={item.area} item={item} pathname={pathname} onClose={onClose} />
+                  ))}
+              </GrupoNavegacao>
+            )}
+          </nav>
         </div>
 
         <IdentificacaoUsuario user={user} ativo={pathname === PATHS.meuPerfil} onClick={onClose} />
@@ -108,19 +105,19 @@ function IdentificacaoUsuario({ user, ativo, onClick }) {
   const repetido = perfil && user.subtitle?.startsWith(perfil)
   const descricao = [repetido ? null : perfil, user.subtitle].filter(Boolean).join(' · ')
   return (
-    <div className="mt-6 border-t border-lufus-plum-soft p-gutter-md">
+    <div className="border-t border-white/10 p-gutter-md">
       <Link
         to={PATHS.meuPerfil}
         aria-current={ativo ? 'page' : undefined}
         onClick={onClick}
         title={descricao ? `${user.name} — ${descricao}` : user.name}
-        className="flex items-center gap-gutter-md rounded-md px-2 py-1.5 transition-colors duration-state-change ease-state-change hover:bg-lufus-plum-soft focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none"
+        className="flex items-center gap-gutter-md rounded-full px-2 py-1.5 transition-colors duration-state-change ease-state-change hover:bg-white/[0.07] focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none"
       >
         <Avatar name={user.name} src={user.avatar} size="sm" tone="dark" />
         <span className="flex min-w-0 flex-1 flex-col leading-tight">
           <span className="truncate font-label text-label-md text-lufus-offwhite">{user.name}</span>
           {descricao && (
-            <span className="line-clamp-2 font-label text-label-sm text-lufus-sand">
+            <span className="line-clamp-2 font-label text-label-sm font-semibold text-lufus-sand">
               {descricao}
             </span>
           )}
@@ -130,14 +127,36 @@ function IdentificacaoUsuario({ user, ativo, onClick }) {
   )
 }
 
-/** Grupo de itens da barra lateral, com o rótulo em caixa alta dos protótipos. */
-function GrupoNavegacao({ rotulo, ariaLabel, children }) {
+/** Áreas ancoradas na base da barra lateral (acima da identificação do usuário). */
+const AREAS_GESTAO = ['gerenciamento', 'administracao']
+
+/** Item do menu: mesma pílula para todas as áreas (ativo e hover). */
+function ItemMenu({ item, pathname, onClose }) {
   return (
-    <nav aria-label={ariaLabel} className="flex flex-col gap-gutter-xs">
-      <span className="mb-1 px-2.5 font-label text-label-sm tracking-wider text-lufus-sand/80 uppercase">
+    <li>
+      <SidebarNavItem
+        as={Link}
+        to={item.to}
+        icon={item.icon}
+        label={item.label}
+        active={isNavItemActive(item, pathname)}
+        onClick={onClose}
+      />
+    </li>
+  )
+}
+
+/** Bloco de itens da barra lateral, com o rótulo em caixa alta dos protótipos. */
+function GrupoNavegacao({ rotulo, children }) {
+  return (
+    <div className="flex flex-col gap-gutter-xs">
+      <span
+        aria-hidden="true"
+        className="mb-1 px-2.5 font-label text-label-sm font-semibold text-lufus-sand/80 uppercase"
+      >
         {rotulo}
       </span>
       <ul className="flex flex-col gap-1">{children}</ul>
-    </nav>
+    </div>
   )
 }

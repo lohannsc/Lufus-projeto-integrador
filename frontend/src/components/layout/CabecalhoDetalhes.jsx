@@ -13,7 +13,7 @@ import { cn } from '@/lib/cn'
  * Faixa de contexto: trilha "← Voltar / item" e, opcionalmente, `contexto` à
  * direita (ex.: data de criação).
  * Nível 1: etiqueta (chevron do protocolo ou outra etiqueta), título (H1
- *   compacto, Mulish 18px/700), status em texto e ações à direita.
+ *   compacto, Plus Jakarta Sans 18px/700), status em texto e ações à direita.
  * Nível 2: faixa de metadados com divisórias finas (`metadados`).
  * Nível 3: descrição ou conteúdo contextual integrado (`descricao`).
  *
@@ -49,7 +49,7 @@ export default function CabecalhoDetalhes({
   return (
     <div className="flex w-full min-w-0 flex-col">
       {/* Faixa de contexto */}
-      <div className="flex flex-wrap items-center justify-between gap-x-gutter-lg gap-y-1 border-b border-lufus-sand pb-gutter-md">
+      <div className="flex flex-wrap items-center justify-between gap-x-gutter-lg gap-y-1 border-b border-[#eae4ee] pb-gutter-md">
         <Breadcrumb back={{ ...voltar, as: Link }} current={atual} mono={atualMono} />
         {contexto && (
           <div className="flex items-center gap-gutter-sm font-body text-body-sm text-light-on-surface-variant">
@@ -58,10 +58,18 @@ export default function CabecalhoDetalhes({
         )}
       </div>
 
-      <section aria-label={`Cabeçalho: ${titulo}`} className="flex flex-col">
+      {/*
+       * Proposta v2 (detalhes_da_demanda_proposta_v2_atual): cabeçalho aberto,
+       * sem caixa fechada — nível 1, faixa de metadados em linha única entre
+       * divisórias de 1px #EAE4EE e descrição integrada logo abaixo.
+       */}
+      <section
+        aria-label={`Cabeçalho: ${titulo}`}
+        className="mt-gutter-md flex flex-col [&>section:last-child]:border-b-0 [&>section:last-child]:pb-0"
+      >
         {/* Nível 1: etiqueta, título, status e ações */}
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-[14px]">
-          <div className="flex min-w-0 flex-wrap items-center gap-x-[14px] gap-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pb-[14px]">
+          <div className="flex min-w-[min(100%,20rem)] flex-1 [zoom:1.05] flex-wrap items-center gap-x-[14px] gap-y-2">
             {etiqueta}
             <h1 className="flex min-w-0 flex-wrap items-center gap-x-[14px] gap-y-1 font-headline text-headline-compact text-light-on-surface">
               {protocolo && (
@@ -92,9 +100,8 @@ export default function CabecalhoDetalhes({
           {acoes && <div className="flex max-w-full flex-wrap items-center gap-2">{acoes}</div>}
         </div>
 
-        {/* Nível 2: metadados */}
+        {/* Nível 2: metadados em linha única */}
         {metadados && <FaixaMetadados {...metadados} />}
-
         {/* Nível 3: descrição integrada */}
         {descricao && <FaixaDescricao {...descricao} />}
       </section>
@@ -102,25 +109,28 @@ export default function CabecalhoDetalhes({
   )
 }
 
-function FaixaMetadados({ rotulo, itens }) {
+/** Nível 2 do cabeçalho (também usado no painel da Minha Fila). */
+export function FaixaMetadados({ rotulo, itens }) {
   const visiveis = itens.filter(Boolean)
   const colunas = visiveis.filter((item) => !item.largo)
   const largos = visiveis.filter((item) => item.largo)
   return (
-    <section aria-label={rotulo} className="border-y border-light-outline-variant">
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-[10px] py-[14px] sm:grid-cols-3 lg:grid-cols-6 lg:gap-x-0">
+    <section aria-label={rotulo} className="border-y border-[#eae4ee]">
+      <dl
+        className={cn(
+          'grid grid-cols-2 gap-y-[12px] py-[14px] sm:grid-cols-3',
+          // Linha única no desktop, com divisórias finas entre os itens.
+          'lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none lg:divide-x lg:divide-[#eae4ee]',
+        )}
+      >
         {colunas.map((item) => (
-          <Metadado
-            key={item.rotulo}
-            item={item}
-            className="lg:border-l lg:border-light-outline-variant lg:px-4 lg:nth-[6n+1]:border-l-0 lg:nth-[6n+1]:pl-0"
-          />
+          <Metadado key={item.rotulo} item={item} className="pr-4 lg:px-4" />
         ))}
       </dl>
       {largos.length > 0 && (
-        <dl className="flex flex-col gap-[10px] border-t border-light-outline-variant py-[14px]">
+        <dl className="flex flex-wrap gap-x-8 gap-y-[10px] border-t border-[#eae4ee] py-[10px]">
           {largos.map((item) => (
-            <Metadado key={item.rotulo} item={item} />
+            <Metadado key={item.rotulo} item={item} linha />
           ))}
         </dl>
       )}
@@ -128,16 +138,22 @@ function FaixaMetadados({ rotulo, itens }) {
   )
 }
 
-function Metadado({ item, className }) {
+function Metadado({ item, className, linha = false }) {
   return (
-    <div className={cn('flex min-w-0 flex-col gap-0.5', className)}>
-      <dt className="font-label text-label-sm font-medium text-light-on-surface-variant">
-        {item.rotulo}
-      </dt>
+    <div
+      className={cn(
+        'flex min-w-0 gap-0.5',
+        linha ? 'flex-row items-baseline gap-2' : 'flex-col',
+        className,
+      )}
+    >
+      <dt className="font-label text-label-sm font-medium text-[#7a7382]">{item.rotulo}</dt>
       <dd
         className={cn(
-          'min-w-0 break-words text-light-on-surface',
-          item.mono ? 'font-mono text-mono-sm' : 'font-label text-body-md font-medium',
+          'min-w-0 font-semibold break-words text-light-on-surface',
+          item.mono
+            ? 'font-mono text-[calc(13.1px*var(--escala-texto))] leading-normal'
+            : 'font-label text-[calc(14.4px*var(--escala-texto))] leading-normal',
         )}
       >
         {item.valor}
@@ -146,26 +162,28 @@ function Metadado({ item, className }) {
   )
 }
 
-function FaixaDescricao({ rotulo, titulo, icone = 'description', meta, conteudo }) {
+/**
+ * Nível 3 do cabeçalho (também usado nos painéis das filas): rótulo com ícone
+ * e texto na mesma linha ("Descrição: …"); `meta` fica à direita.
+ */
+export function FaixaDescricao({ rotulo, titulo, icone = 'description', meta, conteudo }) {
   return (
     <section
       aria-label={rotulo}
-      className="flex flex-col gap-1 border-b border-light-outline-variant py-[14px]"
+      className="flex flex-wrap items-baseline justify-between gap-x-gutter-lg gap-y-2 border-b border-[#eae4ee] py-[14px]"
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-gutter-md gap-y-1">
-        <span className="flex items-center gap-1.5 text-light-on-surface-variant">
-          <Icon name={icone} size={16} />
-          <span className="font-label text-label-sm font-medium">{titulo}</span>
+      <p className="min-w-[min(100%,20rem)] flex-1 font-body text-body-md text-light-on-surface">
+        <span className="mr-2 font-semibold after:content-[':']">
+          <Icon name={icone} size={16} className="mr-1.5 align-[-3px]!" />
+          <span>{titulo}</span>
         </span>
-        {meta && (
-          <span className="flex flex-wrap items-center gap-gutter-sm font-body text-body-sm text-light-on-surface-variant">
-            {meta}
-          </span>
-        )}
-      </div>
-      <div className="font-body text-body-md whitespace-pre-line text-light-on-surface">
-        {conteudo}
-      </div>
+        <span className="whitespace-pre-line">{conteudo}</span>
+      </p>
+      {meta && (
+        <span className="flex flex-wrap items-center gap-gutter-sm font-body text-body-sm text-light-on-surface-variant">
+          {meta}
+        </span>
+      )}
     </section>
   )
 }

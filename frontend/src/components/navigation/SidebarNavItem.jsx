@@ -3,7 +3,8 @@ import { cn } from '@/lib/cn'
 
 /**
  * Item da navegação principal (barra lateral escura).
- * Estados: ativo (fundo ameixa com filete turquesa + ícone com brilho), padrão e
+ * Estados (pílulas): ativo (pílula translúcida iluminada + ícone com brilho),
+ * padrão (realce suave ao passar o mouse) e
  * bloqueado (cadeado, cursor de bloqueio e, quando houver, dica nativa `title`).
  *
  * `IconComponent` recebe `active` (ex.: VisaoGeralIcon).
@@ -45,23 +46,23 @@ export default function SidebarNavItem({
     <Component
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'flex items-center gap-gutter-md rounded-md border px-2 py-1.5',
+        // Mesma pílula para todos os itens (ativo e hover), qualquer que seja a área.
+        'flex w-full items-center gap-gutter-md rounded-full border px-2 py-1.5',
         'transition-colors duration-state-change ease-state-change',
         'focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none',
         active
-          ? // Ativo (nova proposta): fundo ameixa claro e filete turquesa à esquerda.
-            'border-transparent bg-lufus-plum-soft text-white shadow-[inset_2px_0_0_var(--color-lufus-turquoise)]'
-          : 'border-transparent text-lufus-sand hover:bg-lufus-plum-soft/70 hover:text-white',
+          ? // Ativo: pílula clara translúcida com borda e brilho suaves.
+            'border-white/20 bg-white/[0.12] text-white shadow-[0_0_18px_rgba(255,92,38,0.14),inset_0_1px_0_rgba(255,255,255,0.12)]'
+          : 'border-transparent text-white/80 hover:border-white/10 hover:bg-white/[0.06] hover:text-white',
         className,
       )}
       {...props}
     >
       <span
         className={cn(
-          'flex h-8 w-8 shrink-0 items-center justify-center rounded-full',
-          active
-            ? 'border border-white/25 bg-eclipse-obsidian eclipse-icon-glow'
-            : 'bg-white/10 text-white/85',
+          // Bolha do ícone idêntica em todos os itens; o ativo só ganha o brilho.
+          'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10',
+          active ? 'text-white eclipse-icon-glow' : 'text-white/85',
         )}
       >
         <IconComponent active={active} />

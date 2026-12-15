@@ -106,6 +106,28 @@ export function DemandasIcon({ active }) {
   )
 }
 
+/** Consulta: lupa sobre a ficha (mesmo traço e paleta dos demais ícones). */
+export function ConsultaIcon({ active }) {
+  return (
+    <Svg>
+      <circle
+        cx="14"
+        cy="14"
+        r="7.5"
+        stroke={active ? star : 'currentColor'}
+        strokeWidth="2.5"
+        fill="none"
+      />
+      <path
+        d="M19.5 19.5L26 26"
+        stroke={active ? ring : 'currentColor'}
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+    </Svg>
+  )
+}
+
 export function GerenciamentoIcon({ active }) {
   return (
     <Svg>

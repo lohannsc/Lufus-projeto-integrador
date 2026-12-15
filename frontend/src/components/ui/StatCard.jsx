@@ -1,5 +1,5 @@
-import Card from './Card'
-import { BADGE_TONES } from './tones'
+import { BADGE_TONES, PILULA } from './tones'
+import { STATCARD_BASE, STATCARD_ROTULO } from './cardPadrao'
 import { cn } from '@/lib/cn'
 
 const valueTones = {
@@ -22,15 +22,16 @@ const helperTones = {
 }
 
 /**
- * Card de indicador: rótulo, valor em destaque e texto auxiliar.
- * Ocupa toda a célula da grade (cards da mesma linha com a mesma altura) e
- * mantém o texto auxiliar na base, como na padronização de StatCards das
- * novas propostas.
+ * Card de indicador em grade fixa de 3 faixas (padrao-cards.png):
+ * 1. rótulo no topo, com altura reservada para duas linhas;
+ * 2. valor em destaque (Plus Jakarta Sans, numerais tabulares) centralizado entre as faixas;
+ * 3. texto auxiliar ou pílula ancorados na base.
+ * Superfície branca, borda 1px #EAE4EE, raio 12px e sombra sutil. Ocupa toda a
+ * célula da grade (cards da mesma linha com a mesma altura).
  * `valueKind="text"`: valor textual (ex.: nome de um serviço) no tamanho de
  * título, para não competir com os números em destaque dos demais indicadores.
  * `helperVariant="pill"`: o texto auxiliar aparece em pílula colorida (tom de
- * `helperTone`; "default" vira neutro), como nas propostas do Stitch. O texto
- * é o mesmo; só a apresentação muda.
+ * `helperTone`; "default" vira neutro). O texto é o mesmo; só a apresentação muda.
  */
 export default function StatCard({
   label,
@@ -43,31 +44,26 @@ export default function StatCard({
   className,
 }) {
   return (
-    <Card
-      as="article"
-      padding="none"
-      className={cn(
-        'grid h-full min-w-0 grid-rows-[auto_1fr_auto] gap-1 bg-light-surface-container-low px-4 py-3',
-        className,
-      )}
-    >
-      <span className="font-label text-label-sm text-light-on-surface-variant">{label}</span>
+    <article className={cn(STATCARD_BASE, className)}>
+      <span className={STATCARD_ROTULO}>{label}</span>
       <span
         className={cn(
+          'self-center',
           valueKind === 'text'
             ? 'font-title text-title-lg break-words'
-            : 'self-center font-headline text-headline-lg tabular-nums',
+            : 'font-headline text-headline-lg tabular-nums',
           valueTones[valueTone],
         )}
       >
         {value}
       </span>
-      {helper &&
-        (helperVariant === 'pill' ? (
+      {helper ? (
+        helperVariant === 'pill' ? (
           <span className="pt-1">
             <span
               className={cn(
-                'inline-flex w-fit max-w-full rounded-full px-2.5 py-0.5 font-label text-badge',
+                PILULA,
+                'font-label text-badge leading-none',
                 BADGE_TONES[helperTone === 'default' ? 'neutral' : helperTone],
               )}
             >
@@ -78,7 +74,11 @@ export default function StatCard({
           <span className={cn('pt-1 font-label text-label-sm', helperTones[helperTone])}>
             {helper}
           </span>
-        ))}
-    </Card>
+        )
+      ) : (
+        // Faixa 3 vazia mantém o valor centralizado como nos demais cards.
+        <span aria-hidden="true" />
+      )}
+    </article>
   )
 }

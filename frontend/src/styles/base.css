@@ -23,16 +23,17 @@
     -webkit-text-size-adjust: 100%;
   }
 
-  /* Corpo, formulários e UI em Radio Canada Big (via --font-body). */
+  /* Corpo, formulários e UI em Plus Jakarta Sans (via --font-body). */
   body {
     font-family: var(--font-body);
     font-weight: 400;
     /*
-     * Números tabulares em toda a aplicação (Design System tipográfico):
-     * IDs, protocolos, datas, contadores, SLA, indicadores e células de
-     * tabela mantêm a largura dos algarismos e alinham verticalmente.
+     * Espaçamento natural da fonte. Numerais tabulares não são globais: em
+     * algumas fontes alargam também os espaços e a pontuação. Use
+     * `tabular-nums` só em KPIs, contadores e colunas numéricas.
      */
-    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    word-spacing: normal;
     color: var(--color-light-on-surface);
     background-color: var(--color-light-surface);
     -webkit-font-smoothing: antialiased;
@@ -40,8 +41,8 @@
   }
 
   /*
-   * Tipografia oficial (13/12/2026): títulos sem classe tipográfica usam
-   * Mulish (família de títulos) com peso 700. As classes `font-*` e `text-*`
+   * Tipografia oficial (15/12/2026): títulos sem classe tipográfica usam
+   * Plus Jakarta Sans com peso 700. As classes `font-*` e `text-*`
    * dos componentes continuam prevalecendo sobre esta regra de base.
    */
   h1,
@@ -52,6 +53,33 @@
   h6 {
     font-family: var(--font-headline);
     font-weight: 700;
+  }
+}
+
+/*
+ * Barra de rolagem discreta da janela clara (AppShell) e das listas e tabelas
+ * dentro dela. `scrollbar-width` fica só para navegadores sem
+ * ::-webkit-scrollbar: no Chrome e no Edge ele anularia a largura de 6px.
+ */
+.janela-clara ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.janela-clara ::-webkit-scrollbar-track,
+.janela-clara ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+.janela-clara ::-webkit-scrollbar-thumb {
+  background: rgba(30, 26, 34, 0.16);
+  border-radius: 999px;
+}
+.janela-clara ::-webkit-scrollbar-thumb:hover {
+  background: rgba(30, 26, 34, 0.28);
+}
+@supports not selector(::-webkit-scrollbar) {
+  .janela-clara * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(30, 26, 34, 0.16) transparent;
   }
 }
 

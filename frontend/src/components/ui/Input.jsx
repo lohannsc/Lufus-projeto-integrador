@@ -22,8 +22,8 @@ const variants = {
 }
 
 const sizes = {
-  md: 'py-2.5 text-body-md',
-  sm: 'py-2 text-body-sm',
+  md: 'py-2.5',
+  sm: 'py-2',
 }
 
 /**
@@ -59,6 +59,10 @@ export default function Input({
           'disabled:cursor-not-allowed',
           variant === 'default' && 'px-4',
           sizes[size],
+          // 14px nas telas internas; 15px nos campos do login e das senhas.
+          variant === 'dark' ? 'text-input-auth' : 'text-body-md',
+          // Base compacta v2 (área de trabalho): campos de 34–36px de altura.
+          variant === 'default' && (size === 'sm' ? 'h-[34px] py-0' : 'h-9 py-0'),
           variants[variant],
           icon && 'pl-10',
           endAdornment && 'pr-11',

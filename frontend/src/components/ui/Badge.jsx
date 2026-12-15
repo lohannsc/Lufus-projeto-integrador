@@ -1,5 +1,5 @@
 import Icon from './Icon'
-import { BADGE_TONES, DOT_TONES } from './tones'
+import { BADGE_TONES, DOT_TONES, PILULA } from './tones'
 import { cn } from '@/lib/cn'
 
 /** Etiqueta em pílula. `tone`: success | warning | info | error | primary | neutral | outline. */
@@ -13,11 +13,7 @@ export default function Badge({
 }) {
   return (
     <span
-      className={cn(
-        'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-label text-badge whitespace-nowrap',
-        BADGE_TONES[tone],
-        className,
-      )}
+      className={cn(PILULA, 'font-label text-badge leading-none', BADGE_TONES[tone], className)}
       {...props}
     >
       {dot && (
@@ -26,7 +22,7 @@ export default function Badge({
           className={cn('h-1.5 w-1.5 shrink-0 rounded-full', DOT_TONES[tone])}
         />
       )}
-      {icon && <Icon name={icon} size={14} />}
+      {icon && <Icon name={icon} size={13} />}
       {children}
     </span>
   )

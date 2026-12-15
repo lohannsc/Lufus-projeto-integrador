@@ -7,7 +7,7 @@ export function FilterChip({ selected = false, className, children, ...props }) 
       type="button"
       aria-pressed={selected}
       className={cn(
-        'rounded-full px-3.5 py-1.5 font-label text-label-md shadow-sm',
+        'inline-flex h-[34px] shrink-0 items-center rounded-full px-3.5 font-label text-[calc(13px*var(--escala-texto))] leading-none font-semibold whitespace-nowrap shadow-sm',
         'transition-all duration-state-change ease-state-change active:scale-[0.99]',
         'focus-visible:ring-2 focus-visible:ring-light-primary/40 focus-visible:outline-none',
         selected

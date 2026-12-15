@@ -100,3 +100,7 @@ export const EMPTY_STATE_TONES = {
   error: 'border-light-error/30 bg-light-error-container/60 text-light-error',
   warning: 'border-light-warning/30 bg-light-warning-container/60 text-light-warning',
 }
+
+/** Medidas comuns das pílulas: 24px de altura, padding 3px 11px e gap de 6px. */
+export const PILULA =
+  'inline-flex h-6 w-fit shrink-0 items-center gap-1.5 rounded-full px-[11px] py-[3px] font-semibold whitespace-nowrap'

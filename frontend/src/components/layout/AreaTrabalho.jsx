@@ -1,7 +1,10 @@
+import { useState } from 'react'
 import Button from '@/components/ui/Button'
 import Icon from '@/components/ui/Icon'
 import ProgressBar from '@/components/ui/ProgressBar'
+import Tabs from '@/components/ui/Tabs'
 import { cn } from '@/lib/cn'
+import { GRADE_LATERAL } from './grade'
 
 /*
  * Área de trabalho inferior dos Detalhes da Demanda e do Ticket (Fase 3;
@@ -9,7 +12,9 @@ import { cn } from '@/lib/cn'
  * EXCLUSIVAMENTE de apresentação, sem consultas nem regras: cada tela continua
  * usando os próprios hooks, validações e permissões.
  *
- * - AreaTrabalho: grade de duas colunas (conteúdo flexível + coluna de 315px).
+ * - AreaTrabalho: grade de duas colunas (GRADE_LATERAL); cada filho direto é um
+ *   card branco, os dois com a mesma altura.
+ * - AbasAtendimento: abas "Atividade | Detalhes" da coluna esquerda.
  * - CampoAtendimento: textarea "Registre seu atendimento" (~72px, raio 10px) e
  *   botão "Enviar" (~30px) alinhado à direita.
  * - RegistroHistorico: balão do histórico (raio 18px, borda #EAE4EE, sombra
@@ -28,7 +33,8 @@ export function AreaTrabalho({ children, className }) {
   return (
     <div
       className={cn(
-        'grid grid-cols-1 items-stretch gap-[28px] lg:grid-cols-[minmax(0,1fr)_315px]',
+        GRADE_LATERAL,
+        '[&>*]:min-w-0 [&>*]:rounded-md [&>*]:border [&>*]:border-[#eae4ee] [&>*]:bg-light-surface-container-lowest [&>*]:p-section [&>*]:shadow-card',
         className,
       )}
     >
@@ -37,18 +43,57 @@ export function AreaTrabalho({ children, className }) {
   )
 }
 
-/** Moldura da coluna esquerda (atendimento e histórico). */
+/**
+ * Coluna esquerda em abas (proposta v2): "Atividade" (registro do atendimento
+ * e histórico de assentamentos) e "Detalhes" (movimentações, responsáveis,
+ * regras…). Só apresentação: cada tela entrega o conteúdo de cada aba.
+ */
+export function AbasAtendimento({ rotulo = 'Abas do atendimento', atividade, detalhes }) {
+  const [aba, setAba] = useState('atividade')
+  return (
+    <div className="flex min-w-0 flex-col gap-gutter-lg">
+      <Tabs
+        label={rotulo}
+        value={aba}
+        onChange={setAba}
+        items={[
+          { value: 'atividade', label: 'Atividade', icon: 'edit_note' },
+          { value: 'detalhes', label: 'Detalhes', icon: 'info' },
+        ]}
+      />
+      {aba === 'atividade' ? atividade : detalhes}
+    </div>
+  )
+}
+
+/**
+ * Card branco único da coluna principal (proposta v2): agrupa as seções
+ * (Atendimento, Histórico…) separadas por divisórias de 1px #EAE4EE. As
+ * seções filhas perdem a moldura própria e mantêm o rótulo acessível.
+ */
+export function CartaoUnificado({ children, className }) {
+  return (
+    <div
+      className={cn(
+        'flex min-w-0 flex-col divide-y overflow-hidden rounded-md border bg-light-surface-container-lowest',
+        'divide-[#eae4ee] border-[#eae4ee]',
+        '[&>*]:rounded-none [&>*]:border-0 [&>*]:bg-transparent [&>*]:shadow-none',
+        className,
+      )}
+    >
+      {children}
+    </div>
+  )
+}
+
 export function PainelAtendimento({ rotulo, titulo, children, className }) {
   return (
     <section
       aria-label={rotulo}
-      className={cn(
-        'flex min-w-0 flex-col gap-gutter-md rounded-md border bg-light-surface-container-lowest px-[28px] py-[24px]',
-        DIVISORIA,
-        className,
-      )}
+      // Sem caixa: integrada à superfície branca (proposta v2).
+      className={cn('flex min-w-0 flex-col gap-gutter-md', className)}
     >
-      {titulo && <h2 className="font-title text-title-lg text-light-on-surface">{titulo}</h2>}
+      {titulo && <h2 className="font-title text-title-md text-light-on-surface">{titulo}</h2>}
       {children}
     </section>
   )
@@ -82,13 +127,7 @@ export function CampoAtendimento({
         )}
       />
       <div className="flex justify-end">
-        <Button
-          type="submit"
-          size="sm"
-          loading={pending}
-          disabled={!value.trim()}
-          className="h-[30px] py-0"
-        >
+        <Button type="submit" size="sm" loading={pending} disabled={!value.trim()}>
           {rotuloEnviar}
         </Button>
       </div>
@@ -105,6 +144,27 @@ export function ListaHistorico({ rotulo, children, className }) {
   )
 }
 
+/** Monitor/PC dos registros do Sistema, em SVG (não depende da fonte de ícones). */
+function IconeMonitor() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect x="3" y="4" width="18" height="12" rx="2" />
+      <path d="M8 20h8M12 16v4" />
+    </svg>
+  )
+}
+
 function IconeRegistro({ icone, legenda }) {
   return (
     <div className="flex w-[68px] shrink-0 flex-col items-center gap-[6px]">
@@ -115,9 +175,9 @@ function IconeRegistro({ icone, legenda }) {
           DIVISORIA,
         )}
       >
-        <Icon name={icone} size={20} />
+        {icone === 'computer' ? <IconeMonitor /> : <Icon name={icone} size={20} />}
       </span>
-      <span className="text-center font-label text-[11px] leading-tight text-light-on-surface-variant">
+      <span className="text-center font-label text-badge leading-tight font-medium text-light-on-surface-variant">
         {legenda}
       </span>
     </div>
@@ -155,8 +215,8 @@ export function RegistroHistorico({ tipo = 'usuario', autor, data, meta, icone, 
           sistema ? 'justify-end' : 'justify-between',
         )}
       >
-        {meta && <span className="font-label text-[12px]">{meta}</span>}
-        <span className="font-mono text-[12px] tabular-nums">{data}</span>
+        {meta && <span className="font-label text-label-sm">{meta}</span>}
+        <span className="font-mono text-mono-sm tabular-nums">{data}</span>
       </div>
     </div>
   )
@@ -195,15 +255,15 @@ export function ColunaRegistros({
     <section
       aria-label={rotulo}
       className={cn(
-        'flex min-w-0 flex-col lg:min-h-full lg:border-l lg:pl-5',
-        DIVISORIA,
+        // Sem caixa própria: o card vem da AreaTrabalho.
+        'flex min-w-0 flex-col',
         className,
       )}
     >
       <div className={cn('flex items-center justify-between gap-2 border-b pb-3', DIVISORIA)}>
         <h2 className="font-headline text-title-lg text-light-on-surface">{titulo}</h2>
         {contagem != null && (
-          <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+          <span className="font-label text-label-md text-light-on-surface-variant tabular-nums">
             {contagem}
           </span>
         )}
@@ -216,7 +276,7 @@ export function ColunaRegistros({
             aria-label={adicionar.rotuloAcessivel}
             className={cn(
               'flex h-[42px] w-full items-center gap-[10px] rounded-full border border-dashed border-light-outline-variant bg-[#faf5fc] px-3',
-              'font-label text-[13px] font-medium text-light-on-surface-variant',
+              'font-label text-label-md font-medium text-light-on-surface-variant',
               'transition-colors hover:border-light-primary/40 hover:text-light-primary',
               'focus-visible:ring-2 focus-visible:ring-light-primary/40 focus-visible:outline-none',
             )}
@@ -231,7 +291,7 @@ export function ColunaRegistros({
           </button>
         </div>
       )}
-      <div className="flex max-h-[225px] flex-col gap-[10px] overflow-y-auto pt-1 pr-1 pb-[14px]">
+      <div className="flex max-h-[320px] flex-col gap-[10px] overflow-y-auto pt-1 pr-1 pb-[14px]">
         {children}
       </div>
       {progresso && (
@@ -240,7 +300,7 @@ export function ColunaRegistros({
             <span className="font-label text-label-sm text-light-on-surface-variant">
               {progresso.rotulo}
             </span>
-            <span className="font-mono text-mono-sm text-light-on-surface tabular-nums">
+            <span className="font-label text-label-md text-light-on-surface tabular-nums">
               {progresso.texto ?? `${progresso.valor}%`}
             </span>
           </div>

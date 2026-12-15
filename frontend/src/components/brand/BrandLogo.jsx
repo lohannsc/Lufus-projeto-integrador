@@ -1,19 +1,20 @@
-import logo from '@/assets/brand/logo.png'
+import logo from '@/assets/brand/logo-lufus-dark.png'
 import { cn } from '@/lib/cn'
 
 /*
- * Logo do Lufus Helpdesk.
- *
- * LIMITAÇÃO REGISTRADA: o arquivo disponível (references/logo/logo.png) é RGB
- * sem transparência, com fundo preto. Os protótipos o exibem sobre fundo claro.
- * O desenho não foi alterado; aguarda-se um asset com fundo transparente.
+ * Logo do Lufus Helpdesk — duas versões em src/assets/brand:
+ * - logo-lufus-dark.png: espiral sobre fundo preto. Usada nos emblemas da marca
+ *   (bolinha da barra lateral, login e Design System), sempre sobre o círculo
+ *   obsidiana (#141016, `bg-eclipse-obsidian`);
+ * - logo-lufus-transparent.png: espiral sem fundo. Copiada para
+ *   public/favicon-lufus.png e usada como favicon (index.html).
  */
 
 const markVariants = {
-  // Barra lateral: círculo claro.
-  light: 'h-9 w-9 border-white/25 bg-light-surface p-1.5',
-  // Cartão da Sessão expirada: círculo obsidiana.
-  dark: 'h-10 w-10 border-white/15 bg-eclipse-obsidian p-1',
+  // Barra lateral e Design System: círculo obsidiana.
+  light: 'h-9 w-9 border-white/15 bg-eclipse-obsidian',
+  // Cartão da Sessão expirada: círculo obsidiana maior.
+  dark: 'h-10 w-10 border-white/15 bg-eclipse-obsidian',
 }
 
 /** Marca circular: logo dentro de um círculo (`variant`: light | dark). */
@@ -26,7 +27,7 @@ export function BrandMark({ variant = 'light', className }) {
         className,
       )}
     >
-      <img src={logo} alt="Logo Lufus Helpdesk" className="h-full w-full object-contain" />
+      <img src={logo} alt="Logo Lufus Helpdesk" className="h-full w-full object-cover" />
     </span>
   )
 }
@@ -34,7 +35,7 @@ export function BrandMark({ variant = 'light', className }) {
 /*
  * Tipografia dos lockups (13/12/2026): Bebas Neue (`font-brand text-brand`,
  * 28px, letter-spacing 0.06em) somente na palavra LUFUS; "Helpdesk" usa
- * Radio Canada Big (`font-label`). Nunca aplicar Bebas Neue à expressão inteira.
+ * Plus Jakarta Sans (`font-label`). Nunca aplicar Bebas Neue à expressão inteira.
  */
 
 /** Marca + nome usados no topo da barra lateral ("LUFUS / Helpdesk"). */
@@ -54,15 +55,21 @@ export function BrandSidebarLockup({ className }) {
 export function BrandHero({ className }) {
   return (
     <div className={cn('flex flex-col items-center gap-5 text-center', className)}>
-      <img
-        src={logo}
-        alt="Logo Lufus Helpdesk"
-        className="h-32 w-32 object-contain"
-        style={{ filter: 'drop-shadow(0 8px 20px rgba(20, 16, 22, 0.22))' }}
-      />
-      <span className="flex items-baseline gap-2 text-light-on-surface">
-        <span className="font-brand text-brand uppercase">Lufus</span>
-        <span className="font-label text-title-md">Helpdesk</span>
+      {/* Emblema sobre o quadrado obsidiana da identidade (raio 16px); a arte preenche o quadrado. */}
+      <span
+        className="flex h-[124px] w-[124px] items-center justify-center overflow-hidden rounded-[16px] bg-eclipse-obsidian"
+        style={{ boxShadow: '0 8px 20px rgba(20, 16, 22, 0.22)' }}
+      >
+        <img src={logo} alt="Logo Lufus Helpdesk" className="h-full w-full object-cover" />
+      </span>
+      {/* LUFUS (Bebas Neue 32px) e Helpdesk (Plus Jakarta Sans 600 16px) na mesma linha de base. */}
+      <span className="flex items-baseline justify-center gap-2">
+        <span className="font-brand text-brand leading-none tracking-[0.06em] text-light-on-surface uppercase">
+          Lufus
+        </span>
+        <span className="font-label text-[16px] leading-none font-semibold text-light-on-surface-variant">
+          Helpdesk
+        </span>
       </span>
     </div>
   )

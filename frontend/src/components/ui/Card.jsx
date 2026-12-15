@@ -26,10 +26,11 @@ export default function Card({
   return (
     <Component
       className={cn(
+        // Superfície branca unificada: #FFFFFF, borda 1px #EAE4EE, raio 16px.
         'border bg-light-surface-container-lowest shadow-card',
         radius === 'lg' ? 'rounded-lg' : 'rounded-md',
         padding === 'none' ? 'overflow-hidden' : paddings[padding],
-        selected ? 'border-[1.5px] border-light-primary' : 'border-light-outline-variant',
+        selected ? 'border-[1.5px] border-light-primary' : 'border-[#eae4ee]',
         interactive &&
           'cursor-pointer transition-all duration-state-change ease-state-change hover:-translate-y-0.5 hover:shadow-md ' +
             'focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:outline-none',
@@ -76,6 +77,58 @@ export function CardHeader({ icon, iconTone, title, subtitle, action, titleAs: T
         </div>
       </div>
       {action}
+    </div>
+  )
+}
+
+/** Divisória fina das zonas dos cards (1px #EAE4EE). */
+const DIVISOR = 'border-[#eae4ee]'
+
+/** Zona 1: título/subtítulo à esquerda e métrica ou badge à direita; filete abaixo. */
+export function ZonaCabecalho({ className, children }) {
+  return (
+    <div
+      className={cn(
+        'flex w-full items-start justify-between gap-gutter-md border-b pb-3',
+        DIVISOR,
+        className,
+      )}
+    >
+      {children}
+    </div>
+  )
+}
+
+/** Zona 2: corpo flexível (grade de dados com rótulo acima e valor abaixo). */
+export function ZonaCorpo({ as: Component = 'div', className, children }) {
+  return <Component className={cn('min-w-0', className)}>{children}</Component>
+}
+
+/**
+ * Zona 3: metadado à esquerda e ação compacta à direita; filete acima.
+ * `alinhar="fim"`: só ações, alinhadas à direita.
+ */
+export function ZonaRodape({ alinhar = 'entre', className, children }) {
+  return (
+    <div
+      className={cn(
+        'flex w-full flex-wrap items-center gap-gutter-sm border-t pt-3',
+        alinhar === 'fim' ? 'justify-end' : 'justify-between',
+        DIVISOR,
+        className,
+      )}
+    >
+      {children}
+    </div>
+  )
+}
+
+/** Item da grade de dados: rótulo (dt) acima e valor (dd) abaixo. */
+export function DadoCard({ rotulo, children, className }) {
+  return (
+    <div className={cn('flex min-w-0 flex-col gap-0.5', className)}>
+      <dt className="font-label text-label-sm text-light-on-surface-variant">{rotulo}</dt>
+      <dd className="font-body text-body-sm text-light-on-surface">{children}</dd>
     </div>
   )
 }

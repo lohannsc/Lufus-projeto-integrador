@@ -4,7 +4,7 @@ import { classesChevron, rotuloStatus } from './statusApresentacao'
 /**
  * Etiqueta em chevron (fita com ponta à direita) para protocolos DM-... e
  * TK-... nos cabeçalhos de detalhe (protótipo lufus_helpdesk_badges_e_
- * indicadores_de_status_proposta). Red Hat Mono 600, 13px, 30px de altura.
+ * indicadores_de_status_proposta). Red Hat Mono 600, 12,5px, 30px de altura.
  *
  * `tipo`: demanda | ticket · `protocolo`: código exibido sem alteração ·
  * `status`: nome interno do status (a cor e o rótulo são derivados dele).
@@ -20,7 +20,7 @@ export default function EtiquetaProtocolo({ tipo, protocolo, status, descricaoId
       title={rotulo ? `Status: ${rotulo}` : undefined}
       aria-describedby={descricaoId}
       className={cn(
-        'inline-flex h-[30px] shrink-0 items-center rounded-l-[4px] pr-[18px] pl-[14px] font-mono text-[13px] leading-none font-semibold tracking-tight whitespace-nowrap [clip-path:polygon(0_0,calc(100%-10px)_0,100%_50%,calc(100%-10px)_100%,0_100%)]',
+        'inline-flex h-[30px] shrink-0 items-center rounded-l-[4px] pr-[18px] pl-[14px] font-mono text-mono-sm leading-none font-semibold whitespace-nowrap [clip-path:polygon(0_0,calc(100%-10px)_0,100%_50%,calc(100%-10px)_100%,0_100%)]',
         classesChevron(tipo, status),
         className,
       )}

@@ -22,7 +22,7 @@ export default function Select({
         'focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none',
         'disabled:cursor-not-allowed disabled:bg-light-surface-container-low disabled:text-light-on-surface-variant',
         'aria-invalid:border-light-error',
-        size === 'sm' ? 'py-2 text-body-sm' : 'py-2.5 text-body-md',
+        size === 'sm' ? 'h-[34px] py-0 text-body-md' : 'h-9 py-0 text-body-md',
         className,
       )}
       {...props}

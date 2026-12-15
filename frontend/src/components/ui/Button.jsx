@@ -4,7 +4,7 @@ import { cn } from '@/lib/cn'
 
 // Base comum dos botões em pílula dos protótipos.
 const pill =
-  'inline-flex items-center justify-center gap-1.5 rounded-full font-label font-semibold whitespace-nowrap ' +
+  'inline-flex shrink-0 items-center justify-center rounded-full font-label leading-none font-semibold tracking-normal whitespace-nowrap ' +
   'transition-all duration-state-change ease-state-change active:scale-[0.99] ' +
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary/40 focus-visible:ring-offset-1 ' +
   'disabled:cursor-not-allowed disabled:active:scale-100'
@@ -41,10 +41,14 @@ const textVariants = {
 }
 
 const sizes = {
-  sm: 'px-3 py-1.5 text-label-md',
-  md: 'px-4 py-2 text-label-md',
-  lg: 'px-6 py-2.5 text-label-lg tracking-wide',
+  // Compacto (34px): ações inline em tabelas, barras de filtro e "Enviar".
+  sm: 'h-[34px] min-h-[34px] gap-1.5 px-3.5 py-0 text-[calc(13px*var(--escala-texto))]',
+  // Padrão (40px): ações de cabeçalhos, cards e modais.
+  md: 'h-10 min-h-10 gap-2 px-[18px] py-0 text-label-md',
+  // Destaque (46px): login e ações principais de telas isoladas.
+  lg: 'h-[46px] min-h-[46px] gap-2 px-6 py-0 text-label-lg',
 }
+const iconSizes = { sm: 16, md: 17, lg: 18 }
 
 /**
  * Botão do Design System.
@@ -67,11 +71,11 @@ export default function Button({
 }) {
   const isText = variant in textVariants
   const isDisabled = disabled || loading
-  const iconSize = size === 'lg' ? 20 : 18
+  const iconSize = isText ? 16 : iconSizes[size]
 
   const classes = isText
     ? cn(
-        'inline-flex items-center gap-1 rounded-sm font-label text-label-md font-semibold whitespace-nowrap hover:underline',
+        'inline-flex items-center gap-1.5 rounded-sm font-label text-label-md leading-none font-semibold tracking-normal whitespace-nowrap hover:underline',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary/40',
         'disabled:cursor-not-allowed disabled:no-underline disabled:opacity-50',
         textVariants[variant],

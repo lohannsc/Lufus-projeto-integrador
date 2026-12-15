@@ -255,7 +255,7 @@ describe('telas de sistema', () => {
     expect(screen.getByText('Erro 404')).toBeTruthy()
     expect(screen.getByText(/Retorne à página inicial/)).toBeTruthy()
     fireEvent.click(screen.getByRole('link', { name: 'Ir para a página inicial' }))
-    expect(await h1('Visão Geral — Atendente Técnico')).toBeTruthy()
+    expect(await h1('Oi, Camila Duarte')).toBeTruthy()
     expect(router.state.location.pathname).toBe('/')
   })
 
@@ -268,7 +268,7 @@ describe('telas de sistema', () => {
     expect(tela.textContent).not.toMatch(/auditoria|\/administracao/i)
     expect(screen.getByRole('link', { name: 'Sair da página' })).toBeTruthy()
     fireEvent.click(screen.getByRole('link', { name: 'Voltar para a Visão Geral' }))
-    expect(await h1('Visão Geral')).toBeTruthy()
+    expect(await h1('Oi, Beatriz Costa')).toBeTruthy()
     expect(router.state.location.pathname).toBe('/')
   })
 

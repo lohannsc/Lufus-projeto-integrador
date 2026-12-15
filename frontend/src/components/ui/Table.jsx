@@ -62,7 +62,7 @@ export function TR({ selected = false, className, children, ...props }) {
     <tr
       aria-selected={selected || undefined}
       className={cn(
-        'transition-colors hover:bg-lufus-cream-low/70',
+        'h-10 transition-colors hover:bg-lufus-cream-low/70',
         selected && 'bg-lufus-cream-low',
         className,
       )}
@@ -81,7 +81,7 @@ export function TH({ align = 'left', acoes, className, children, ...props }) {
       scope="col"
       data-acoes={colunaAcoes || undefined}
       className={cn(
-        'px-3 py-3 font-label text-label-md whitespace-nowrap text-light-on-surface-variant 2xl:px-4',
+        'px-3 py-2 font-label text-label-sm whitespace-nowrap text-light-on-surface-variant 2xl:px-4',
         align === 'right' && 'text-right',
         className,
       )}
@@ -93,7 +93,8 @@ export function TH({ align = 'left', acoes, className, children, ...props }) {
 }
 
 /**
- * Célula. `variant`: text (padrão) | title | mono (números e códigos).
+ * Célula. `variant`: text (padrão) | title | numero (contagens e percentuais) |
+ * mono (somente data, horário, duração de SLA e códigos TK-/DM-).
  * `rotulo`: nome da coluna exibido antes do valor nas tabelas empilhadas.
  */
 export function TD({ align = 'left', variant = 'text', rotulo, className, children, ...props }) {
@@ -101,9 +102,11 @@ export function TD({ align = 'left', variant = 'text', rotulo, className, childr
     <td
       data-rotulo={rotulo}
       className={cn(
-        'px-3 py-3 2xl:px-4',
+        'px-3 py-2 2xl:px-4',
         variant === 'text' && 'font-body text-body-sm text-light-on-surface',
         variant === 'title' && 'font-title text-title-md text-light-on-surface',
+        variant === 'numero' &&
+          'font-body text-body-sm whitespace-nowrap text-light-on-surface tabular-nums',
         variant === 'mono' &&
           'font-mono text-mono-sm whitespace-nowrap text-light-on-surface tabular-nums',
         align === 'right' && 'text-right',

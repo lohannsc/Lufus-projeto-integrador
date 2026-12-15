@@ -87,15 +87,15 @@ export default function Modal({
         aria-describedby={description ? descId : undefined}
         tabIndex={-1}
         className={cn(
-          'flex max-h-[calc(100vh-2rem)] w-full flex-col gap-4 overflow-y-auto rounded-xl border border-light-outline-variant',
+          'flex max-h-[calc(100vh-2rem)] w-full flex-col gap-4 overflow-y-auto rounded-xl border border-[#eae4ee]',
           'bg-light-surface-container-lowest p-5 shadow-2xl focus:outline-none sm:p-6',
           widths[size],
         )}
       >
         <div data-modal-header className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            {/* Título de modal = H2 (18px) na escala tipográfica aprovada. */}
-            <h2 id={titleId} className="font-headline text-headline-sm text-lufus-plum">
+            {/* Título de modal: mesma medida do H1 (22px) na tabela oficial. */}
+            <h2 id={titleId} className="font-headline text-headline-md text-lufus-plum">
               {title}
             </h2>
             {description && (
